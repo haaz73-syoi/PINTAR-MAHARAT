@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// RAWI security rules.
+// Every student owns exactly their own data. Nobody can read another
+// student's data, and nothing outside /users/{uid} is reachable at all.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function hasExactly(fields) {
+      return data().keys().hasAll(fields) && data().keys().hasOnly(fields);
+    }
+
+    function shortText(value, maxLen) {
+      return value is string && value.size() >= 1 && value.size() <= maxLen;
+    }
+
+    function isNow(value) {
+      return value is timestamp && value == request.time;
+    }
+
+    function smallIdList(value, maxItems) {
+      return value is list && value.size() <= maxItems;
+    }
+
+    // ---------- profile ----------
+    function validProfile() {
+      return hasExactly(['name', 'className', 'language', 'createdAt', 'updatedAt'])
+        && shortText(data().name, 60)
+        && shortText(data().className, 30)
+        && data().language in ['ms', 'en', 'ar']
+        && isNow(data().updatedAt);
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && validProfile() && isNow(data().createdAt);
+      allow update: if isOwner(uid) && validProfile()
+        && data().createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      // ---------- progress, one document per city ----------
+      match /progress/{cityId} {
+        function validProgress() {
+          return cityId.matches('^[a-z]{3,20}$')
+            && hasExactly(['records', 'quizzesPassed', 'sanad', 'updatedAt'])
+            && smallIdList(data().records, 8)
+            && smallIdList(data().quizzesPassed, 4)
+            && data().sanad is bool
+            && isNow(data().updatedAt);
+        }
+
+        allow get: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validProgress();
+        allow delete: if false;
+      }
+
+      // ---------- quiz attempts: a permanent record, written once ----------
+      match /attempts/{attemptId} {
+        function validAttempt() {
+          return hasExactly(['quizId', 'level', 'score', 'total', 'durationSec', 'at'])
+            && shortText(data().quizId, 40)
+            && data().level in ['easy', 'medium', 'hard']
+            && data().total is int && data().total >= 1 && data().total <= 50
+            && data().score is int && data().score >= 0 && data().score <= data().total
+            && data().durationSec is int && data().durationSec >= 0 && data().durationSec <= 7200
+            && isNow(data().at);
+        }
+
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && validAttempt();
+        allow update, delete: if false;
+      }
+    }
+  }
+}
