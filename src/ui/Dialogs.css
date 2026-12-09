@@ -1,0 +1,59 @@
+/* A dialog is a leaf of vellum laid over the world. */
+.dialog {
+  width: min(32rem, calc(100% - 2rem));
+  margin: auto;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: var(--vellum);
+  color: var(--lazuardi);
+  box-shadow: 0 0 0 6px rgb(241 230 200 / 0.18), 0 30px 80px rgb(13 20 40 / 0.6);
+}
+
+.dialog[open] {
+  animation: dialog-in 0.45s var(--ease-out);
+}
+
+.dialog::backdrop {
+  background: rgb(13 20 40 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 500;
+  margin-block-end: var(--space-2);
+}
+
+.dialog__list {
+  padding-inline-start: 1.2em;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.dialog__list li::marker {
+  color: var(--dune);
+}
+
+.dialog__close {
+  display: block;
+  margin-block-start: var(--space-3);
+  margin-inline-start: auto;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  background: var(--lazuardi);
+  color: var(--vellum);
+  font-family: var(--font-display);
+}
+
+.dialog__close:hover {
+  background: var(--oasis);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}

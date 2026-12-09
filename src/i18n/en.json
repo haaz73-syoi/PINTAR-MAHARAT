@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "languageName": "English"
+  },
+  "menu": {
+    "titleArabic": "راوي",
+    "tagline": "Trace the chain of qiraat knowledge from city to city.",
+    "start": "Begin the journey",
+    "howToPlay": "How to play",
+    "settings": "Settings",
+    "language": "Language",
+    "comingSoon": "The journey to Madinah is being built. The next stage is on its way.",
+    "close": "Close"
+  },
+  "howTo": {
+    "title": "How to play",
+    "move": "Move: WASD or arrow keys, or the on-screen stick.",
+    "look": "Look around: drag with the mouse or your finger.",
+    "interact": "Interact: press E near a glowing person or object.",
+    "journal": "Journal: press J to reread the records you have collected."
+  }
+}

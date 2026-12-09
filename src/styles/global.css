@@ -1,0 +1,103 @@
+@import '@fontsource/reem-kufi/500.css';
+@import '@fontsource/reem-kufi/700.css';
+@import '@fontsource/alegreya/400.css';
+@import '@fontsource/alegreya/500.css';
+@import '@fontsource/alegreya/700.css';
+@import '@fontsource/amiri/400.css';
+@import '@fontsource/amiri/700.css';
+
+/*
+ * RAWI design tokens.
+ * Colour comes from the world of the game: the lapis of a desert night,
+ * the gold of a mihrab, the vellum of a manuscript, dune sand, and the
+ * green of an oasis.
+ */
+:root {
+  --lazuardi: #16213d;
+  --lazuardi-deep: #0d1428;
+  --mihrab: #d4ad55;
+  --mihrab-bright: #f0d48c;
+  --vellum: #f1e6c8;
+  --vellum-dim: #cdbf9c;
+  --dune: #c98f4e;
+  --oasis: #2c7a6c;
+
+  --font-display: 'Reem Kufi', 'Amiri', serif;
+  --font-body: 'Alegreya', 'Amiri', Georgia, serif;
+  --font-arabic: 'Amiri', 'Alegreya', serif;
+
+  /* Type scale (perfect fourth) */
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.375rem;
+  --step-2: 1.875rem;
+  --step-3: 2.5rem;
+  --step-4: clamp(3.5rem, 9vw, 6.5rem);
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Arabic text reads in Amiri everywhere, with more line height for the diacritics. */
+:root[lang='ar'] {
+  --font-body: 'Amiri', serif;
+  --font-display: 'Reem Kufi', 'Amiri', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--lazuardi-deep);
+  color: var(--vellum);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+:root[lang='ar'] body {
+  line-height: 1.9;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mihrab-bright);
+  outline-offset: 3px;
+}
+
+.arabic {
+  font-family: var(--font-arabic);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

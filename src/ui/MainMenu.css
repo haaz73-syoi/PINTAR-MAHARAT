@@ -1,0 +1,128 @@
+.menu {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: var(--space-3) clamp(var(--space-3), 6vw, var(--space-5));
+  pointer-events: none;
+}
+
+.menu > * {
+  pointer-events: auto;
+}
+
+.menu__top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.menu__body {
+  align-self: end;
+  max-width: 36rem;
+  padding-block-end: clamp(var(--space-4), 12vh, 8rem);
+  animation: menu-rise 1.6s var(--ease-out) 0.3s both;
+}
+
+.menu__title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+  text-shadow: 0 2px 24px rgb(13 20 40 / 0.6);
+}
+
+.menu__title-arabic {
+  font-size: var(--step-3);
+  color: var(--mihrab-bright);
+  font-weight: 700;
+  margin-block-end: var(--space-1);
+}
+
+.menu__title-latin {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-4);
+  letter-spacing: 0.08em;
+  color: var(--vellum);
+}
+
+.menu__tagline {
+  margin-block: var(--space-2) var(--space-4);
+  font-size: var(--step-1);
+  color: var(--vellum);
+  max-width: 26ch;
+  text-shadow: 0 1px 12px rgb(13 20 40 / 0.7);
+}
+
+.menu__actions {
+  --marker-gutter: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.menu__action {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 500;
+  padding-block: 0.35em;
+  padding-inline: var(--marker-gutter) 0.4em;
+  color: var(--vellum-dim);
+  transition: color 0.2s ease;
+}
+
+/* An eight-pointed star marks the focused choice, as in a manuscript margin. */
+.menu__action::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0.4rem;
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  translate: 0 -50%;
+  background: var(--mihrab);
+  clip-path: polygon(50% 0, 62% 26%, 85% 15%, 74% 38%, 100% 50%, 74% 62%, 85% 85%, 62% 74%, 50% 100%, 38% 74%, 15% 85%, 26% 62%, 0 50%, 26% 38%, 15% 15%, 38% 26%);
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 0.2s ease, scale 0.3s var(--ease-out);
+}
+
+.menu__action:hover,
+.menu__action:focus-visible {
+  color: var(--vellum);
+}
+
+.menu__action:hover::before,
+.menu__action:focus-visible::before,
+.menu__action--primary::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.menu__action--primary {
+  color: var(--mihrab-bright);
+  font-size: var(--step-2);
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+/* On wide screens the star hangs in the margin, so the words line up with the title. */
+@media (min-width: 720px) {
+  .menu__action {
+    margin-inline-start: calc(-1 * var(--marker-gutter));
+  }
+}
+
+@media (max-width: 600px) {
+  .menu__body {
+    padding-block-end: var(--space-4);
+  }
+}

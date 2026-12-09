@@ -1,0 +1,12 @@
+.app {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  /* Shown while the 3D world loads: the same dusk the scene opens on. */
+  background: linear-gradient(180deg, #16213d 0%, #3b3552 45%, #b9774a 85%, #c98f4e 100%);
+}
+
+.app__world {
+  position: absolute;
+  inset: 0;
+}

@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "languageName": "Bahasa Melayu"
+  },
+  "menu": {
+    "titleArabic": "راوي",
+    "tagline": "Jejaki rantaian ilmu qiraat dari kota ke kota.",
+    "start": "Mula pengembaraan",
+    "howToPlay": "Cara bermain",
+    "settings": "Tetapan",
+    "language": "Bahasa",
+    "comingSoon": "Pengembaraan ke Madinah sedang dibina. Nantikan peringkat seterusnya.",
+    "close": "Tutup"
+  },
+  "howTo": {
+    "title": "Cara bermain",
+    "move": "Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin.",
+    "look": "Lihat sekeliling: seret dengan tetikus atau jari.",
+    "interact": "Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya.",
+    "journal": "Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul."
+  }
+}
