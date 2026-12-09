@@ -118,3 +118,14 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
 - Firebase Emulator: uji `firestore.rules`. Murid A tidak boleh baca data murid B.
 - Main penuh Madinah: log masuk → pilih watak → kumpul 8 rekod → 2 kuiz → cabaran syeikh → sijil. Pastikan rekod muncul dalam Firestore.
 - Selepas terbit: awak uji pautan sebenar di laptop dan telefon.
+
+## Status terkini (9 Disember 2026, malam)
+- ✅ Langkah 0: 16 skill dipasang (`.claude/skills/SUMBER.md`)
+- ✅ Langkah 1: kemas rumah
+- ✅ Langkah 2: rangka projek. Menu utama 3 bahasa (BM/EN/AR, RTL) dengan dunia padang pasir 3D
+- ⏳ Langkah 3: Firebase
+  - ✅ A1: projek dicipta, Project ID `rawi-d6fde` (dalam `.firebaserc`)
+  - ✅ `firestore.rules` + 13 ujian lulus (`npm run test:rules`)
+  - ⏭️ **Sambung di sini:** A2, daftar aplikasi web `rawi-web` dan tampal `firebaseConfig`. Kemudian A3 (Auth Google + Emel), A4 (Firestore, asia-southeast1, production mode), A5 (secret `FIREBASE_SERVICE_ACCOUNT` di GitHub)
+  - Selepas itu Bahagian B: `src/firebase/app.ts` dan `.github/workflows/deploy.yml`
+- Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).
