@@ -1,0 +1,120 @@
+# Pelan: RAWI dibina semula dari kosong (Peringkat 1: Madinah)
+
+> Nama permainan: **RAWI**. Nama repo kekal `haaz73-syoi/PINTAR-MAHARAT` (pemilik memutuskan untuk tidak menukar nama repo).
+
+## Konteks
+- Awak (guru Tahfiz & Qiraat, SMKA Putrajaya) pernah bina **RAWI v13** dengan ChatGPT Codex dalam masa 3 hari. Fail itu ada di laptop, dalam `~/Downloads/RAWI-v13-Laptop`.
+- v13 ada 6 kota, 48 rekod, kuiz, watak 3D dan sijil sanad. Tetapi semua teksnya dalam BI, tiada log masuk, tiada pangkalan data, dan ia hanya berjalan di localhost.
+- Keputusan awak: **bina semula dari kosong, semua kod ditulis oleh Claude.** v13 dijadikan **rujukan sahaja** dan tidak disalin ke repo. Masa tidak menjadi isu, matlamatnya hasil yang "wow".
+- Tambahan berbanding v13:
+  - **Firebase** (log masuk + rekod murid)
+  - **3 bahasa** (BM / EN / AR) yang boleh ditukar dalam permainan, dengan RTL penuh untuk Arab
+  - Diterbitkan di internet
+- **Kekangan peranti murid yang lemah diketepikan buat masa ini.** Utamakan kualiti visual.
+- Peringkat 1 = **Madinah penuh**. Watak 3D guna **aset percuma CC0** (contohnya Quaternius atau Kenney), dengan lesen disemak semasa muat turun.
+
+## Pilihan teknikal (keputusan Claude)
+- **Vite + React + TypeScript.** React untuk menu dan HUD. Three.js melalui **@react-three/fiber + drei** untuk dunia 3D.
+- **@react-three/rapier** untuk fizik dan perlanggaran. **@react-three/postprocessing** untuk kesan visual seperti bloom, vignette dan cahaya "golden hour".
+- **i18next** untuk 3 bahasa. `dir="rtl"` ditukar secara automatik untuk Arab. Fon Amiri untuk teks Arab.
+- **Firebase:**
+  - Auth: Google + emel/kata laluan dengan pengesahan emel
+  - Firestore: profil, kemajuan dan cubaan kuiz
+  - Hosting
+- **GitHub Actions** terbitkan laman ke Firebase Hosting secara automatik setiap kali ada push ke `main`.
+- Seni bina Madinah (kubah, gerbang, menara, rumah, pasar, pokok kurma) **dibina secara prosedural dari kod**. Hanya watak, dan mungkin bunyi, diambil dari pek CC0.
+
+## Struktur projek (repo `PINTAR-MAHARAT`)
+```
+arkib/lahn-index.html        ← index.html lama dipindah ke sini
+src/
+  app/        (routing skrin, state global)
+  ui/         (menu, log masuk, pilih watak, HUD, kuiz, sijil, tetapan bahasa)
+  world/      (scene Madinah, bangunan prosedural, pencahayaan, pemain, NPC, penanda)
+  content/    madinah.ms.json, madinah.en.json, madinah.ar.json  (rekod, dialog, kuiz)
+  i18n/       ms.json, en.json, ar.json  (teks antara muka)
+  firebase/   (init, auth, progress, attempts)
+public/models/  (watak CC0 + LICENSE)
+firestore.rules, firebase.json, .github/workflows/deploy.yml
+```
+
+## Langkah 0: Pasang skill dari GitHub (sebelum mula kod)
+Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail LICENSE sumber turut disertakan.
+
+**Cara memasang dengan selamat:** Sebelum memasang, saya baca setiap `SKILL.md` dan semua skrip di dalamnya. Skill yang mengandungi arahan mencurigakan tidak akan dipasang. Kemudian satu commit dan push ke `main`.
+
+| Bidang | Skill | Sumber (★ GitHub) |
+|---|---|---|
+| Reka bentuk UI | `frontend-design` | anthropics/skills (rasmi, ★206k) |
+| Semakan UI/UX | `web-design-guidelines` | vercel-labs/agent-skills |
+| React | `react-best-practices` | vercel-labs/agent-skills |
+| 3D | `three-best-practices`, `r3f-best-practices` | emalorenzo/three-agent-skills |
+| Firebase | `firebase-basics`, `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation`, `firebase-security-rules-auditor`, `firebase-hosting-basics` | firebase/agent-skills (rasmi Google) |
+| Ujian | `webapp-testing` (Playwright + tangkapan skrin) | anthropics/skills |
+| Kualiti kerja | `test-driven-development`, `systematic-debugging`, `verification-before-completion` | obra/superpowers (★335k) |
+
+**Sudah ada:** `grilling` / `grill-me` (mattpocock/skills, ★343k).
+
+**Sengaja tidak dipasang:**
+- **hallmark (7 MB):** Skill ini direka untuk laman web biasa, dan bertindih dengan `frontend-design`.
+- **Rangka kerja penuh superpowers / ECC:** Ia mengambil alih cara kerja keseluruhan dan akan bercanggah dengan aliran grill kita.
+- **Skill enjin permainan lain** (Godot, Unity, Roblox): Tidak relevan, kerana kita guna Three.js.
+
+## Langkah kerja (satu langkah = tangkapan skrin kepada awak, kemudian push ke `main`)
+1. **Kemas rumah.**
+   - Kemas kini `CLAUDE.md` dengan keputusan baharu: buang kekangan peranti lemah, tambah 3 bahasa, React/R3F, CC0, dan nyatakan v13 sebagai rujukan.
+   - Pindah `index.html` lama ke `arkib/`.
+   - Kemas kini memori: v13 hanya rujukan, kod sepenuhnya oleh Claude.
+2. **Rangka projek.**
+   - Vite + React + TS, ESLint, struktur folder dan token reka bentuk (biru gelap + emas + kertas lama, seperti gaya v13).
+   - Sistem bahasa BM/EN/AR dengan RTL.
+3. **Firebase (bersama awak).**
+   - Saya pandu awak langkah demi langkah: cipta projek, hidupkan Auth (Google + Emel), Firestore dan Hosting, kemudian salin konfigurasi web.
+   - Simpan *service account* sebagai GitHub Secret.
+   - Saya tulis `firestore.rules`: murid hanya boleh baca dan tulis data sendiri.
+4. **Log masuk / daftar.**
+   - Google, atau emel dengan pengesahan.
+   - Profil: **nama + kelas** (data minimum).
+5. **Menu utama + pilih watak** (4 watak CC0, pakaian dan warna gaya Arab).
+6. **Dunia Madinah 3D.**
+   - Padang pasir, masjid berkubah, rumah ilmu, pasar dan pokok kurma.
+   - Pencahayaan senja dan zarah debu.
+   - Kawalan orang ketiga: WASD + seret tetikus, dan joystick sentuh.
+   - Perlanggaran, prompt interaksi, penanda emas dan peta mini.
+7. **Kandungan Madinah.**
+   - 8 rekod: 4 Qalun + 4 Warsy (Imam Nafi'). NPC guru, jurutulis pengembara dan syeikh.
+   - Draf diambil dari teks v13. Setiap item ada rujukan dan status `semakan: belum`. **Awak semak dan sahkan** semua fakta dan teks Arab.
+8. **Kuiz.**
+   - Kuiz Qalun dan kuiz Warsy, setiap satu ada 3 tahap.
+   - Penjelasan ditunjukkan bila jawapan salah.
+   - Markah, tahap dan masa disimpan ke Firestore.
+9. **Cabaran sanad syeikh + Sijil Sanad.**
+   - Sijil memaparkan nama murid dan boleh dimuat turun sebagai PNG.
+   - Sijil menyatakan dengan jelas bahawa ia *pencapaian permainan, bukan ijazah*.
+10. **Kemasan "wow".**
+    - Sinematik kamera pembukaan, muzik dan bunyi (CC0), peralihan skrin.
+11. **Terbit.**
+    - Aliran GitHub Actions ke Firebase Hosting. Awak dapat pautan sebenar.
+
+## Perlu daripada awak
+- Ikut panduan Firebase di komputer (sekitar 10 minit).
+- Fail logo.
+- Senarai kelas untuk borang profil.
+- Rujukan visual (kalau ada).
+- Semakan kandungan dan teks Arab sebelum murid guna.
+
+## Ditangguh (bukan Peringkat 1)
+- 5 kota lain
+- Rakaman bacaan / audio qari
+- Kuiz MediaPipe Hands
+- Mod kelas live
+- Papan pemuka guru dan eksport ke Google Sheet
+- Pengoptimuman untuk peranti lemah
+- Repo private (sebelum projek siap)
+
+## Pengesahan
+- `npm run build` dan `tsc --noEmit` lulus tanpa ralat.
+- Playwright: tangkapan skrin desktop (1440×900) dan telefon (iPhone) untuk setiap skrin, dan dalam setiap bahasa (BM/EN/AR, semak RTL). Tiada ralat konsol.
+- Firebase Emulator: uji `firestore.rules`. Murid A tidak boleh baca data murid B.
+- Main penuh Madinah: log masuk → pilih watak → kumpul 8 rekod → 2 kuiz → cabaran syeikh → sijil. Pastikan rekod muncul dalam Firestore.
+- Selepas terbit: awak uji pautan sebenar di laptop dan telefon.

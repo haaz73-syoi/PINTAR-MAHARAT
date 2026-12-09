@@ -1,36 +1,37 @@
-# PINTAR-MAHARAT
+# RAWI (repo PINTAR-MAHARAT)
 
-Ringkasan keputusan daripada sesi grill pertama (9 Disember 2026). Kemas kini fail ini bila keputusan berubah.
+Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod keputusan daripada sesi grill (9 Disember 2026). Kemas kini fail ini bila keputusan berubah. Pelan penuh Peringkat 1 ada dalam `docs/PELAN.md`.
 
 ## Pemilik & cara kerja
 - Guru Tahfiz Al-Quran & Qiraat, SMKA Putrajaya (mula mengajar Februari 2027). Kerja seorang diri.
 - Berbual dalam BM. Terangkan istilah teknikal dengan ringkas supaya pemilik belajar.
-- Grill dahulu (skill `grilling` dalam `.claude/skills/`) sebelum mula setiap projek atau peringkat baharu.
+- Grill dahulu (skill `grilling`) sebelum mula setiap projek atau peringkat baharu.
 - Kerja peringkat demi peringkat. Tunjuk tangkapan skrin dahulu, kemudian push terus ke `main`.
 - Keputusan teknikal kecil: buat sendiri. Kandungan & reka bentuk: tanya pemilik.
 - Berterus-terang tentang had dan alat lain yang diperlukan.
+- Skill yang dipasang dan sumbernya: `.claude/skills/SUMBER.md`.
 
-## Projek
-- Dibina semula dari kosong; hanya nama dikekalkan. Kod lama disimpan dalam `arkib/`.
+## Hala tuju
+- **Dibina dari kosong, semua kod oleh Claude.** RAWI v13 (dibina pemilik dengan ChatGPT Codex, ada di laptop pemilik) ialah **rujukan sahaja** dan tidak disalin ke repo.
+- Matlamatnya hasil yang "wow". **Kekangan peranti murid yang lemah diketepikan buat masa ini.**
+- Kod lama laman Lahn disimpan dalam `arkib/`.
+
+## Kandungan
 - Subjek: Maharat Al-Quran (KSSM, ikut DSKP). Riwayat Hafs dahulu.
-- Modul 1: **Mengenal Imam Qiraat & Rawi**. Permainan 3D open map, gaya padang pasir Arab.
+- Modul 1: **Mengenal Imam Qiraat & Rawi**. Dunia 3D open map, gaya padang pasir Arab.
   - Setiap kawasan ialah kota imam (imam yang sekota berkongsi tempat).
-  - Murid meneroka, mempelajari biografi imam & rawi sehingga mahir, kemudian jawab kuiz.
-  - Peringkat 1: satu kota sahaja.
+  - Murid meneroka, mengumpul rekod biografi, menjawab kuiz, kemudian menyahut cabaran sanad syeikh dan menerima sijil.
+  - **Peringkat 1: Madinah penuh** (Imam Nafi', rawi Qalun & Warsy).
 - Kuiz: tiga tahap (mudah/sederhana/sukar). Bila salah, tunjuk jawapan betul + sebab.
-- Peringkat kemudian: kuiz gerak tangan melalui kamera (MediaPipe Hands, diproses di peranti sahaja). Kuiz butang biasa mesti kekal sebagai pilihan.
-- Kandungan: pemilik bagi rujukan dan menyemak setiap teks Arab. Jangan reka fakta.
-- Audio: bacaan qari daripada sumber yang dibenarkan untuk diguna (semak lesen).
-- Pengguna: murid pemilik dahulu, kemudian guru lain. Ada niat untuk komersialkan.
+- **3 bahasa: BM / EN / AR**, boleh ditukar dalam permainan. Arab menggunakan RTL penuh.
+- Kandungan: pemilik bagi rujukan dan menyemak setiap fakta serta teks Arab. Jangan reka fakta. Setiap item ada status semakan.
+- Sijil sanad mesti menyatakan ia pencapaian permainan, bukan ijazah.
+- Peringkat kemudian: 5 kota lain, audio qari (sumber berlesen), kuiz gerak tangan MediaPipe Hands, mod kelas live, papan pemuka guru.
 
 ## Teknikal
-- Projek berbilang fail (bukan satu `index.html`).
-- Firebase: Auth (Google + emel dengan pengesahan), Firestore, Hosting. Data boleh dieksport ke Google Sheet.
-- Data murid minimum: nama, kelas, markah (dan masa).
+- Vite + React + TypeScript. Three.js melalui @react-three/fiber + drei, @react-three/rapier dan @react-three/postprocessing.
+- i18next untuk bahasa. Fon Amiri untuk teks Arab.
+- Seni bina Madinah dibina secara prosedural dari kod. Watak 3D (dan bunyi) daripada pek CC0; simpan LICENSE bersama aset.
+- Firebase: Auth (Google + emel dengan pengesahan), Firestore, Hosting. Data murid minimum: nama, kelas, markah, masa.
 - Terbit automatik ke Firebase Hosting melalui GitHub Actions setiap push ke `main`.
-- Utamakan telefon; laptop juga disokong. Luar talian jika boleh.
-- Teks Arab besar dan jelas, fon Amiri. Tema & logo ikut bahan pemilik.
-- Repo akan ditukar kepada private.
-
-## Ditangguh
-Papan pemuka guru, mod kelas live, modul Tajwid & riwayat lain, perancangan komersial.
+- Repo akan ditukar kepada private sebelum projek siap.
