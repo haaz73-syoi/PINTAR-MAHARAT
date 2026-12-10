@@ -12,6 +12,41 @@
   pointer-events: auto;
 }
 
+/* Night settles over the side that carries the words; the other side keeps the view open. */
+.menu::before {
+  --veil: linear-gradient(
+    to var(--veil-toward, right),
+    rgb(13 20 40 / 0.82) 0%,
+    rgb(13 20 40 / 0.62) 30%,
+    rgb(13 20 40 / 0.25) 46%,
+    transparent 60%
+  );
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--veil);
+  pointer-events: none;
+}
+
+:root[dir='rtl'] .menu::before {
+  --veil-toward: left;
+}
+
+/* On a narrow screen the words sit low, so the night rises from below and the sky stays clear. */
+@media (max-width: 720px) {
+  .menu::before,
+  :root[dir='rtl'] .menu::before {
+    --veil: linear-gradient(
+      to top,
+      rgb(13 20 40 / 0.85) 0%,
+      rgb(13 20 40 / 0.7) 55%,
+      rgb(13 20 40 / 0.4) 70%,
+      transparent 84%
+    );
+  }
+}
+
 .menu__top {
   display: flex;
   justify-content: flex-end;
@@ -19,32 +54,25 @@
 
 .menu__body {
   align-self: end;
-  max-width: 36rem;
+  max-width: 40rem;
   padding-block-end: clamp(var(--space-4), 12vh, 8rem);
   animation: menu-rise 1.6s var(--ease-out) 0.3s both;
 }
 
 .menu__title {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1;
-  text-shadow: 0 2px 24px rgb(13 20 40 / 0.6);
+  justify-content: flex-start;
+  /* The logo carries its own margin ornaments; pull it so the letters line up with the text. */
+  margin-inline-start: -4%;
 }
 
-.menu__title-arabic {
-  font-size: var(--step-3);
-  color: var(--mihrab-bright);
-  font-weight: 700;
-  margin-block-end: var(--space-1);
-}
-
-.menu__title-latin {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--step-4);
-  letter-spacing: 0.08em;
-  color: var(--vellum);
+.menu__logo {
+  display: block;
+  width: clamp(18rem, 42vw, 38rem);
+  height: auto;
+  /* A tight dark rim, like ink around gilding, so the fine subtitle holds against the sun. */
+  filter: drop-shadow(0 1px 1px rgb(13 20 40 / 0.9)) drop-shadow(0 0 6px rgb(13 20 40 / 0.55));
 }
 
 .menu__tagline {
@@ -56,68 +84,143 @@
 }
 
 .menu__actions {
-  --marker-gutter: 2.4rem;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
-.menu__action {
+/* The way in: a bar of beaten gold, with a play mark and an arrow that leans forward. */
+.menu__cta {
   position: relative;
+  /* Equal side columns keep the words truly centred between the play mark and the arrow. */
+  display: grid;
+  grid-template-columns: 2.6rem 1fr 2.6rem;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: min(22rem, 100%);
+  padding-block: 0.7rem;
+  padding-inline: 0.75rem;
   font-family: var(--font-display);
   font-size: var(--step-1);
-  font-weight: 500;
-  padding-block: 0.35em;
-  padding-inline: var(--marker-gutter) 0.4em;
+  font-weight: 600;
+  color: #2a1c08;
+  background: linear-gradient(135deg, #f6dc98 0%, #d9ac52 45%, #b9873a 100%);
+  border: 1px solid rgb(255 236 180 / 0.7);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 220 / 0.8),
+    inset 0 -2px 0 rgb(120 80 20 / 0.35),
+    0 10px 30px -8px rgb(0 0 0 / 0.6),
+    0 0 0 4px rgb(212 173 85 / 0.12);
+  overflow: hidden;
+  transition:
+    translate 0.25s var(--ease-out),
+    box-shadow 0.25s ease;
+}
+
+/* A slow shine passes over the gold. */
+.menu__cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  translate: -120% 0;
+  animation: cta-shine 5s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+
+.menu__cta:hover,
+.menu__cta:focus-visible {
+  translate: 0 -2px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 248 220 / 0.8),
+    inset 0 -2px 0 rgb(120 80 20 / 0.35),
+    0 14px 34px -8px rgb(0 0 0 / 0.65),
+    0 0 26px rgb(240 212 140 / 0.45);
+}
+
+.menu__cta-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.35rem;
+  color: #f6dc98;
+  background: #2a1c08;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(42 28 8 / 0.25);
+}
+
+.menu__cta-label {
+  text-align: center;
+  /* Reem Kufi sits a touch high in its line box; settle it on the button's middle. */
+  translate: 0 0.04em;
+}
+
+.menu__cta-arrow {
+  justify-self: center;
+  font-size: 1.3rem;
+  transition: translate 0.25s var(--ease-out);
+}
+
+.menu__cta:hover .menu__cta-arrow,
+.menu__cta:focus-visible .menu__cta-arrow {
+  translate: 4px 0;
+}
+
+:root[dir='rtl'] .menu__cta-arrow {
+  scale: -1 1;
+}
+
+:root[dir='rtl'] .menu__cta:hover .menu__cta-arrow,
+:root[dir='rtl'] .menu__cta:focus-visible .menu__cta-arrow {
+  translate: -4px 0;
+}
+
+.menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-inline-start: 0.9rem;
+  padding: 0.35rem 0.2rem;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
   color: var(--vellum-dim);
   transition: color 0.2s ease;
 }
 
-/* An eight-pointed star marks the focused choice, as in a manuscript margin. */
-.menu__action::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0.4rem;
-  top: 50%;
-  width: 1.1rem;
-  height: 1.1rem;
-  translate: 0 -50%;
-  background: var(--mihrab);
-  clip-path: polygon(50% 0, 62% 26%, 85% 15%, 74% 38%, 100% 50%, 74% 62%, 85% 85%, 62% 74%, 50% 100%, 38% 74%, 15% 85%, 26% 62%, 0 50%, 26% 38%, 15% 15%, 38% 26%);
-  opacity: 0;
-  scale: 0.4;
-  transition: opacity 0.2s ease, scale 0.3s var(--ease-out);
+.menu__link-icon {
+  font-size: 1.25rem;
+  color: var(--mihrab);
 }
 
-.menu__action:hover,
-.menu__action:focus-visible {
+.menu__link:hover,
+.menu__link:focus-visible {
   color: var(--vellum);
 }
 
-.menu__action:hover::before,
-.menu__action:focus-visible::before,
-.menu__action--primary::before {
-  opacity: 1;
-  scale: 1;
+@keyframes cta-shine {
+  0%,
+  70% {
+    translate: -120% 0;
+  }
+  100% {
+    translate: 120% 0;
+  }
 }
 
-.menu__action--primary {
-  color: var(--mihrab-bright);
-  font-size: var(--step-2);
+@media (prefers-reduced-motion: reduce) {
+  .menu__cta::after {
+    animation: none;
+  }
 }
 
 @keyframes menu-rise {
   from {
     opacity: 0;
     translate: 0 1.5rem;
-  }
-}
-
-/* On wide screens the star hangs in the margin, so the words line up with the title. */
-@media (min-width: 720px) {
-  .menu__action {
-    margin-inline-start: calc(-1 * var(--marker-gutter));
   }
 }
 

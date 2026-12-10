@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { ArrowIcon, BookIcon, PlayIcon } from './icons'
 import './MainMenu.css'
 
 export function MainMenu() {
@@ -15,18 +16,27 @@ export function MainMenu() {
 
       <section className="menu__body">
         <h1 className="menu__title">
-          <span className="menu__title-arabic arabic" lang="ar" dir="rtl">
-            {t('menu.titleArabic')}
-          </span>
-          <span className="menu__title-latin">RAWI</span>
+          <img
+            className="menu__logo"
+            src="/brand/rawi-logo.webp"
+            alt="RAWI: Routes Across the World of Isnad"
+            width={1720}
+            height={640}
+            fetchPriority="high"
+          />
         </h1>
         <p className="menu__tagline">{t('menu.tagline')}</p>
 
         <nav className="menu__actions">
-          <button className="menu__action menu__action--primary" onClick={() => openDialog('comingSoon')}>
-            {t('menu.start')}
+          <button className="menu__cta" onClick={() => openDialog('comingSoon')}>
+            <span className="menu__cta-icon">
+              <PlayIcon />
+            </span>
+            <span className="menu__cta-label">{t('menu.start')}</span>
+            <ArrowIcon className="menu__cta-arrow" />
           </button>
-          <button className="menu__action" onClick={() => openDialog('howTo')}>
+          <button className="menu__link" onClick={() => openDialog('howTo')}>
+            <BookIcon className="menu__link-icon" />
             {t('menu.howToPlay')}
           </button>
         </nav>

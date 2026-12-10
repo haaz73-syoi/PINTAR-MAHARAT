@@ -47,7 +47,7 @@ export function roadX(z: number): number {
   return Math.sin(z * 0.025) * 7
 }
 
-export const CITY_Z = -210
+export const CITY_Z = -170
 export const CITY_HEIGHT = 2
 
 export function terrainHeight(x: number, z: number): number {
@@ -62,7 +62,7 @@ export function terrainHeight(x: number, z: number): number {
   let h = dunes * (0.15 + 0.85 * roadMask) + ripples
 
   // Settle the land into a plateau under the city.
-  const cityMask = 1 - smoothstep(30, 70, Math.hypot(x * 0.8, z - CITY_Z))
+  const cityMask = 1 - smoothstep(70, 120, Math.hypot(x * 0.55, (z - CITY_Z) * 1.1))
   h = h * (1 - cityMask) + CITY_HEIGHT * cityMask
 
   return h
