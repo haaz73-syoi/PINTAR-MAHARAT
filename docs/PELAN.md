@@ -123,12 +123,13 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
 - ✅ Langkah 0: 16 skill dipasang (`.claude/skills/SUMBER.md`)
 - ✅ Langkah 1: kemas rumah
 - ✅ Langkah 2: rangka projek. Menu utama 3 bahasa (BM/EN/AR, RTL) dengan dunia padang pasir 3D
-- ⏳ Langkah 3: Firebase
+- ✅ Langkah 3: Firebase
   - ✅ A1: projek dicipta, Project ID `rawi-d6fde` (dalam `.firebaserc`)
   - ✅ `firestore.rules` + 13 ujian lulus (`npm run test:rules`)
   - ✅ A2: aplikasi web `rawi-web`, config dalam `src/firebase/app.ts` (tanpa Analytics)
   - ✅ A3: log masuk Google + Emel/Kata laluan dihidupkan
   - ✅ A4: Firestore `(default)` dicipta (production mode)
   - ✅ A5: secret `FIREBASE_SERVICE_ACCOUNT` di GitHub
-  - ⏳ Bahagian B: `.github/workflows/deploy.yml` ditulis; semak run pertama di tab Actions dan laman `https://rawi-d6fde.web.app`
+  - ✅ Bahagian B: robot penerbit `.github/workflows/deploy.yml` hijau. Laman hidup di https://rawi-d6fde.web.app (hosting + peraturan Firestore diterbitkan setiap push ke `main`)
+- ⏭️ **Sambung di sini:** Langkah 4, log masuk / daftar (grill ringkas dahulu)
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).
