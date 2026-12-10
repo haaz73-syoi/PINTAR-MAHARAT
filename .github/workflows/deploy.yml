@@ -1,0 +1,47 @@
+# Robot penerbit RAWI.
+# Setiap kali kod di-push ke main, GitHub membina laman dan menerbitkannya
+# ke Firebase Hosting, bersama peraturan keselamatan Firestore.
+name: Terbit ke Firebase
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pasang pakej
+        run: npm ci
+
+      - name: Bina laman
+        run: npm run build
+
+      - name: Sediakan kunci Firebase (rahsia)
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Terbit (hosting + peraturan Firestore)
+        run: npx firebase deploy --only hosting,firestore:rules,firestore:indexes --project rawi-d6fde --non-interactive
+
+      - name: Padam kunci
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
