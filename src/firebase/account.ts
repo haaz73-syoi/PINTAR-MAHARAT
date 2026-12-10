@@ -3,9 +3,7 @@
 import {
   EmailAuthProvider,
   GoogleAuthProvider,
-  connectAuthEmulator,
   createUserWithEmailAndPassword,
-  getAuth,
   linkWithCredential,
   linkWithPopup,
   onIdTokenChanged,
@@ -19,28 +17,17 @@ import {
   type User,
 } from 'firebase/auth'
 import {
-  connectFirestoreEmulator,
   doc,
   getDoc,
-  getFirestore,
   serverTimestamp,
   setDoc,
   updateDoc,
 } from 'firebase/firestore'
 import { FirebaseError } from 'firebase/app'
-import { firebaseApp } from './app'
 
-const auth = getAuth(firebaseApp)
-const db = getFirestore(firebaseApp)
+import { auth, db } from './services'
+import { readGuestHeroes, mergeGuestHeroes } from './heroes'
 
-// Local test runs talk to the Firebase emulators instead of the real project.
-if (import.meta.env.VITE_USE_EMULATORS === '1') {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-  connectFirestoreEmulator(db, '127.0.0.1', 8080)
-}
-
-/** The only city a guest may explore. */
-export const GUEST_CITY = 'madinah'
 
 export type Form = 1 | 2 | 3 | 4 | 5
 
@@ -81,36 +68,12 @@ export function watchAccount(callback: (account: Account | null) => void) {
 
 // ---------------------------------------------------------------- guest progress
 
-interface Progress {
-  records: string[]
-  quizzesPassed: string[]
-  sanad: boolean
-}
-
-async function readProgress(uid: string, city: string): Promise<Progress | null> {
-  const snap = await getDoc(doc(db, 'users', uid, 'progress', city))
-  return snap.exists() ? (snap.data() as Progress) : null
-}
-
-/** Adds a guest's Madinah records and passed quizzes to an existing account. */
-async function mergeProgress(uid: string, guest: Progress | null) {
-  if (!guest) return
-  const mine = await readProgress(uid, GUEST_CITY)
-  const union = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])]
-  await setDoc(doc(db, 'users', uid, 'progress', GUEST_CITY), {
-    records: union(mine?.records, guest.records),
-    quizzesPassed: union(mine?.quizzesPassed, guest.quizzesPassed),
-    sanad: mine?.sanad ?? false,
-    updatedAt: serverTimestamp(),
-  })
-}
-
 /** Reads what a guest has done, so it is not lost when they sign in to an older account. */
-async function guestProgressBeforeSwitch(): Promise<Progress | null> {
+async function guestProgressBeforeSwitch() {
   const user = auth.currentUser
   if (!user?.isAnonymous) return null
   try {
-    return await readProgress(user.uid, GUEST_CITY)
+    return await readGuestHeroes(user.uid)
   } catch {
     return null
   }
@@ -140,7 +103,7 @@ export async function signInWithGoogle() {
     if (!credential) throw error
     const guest = await guestProgressBeforeSwitch()
     const { user: existing } = await signInWithCredential(auth, credential)
-    await mergeProgress(existing.uid, guest)
+    await mergeGuestHeroes(existing.uid, guest)
   }
 }
 
@@ -155,7 +118,7 @@ export async function registerWithEmail(email: string, password: string) {
 export async function signInWithEmail(email: string, password: string) {
   const guest = await guestProgressBeforeSwitch()
   const { user } = await signInWithEmailAndPassword(auth, email, password)
-  if (user.emailVerified) await mergeProgress(user.uid, guest)
+  if (user.emailVerified) await mergeGuestHeroes(user.uid, guest)
 }
 
 export async function sendPasswordReset(email: string) {

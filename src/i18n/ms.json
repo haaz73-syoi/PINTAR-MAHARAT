@@ -84,5 +84,92 @@
     "network": "Tiada sambungan internet. Cuba lagi.",
     "notEnabled": "Cara log masuk ini belum dihidupkan. Beritahu guru anda.",
     "generic": "Ada masalah. Cuba lagi sebentar nanti."
+  },
+  "heroSelect": {
+    "title": "Pilih watak",
+    "subtitle": "Setiap watak ada cerita dan simpanan sendiri.",
+    "start": "Mula sebagai {{name}}",
+    "continue": "Sambung sebagai {{name}}",
+    "started": "Sudah bermula · Madinah {{n}}/{{total}}",
+    "fresh": "Belum bermula",
+    "back": "Kembali ke menu",
+    "age": "{{age}} tahun",
+    "from": "Dari {{place}}",
+    "placeholder": "Model sementara. Watak sebenar sedang dibina.",
+    "working": "Sebentar…",
+    "error": "Tidak dapat menyimpan. Semak sambungan internet dan cuba lagi.",
+    "pick": "Pilih {{name}}"
+  },
+  "prologue": {
+    "skip": "Langkau",
+    "next": "Seterusnya",
+    "begin": "Mulakan pengembaraan",
+    "scene": "Babak {{n}} daripada {{total}}",
+    "fiction": "Cerita rekaan"
+  },
+  "menu2": {
+    "heroes": "Pilih watak",
+    "comingSoonHero": "Pengembaraan {{name}} ke Madinah sedang dibina. Nantikan peringkat seterusnya."
+  },
+  "hero": {
+    "hamzah": {
+      "name": "Hamzah",
+      "age": 14,
+      "place": "Kufah",
+      "role": "Anak penjual kertas",
+      "tagline": "\"Huruf boleh disalin, tetapi bacaan diambil dari mulut ke mulut.\"",
+      "prologue": [
+        "Pasar Kufah waktu pagi. Hamzah menulis huruf emas di atas kertas, dan orang ramai memuji.",
+        "Seorang tua berjubah lusuh membeli mushaf salinannya, lalu membaca dengan tenang.",
+        "Bacaan orang tua itu berbeza. Hamzah membantah, dan orang tua itu tersenyum.",
+        "\"Huruf boleh disalin, tetapi bacaan diambil dari mulut ke mulut. Siapa gurumu?\" Hamzah terdiam.",
+        "Malam. Ayahnya memberi bekal dan pena kesayangan: \"Pergilah. Kembali dengan ilmu, bukan dengan nama.\"",
+        "Hamzah menyertai kafilah ke Madinah. Kufah hilang di balik debu senja."
+      ]
+    },
+    "idris": {
+      "name": "Idris",
+      "age": 11,
+      "place": "bukit di luar Damsyik",
+      "role": "Budak gembala",
+      "tagline": "\"Bacaanmu hanya dari telinga. Mahukah kau mengambilnya dari guru?\"",
+      "prologue": [
+        "Lereng bukit Syam, pagi berkabus. Idris menggembala kambing sambil memandang ke kampung di bawah.",
+        "Di bawah pokok zaitun, seorang qari mengajar anak-anak. Idris mendengar dari jauh, bibirnya bergerak mengikut.",
+        "Senja. Idris membaca seorang diri kepada kambing-kambingnya. Suaranya jelas.",
+        "Qari itu berdiri di belakangnya tanpa disedari: \"Bacaanmu hanya dari telinga. Mahukah kau mengambilnya dari guru?\"",
+        "Malam di rumah. Ibu bapanya serba salah. Akhirnya ayahnya mengizinkan, dan abangnya mengambil alih kambing.",
+        "Idris berjalan di sisi qari itu menuruni bukit, menoleh ke rumahnya buat kali terakhir."
+      ]
+    },
+    "umar": {
+      "name": "Umar",
+      "age": 16,
+      "place": "Basrah",
+      "role": "Pewaris datuknya",
+      "tagline": "\"Aku mahu ada pewaris yang membawa bacaan ini dengan sanadnya.\"",
+      "prologue": [
+        "Pelabuhan Basrah, pagi. Umar memikul guni dari kapal, kuat dan cepat.",
+        "Petang di masjid kecil. Datuk mengajar anak-anak, tetapi matanya sukar melihat mushaf.",
+        "Seorang budak membaca salah, dan datuk tidak perasan. Umar perasan. Dia terdiam.",
+        "Malam. Datuk memegang tangan Umar: \"Aku mahu ada pewaris yang membawa bacaan ini dengan sanadnya.\"",
+        "Umar memandang tangannya yang kasar, kemudian mengangguk: \"Saya akan pergi, Tok. Dan saya akan pulang.\"",
+        "Fajar. Umar menaiki kafilah ke Madinah. Datuk berdiri di pintu masjid, mendengar loceng unta menjauh."
+      ]
+    },
+    "asiah": {
+      "name": "Asiah",
+      "age": 13,
+      "place": "Makkah",
+      "role": "Anak pembekal air jemaah haji",
+      "tagline": "\"Setiap bacaan ada sanadnya. Carilah dari mana ia datang.\"",
+      "prologue": [
+        "Musim haji di Makkah. Asiah menuang air untuk jemaah yang kehausan.",
+        "Dua jemaah dari negeri berbeza membaca ayat yang sama dengan cara berbeza. Asiah terhenti, mendengar.",
+        "Di rumah, dia bertanya kepada ibunya. Ibunya tersenyum: \"Setiap bacaan ada sanadnya. Carilah dari mana ia datang.\"",
+        "Ayahnya mengemas barang dagang ke Madinah: \"Ikutlah ayah. Kita cari jawapanmu bersama.\"",
+        "Asiah dan ayahnya berjalan bersama kafilah keluar dari Makkah waktu fajar."
+      ]
+    }
   }
 }

@@ -1,0 +1,143 @@
+/* A prologue is told like a story at night: one line at a time, in the lamplight. */
+.prologue {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--space-3) clamp(var(--space-3), 6vw, var(--space-5));
+  background: radial-gradient(ellipse at 50% 70%, #3a2a2a 0%, var(--lazuardi-deep) 65%);
+  animation: prologue-in 0.9s var(--ease-out);
+}
+
+.prologue__glow {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: radial-gradient(ellipse at 50% 100%, rgb(255 174 74 / 0.28), transparent 70%);
+  pointer-events: none;
+  animation: glow 5s ease-in-out infinite alternate;
+}
+
+.prologue__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prologue__label {
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mihrab);
+}
+
+:root[lang='ar'] .prologue__label {
+  letter-spacing: 0;
+}
+
+.prologue__skip {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgb(240 212 140 / 0.35);
+  border-radius: 999px;
+  color: var(--vellum-dim);
+}
+
+.prologue__skip:hover,
+.prologue__skip:focus-visible {
+  color: var(--vellum);
+  border-color: var(--mihrab-bright);
+}
+
+.prologue__body {
+  align-self: center;
+  justify-self: center;
+  max-width: 40rem;
+  text-align: center;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.prologue__who {
+  font-family: var(--font-display);
+  color: var(--mihrab-bright);
+  font-size: var(--step-1);
+}
+
+.prologue__text {
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  line-height: 1.6;
+  animation: scene-in 0.9s var(--ease-out);
+}
+
+:root[lang='ar'] .prologue__text {
+  line-height: 2;
+}
+
+.prologue__bottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.prologue__dots {
+  display: flex;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prologue__dots li {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgb(241 230 200 / 0.25);
+  transition: background 0.3s, transform 0.3s;
+}
+
+.prologue__dots .is-past {
+  background: var(--mihrab);
+}
+
+.prologue__dots .is-on {
+  background: var(--mihrab-bright);
+  transform: scale(1.35);
+}
+
+.prologue__next {
+  padding: 0.7rem 1.8rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  color: var(--lazuardi-deep);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
+
+@keyframes prologue-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@keyframes glow {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prologue,
+  .prologue__glow,
+  .prologue__text {
+    animation: none;
+  }
+}

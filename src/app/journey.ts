@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useAppStore, type Dialog } from './store'
-import { useSession, type Journey, type SessionStatus } from './session'
+import { heroesModule, useSession, type Journey, type SessionStatus } from './session'
 
 const ACCOUNT_DIALOGS: Dialog[] = ['auth', 'verify', 'profile']
 
@@ -21,10 +21,36 @@ function stepFor(status: SessionStatus): Dialog | 'done' | 'wait' {
 }
 
 function finish(journey: Journey) {
-  const { openDialog, closeDialog } = useAppStore.getState()
+  const { closeDialog } = useAppStore.getState()
   useSession.getState().setJourney('none')
-  if (journey === 'start') openDialog('comingSoon')
+  if (journey === 'start') void enterGame()
   else closeDialog()
+}
+
+/**
+ * Signed in and ready: a player with no journey yet chooses a character;
+ * otherwise their most recent journey carries on.
+ */
+async function enterGame() {
+  const app = useAppStore.getState()
+  const session = useSession.getState()
+  let heroes = session.heroes
+  if (!heroes) heroes = await session.refreshHeroes().catch(() => [])
+  if (heroes.length === 0) {
+    app.showHeroes()
+    return
+  }
+  const uid = session.account?.uid
+  if (uid) void heroesModuleSafe().then((m) => m?.playHero(uid, heroes[0].id))
+  app.openDialog('comingSoon')
+}
+
+async function heroesModuleSafe() {
+  try {
+    return await heroesModule()
+  } catch {
+    return null
+  }
 }
 
 /** "Begin the journey": opens whatever the player still needs, then the game. */

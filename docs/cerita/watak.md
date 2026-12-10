@@ -1,4 +1,4 @@
-# Panduan Cerita Watak RAWI (draf untuk kelulusan pemilik)
+# Panduan Cerita Watak RAWI
 
 > **Status: Diluluskan pemilik 10 Dis 2026 (versi 2).**
 >
@@ -164,6 +164,66 @@ Gaya asas (tampal di awal setiap prompt):
 Prompt setiap babak ditambah selepas panduan cerita ini diluluskan. Contoh untuk Hamzah, babak 1:
 
 > A bustling paper and ink market in old Kufa at morning, a 14-year-old boy in a beige thobe writing elegant golden Arabic calligraphy on paper at a wooden stall, people gathering to admire, camera slowly pushes in.
+
+### C. Gerakan watak (Google Flow, rujukan animasi)
+
+Muat naik lakaran watak (bahagian A) sebagai imej rujukan (*ingredient*) dalam Flow, kemudian guna prompt yang sama untuk keempat-empat watak. Klip ini ialah **rujukan** gerakan: animasi dalam permainan tetap dibina pada model 3D (CC0, di-retarget), atau ditukar dari video dengan alat video-ke-animasi.
+
+Gaya asas (tampal di awal setiap prompt):
+
+> The character from the reference image, same face, body and clothing, full body always in frame, plain warm parchment-coloured studio background, soft even lighting, static camera, semi-realistic painterly look, modest and respectful, 8 seconds, no text.
+
+1. **Berdiri (idle):** *standing still in a relaxed pose, breathing gently, glancing around calmly, small natural weight shift, front view.*
+2. **Berjalan:** *walking at a calm steady pace from left to right across the frame, camera exactly side-on, natural arm swing, robe moving with each step.*
+3. **Berlari:** *running lightly from left to right across the frame, camera exactly side-on, holding the robe slightly with one hand, joyful energy.*
+4. **Melompat:** *a small hop over a low stone step, landing softly, side view.*
+5. **Duduk mendengar (talaqqi):** *sitting cross-legged on a woven mat, leaning slightly forward, listening attentively to an unseen teacher, nodding gently, three-quarter front view.*
+6. **Membaca:** *sitting cross-legged behind a wooden book stand (rehal) holding an open book with respect, reading quietly with lips moving softly, three-quarter front view.*
+7. **Mengutip rekod:** *bending down to pick up a rolled parchment scroll from the ground, unrolling it and reading it with curiosity, front view.*
+8. **Memberi salam:** *placing the right hand on the chest and bowing the head slightly in a warm greeting, smiling, front view.*
+9. **Membuka peta:** *taking a folded parchment map from a satchel, opening it with both hands and studying it, front view.*
+10. **Menerima sanad:** *receiving a rolled scroll with both hands, holding it close with quiet happiness and gratitude, front view.*
+
+Untuk Asiah, tambah di hujung: *her khimar and abaya stay fully in place at all times.*
+
+### D. Helaian pose gerakan (ChatGPT, gambar)
+
+Muat naik lakaran watak (bahagian A) bersama prompt. Setiap gambar ialah satu helaian pose (beberapa bingkai kunci sebaris) sebagai rujukan animasi 3D.
+
+Gaya asas:
+
+> Using the character in the attached image (same face, body, clothing and colours), create an animation key-pose sheet on a plain warm parchment background. Full body in every pose, same size and same ground line, evenly spaced in one row, semi-realistic painterly style, soft even lighting, modest and respectful. No text, no numbers, no extra characters.
+
+1. **Berdiri:** *4 front-view idle poses: relaxed standing, hands together in front, looking to the side, small weight shift.*
+2. **Berjalan:** *an 8-frame walk cycle seen exactly from the side, facing right, contact, down, passing and up positions for each foot, natural arm swing.*
+3. **Berlari:** *an 8-frame light run cycle seen exactly from the side, facing right, one hand lightly holding the robe.*
+4. **Melompat:** *5 frames of a small jump seen from the side: crouch, push off, in the air, landing, standing up.*
+5. **Duduk mendengar:** *4 poses sitting cross-legged on a woven mat listening to a teacher: upright, leaning forward, nodding, hand on knee.*
+6. **Membaca:** *4 poses sitting cross-legged behind a wooden book stand (rehal) with an open book, reading respectfully, three-quarter front view.*
+7. **Mengutip rekod:** *5 frames: seeing a rolled parchment scroll on the ground, bending down, picking it up, unrolling it, reading it.*
+8. **Memberi salam:** *4 frames of a warm greeting: standing, right hand moving to the chest, head bowed slightly, smiling upright.*
+9. **Membuka peta:** *5 frames: reaching into a satchel, taking out a folded parchment map, unfolding it with both hands, studying it.*
+10. **Menerima sanad:** *4 frames: hands reaching forward, receiving a rolled scroll with both hands, holding it close to the chest, smiling with gratitude.*
+
+Untuk Asiah, tambah: *her khimar and abaya stay fully in place in every pose.*
+
+### E. Pandangan depan dan belakang untuk model 3D (ChatGPT, kemudian Tripo)
+
+Ikut skill `character-turnaround-sheet` dan `image-to-rigged-character` (Meng To). Lampirkan lakaran watak dari `docs/cerita/lakaran/`, satu gambar 2:3 setiap pandangan. Barang yang dipegang (tongkat, beg, bekas air, buku) dibuang dari badan kerana ia merosakkan mesh dan rangka; barang itu dibuat sebagai objek 3D berasingan.
+
+Depan:
+
+> The [boy/young man/girl] in the attached reference, [Name], as one single full-body front view, centred, filling the frame from the top of the head to the soles of the sandals with a small margin. Standing facing the viewer in a relaxed A-pose: arms about 30 degrees away from the body with a clear gap between the arms and the robe, empty hands with five fingers slightly apart, feet a little apart. Same face, clear and in sharp focus, calm small smile, eyes looking at the viewer. Keep the design exactly: [butiran]. Plain light grey background, flat even diffuse light from the front, no cast shadows, matte skin and fabric with no glossy highlights, no rim light. No props in the hands, no text, no other figures. Semi-realistic 3D render.
+
+Belakang:
+
+> The same [boy/young man/girl], [Name], seen from directly behind: one single full-body back view, centred, filling the frame from the top of the head to the soles of the sandals with a small margin, in exactly the same relaxed A-pose as the front view (arms about 30 degrees from the body, empty hands, feet a little apart). Same proportions and colours as the front view. Plain light grey background, flat even diffuse light, no cast shadows, matte materials, no rim light. No text, no other figures. Semi-realistic 3D render.
+
+Butiran:
+- Hamzah: short dark hair under a simple white cap, beige cotton thobe, wide rust-orange woven sash at the waist, a reed pen tucked in the sash, brown leather sandals.
+- Idris: soft curly dark hair under a small brown felt cap, plain brown wool thobe slightly too big for him, brown leather sandals.
+- Umar: short dark beard starting, cream wrapped turban, sand-coloured work robe with sleeves rolled to the forearm, thick cream rope belt tied at the front, brown leather sandals.
+- Asiah: a long slate-grey khimar covering her hair, neck, shoulders and chest down to the waist, a long loose dark navy-blue abaya to the ground with wide sleeves, only her face and hands visible, brown sandals hidden under the hem. Tambah: her khimar and abaya stay fully in place.
 
 ---
 

@@ -2,10 +2,13 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { MainMenu } from '../ui/MainMenu'
 import { Dialogs } from '../ui/Dialogs'
 import { MENU_ART, MenuArt } from '../ui/MenuArt'
+import { useAppStore } from './store'
 import './App.css'
 
 // The 3D world is heavy; load it after the interface so the menu appears at once.
 const DesertBackdrop = lazy(() => import('../world/DesertBackdrop'))
+const HeroSelect = lazy(() => import('../ui/heroes/HeroSelect').then((m) => ({ default: m.HeroSelect })))
+const Prologue = lazy(() => import('../ui/heroes/Prologue').then((m) => ({ default: m.Prologue })))
 
 /** Shows the menu painting when it exists, and the 3D desert when it does not. */
 function useMenuArt() {
@@ -21,17 +24,27 @@ function useMenuArt() {
 
 export function App() {
   const art = useMenuArt()
+  const screen = useAppStore((s) => s.screen)
+  const prologueHero = useAppStore((s) => s.prologueHero)
   return (
     <div className="app">
-      <div className="app__world" aria-hidden="true">
-        {art === 'ready' && <MenuArt />}
-        {art === 'missing' && (
-          <Suspense fallback={null}>
-            <DesertBackdrop />
-          </Suspense>
-        )}
-      </div>
-      <MainMenu />
+      {screen === 'menu' && (
+        <>
+          <div className="app__world" aria-hidden="true">
+            {art === 'ready' && <MenuArt />}
+            {art === 'missing' && (
+              <Suspense fallback={null}>
+                <DesertBackdrop />
+              </Suspense>
+            )}
+          </div>
+          <MainMenu />
+        </>
+      )}
+      <Suspense fallback={null}>
+        {screen === 'heroes' && <HeroSelect />}
+        {screen === 'prologue' && prologueHero && <Prologue hero={prologueHero} />}
+      </Suspense>
       <Dialogs />
     </div>
   )

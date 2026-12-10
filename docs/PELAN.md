@@ -81,6 +81,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
    - Pencahayaan senja dan zarah debu.
    - Kawalan orang ketiga: WASD + seret tetikus, dan joystick sentuh.
    - Perlanggaran, prompt interaksi, penanda emas dan peta mini.
+   - Idea: pandangan rumah "tanpa bumbung" (dari atas, lampu malam) untuk melihat ke dalam rumah ilmu / halaqah. Diilhamkan daripada tutorial three.js Meng To yang dikongsi pemilik.
 7. **Kandungan Madinah.**
    - 8 rekod: 4 Qalun + 4 Warsy (Imam Nafi'). NPC guru, jurutulis pengembara dan syeikh.
    - Rujuk BIOGRAFI IMAM QIRAAT (10 kitab, lihat `CLAUDE.md`), dengan kitab/jilid/halaman bagi setiap fakta. Teks v13 hanya sebagai panduan susunan.
@@ -134,7 +135,12 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Bahagian B: robot penerbit `.github/workflows/deploy.yml` hijau. Laman hidup di https://rawi-d6fde.web.app (hosting + peraturan Firestore diterbitkan setiap push ke `main`)
 - ✅ Skrin utama (sebahagian Langkah 5): logo pemilik, lukisan Madinah (ChatGPT, `public/brand/SUMBER.md`) dengan kesan hidup, butang mula berikon. Masjid 3D prosedural jadi latar ganti. Skrip render Blender dalam `tools/blender/`
 - ✅ Langkah 4: log masuk Google / emel (dengan pengesahan), tetamu (Anonymous, Madinah sahaja, dipautkan bila mendaftar), profil nama penuh + Tingkatan 1–5 + nama kelas, cip nama di menu. Peraturan Firestore 18 ujian; E2E dengan emulator. Teks Arab menunggu semakan pemilik
-- 🔄 Langkah 5, pilih watak: ✅ 5A Panduan Cerita Watak (`docs/cerita/watak.md`). Seterusnya 5B data dan peraturan, 5C skrin pilih watak, 5D model 3D (MPFB + Blender)
-- ⏭️ **Sambung di sini:** Langkah 5B
+- 🔄 Langkah 5, pilih watak:
+  - ✅ 5A Panduan Cerita Watak (`docs/cerita/watak.md`), dengan prompt lakaran (A), klip Flow (B), gerakan Flow (C) dan helaian pose ChatGPT (D)
+  - ✅ 5B data: `users/{uid}/heroes/{heroId}` dengan kemajuan dan cubaan di bawah setiap watak. Peraturan Firestore 27 ujian
+  - ✅ 5C skrin pilih watak (halaman masjid senja, model sementara ikut lakaran) dan pemain prolog teks 3 bahasa. E2E BM/EN/AR lulus. Teks Arab menunggu semakan pemilik
+  - ✅ Lakaran watak pemilik (ChatGPT) dalam `docs/cerita/lakaran/`
+  - ⏳ 5D model 3D sebenar: pemilik pilih jalan (alat gambar-ke-3D seperti Tripo/Meshy, atau MPFB + Blender)
+- ⏭️ **Sambung di sini:** Langkah 5D
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

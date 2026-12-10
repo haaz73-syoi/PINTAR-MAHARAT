@@ -108,52 +108,128 @@ describe('profile', () => {
   })
 })
 
+const hero = () => ({
+  startedAt: serverTimestamp(),
+  lastPlayedAt: serverTimestamp(),
+  outfit: 'biasa',
+  unlocked: ['biasa'],
+})
+
+// Starts a journey as Asiah for the given student, so progress has a hero to belong to.
+async function startAsiah(db: ReturnType<typeof aisyah>, uid: string) {
+  await assertSucceeds(setDoc(doc(db, `users/${uid}/heroes/asiah`), hero()))
+}
+
+describe('heroes', () => {
+  it('a student can start a journey with one of the four characters', async () => {
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah'), hero()))
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/hamzah'), hero()))
+    await assertSucceeds(getDoc(doc(aisyah(), 'users/aisyah/heroes/asiah')))
+    await assertFails(getDoc(doc(bilal(), 'users/aisyah/heroes/asiah')))
+  })
+
+  it('an unknown character is refused', async () => {
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/khalid'), hero()))
+  })
+
+  it('a guest can start a journey too', async () => {
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/heroes/idris'), hero()))
+  })
+
+  it('a journey starts in everyday clothes only', async () => {
+    await assertFails(
+      setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah'), { ...hero(), outfit: 'guru', unlocked: ['biasa', 'guru'] }),
+    )
+  })
+
+  it('the outfit worn must be unlocked, and unlocked outfits are never lost', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    const ref = doc(aisyah(), 'users/aisyah/heroes/asiah')
+    await assertFails(updateDoc(ref, { outfit: 'pelajar', lastPlayedAt: serverTimestamp() }))
+    await assertSucceeds(
+      updateDoc(ref, { unlocked: ['biasa', 'pelajar'], outfit: 'pelajar', lastPlayedAt: serverTimestamp() }),
+    )
+    await assertFails(updateDoc(ref, { unlocked: ['pelajar'], lastPlayedAt: serverTimestamp() }))
+    await assertFails(updateDoc(ref, { unlocked: ['biasa', 'pelajar', 'sutera'], lastPlayedAt: serverTimestamp() }))
+  })
+
+  it('the start date cannot be changed and a journey cannot be deleted', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    const ref = doc(aisyah(), 'users/aisyah/heroes/asiah')
+    await assertFails(updateDoc(ref, { startedAt: Timestamp.fromMillis(0), lastPlayedAt: serverTimestamp() }))
+    await assertFails(deleteDoc(ref))
+  })
+})
+
 describe('quiz attempts', () => {
   it('a student can record an attempt for themselves only', async () => {
-    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), attempt()))
-    await assertFails(setDoc(doc(bilal(), 'users/aisyah/attempts/a2'), attempt()))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1'), attempt()))
+    await assertFails(setDoc(doc(bilal(), 'users/aisyah/heroes/asiah/attempts/a2'), attempt()))
+  })
+
+  it('an attempt needs a started journey', async () => {
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/umar/attempts/a1'), attempt()))
   })
 
   it('an attempt cannot be changed or deleted once written', async () => {
-    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), attempt()))
-    await assertFails(updateDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), { score: 5 }))
-    await assertFails(deleteDoc(doc(aisyah(), 'users/aisyah/attempts/a1')))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1'), attempt()))
+    await assertFails(updateDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1'), { score: 5 }))
+    await assertFails(deleteDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1')))
   })
 
   it('a score above the total or an unknown level is refused', async () => {
-    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), { ...attempt(), score: 6 }))
-    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), { ...attempt(), level: 'legendary' }))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1'), { ...attempt(), score: 6 }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/attempts/a1'), { ...attempt(), level: 'legendary' }))
   })
 })
 
 describe('progress', () => {
   it('a student can save and read their own city progress', async () => {
-    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), progress()))
-    await assertSucceeds(getDoc(doc(aisyah(), 'users/aisyah/progress/madinah')))
-    await assertFails(getDoc(doc(bilal(), 'users/aisyah/progress/madinah')))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/madinah'), progress()))
+    await assertSucceeds(getDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/madinah')))
+    await assertFails(getDoc(doc(bilal(), 'users/aisyah/heroes/asiah/progress/madinah')))
+  })
+
+  it('progress needs a started journey', async () => {
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/umar/progress/madinah'), progress()))
   })
 
   it('a guest can save Madinah progress, but no other city', async () => {
-    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/progress/madinah'), progress()))
-    await assertSucceeds(getDoc(doc(guest(), 'users/tetamu/progress/madinah')))
-    await assertFails(setDoc(doc(guest(), 'users/tetamu/progress/kufah'), progress()))
-    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/kufah'), progress()))
+    await startAsiah(guest(), 'tetamu')
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/heroes/asiah/progress/madinah'), progress()))
+    await assertSucceeds(getDoc(doc(guest(), 'users/tetamu/heroes/asiah/progress/madinah')))
+    await assertFails(setDoc(doc(guest(), 'users/tetamu/heroes/asiah/progress/kufah'), progress()))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/kufah'), progress()))
   })
 
   it('a guest can record quiz attempts', async () => {
-    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/attempts/a1'), attempt()))
+    await startAsiah(guest(), 'tetamu')
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/heroes/asiah/attempts/a1'), attempt()))
   })
 
   it('the sanad needs a member with a profile', async () => {
-    await assertFails(setDoc(doc(guest(), 'users/tetamu/progress/madinah'), { ...progress(), sanad: true }))
-    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), { ...progress(), sanad: true }))
+    await startAsiah(guest(), 'tetamu')
+    await startAsiah(aisyah(), 'aisyah')
+    await assertFails(setDoc(doc(guest(), 'users/tetamu/heroes/asiah/progress/madinah'), { ...progress(), sanad: true }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/madinah'), { ...progress(), sanad: true }))
     await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah'), profile()))
-    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), { ...progress(), sanad: true }))
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/madinah'), { ...progress(), sanad: true }))
   })
 
   it('more records than a city holds are refused', async () => {
+    await startAsiah(aisyah(), 'aisyah')
     const tooMany = Array.from({ length: 9 }, (_, i) => `r${i}`)
-    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), { ...progress(), records: tooMany }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/progress/madinah'), { ...progress(), records: tooMany }))
+  })
+
+  it('the old places outside a hero are closed', async () => {
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), progress()))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/attempts/a1'), attempt()))
   })
 })
 

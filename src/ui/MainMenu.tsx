@@ -1,14 +1,17 @@
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
+import { useSession } from '../app/session'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { UserChip } from './account/UserChip'
 import { beginJourney } from '../app/journey'
-import { ArrowIcon, BookIcon, PlayIcon } from './icons'
+import { ArrowIcon, BookIcon, PlayIcon, UserIcon } from './icons'
 import './MainMenu.css'
 
 export function MainMenu() {
   const { t } = useTranslation()
   const openDialog = useAppStore((s) => s.openDialog)
+  const showHeroes = useAppStore((s) => s.showHeroes)
+  const canChoose = useSession((s) => (s.status === 'guest' || s.status === 'ready') && !!s.heroes?.length)
 
   return (
     <main className="menu">
@@ -38,6 +41,12 @@ export function MainMenu() {
             <span className="menu__cta-label">{t('menu.start')}</span>
             <ArrowIcon className="menu__cta-arrow" />
           </button>
+          {canChoose && (
+            <button className="menu__link" onClick={showHeroes}>
+              <UserIcon className="menu__link-icon" />
+              {t('menu2.heroes')}
+            </button>
+          )}
           <button className="menu__link" onClick={() => openDialog('howTo')}>
             <BookIcon className="menu__link-icon" />
             {t('menu.howToPlay')}

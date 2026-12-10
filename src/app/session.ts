@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import i18n from '../i18n'
 import type { Account, Profile } from '../firebase/account'
+import type { HeroSave } from '../firebase/heroes'
 
 /**
  * Where the player stands:
@@ -15,6 +16,7 @@ export type SessionStatus = 'loading' | 'signedOut' | 'guest' | 'needsVerify' | 
 export type Journey = 'none' | 'start' | 'setup'
 
 type AccountModule = typeof import('../firebase/account')
+type HeroesModule = typeof import('../firebase/heroes')
 
 let modulePromise: Promise<AccountModule> | null = null
 /** The Firebase account code, loaded once and only when first needed. */
@@ -23,10 +25,21 @@ export function accountModule() {
   return modulePromise
 }
 
+let heroesPromise: Promise<HeroesModule> | null = null
+/** The characters' saves, loaded with the account code. */
+export function heroesModule() {
+  heroesPromise ??= import('../firebase/heroes')
+  return heroesPromise
+}
+
 interface SessionState {
   status: SessionStatus
   account: Account | null
   profile: Profile | null
+  /** Journeys started, most recently played first; null until loaded. */
+  heroes: HeroSave[] | null
+  /** Reads the player's journeys again (after starting or continuing one). */
+  refreshHeroes: () => Promise<HeroSave[]>
   /**
    * What the player is on their way to, so each step opens the next by itself:
    * 'start' ends in the game, 'setup' (from the account chip) ends back at the menu.
@@ -49,6 +62,17 @@ export const useSession = create<SessionState>((set, get) => ({
   status: 'loading',
   account: null,
   profile: null,
+  heroes: null,
+  refreshHeroes: async () => {
+    const uid = get().account?.uid
+    if (!uid) {
+      set({ heroes: null })
+      return []
+    }
+    const heroes = await (await heroesModule()).listHeroes(uid)
+    set({ heroes })
+    return heroes
+  },
   journey: 'none',
   setJourney: (journey) => set({ journey }),
   setProfile: (profile) => set({ profile, status: statusOf(get().account, profile) }),
@@ -60,6 +84,7 @@ export const useSession = create<SessionState>((set, get) => ({
     const next = { ...account, needsVerify: false }
     const profile = await mod.loadProfile(next.uid).catch(() => null)
     set({ account: next, profile, status: statusOf(next, profile) })
+    void get().refreshHeroes().catch(() => undefined)
   },
 }))
 
@@ -74,7 +99,8 @@ export function startSession() {
       if (account && !account.isGuest && !account.needsVerify) {
         profile = await mod.loadProfile(account.uid).catch(() => null)
       }
-      useSession.setState({ account, profile, status: statusOf(account, profile) })
+      useSession.setState({ account, profile, heroes: null, status: statusOf(account, profile) })
+      if (account && !account.needsVerify) void useSession.getState().refreshHeroes().catch(() => undefined)
     })
   }
   if ('requestIdleCallback' in window) requestIdleCallback(() => void begin(), { timeout: 1500 })

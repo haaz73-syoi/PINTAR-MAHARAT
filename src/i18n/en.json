@@ -84,5 +84,92 @@
     "network": "No internet connection. Try again.",
     "notEnabled": "This way of signing in is not switched on yet. Tell your teacher.",
     "generic": "Something went wrong. Try again shortly."
+  },
+  "heroSelect": {
+    "title": "Choose your character",
+    "subtitle": "Each character has their own story and their own save.",
+    "start": "Begin as {{name}}",
+    "continue": "Continue as {{name}}",
+    "started": "Started · Madinah {{n}}/{{total}}",
+    "fresh": "Not started yet",
+    "back": "Back to menu",
+    "age": "{{age}} years old",
+    "from": "From {{place}}",
+    "placeholder": "Temporary model. The real character is being made.",
+    "working": "One moment…",
+    "error": "Could not save. Check your internet connection and try again.",
+    "pick": "Choose {{name}}"
+  },
+  "prologue": {
+    "skip": "Skip",
+    "next": "Next",
+    "begin": "Begin the journey",
+    "scene": "Scene {{n}} of {{total}}",
+    "fiction": "A fictional story"
+  },
+  "menu2": {
+    "heroes": "Choose character",
+    "comingSoonHero": "{{name}}'s journey to Madinah is being built. Look out for the next stage."
+  },
+  "hero": {
+    "hamzah": {
+      "name": "Hamzah",
+      "age": 14,
+      "place": "Kufa",
+      "role": "A paper seller's son",
+      "tagline": "\"Letters can be copied, but recitation is taken from mouth to mouth.\"",
+      "prologue": [
+        "Morning in the market of Kufa. Hamzah writes golden letters on paper, and the crowd admires them.",
+        "An old man in a worn robe buys one of his copied mushafs, and reads from it calmly.",
+        "The old man reads differently. Hamzah objects, and the old man smiles.",
+        "\"Letters can be copied, but recitation is taken from mouth to mouth. Who is your teacher?\" Hamzah falls silent.",
+        "Night. His father gives him provisions and his favourite pen: \"Go. Come back with knowledge, not with a name.\"",
+        "Hamzah joins a caravan to Madinah. Kufa fades behind the dust of dusk."
+      ]
+    },
+    "idris": {
+      "name": "Idris",
+      "age": 11,
+      "place": "the hills outside Damascus",
+      "role": "A shepherd boy",
+      "tagline": "\"Your recitation comes only from your ears. Will you take it from a teacher?\"",
+      "prologue": [
+        "A misty morning on the hills of Syam. Idris tends his goats, watching the village below.",
+        "Under an olive tree, a reciter teaches the children. Idris listens from afar, his lips moving along.",
+        "Dusk. Idris recites alone to his goats. His voice is clear.",
+        "The reciter stands behind him, unnoticed: \"Your recitation comes only from your ears. Will you take it from a teacher?\"",
+        "Night at home. His parents hesitate. At last his father agrees, and his brother takes over the goats.",
+        "Idris walks beside the reciter down the hill, looking back at his home one last time."
+      ]
+    },
+    "umar": {
+      "name": "Umar",
+      "age": 16,
+      "place": "Basra",
+      "role": "His grandfather's heir",
+      "tagline": "\"I want an heir who carries this recitation with its chain.\"",
+      "prologue": [
+        "Morning at the port of Basra. Umar carries sacks from the ships, strong and quick.",
+        "Afternoon at a small mosque. Grandfather teaches the children, but his eyes struggle to see the mushaf.",
+        "A child recites a mistake, and Grandfather does not notice. Umar does. He falls silent.",
+        "Night. Grandfather holds Umar's hand: \"I want an heir who carries this recitation with its chain.\"",
+        "Umar looks at his rough hands, then nods: \"I will go, Grandfather. And I will come back.\"",
+        "Dawn. Umar joins a caravan to Madinah. Grandfather stands at the mosque door, listening to the camel bells fade."
+      ]
+    },
+    "asiah": {
+      "name": "Asiah",
+      "age": 13,
+      "place": "Makkah",
+      "role": "A water-bearer's daughter",
+      "tagline": "\"Every recitation has its chain. Find out where it comes from.\"",
+      "prologue": [
+        "Hajj season in Makkah. Asiah pours water for thirsty pilgrims.",
+        "Two pilgrims from different lands recite the same verse in different ways. Asiah stops to listen.",
+        "At home she asks her mother, who smiles: \"Every recitation has its chain. Find out where it comes from.\"",
+        "Her father packs his goods for Madinah: \"Come with me. We will find your answer together.\"",
+        "At dawn, Asiah and her father leave Makkah with the caravan."
+      ]
+    }
   }
 }

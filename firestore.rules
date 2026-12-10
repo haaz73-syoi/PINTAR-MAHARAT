@@ -65,42 +65,76 @@ service cloud.firestore {
         && data().createdAt == resource.data.createdAt;
       allow delete: if false;
 
-      // ---------- progress, one document per city ----------
-      match /progress/{cityId} {
-        function validProgress() {
-          return cityId.matches('^[a-z]{3,20}$')
-            && hasExactly(['records', 'quizzesPassed', 'sanad', 'updatedAt'])
-            && smallIdList(data().records, 8)
-            && smallIdList(data().quizzesPassed, 4)
-            && data().sanad is bool
-            && isNow(data().updatedAt)
-            // Guests explore Madinah only.
-            && (isMember() || cityId == 'madinah')
-            // The sanad certificate needs a member with a profile (a name to print).
-            && (data().sanad == false
-                || (isMember() && exists(/databases/$(database)/documents/users/$(uid))));
+      // ---------- heroes: one save per character ----------
+      // The four characters are fixed (docs/cerita/watak.md). Each keeps its
+      // own journey: outfit, unlocked outfits, city progress and quiz attempts.
+      match /heroes/{heroId} {
+        function knownHero() {
+          return heroId in ['hamzah', 'idris', 'umar', 'asiah'];
         }
 
-        allow get: if isOwner(uid);
-        allow create, update: if isOwner(uid) && validProgress();
+        function validHero() {
+          return knownHero()
+            && hasExactly(['startedAt', 'lastPlayedAt', 'outfit', 'unlocked'])
+            && data().unlocked is list
+            && data().unlocked.size() >= 1 && data().unlocked.size() <= 6
+            && data().unlocked.hasOnly(['biasa', 'pelajar', 'pengembara', 'pedagang', 'guru', 'ihram'])
+            && data().outfit in data().unlocked
+            && isNow(data().lastPlayedAt);
+        }
+
+        allow get, list: if isOwner(uid);
+        // Every journey starts in everyday clothes.
+        allow create: if isOwner(uid) && validHero()
+          && isNow(data().startedAt)
+          && data().unlocked == ['biasa'];
+        // Outfits once unlocked stay unlocked; the start date never moves.
+        allow update: if isOwner(uid) && validHero()
+          && data().startedAt == resource.data.startedAt
+          && data().unlocked.hasAll(resource.data.unlocked);
         allow delete: if false;
-      }
 
-      // ---------- quiz attempts: a permanent record, written once ----------
-      match /attempts/{attemptId} {
-        function validAttempt() {
-          return hasExactly(['quizId', 'level', 'score', 'total', 'durationSec', 'at'])
-            && shortText(data().quizId, 40)
-            && data().level in ['easy', 'medium', 'hard']
-            && data().total is int && data().total >= 1 && data().total <= 50
-            && data().score is int && data().score >= 0 && data().score <= data().total
-            && data().durationSec is int && data().durationSec >= 0 && data().durationSec <= 7200
-            && isNow(data().at);
+        function heroExists() {
+          return exists(/databases/$(database)/documents/users/$(uid)/heroes/$(heroId));
         }
 
-        allow read: if isOwner(uid);
-        allow create: if isOwner(uid) && validAttempt();
-        allow update, delete: if false;
+        // ---------- progress, one document per city ----------
+        match /progress/{cityId} {
+          function validProgress() {
+            return cityId.matches('^[a-z]{3,20}$')
+              && hasExactly(['records', 'quizzesPassed', 'sanad', 'updatedAt'])
+              && smallIdList(data().records, 8)
+              && smallIdList(data().quizzesPassed, 4)
+              && data().sanad is bool
+              && isNow(data().updatedAt)
+              // Guests explore Madinah only.
+              && (isMember() || cityId == 'madinah')
+              // The sanad certificate needs a member with a profile (a name to print).
+              && (data().sanad == false
+                  || (isMember() && exists(/databases/$(database)/documents/users/$(uid))));
+          }
+
+          allow get, list: if isOwner(uid);
+          allow create, update: if isOwner(uid) && knownHero() && heroExists() && validProgress();
+          allow delete: if false;
+        }
+
+        // ---------- quiz attempts: a permanent record, written once ----------
+        match /attempts/{attemptId} {
+          function validAttempt() {
+            return hasExactly(['quizId', 'level', 'score', 'total', 'durationSec', 'at'])
+              && shortText(data().quizId, 40)
+              && data().level in ['easy', 'medium', 'hard']
+              && data().total is int && data().total >= 1 && data().total <= 50
+              && data().score is int && data().score >= 0 && data().score <= data().total
+              && data().durationSec is int && data().durationSec >= 0 && data().durationSec <= 7200
+              && isNow(data().at);
+          }
+
+          allow read: if isOwner(uid);
+          allow create: if isOwner(uid) && knownHero() && heroExists() && validAttempt();
+          allow update, delete: if false;
+        }
       }
     }
   }

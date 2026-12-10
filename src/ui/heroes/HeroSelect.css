@@ -1,0 +1,295 @@
+.heroes {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: var(--space-3) clamp(var(--space-3), 5vw, var(--space-5));
+  pointer-events: none;
+  animation: heroes-in 0.8s var(--ease-out);
+}
+
+.heroes > :not(.heroes__stage) {
+  pointer-events: auto;
+}
+
+.heroes__stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: auto;
+}
+
+/* Night gathers behind the panel, the courtyard stays lit. */
+.heroes::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to var(--toward, right), rgb(13 20 40 / 0.8) 0%, rgb(13 20 40 / 0.5) 26%, transparent 46%);
+}
+
+:root[dir='rtl'] .heroes::before {
+  --toward: left;
+}
+
+.heroes__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.heroes__back {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid rgb(240 212 140 / 0.35);
+  border-radius: 999px;
+  background: rgb(13 20 40 / 0.55);
+  color: var(--vellum);
+  backdrop-filter: blur(6px);
+}
+
+.heroes__back:hover,
+.heroes__back:focus-visible {
+  border-color: var(--mihrab-bright);
+}
+
+.heroes__back-icon {
+  width: 1.1em;
+  height: 1.1em;
+  transform: scaleX(-1);
+}
+
+:root[dir='rtl'] .heroes__back-icon {
+  transform: none;
+}
+
+.heroes__panel {
+  position: relative;
+  align-self: center;
+  width: min(25rem, 100%);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heroes__title {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--mihrab-bright);
+}
+
+.heroes__subtitle {
+  color: var(--vellum-dim);
+  margin-block-start: -0.5rem;
+}
+
+.heroes__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.heroes__tab {
+  position: relative;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid rgb(240 212 140 / 0.3);
+  border-radius: 999px;
+  background: rgb(13 20 40 / 0.5);
+  color: var(--vellum);
+  font-family: var(--font-display);
+}
+
+.heroes__tab:hover {
+  border-color: var(--mihrab);
+}
+
+.heroes__tab[aria-checked='true'] {
+  background: var(--mihrab);
+  border-color: var(--mihrab-bright);
+  color: var(--lazuardi-deep);
+}
+
+.heroes__dot {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--oasis);
+  box-shadow: 0 0 0 2px var(--lazuardi-deep);
+}
+
+.heroes__card {
+  padding: var(--space-3);
+  border-radius: 6px;
+  background: rgb(13 20 40 / 0.62);
+  border: 1px solid rgb(240 212 140 / 0.22);
+  backdrop-filter: blur(8px);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.heroes__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.heroes__facts {
+  color: var(--mihrab-bright);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+}
+
+.heroes__role {
+  color: var(--vellum-dim);
+}
+
+.heroes__tagline {
+  margin-block: 0.4rem;
+  padding-inline-start: 0.8rem;
+  border-inline-start: 2px solid var(--mihrab);
+  font-style: italic;
+}
+
+:root[lang='ar'] .heroes__tagline {
+  font-style: normal;
+}
+
+.heroes__status {
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+}
+
+.heroes__status--on {
+  color: #7fd0bf;
+}
+
+.heroes__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-self: start;
+  padding: 0.7rem 1.6rem 0.7rem 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  color: var(--lazuardi-deep);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  box-shadow: 0 10px 30px rgb(212 173 85 / 0.3);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+
+:root[dir='rtl'] .heroes__cta {
+  padding: 0.7rem 0.8rem 0.7rem 1.6rem;
+}
+
+.heroes__cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgb(212 173 85 / 0.45);
+}
+
+.heroes__cta:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.heroes__cta-icon {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--lazuardi-deep);
+  color: var(--mihrab-bright);
+}
+
+.heroes__cta-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+:root[dir='rtl'] .heroes__cta-icon svg {
+  transform: scaleX(-1);
+}
+
+.heroes__error {
+  color: #ffb4a0;
+}
+
+.heroes__note {
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+  opacity: 0.8;
+}
+
+@keyframes heroes-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On a phone the figures stand in the top half, the panel fills the bottom. */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .heroes {
+    padding: var(--space-2);
+  }
+
+  .heroes::before {
+    background: linear-gradient(to top, rgb(13 20 40 / 0.92) 0%, rgb(13 20 40 / 0.75) 48%, transparent 62%);
+  }
+
+  .heroes__panel {
+    align-self: end;
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  .heroes__title {
+    font-size: var(--step-2);
+  }
+
+  .heroes__back {
+    padding: 0.55rem;
+  }
+
+  .heroes__back-label {
+    display: none;
+  }
+
+  .heroes__card {
+    font-size: var(--step--1);
+  }
+
+  .heroes__name {
+    font-size: var(--step-1);
+  }
+
+  .heroes__tagline {
+    margin-block: 0.2rem;
+  }
+
+  .heroes__subtitle,
+  .heroes__note {
+    display: none;
+  }
+
+  .heroes__card {
+    padding: var(--space-2);
+  }
+
+  .heroes__cta {
+    justify-self: stretch;
+    justify-content: center;
+  }
+}

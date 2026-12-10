@@ -13,6 +13,7 @@ export function Dialogs() {
   const dialog = useAppStore((s) => s.dialog)
   const closeDialog = useAppStore((s) => s.closeDialog)
   const ref = useRef<HTMLDialogElement>(null)
+  const activeHero = useSession((s) => s.heroes?.[0]?.id)
   useJourney()
 
   // Closing a dialog (Esc, the button, a click outside) also ends any journey under way.
@@ -50,7 +51,7 @@ export function Dialogs() {
       {dialog === 'comingSoon' && (
         <>
           <h2 id="dialog-title" className="dialog__title">{t('menu.start')}</h2>
-          <p>{t('menu.comingSoon')}</p>
+          <p>{activeHero ? t('menu2.comingSoonHero', { name: t(`hero.${activeHero}.name`) }) : t('menu.comingSoon')}</p>
         </>
       )}
       {dialog === 'auth' && <AuthPanel />}
