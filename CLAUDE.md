@@ -27,6 +27,8 @@ Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod ke
 - Kandungan: pemilik bagi rujukan dan menyemak setiap fakta serta teks Arab. Jangan reka fakta. Setiap item ada status semakan.
 - Rujukan biografi imam & rawi: 10 kitab PDF imbasan (Ghayat al-Nihayah, Ma'rifat al-Qurra', al-Nashr, al-Sab'ah, Tarikh al-Qurra' al-'Asharah, dll.) di laptop pemilik, `~/Downloads/BIOGRAFI IMAM QIRAAT/BIOGRAFI IMAM QIRAAT.zip` (senarai dan pautan dalam `INDEKS DAN SUMBER.txt`). Guna setiap kali bina kandungan satu kota. **Sumber utama: 01 Ghayat al-Nihayah & 02 Ma'rifat al-Qurra' al-Kibar**; 03–10 untuk menguatkan hujah. Catat kitab, jilid dan halaman bagi setiap fakta; jika 01 dan 02 berbeza, catat kedua-duanya untuk pemilik putuskan. Pemilik akan kemas kini sumber.
 - Sijil sanad mesti menyatakan ia pencapaian permainan, bukan ijazah.
+- **Watak:** 4 watak tetap (Hamzah, Idris, Umar, Asiah), iaitu nama anak-anak pemilik. Jangan tukar nama atau tambah watak bernama. Cerita, pakaian dan prompt ada dalam `docs/cerita/watak.md` (diluluskan). Murid pilih satu watak; setiap watak ada simpanan sendiri. Aurat ditutup sepenuhnya, dan tiada tema perang.
+- Sistem pekerjaan, dirham dan tahap ditangguh sehingga teras Madinah siap.
 - Peringkat kemudian: 5 kota lain, audio qari (sumber berlesen), kuiz gerak tangan MediaPipe Hands, mod kelas live, papan pemuka guru.
 
 ## Teknikal

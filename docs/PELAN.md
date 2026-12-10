@@ -134,5 +134,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Bahagian B: robot penerbit `.github/workflows/deploy.yml` hijau. Laman hidup di https://rawi-d6fde.web.app (hosting + peraturan Firestore diterbitkan setiap push ke `main`)
 - ✅ Skrin utama (sebahagian Langkah 5): logo pemilik, lukisan Madinah (ChatGPT, `public/brand/SUMBER.md`) dengan kesan hidup, butang mula berikon. Masjid 3D prosedural jadi latar ganti. Skrip render Blender dalam `tools/blender/`
 - ✅ Langkah 4: log masuk Google / emel (dengan pengesahan), tetamu (Anonymous, Madinah sahaja, dipautkan bila mendaftar), profil nama penuh + Tingkatan 1–5 + nama kelas, cip nama di menu. Peraturan Firestore 18 ujian; E2E dengan emulator. Teks Arab menunggu semakan pemilik
-- ⏭️ **Sambung di sini:** Langkah 5, pilih watak (grill ringkas dahulu)
+- 🔄 Langkah 5, pilih watak: ✅ 5A Panduan Cerita Watak (`docs/cerita/watak.md`). Seterusnya 5B data dan peraturan, 5C skrin pilih watak, 5D model 3D (MPFB + Blender)
+- ⏭️ **Sambung di sini:** Langkah 5B
+- 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).
