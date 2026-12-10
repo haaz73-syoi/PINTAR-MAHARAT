@@ -83,6 +83,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
    - Perlanggaran, prompt interaksi, penanda emas dan peta mini.
 7. **Kandungan Madinah.**
    - 8 rekod: 4 Qalun + 4 Warsy (Imam Nafi'). NPC guru, jurutulis pengembara dan syeikh.
+   - Rujuk BIOGRAFI IMAM QIRAAT (10 kitab, lihat `CLAUDE.md`), dengan kitab/jilid/halaman bagi setiap fakta. Teks v13 hanya sebagai panduan susunan.
    - Draf diambil dari teks v13. Setiap item ada rujukan dan status `semakan: belum`. **Awak semak dan sahkan** semua fakta dan teks Arab.
 8. **Kuiz.**
    - Kuiz Qalun dan kuiz Warsy, setiap satu ada 3 tahap.
