@@ -17,5 +17,72 @@
     "look": "Look around: drag with the mouse or your finger.",
     "interact": "Interact: press E near a glowing person or object.",
     "journal": "Journal: press J to reread the records you have collected."
+  },
+  "auth": {
+    "title": "Enter RAWI",
+    "subtitle": "Sign up so your records, scores and Sanad Certificate are kept.",
+    "google": "Continue with Google",
+    "or": "or with email",
+    "tabSignIn": "Sign in",
+    "tabRegister": "Sign up",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 6 characters.",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "forgot": "Forgot password?",
+    "resetSent": "A link to change your password has been sent to {{email}}.",
+    "resetNeedsEmail": "Type your email first, then press \"Forgot password?\".",
+    "guest": "Play as a guest",
+    "guestNote": "Madinah only. The Sanad Certificate needs an account.",
+    "working": "One moment…"
+  },
+  "verify": {
+    "title": "Verify your email",
+    "body": "We sent a verification link to {{email}}. Open that email and press the link, then come back here.",
+    "spam": "No email? Check your Spam or Promotions folder.",
+    "done": "I have verified",
+    "resend": "Send the email again",
+    "resent": "Verification email sent again.",
+    "notYet": "Your email is not verified yet. Press the link in the email first.",
+    "later": "Play as a guest for now"
+  },
+  "profile": {
+    "title": "Student profile",
+    "body": "Fill this in once. Your teacher will see progress by class.",
+    "name": "Full name",
+    "namePlaceholder": "e.g. Muhammad Aiman bin Rosli",
+    "form": "Form",
+    "formOption": "Form {{form}}",
+    "formChoose": "Choose your form",
+    "className": "Class name",
+    "classPlaceholder": "e.g. Al-Biruni",
+    "certificateNote": "This name will be printed on your Sanad Certificate.",
+    "save": "Save and continue",
+    "needName": "Write your full name (at least 2 letters).",
+    "needForm": "Choose your form.",
+    "needClass": "Write your class name (at least 2 letters)."
+  },
+  "chip": {
+    "guest": "Guest",
+    "guestAction": "Sign up to keep a certificate",
+    "verify": "Email not verified",
+    "verifyAction": "Verify now",
+    "profile": "Profile not complete",
+    "profileAction": "Complete profile",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "formShort": "F{{form}}"
+  },
+  "authError": {
+    "invalidEmail": "That email address is not valid.",
+    "weakPassword": "The password must be at least 6 characters.",
+    "emailInUse": "This email is already registered. Please sign in.",
+    "wrongCredentials": "Wrong email or password.",
+    "tooMany": "Too many attempts. Wait a moment and try again.",
+    "popupBlocked": "The browser blocked the Google window. Allow pop-ups and try again.",
+    "network": "No internet connection. Try again.",
+    "notEnabled": "This way of signing in is not switched on yet. Tell your teacher.",
+    "generic": "Something went wrong. Try again shortly."
   }
 }

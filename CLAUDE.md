@@ -32,6 +32,7 @@ Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod ke
 - Vite + React + TypeScript. Three.js melalui @react-three/fiber + drei, @react-three/rapier dan @react-three/postprocessing.
 - i18next untuk bahasa. Fon Amiri untuk teks Arab.
 - Seni bina Madinah dibina secara prosedural dari kod. Watak 3D (dan bunyi) daripada pek CC0; simpan LICENSE bersama aset.
-- Firebase: Auth (Google + emel dengan pengesahan), Firestore, Hosting. Data murid minimum: nama, kelas, markah, masa.
+- Firebase: Auth (Google + emel dengan pengesahan, dan tetamu Anonymous), Firestore, Hosting. Data murid minimum: nama penuh, Tingkatan 1–5, nama kelas, markah, masa.
+- Tetamu hanya boleh main Madinah dan tidak boleh dapat Sijil Sanad. Bila mendaftar, akaun tetamu dipautkan (uid sama) supaya kemajuan terbawa.
 - Terbit automatik ke Firebase Hosting melalui GitHub Actions setiap push ke `main`.
 - Repo akan ditukar kepada private sebelum projek siap.

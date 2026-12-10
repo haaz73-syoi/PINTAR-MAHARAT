@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
+import { useSession } from '../app/session'
+import { useJourney } from '../app/journey'
+import { AuthPanel } from './account/AuthPanel'
+import { VerifyEmail } from './account/VerifyEmail'
+import { ProfileForm } from './account/ProfileForm'
 import './Dialogs.css'
 
 export function Dialogs() {
@@ -8,6 +13,13 @@ export function Dialogs() {
   const dialog = useAppStore((s) => s.dialog)
   const closeDialog = useAppStore((s) => s.closeDialog)
   const ref = useRef<HTMLDialogElement>(null)
+  useJourney()
+
+  // Closing a dialog (Esc, the button, a click outside) also ends any journey under way.
+  const close = () => {
+    useSession.getState().setJourney('none')
+    closeDialog()
+  }
 
   useEffect(() => {
     const el = ref.current
@@ -19,9 +31,9 @@ export function Dialogs() {
   return (
     <dialog
       ref={ref}
-      className="dialog"
-      onClose={closeDialog}
-      onClick={(e) => e.target === ref.current && closeDialog()}
+      className={'dialog dialog--' + dialog}
+      onClose={close}
+      onClick={(e) => e.target === ref.current && close()}
       aria-labelledby="dialog-title"
     >
       {dialog === 'howTo' && (
@@ -41,7 +53,10 @@ export function Dialogs() {
           <p>{t('menu.comingSoon')}</p>
         </>
       )}
-      <button className="dialog__close" onClick={closeDialog}>
+      {dialog === 'auth' && <AuthPanel />}
+      {dialog === 'verify' && <VerifyEmail />}
+      {dialog === 'profile' && <ProfileForm />}
+      <button className="dialog__close" onClick={close}>
         {t('menu.close')}
       </button>
     </dialog>

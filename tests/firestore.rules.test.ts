@@ -20,13 +20,22 @@ beforeAll(async () => {
 afterAll(async () => env.cleanup())
 beforeEach(async () => env.clearFirestore())
 
-const aisyah = () => env.authenticatedContext('aisyah').firestore()
-const bilal = () => env.authenticatedContext('bilal').firestore()
+// Members sign in with Google (always verified) or a verified email.
+const member = (uid: string) =>
+  env.authenticatedContext(uid, { email_verified: true, firebase: { sign_in_provider: 'google.com' } }).firestore()
+const aisyah = () => member('aisyah')
+const bilal = () => member('bilal')
+// A guest playing without an account (Firebase anonymous sign-in).
+const guest = () => env.authenticatedContext('tetamu', { firebase: { sign_in_provider: 'anonymous' } }).firestore()
+// Registered with email but has not clicked the verification link yet.
+const unverified = () =>
+  env.authenticatedContext('chempaka', { email_verified: false, firebase: { sign_in_provider: 'password' } }).firestore()
 const stranger = () => env.unauthenticatedContext().firestore()
 
 const profile = () => ({
-  name: 'Aisyah',
-  className: '1 Ibnu Sina',
+  name: 'Aisyah binti Ahmad',
+  form: 1,
+  className: 'Ibnu Sina',
   language: 'ms',
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
@@ -77,7 +86,20 @@ describe('profile', () => {
     await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), createdAt: Timestamp.fromMillis(0) }))
     await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah'), profile()))
     await assertFails(updateDoc(doc(aisyah(), 'users/aisyah'), { createdAt: Timestamp.fromMillis(0), updatedAt: serverTimestamp() }))
-    await assertSucceeds(updateDoc(doc(aisyah(), 'users/aisyah'), { className: '2 Ibnu Sina', updatedAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(doc(aisyah(), 'users/aisyah'), { form: 2, updatedAt: serverTimestamp() }))
+  })
+
+  it('the form must be Tingkatan 1 to 5, and the class name 2 to 40 letters', async () => {
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), form: 0 }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), form: 6 }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), form: '1' }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), className: 'A' }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah'), { ...profile(), className: 'x'.repeat(41) }))
+  })
+
+  it('a guest or an unverified email cannot create a profile', async () => {
+    await assertFails(setDoc(doc(guest(), 'users/tetamu'), profile()))
+    await assertFails(setDoc(doc(unverified(), 'users/chempaka'), profile()))
   })
 
   it('a profile cannot be deleted from the app', async () => {
@@ -109,6 +131,24 @@ describe('progress', () => {
     await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), progress()))
     await assertSucceeds(getDoc(doc(aisyah(), 'users/aisyah/progress/madinah')))
     await assertFails(getDoc(doc(bilal(), 'users/aisyah/progress/madinah')))
+  })
+
+  it('a guest can save Madinah progress, but no other city', async () => {
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/progress/madinah'), progress()))
+    await assertSucceeds(getDoc(doc(guest(), 'users/tetamu/progress/madinah')))
+    await assertFails(setDoc(doc(guest(), 'users/tetamu/progress/kufah'), progress()))
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/kufah'), progress()))
+  })
+
+  it('a guest can record quiz attempts', async () => {
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/attempts/a1'), attempt()))
+  })
+
+  it('the sanad needs a member with a profile', async () => {
+    await assertFails(setDoc(doc(guest(), 'users/tetamu/progress/madinah'), { ...progress(), sanad: true }))
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), { ...progress(), sanad: true }))
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah'), profile()))
+    await assertSucceeds(setDoc(doc(aisyah(), 'users/aisyah/progress/madinah'), { ...progress(), sanad: true }))
   })
 
   it('more records than a city holds are refused', async () => {

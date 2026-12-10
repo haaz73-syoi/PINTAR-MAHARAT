@@ -17,5 +17,72 @@
     "look": "Lihat sekeliling: seret dengan tetikus atau jari.",
     "interact": "Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya.",
     "journal": "Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul."
+  },
+  "auth": {
+    "title": "Masuk ke RAWI",
+    "subtitle": "Daftar supaya rekod, markah dan Sijil Sanad anda disimpan.",
+    "google": "Teruskan dengan Google",
+    "or": "atau dengan emel",
+    "tabSignIn": "Log masuk",
+    "tabRegister": "Daftar",
+    "email": "Emel",
+    "password": "Kata laluan",
+    "passwordHint": "Sekurang-kurangnya 6 aksara.",
+    "signIn": "Log masuk",
+    "register": "Daftar akaun",
+    "forgot": "Lupa kata laluan?",
+    "resetSent": "Pautan untuk menukar kata laluan telah dihantar ke {{email}}.",
+    "resetNeedsEmail": "Tulis emel anda dahulu, kemudian tekan \"Lupa kata laluan?\".",
+    "guest": "Main sebagai tetamu",
+    "guestNote": "Madinah sahaja. Sijil Sanad memerlukan akaun.",
+    "working": "Sebentar…"
+  },
+  "verify": {
+    "title": "Sahkan emel anda",
+    "body": "Kami telah menghantar pautan pengesahan ke {{email}}. Buka emel itu dan tekan pautannya, kemudian kembali ke sini.",
+    "spam": "Tiada emel? Semak folder Spam atau Promosi.",
+    "done": "Saya sudah sahkan",
+    "resend": "Hantar semula emel",
+    "resent": "Emel pengesahan dihantar semula.",
+    "notYet": "Emel belum disahkan lagi. Tekan pautan dalam emel itu dahulu.",
+    "later": "Main sebagai tetamu dahulu"
+  },
+  "profile": {
+    "title": "Profil murid",
+    "body": "Isi sekali sahaja. Guru anda akan melihat kemajuan mengikut kelas.",
+    "name": "Nama penuh",
+    "namePlaceholder": "Contoh: Muhammad Aiman bin Rosli",
+    "form": "Tingkatan",
+    "formOption": "Tingkatan {{form}}",
+    "formChoose": "Pilih tingkatan",
+    "className": "Nama kelas",
+    "classPlaceholder": "Contoh: Al-Biruni",
+    "certificateNote": "Nama ini akan tercetak pada Sijil Sanad anda.",
+    "save": "Simpan dan teruskan",
+    "needName": "Tulis nama penuh anda (sekurang-kurangnya 2 huruf).",
+    "needForm": "Pilih tingkatan anda.",
+    "needClass": "Tulis nama kelas anda (sekurang-kurangnya 2 huruf)."
+  },
+  "chip": {
+    "guest": "Tetamu",
+    "guestAction": "Daftar untuk simpan sijil",
+    "verify": "Emel belum disahkan",
+    "verifyAction": "Sahkan sekarang",
+    "profile": "Profil belum lengkap",
+    "profileAction": "Lengkapkan profil",
+    "signIn": "Log masuk",
+    "signOut": "Log keluar",
+    "formShort": "T{{form}}"
+  },
+  "authError": {
+    "invalidEmail": "Alamat emel itu tidak sah.",
+    "weakPassword": "Kata laluan mesti sekurang-kurangnya 6 aksara.",
+    "emailInUse": "Emel ini sudah didaftar. Sila log masuk.",
+    "wrongCredentials": "Emel atau kata laluan salah.",
+    "tooMany": "Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.",
+    "popupBlocked": "Tetingkap Google disekat oleh pelayar. Benarkan pop-up dan cuba lagi.",
+    "network": "Tiada sambungan internet. Cuba lagi.",
+    "notEnabled": "Cara log masuk ini belum dihidupkan. Beritahu guru anda.",
+    "generic": "Ada masalah. Cuba lagi sebentar nanti."
   }
 }

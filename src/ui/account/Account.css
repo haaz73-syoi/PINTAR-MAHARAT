@@ -1,0 +1,228 @@
+/* Sign-in, verification and profile: forms written on the same vellum as the other dialogs. */
+.dialog:is(.dialog--auth, .dialog--verify, .dialog--profile) {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+
+.account {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.account .dialog__title {
+  margin-block-end: 0;
+}
+
+.account__lead {
+  color: rgb(22 33 61 / 0.85);
+}
+
+.account__hint {
+  font-size: var(--step--1);
+  color: rgb(22 33 61 / 0.7);
+}
+
+.account__badge {
+  font-size: 2.2rem;
+  color: var(--dune);
+}
+
+.account__google,
+.account__primary,
+.account__secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  transition: background 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
+}
+
+.account__google {
+  background: #fff;
+  color: #1f1f1f;
+  box-shadow: 0 0 0 1px rgb(22 33 61 / 0.18), 0 2px 6px rgb(22 33 61 / 0.12);
+}
+
+.account__google:hover:not(:disabled) {
+  box-shadow: 0 0 0 1px rgb(22 33 61 / 0.3), 0 4px 12px rgb(22 33 61 / 0.18);
+  translate: 0 -1px;
+}
+
+.account__google-icon {
+  font-size: 1.25rem;
+}
+
+.account__primary {
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  color: var(--lazuardi-deep);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 8px rgb(122 84 22 / 0.3);
+}
+
+.account__primary:hover:not(:disabled) {
+  translate: 0 -1px;
+}
+
+.account__secondary {
+  border: 1px solid rgb(22 33 61 / 0.35);
+  color: var(--lazuardi);
+}
+
+.account__secondary:hover:not(:disabled) {
+  background: rgb(22 33 61 / 0.07);
+}
+
+.account__secondary svg {
+  font-size: 1.15rem;
+}
+
+:is(.account__google, .account__primary, .account__secondary, .account__text):disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.account__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--step--1);
+  color: rgb(22 33 61 / 0.65);
+}
+
+.account__or::before,
+.account__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgb(22 33 61 / 0.2);
+}
+
+.account__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgb(22 33 61 / 0.08);
+}
+
+.account__tab {
+  padding: 0.45rem;
+  border-radius: 999px;
+  color: rgb(22 33 61 / 0.75);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.account__tab[aria-selected='true'] {
+  background: var(--lazuardi);
+  color: var(--vellum);
+}
+
+.account__form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.account__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--space-2);
+}
+
+.account__field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.account__field > span {
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.account__field small {
+  font-size: 0.8rem;
+  color: rgb(22 33 61 / 0.7);
+}
+
+.account__field :is(input, select) {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid rgb(22 33 61 / 0.3);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.65);
+  color: var(--lazuardi);
+  font: inherit;
+}
+
+.account__field :is(input, select):focus-visible {
+  outline: 2px solid var(--dune);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+/* Email and password are always written left to right, even inside Arabic. */
+:root[dir='rtl'] .account__field input[dir='ltr'] {
+  text-align: left;
+}
+
+.account__certificate {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+
+.account__certificate::before {
+  content: '✦';
+  color: var(--dune);
+}
+
+.account__error,
+.account__notice {
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  font-size: var(--step--1);
+}
+
+.account__error {
+  background: rgb(170 50 40 / 0.12);
+  color: #8a2a20;
+}
+
+.account__notice {
+  background: rgb(44 122 108 / 0.14);
+  color: #1d5a4f;
+}
+
+.account__text {
+  justify-self: center;
+  color: var(--lazuardi);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-size: var(--step--1);
+}
+
+.account__guest {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding-block-start: var(--space-2);
+  border-block-start: 1px dashed rgb(22 33 61 / 0.25);
+  text-align: center;
+}
+
+.account__guest small {
+  font-size: 0.8rem;
+  color: rgb(22 33 61 / 0.7);
+}
+
+@media (max-width: 420px) {
+  .account__row {
+    grid-template-columns: 1fr;
+  }
+}

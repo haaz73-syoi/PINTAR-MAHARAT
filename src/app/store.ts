@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 export type Screen = 'menu'
-export type Dialog = 'none' | 'howTo' | 'comingSoon'
+export type Dialog = 'none' | 'howTo' | 'comingSoon' | 'auth' | 'verify' | 'profile'
 
 interface AppState {
   screen: Screen

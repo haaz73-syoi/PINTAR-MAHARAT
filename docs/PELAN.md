@@ -132,5 +132,6 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ A5: secret `FIREBASE_SERVICE_ACCOUNT` di GitHub
   - ✅ Bahagian B: robot penerbit `.github/workflows/deploy.yml` hijau. Laman hidup di https://rawi-d6fde.web.app (hosting + peraturan Firestore diterbitkan setiap push ke `main`)
 - ✅ Skrin utama (sebahagian Langkah 5): logo pemilik, lukisan Madinah (ChatGPT, `public/brand/SUMBER.md`) dengan kesan hidup, butang mula berikon. Masjid 3D prosedural jadi latar ganti. Skrip render Blender dalam `tools/blender/`
-- ⏭️ **Sambung di sini:** Langkah 4, log masuk / daftar (grill ringkas dahulu)
+- ✅ Langkah 4: log masuk Google / emel (dengan pengesahan), tetamu (Anonymous, Madinah sahaja, dipautkan bila mendaftar), profil nama penuh + Tingkatan 1–5 + nama kelas, cip nama di menu. Peraturan Firestore 18 ujian; E2E dengan emulator. Teks Arab menunggu semakan pemilik
+- ⏭️ **Sambung di sini:** Langkah 5, pilih watak (grill ringkas dahulu)
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

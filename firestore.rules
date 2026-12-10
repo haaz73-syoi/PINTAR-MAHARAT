@@ -15,6 +15,15 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // A full member signed in with Google or a verified email.
+    // Guests (anonymous sign-in, or an email not yet verified) may only
+    // explore Madinah and can never hold a profile or a sanad certificate.
+    function isMember() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
     function data() {
       return request.resource.data;
     }
@@ -27,6 +36,10 @@ service cloud.firestore {
       return value is string && value.size() >= 1 && value.size() <= maxLen;
     }
 
+    function textBetween(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
     function isNow(value) {
       return value is timestamp && value == request.time;
     }
@@ -37,17 +50,18 @@ service cloud.firestore {
 
     // ---------- profile ----------
     function validProfile() {
-      return hasExactly(['name', 'className', 'language', 'createdAt', 'updatedAt'])
-        && shortText(data().name, 60)
-        && shortText(data().className, 30)
+      return hasExactly(['name', 'form', 'className', 'language', 'createdAt', 'updatedAt'])
+        && textBetween(data().name, 2, 60)
+        && data().form is int && data().form >= 1 && data().form <= 5
+        && textBetween(data().className, 2, 40)
         && data().language in ['ms', 'en', 'ar']
         && isNow(data().updatedAt);
     }
 
     match /users/{uid} {
       allow get: if isOwner(uid);
-      allow create: if isOwner(uid) && validProfile() && isNow(data().createdAt);
-      allow update: if isOwner(uid) && validProfile()
+      allow create: if isOwner(uid) && isMember() && validProfile() && isNow(data().createdAt);
+      allow update: if isOwner(uid) && isMember() && validProfile()
         && data().createdAt == resource.data.createdAt;
       allow delete: if false;
 
@@ -59,7 +73,12 @@ service cloud.firestore {
             && smallIdList(data().records, 8)
             && smallIdList(data().quizzesPassed, 4)
             && data().sanad is bool
-            && isNow(data().updatedAt);
+            && isNow(data().updatedAt)
+            // Guests explore Madinah only.
+            && (isMember() || cityId == 'madinah')
+            // The sanad certificate needs a member with a profile (a name to print).
+            && (data().sanad == false
+                || (isMember() && exists(/databases/$(database)/documents/users/$(uid))));
         }
 
         allow get: if isOwner(uid);

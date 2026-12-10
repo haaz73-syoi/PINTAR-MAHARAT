@@ -49,7 +49,10 @@
 
 .menu__top {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
 }
 
 .menu__body {

@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { UserChip } from './account/UserChip'
+import { beginJourney } from '../app/journey'
 import { ArrowIcon, BookIcon, PlayIcon } from './icons'
 import './MainMenu.css'
 
@@ -11,6 +13,7 @@ export function MainMenu() {
   return (
     <main className="menu">
       <header className="menu__top">
+        <UserChip />
         <LanguageSwitcher />
       </header>
 
@@ -28,7 +31,7 @@ export function MainMenu() {
         <p className="menu__tagline">{t('menu.tagline')}</p>
 
         <nav className="menu__actions">
-          <button className="menu__cta" onClick={() => openDialog('comingSoon')}>
+          <button className="menu__cta" onClick={beginJourney}>
             <span className="menu__cta-icon">
               <PlayIcon />
             </span>
