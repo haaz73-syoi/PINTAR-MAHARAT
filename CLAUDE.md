@@ -3,6 +3,7 @@
 Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod keputusan daripada sesi grill (9 Disember 2026). Kemas kini fail ini bila keputusan berubah. Pelan penuh Peringkat 1 ada dalam `docs/PELAN.md`.
 
 ## Pemilik & cara kerja
+- **Arahan GATE 0–6 dalam `docs/GATES.md` wajib untuk semua kerja** (pemilik, 14 Dis 2026). Lapor setiap gate sebagai PASS / FAIL / BLOCKED dengan bukti; berhenti dan tanya pada hard stop.
 - Guru Tahfiz Al-Quran & Qiraat, SMKA Putrajaya (mula mengajar Februari 2027). Kerja seorang diri.
 - Berbual dalam BM. Terangkan istilah teknikal dengan ringkas supaya pemilik belajar.
 - Grill dahulu (skill `grilling`) sebelum mula setiap projek atau peringkat baharu.
