@@ -82,6 +82,26 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
    - Kawalan orang ketiga: WASD + seret tetikus, dan joystick sentuh.
    - Perlanggaran, prompt interaksi, penanda emas dan peta mini.
    - Idea: pandangan rumah "tanpa bumbung" (dari atas, lampu malam) untuk melihat ke dalam rumah ilmu / halaqah. Diilhamkan daripada tutorial three.js Meng To yang dikongsi pemilik.
+   - **Keputusan grill 14 Dis 2026 (menggantikan butiran di atas jika bercanggah):**
+     - Madinah zaman Imam Nafi', **tanpa kubah hijau**, ditanda "gambaran rekaan". Butiran seni bina dicatat bersama sumber dan disahkan pemilik.
+     - Satu peta terbuka sekitar 400 × 400 m (boleh dibesarkan), **tanpa pintu dalam kota**. **Portal** hanya untuk pergi dari kota ke kota. Dalam Peringkat 1, satu portal berkunci di hujung utara ("akan datang").
+     - Susun atur:
+       - tempat karavan di selatan (titik mula);
+       - pasar;
+       - Masjid Nabawi di tengah, dengan rumah ilmu di sebelahnya;
+       - kebun kurma dan telaga di timur;
+       - portal di utara.
+       - Peta pandangan atas diluluskan pemilik dahulu (`docs/peta/`).
+     - Hujrah tidak dimodel secara terperinci dan tidak boleh dimasuki. Dalam masjid, pemain berjalan perlahan. Syeikh tanpa muka.
+     - Gaya visual sama dengan watak (separa realistik bergaya lukisan), dengan tekstur CC0.
+     - Waktu ikut jam peranti, dan pemain boleh pilih siang, senja atau malam. Kualiti: Auto, Tinggi, Rendah.
+     - Peta kecil, anak panah ke rekod, penanda emas dan butang E/ketik mesti cantik, ikut gaya menu RAWI (panel gelap, bingkai emas).
+     - Hamzah v0 dipakai untuk semua watak buat sementara.
+     - Kemudian: orang ramai dengan wajah dan pakaian berbeza (bukan watak utama), dan haiwan (unta, kambing, burung).
+     - Cara kerja:
+       1. peta pandangan atas;
+       2. rangka kasar seluruh peta;
+       3. kemaskan setiap kawasan satu demi satu, dengan tangkapan skrin 6 saiz landscape sebelum push.
 7. **Kandungan Madinah.**
    - 8 rekod: 4 Qalun + 4 Warsy (Imam Nafi'). NPC guru, jurutulis pengembara dan syeikh.
    - Rujuk BIOGRAFI IMAM QIRAAT (10 kitab, lihat `CLAUDE.md`), dengan kitab/jilid/halaman bagi setiap fakta. Teks v13 hanya sebagai panduan susunan.
