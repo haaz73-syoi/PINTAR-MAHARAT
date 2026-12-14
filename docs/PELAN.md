@@ -140,7 +140,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ 5B data: `users/{uid}/heroes/{heroId}` dengan kemajuan dan cubaan di bawah setiap watak. Peraturan Firestore 27 ujian
   - ✅ 5C skrin pilih watak (halaman masjid senja, model sementara ikut lakaran) dan pemain prolog teks 3 bahasa. E2E BM/EN/AR lulus. Teks Arab menunggu semakan pemilik
   - ✅ Lakaran watak pemilik (ChatGPT) dalam `docs/cerita/lakaran/`
-  - ⏳ 5D model 3D sebenar: pemilik pilih jalan (alat gambar-ke-3D seperti Tripo/Meshy, atau MPFB + Blender)
-- ⏭️ **Sambung di sini:** Langkah 5D
+  - ⏳ 5D model 3D sebenar: **Laluan B dipilih (14 Dis 2026):** bentuk dari Hunyuan3D (Hugging Face, percuma, ~1 jana/hari), tekstur dan rangka dibuat di Blender (`tools/blender/watak/`). Hamzah v0 siap (Idle + Walk dalam three.js). Menunggu gambar pelbagai sisi daripada pemilik untuk keempat-empat watak.
+- ⏭️ **Sambung di sini:** sementara menunggu gambar watak, Langkah 6 (peta Madinah, satu kawasan demi satu kawasan). Watak 5D disambung bila gambar baharu siap.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

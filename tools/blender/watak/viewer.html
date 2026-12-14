@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Hamzah viewer</title>
+<style>html,body{margin:0;height:100%;background:#1a1d2e;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const clipName = q.get('clip') || 'Idle';
+const t = parseFloat(q.get('t') || '0');
+const yaw = parseFloat(q.get('yaw') || '0') * Math.PI / 180;
+const file = q.get('file') || 'hamzah_rig.glb';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#2b2440');
+scene.fog = new THREE.Fog('#2b2440', 8, 20);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+scene.add(new THREE.HemisphereLight('#ffd9a8', '#3a2c4a', 1.1));
+const sun = new THREE.DirectionalLight('#ffc58a', 2.6);
+sun.position.set(3, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 64), new THREE.MeshStandardMaterial({ color: '#b89a72', roughness: 0.95 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.1, 50);
+cam.position.set(Math.sin(yaw) * 5.2, 1.2, Math.cos(yaw) * 5.2);
+cam.lookAt(0, 0.95, 0);
+
+new GLTFLoader().load(file, (g) => {
+  const root = g.scene;
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(root);
+  const mixer = new THREE.AnimationMixer(root);
+  const clip = g.animations.find((c) => c.name === clipName) || g.animations[0];
+  if (clip) { mixer.clipAction(clip).play(); mixer.setTime(t); }
+  renderer.render(scene, cam);
+  let tris = 0; root.traverse((o) => { if (o.isMesh) tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; });
+  window.__info = { clips: g.animations.map((c) => `${c.name}:${c.duration.toFixed(2)}s`), tris };
+  window.__ready = true;
+}, undefined, (e) => { window.__err = String(e); window.__ready = true; });
+</script>
+</body></html>
