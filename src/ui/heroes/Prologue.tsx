@@ -10,15 +10,11 @@ import './Prologue.css'
  */
 export function Prologue({ hero }: { hero: HeroId }) {
   const { t } = useTranslation()
-  const { showMenu, openDialog } = useAppStore()
   const scenes = t(`hero.${hero}.prologue`, { returnObjects: true }) as string[]
   const [n, setN] = useState(0)
   const last = n >= scenes.length - 1
 
-  const begin = () => {
-    showMenu()
-    openDialog('comingSoon')
-  }
+  const begin = () => useAppStore.getState().showWorld()
   const next = () => (last ? begin() : setN(n + 1))
 
   useEffect(() => {

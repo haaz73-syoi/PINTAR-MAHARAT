@@ -161,6 +161,10 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ 5C skrin pilih watak (halaman masjid senja, model sementara ikut lakaran) dan pemain prolog teks 3 bahasa. E2E BM/EN/AR lulus. Teks Arab menunggu semakan pemilik
   - ✅ Lakaran watak pemilik (ChatGPT) dalam `docs/cerita/lakaran/`
   - ⏳ 5D model 3D sebenar: **Laluan B dipilih (14 Dis 2026):** bentuk dari Hunyuan3D (Hugging Face, percuma, ~1 jana/hari), tekstur dan rangka dibuat di Blender (`tools/blender/watak/`). Hamzah v0 siap (Idle + Walk dalam three.js). Menunggu gambar pelbagai sisi daripada pemilik untuk keempat-empat watak.
-- ⏭️ **Sambung di sini:** sementara menunggu gambar watak, Langkah 6 (peta Madinah, satu kawasan demi satu kawasan). Watak 5D disambung bila gambar baharu siap.
+- 🔄 Langkah 6, dunia Madinah:
+  - ✅ Peta pandangan atas diluluskan (`docs/peta/`)
+  - ✅ Rangka kasar seluruh peta (14 Dis 2026, diluluskan "OKAY PUSH"): karavan, pasar, Masjid Nabawi (zaman Imam Nafi', tanpa kubah), rumah ilmu, kebun kurma & telaga, portal berkunci di utara. Berjalan/berlari, perlanggaran, kamera, joystick sentuh, siang/senja/malam (ikut jam peranti atau pilihan pemain), kualiti Auto/Tinggi/Rendah, mesej "Sila pusingkan peranti". Hamzah v0 dipakai sementara. Diuji 6 saiz landscape + potret
+  - ⏭️ **Sambung di sini:** kemasan satu kawasan demi satu kawasan; peta mini, anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
+- ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

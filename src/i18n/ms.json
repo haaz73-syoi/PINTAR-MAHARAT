@@ -171,5 +171,47 @@
         "Asiah dan ayahnya berjalan bersama kafilah keluar dari Makkah waktu fajar."
       ]
     }
+  },
+  "world": {
+    "loading": "Memuatkan Madinah…",
+    "loadingHint": "Gambaran rekaan Madinah pada zaman Imam Nafi'.",
+    "back": "Menu",
+    "areas": {
+      "karavan": "Tempat Karavan",
+      "pasar": "Pasar Madinah",
+      "masjid": "Masjid Nabawi",
+      "rumah_ilmu": "Rumah Ilmu",
+      "kebun": "Kebun Kurma & Telaga",
+      "portal": "Portal ke Kota Seterusnya"
+    },
+    "areaNote": {
+      "masjid": "Berjalan dengan tenang di dalam masjid."
+    },
+    "portalLocked": "Portal berkunci. Kota seterusnya akan dibuka selepas Madinah.",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling",
+    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling",
+    "run": "Lari",
+    "time": {
+      "label": "Waktu",
+      "auto": "Ikut jam peranti",
+      "day": "Siang",
+      "dusk": "Senja",
+      "night": "Malam"
+    },
+    "quality": {
+      "label": "Kualiti",
+      "auto": "Auto",
+      "high": "Tinggi",
+      "low": "Rendah"
+    },
+    "settings": "Tetapan",
+    "assetError": "Model watak tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi.",
+    "webglError": "Pelayar ini tidak dapat menjalankan dunia 3D (WebGL). Cuba pelayar lain seperti Chrome, atau hidupkan pecutan perkakasan.",
+    "retry": "Cuba lagi",
+    "draft": "Rangka awal: bangunan masih ringkas."
+  },
+  "rotate": {
+    "title": "Sila pusingkan peranti",
+    "body": "RAWI dimainkan dalam paparan melintang (landscape)."
   }
 }

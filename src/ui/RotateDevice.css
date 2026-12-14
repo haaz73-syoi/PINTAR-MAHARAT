@@ -1,0 +1,51 @@
+.rotate {
+  display: none;
+}
+
+/* Portrait on a phone or tablet-sized screen. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .rotate {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    text-align: center;
+    color: var(--vellum);
+    background: radial-gradient(ellipse at 50% 40%, #1d2b52, var(--lazuardi-deep) 70%);
+  }
+}
+
+.rotate__icon {
+  font-size: 4.5rem;
+  color: var(--mihrab-bright);
+  animation: rotate-hint 2.6s var(--ease-out) infinite;
+}
+
+.rotate__title {
+  font: 500 var(--step-2) / 1.2 var(--font-display);
+}
+
+.rotate__body {
+  color: var(--vellum-dim);
+}
+
+@keyframes rotate-hint {
+  0%,
+  20% {
+    transform: rotate(-90deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate__icon {
+    animation: none;
+  }
+}

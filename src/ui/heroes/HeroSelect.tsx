@@ -15,7 +15,7 @@ export function HeroSelect() {
   const rtl = i18n.dir() === 'rtl'
   const heroes = useSession((s) => s.heroes)
   const uid = useSession((s) => s.account?.uid)
-  const { showMenu, showPrologue, openDialog } = useAppStore()
+  const { showMenu, showPrologue } = useAppStore()
   const [selected, setSelected] = useState<HeroId>(() => heroes?.[0]?.id ?? 'hamzah')
   const [state, setState] = useState<'idle' | 'working' | 'error'>('idle')
 
@@ -35,8 +35,7 @@ export function HeroSelect() {
       if (save) {
         await m.playHero(uid, selected)
         await useSession.getState().refreshHeroes()
-        showMenu()
-        openDialog('comingSoon')
+        useAppStore.getState().showWorld()
       } else {
         await m.startHero(uid, selected)
         await useSession.getState().refreshHeroes()
@@ -45,7 +44,7 @@ export function HeroSelect() {
     } catch {
       setState('error')
     }
-  }, [uid, state, save, selected, showMenu, showPrologue, openDialog])
+  }, [uid, state, save, selected, showPrologue])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

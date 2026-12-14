@@ -171,5 +171,47 @@
         "At dawn, Asiah and her father leave Makkah with the caravan."
       ]
     }
+  },
+  "world": {
+    "loading": "Loading Madinah…",
+    "loadingHint": "An imagined Madinah in the time of Imam Nafi'.",
+    "back": "Menu",
+    "areas": {
+      "karavan": "Caravan Ground",
+      "pasar": "Madinah Market",
+      "masjid": "The Prophet's Mosque",
+      "rumah_ilmu": "House of Learning",
+      "kebun": "Date Grove & Well",
+      "portal": "Portal to the Next City"
+    },
+    "areaNote": {
+      "masjid": "Walk calmly inside the mosque."
+    },
+    "portalLocked": "The portal is locked. The next city opens after Madinah.",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around",
+    "hintTouch": "Joystick to walk · run button · drag the screen to look around",
+    "run": "Run",
+    "time": {
+      "label": "Time",
+      "auto": "Device clock",
+      "day": "Day",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "quality": {
+      "label": "Quality",
+      "auto": "Auto",
+      "high": "High",
+      "low": "Low"
+    },
+    "settings": "Settings",
+    "assetError": "The character model could not load. Check the internet connection, then try again.",
+    "webglError": "This browser cannot run the 3D world (WebGL). Try another browser such as Chrome, or turn on hardware acceleration.",
+    "retry": "Try again",
+    "draft": "Early blockout: buildings are still simple."
+  },
+  "rotate": {
+    "title": "Please rotate your device",
+    "body": "RAWI is played in landscape."
   }
 }

@@ -1,0 +1,363 @@
+/* The world fills the screen; the HUD floats over it in the menu's dark-glass and gold. */
+.world {
+  position: fixed;
+  inset: 0;
+  background: var(--lazuardi-deep);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.world__canvas {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+
+.world__canvas:active {
+  cursor: grabbing;
+}
+
+.world__hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left));
+}
+
+.world__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.world__draft {
+  margin-inline: auto;
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+  background: rgb(13 20 40 / 0.45);
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+}
+
+.world__settings {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* A small gold-edged glass button. */
+.world__chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  font: 500 var(--step--1) / 1 var(--font-body);
+  color: var(--vellum);
+  background: linear-gradient(180deg, rgb(22 33 61 / 0.82), rgb(13 20 40 / 0.82));
+  border: 1px solid rgb(212 173 85 / 0.55);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgb(240 212 140 / 0.18), 0 6px 18px rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease-out), transform 0.25s var(--ease-out), background 0.25s var(--ease-out);
+}
+
+.world__chip svg {
+  font-size: 1.15rem;
+  color: var(--mihrab-bright);
+}
+
+.world__chip:hover {
+  border-color: var(--mihrab-bright);
+  transform: translateY(-1px);
+}
+
+.world__chip:focus-visible {
+  outline: 2px solid var(--mihrab-bright);
+  outline-offset: 2px;
+}
+
+[dir='rtl'] .world__back svg {
+  transform: scaleX(-1);
+}
+
+/* Area name: two gold rules around the name, centred high on the screen. */
+.world__banner {
+  position: absolute;
+  inset-inline: 0;
+  top: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  opacity: 0;
+  animation: banner 4.2s var(--ease-out) both;
+}
+
+@keyframes banner {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  18%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.world__banner h2 {
+  font: 500 clamp(1.6rem, 3.6vw, 2.6rem) / 1.1 var(--font-display);
+  color: var(--vellum);
+  text-shadow: 0 2px 14px rgb(13 20 40 / 0.85), 0 0 2px rgb(13 20 40 / 0.9);
+}
+
+.world__banner p {
+  font-size: var(--step-0);
+  color: var(--mihrab-bright);
+  text-shadow: 0 1px 8px rgb(13 20 40 / 0.9);
+}
+
+.world__banner-rule {
+  width: min(16rem, 40vw);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mihrab), transparent);
+}
+
+.world__toast {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(30rem, 80vw);
+  padding: 0.7rem 1.1rem;
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.85);
+  border: 1px solid rgb(212 173 85 / 0.6);
+  border-radius: 10px;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+}
+
+.world__toast svg {
+  flex: none;
+  font-size: 1.3rem;
+  color: var(--mihrab-bright);
+}
+
+.world__toast[data-show='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.world__hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: 0.4rem 0.9rem;
+  font-size: var(--step--1);
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.6);
+  border-radius: 999px;
+  transition: opacity 1s var(--ease-out);
+}
+
+.world__hint[data-show='false'] {
+  opacity: 0;
+}
+
+/* Touch controls stay on the same physical sides in every language: joystick left, run right. */
+.world__stick {
+  pointer-events: auto;
+  position: absolute;
+  left: max(1.4rem, env(safe-area-inset-left));
+  bottom: max(1.4rem, env(safe-area-inset-bottom));
+  width: clamp(7rem, 22vh, 9.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(13 20 40 / 0.25), rgb(13 20 40 / 0.55));
+  border: 1.5px solid rgb(212 173 85 / 0.6);
+  box-shadow: inset 0 0 0 6px rgb(240 212 140 / 0.06);
+  touch-action: none;
+}
+
+.world__knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  margin: -21% 0 0 -21%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--mihrab-bright), var(--mihrab) 60%, #9b7a32);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+}
+
+.world__run {
+  pointer-events: auto;
+  position: absolute;
+  right: max(1.6rem, env(safe-area-inset-right));
+  bottom: max(1.8rem, env(safe-area-inset-bottom));
+  width: clamp(4.4rem, 15vh, 5.6rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  color: var(--vellum);
+  font: 500 0.75rem var(--font-body);
+  border-radius: 50%;
+  background: rgb(13 20 40 / 0.65);
+  border: 1.5px solid rgb(212 173 85 / 0.6);
+  transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out);
+}
+
+.world__run svg {
+  font-size: 1.6rem;
+  color: var(--mihrab-bright);
+}
+
+.world__run[data-on='true'] {
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  color: var(--lazuardi-deep);
+}
+
+.world__run[data-on='true'] svg {
+  color: var(--lazuardi-deep);
+}
+
+/* Loading: the logo over deep lapis, with a thin gold bar. */
+.world__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 40%, #1d2b52, var(--lazuardi-deep) 70%);
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.world__loading[data-fading='true'] {
+  opacity: 0;
+}
+
+.world__loading img {
+  width: min(22rem, 50vw);
+  max-height: 34vh;
+  object-fit: contain;
+}
+
+.world__loading-title {
+  font: 500 var(--step-1) var(--font-display);
+  color: var(--vellum);
+}
+
+.world__loading-hint {
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+}
+
+.world__bar {
+  width: min(18rem, 50vw);
+  height: 3px;
+  background: rgb(241 230 200 / 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.world__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--mihrab), var(--mihrab-bright));
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-out);
+}
+
+[dir='rtl'] .world__bar span {
+  transform-origin: right;
+}
+
+.world__problem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.94);
+}
+
+.world__problem p {
+  max-width: 34rem;
+  font-size: var(--step-0);
+}
+
+.world__problem div {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Short landscape phones: tighter HUD. */
+@media (max-height: 480px) {
+  .world__chip span {
+    display: none;
+  }
+
+  .world__chip {
+    padding-inline: 0.6rem;
+  }
+
+  .world__draft {
+    display: none;
+  }
+
+  .world__banner {
+    top: 12%;
+  }
+}
+
+/* Reduced motion: the name simply appears, stays, and goes. */
+@keyframes banner-still {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world__banner {
+    animation-name: banner-still;
+    animation-timing-function: steps(1, end);
+  }
+
+  .world__toast,
+  .world__hint,
+  .world__chip,
+  .world__loading,
+  .world__bar span {
+    transition: none;
+  }
+}

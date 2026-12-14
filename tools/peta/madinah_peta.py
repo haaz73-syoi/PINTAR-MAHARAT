@@ -99,7 +99,13 @@ for x, z, w, h in houses:
         add(f'<rect x="{px+w*S*.3:.1f}" y="{py+h*S*.3:.1f}" width="{w*S*.4:.1f}" height="{h*S*.4:.1f}" fill="#e1c595" opacity=".8"/>')
 
 
+PALMS = []
+STALLS = []
+TENTS = []
+
+
 def palm(x, z, r=5):
+    PALMS.append((x, z))
     px, py = P(x, z)
     leaves = "".join(
         f'<path d="M{px:.1f},{py:.1f} q{math.cos(a)*r*1.2:.1f},{math.sin(a)*r*1.2:.1f} {math.cos(a+.25)*r*2.2:.1f},{math.sin(a+.25)*r*2.2:.1f}" stroke="#4f6b2c" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
@@ -134,6 +140,7 @@ for side in (-1, 1):
         z = pz["z"] - 25 + j * 10
         px, py = P(x - 7, z - 4)
         c = awn[(j + (side > 0)) % len(awn)]
+        STALLS.append([x, z, c])
         add(f'<g filter="url(#soft)"><rect x="{px}" y="{py}" width="28" height="16" fill="{c}"/>'
             + "".join(f'<rect x="{px+i*7}" y="{py}" width="3.5" height="16" fill="#f2e3c4" opacity=".55"/>' for i in range(4)) + "</g>")
 
@@ -142,6 +149,7 @@ kv = ZONES["karavan"]
 x0, y0 = P(kv["x"] - kv["w"] / 2, kv["z"] - kv["h"] / 2)
 add(f'<rect x="{x0}" y="{y0}" width="{kv["w"]*S}" height="{kv["h"]*S}" rx="14" fill="#d8bd88" stroke="#9a7a48" stroke-width="2" stroke-dasharray="6 4"/>')
 for i, (x, z) in enumerate([(-55, 155), (-40, 172), (-25, 158), (30, 160), (48, 174), (62, 156)]):
+    TENTS.append([x, z, ["#f0e4c8","#b65a34","#e9d8b4"][i%3]])
     px, py = P(x, z)
     add(f'<path d="M{px-11},{py+8} L{px},{py-9} L{px+11},{py+8} Z" fill="{["#f0e4c8","#b65a34","#e9d8b4"][i%3]}" stroke="#6b4a26" stroke-width="1.5" filter="url(#soft)"/>')
 for x, z in [(-60, 182), (-48, 186), (55, 186), (68, 182)]:  # unta (ikon ringkas)
@@ -232,4 +240,14 @@ add('</g>')
 add('<rect width="1000" height="1180" fill="url(#vig)" pointer-events="none"/><rect width="1000" height="1180" filter="url(#paper)" opacity=".8"/>')
 add("</svg>")
 open(OUT, "w").write("\n".join(o))
-print("rumah", len(houses))
+import json, os
+LAYOUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/world/madinah/layout.json")
+os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)
+json.dump({
+    "_nota": "Dijana oleh tools/peta/madinah_peta.py. Jangan sunting dengan tangan. Meter: x ke timur, z ke selatan.",
+    "size": 400, "zones": ZONES, "road": ROAD, "roadEast": ROAD_EAST,
+    "houses": [[round(x, 2), round(z, 2), round(w, 2), round(h, 2)] for x, z, w, h in houses],
+    "palms": [[round(x, 2), round(z, 2)] for x, z in PALMS],
+    "stalls": STALLS, "tents": TENTS, "well": [ZONES["kebun"]["x"], ZONES["kebun"]["z"] + 6],
+}, open(LAYOUT, "w"), indent=None, separators=(",", ":"))
+print("rumah", len(houses), "palma", len(PALMS), "->", os.path.normpath(LAYOUT))

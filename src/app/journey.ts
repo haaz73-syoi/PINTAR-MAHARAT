@@ -42,7 +42,7 @@ async function enterGame() {
   }
   const uid = session.account?.uid
   if (uid) void heroesModuleSafe().then((m) => m?.playHero(uid, heroes[0].id))
-  app.openDialog('comingSoon')
+  app.showWorld()
 }
 
 async function heroesModuleSafe() {

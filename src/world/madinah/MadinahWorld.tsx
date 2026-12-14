@@ -1,0 +1,172 @@
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Stars } from '@react-three/drei'
+import * as THREE from 'three'
+import { DuskSky, type SkyPalette } from '../DuskSky'
+import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
+import { Buildings } from './Buildings'
+import { Player } from './Player'
+import { playerPosition } from './playerState'
+import { attachKeyboard, attachLook } from './input'
+import { phaseFromClock, useWorld, type Phase } from './worldStore'
+
+/*
+ * Madinah, Peringkat 1: the open map the player walks through.
+ * Light follows the device's clock unless the player picks a time.
+ */
+
+interface Light {
+  sky: SkyPalette
+  sun: THREE.Vector3
+  sunColor: string
+  sunIntensity: number
+  hemiSky: string
+  hemiGround: string
+  hemiIntensity: number
+  fog: string
+  stars: boolean
+  exposure: number
+}
+
+const LIGHTS: Record<Phase, Light> = {
+  day: {
+    sky: { zenith: '#3f78bd', mid: '#8fbbe0', horizon: '#ecdcbc', glow: '#fff1c8', sun: new THREE.Vector3(0.35, 0.82, -0.45).normalize(), moon: MOON_DIRECTION },
+    sun: new THREE.Vector3(0.45, 0.8, 0.4).normalize(),
+    sunColor: '#fff3dc',
+    sunIntensity: 2.6,
+    hemiSky: '#bcd4ee',
+    hemiGround: '#a87e52',
+    hemiIntensity: 0.8,
+    fog: '#dccfb4',
+    stars: false,
+    exposure: 0.86,
+  },
+  dusk: {
+    sky: { zenith: '#121a38', mid: '#4a3f66', horizon: HORIZON_COLOR, glow: '#ffb070', sun: SUN_DIRECTION, moon: MOON_DIRECTION },
+    sun: new THREE.Vector3(0.7, 0.28, 0.55).normalize(),
+    sunColor: '#ffb877',
+    sunIntensity: 2.7,
+    hemiSky: '#f4c79a',
+    hemiGround: '#4a3550',
+    hemiIntensity: 0.95,
+    fog: '#b78567',
+    stars: true,
+    exposure: 1.05,
+  },
+  night: {
+    sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize() },
+    sun: new THREE.Vector3(-0.35, 0.75, -0.55).normalize(),
+    sunColor: '#b4c6ec',
+    sunIntensity: 0.95,
+    hemiSky: '#3d5890',
+    hemiGround: '#2a2230',
+    hemiIntensity: 0.8,
+    fog: '#121a30',
+    stars: true,
+    exposure: 1.25,
+  },
+}
+
+/** The sun's shadow follows the player so the shadow map stays sharp. */
+function SunLight({ light, shadowSize }: { light: Light; shadowSize: number }) {
+  const ref = useRef<THREE.DirectionalLight>(null)
+  useFrame(() => {
+    const l = ref.current
+    if (!l) return
+    l.position.copy(playerPosition).addScaledVector(light.sun, 60)
+    l.target.position.copy(playerPosition)
+    l.target.updateMatrixWorld()
+  })
+  return (
+    <directionalLight
+      ref={ref}
+      color={light.sunColor}
+      intensity={light.sunIntensity}
+      castShadow={shadowSize > 0}
+      shadow-mapSize={[shadowSize || 1, shadowSize || 1]}
+      shadow-camera-left={-40}
+      shadow-camera-right={40}
+      shadow-camera-top={40}
+      shadow-camera-bottom={-40}
+      shadow-camera-near={1}
+      shadow-camera-far={160}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.04}
+    />
+  )
+}
+
+/** The phase to show: the player's choice, or the device clock checked every minute. */
+function usePhase(): Phase {
+  const time = useWorld((s) => s.time)
+  const [clock, setClock] = useState(() => phaseFromClock())
+  useEffect(() => {
+    const id = window.setInterval(() => setClock(phaseFromClock()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+  return time === 'auto' ? clock : time
+}
+
+function Exposure({ value }: { value: number }) {
+  useFrame(({ gl }) => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping
+    gl.toneMappingExposure = value
+  })
+  return null
+}
+
+/** If the character model cannot load, say so plainly instead of a blank world. */
+class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: unknown) {
+    useWorld.getState().setAssetError(String((error as Error)?.message ?? error))
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+/** A device is treated as modest when it is a phone/tablet or reports few cores. */
+function lowByDefault() {
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches
+  const cores = navigator.hardwareConcurrency ?? 8
+  return coarse || cores <= 4
+}
+
+export default function MadinahWorld() {
+  const phase = usePhase()
+  const quality = useWorld((s) => s.quality)
+  const low = quality === 'low' || (quality === 'auto' && lowByDefault())
+  const light = LIGHTS[phase]
+  const wrap = useRef<HTMLDivElement>(null)
+
+  useEffect(() => attachKeyboard(), [])
+  useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+
+  return (
+    <div ref={wrap} className="world__canvas" data-phase={phase} data-quality={low ? 'low' : 'high'}>
+      <Canvas
+        shadows={!low}
+        dpr={low ? [1, 1.25] : [1, 2]}
+        gl={{ antialias: !low, powerPreference: 'high-performance' }}
+        camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
+      >
+        <Exposure value={light.exposure} />
+        <fog attach="fog" args={[light.fog, 220, 3200]} />
+        <DuskSky palette={light.sky} />
+        {light.stars && <Stars radius={700} depth={80} count={phase === 'night' ? 3000 : 900} factor={6} fade speed={0} />}
+        <hemisphereLight args={[light.hemiSky, light.hemiGround, light.hemiIntensity]} />
+        <SunLight light={light} shadowSize={low ? 0 : 2048} />
+        <Buildings />
+        <AssetBoundary>
+          <Suspense fallback={null}>
+            <Player />
+          </Suspense>
+        </AssetBoundary>
+      </Canvas>
+    </div>
+  )
+}

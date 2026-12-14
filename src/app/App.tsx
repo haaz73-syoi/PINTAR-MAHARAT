@@ -2,12 +2,14 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { MainMenu } from '../ui/MainMenu'
 import { Dialogs } from '../ui/Dialogs'
 import { MENU_ART, MenuArt } from '../ui/MenuArt'
+import { RotateDevice } from '../ui/RotateDevice'
 import { useAppStore } from './store'
 import './App.css'
 
 // The 3D world is heavy; load it after the interface so the menu appears at once.
 const DesertBackdrop = lazy(() => import('../world/DesertBackdrop'))
 const HeroSelect = lazy(() => import('../ui/heroes/HeroSelect').then((m) => ({ default: m.HeroSelect })))
+const WorldScreen = lazy(() => import('../ui/world/WorldScreen').then((m) => ({ default: m.WorldScreen })))
 const Prologue = lazy(() => import('../ui/heroes/Prologue').then((m) => ({ default: m.Prologue })))
 
 /** Shows the menu painting when it exists, and the 3D desert when it does not. */
@@ -20,6 +22,11 @@ function useMenuArt() {
     img.src = MENU_ART
   }, [])
   return state
+}
+
+// Test builds only (emulators): open straight into Madinah with #dunia, for screenshots.
+if (import.meta.env.VITE_USE_EMULATORS === '1' && window.location.hash === '#dunia') {
+  useAppStore.getState().showWorld()
 }
 
 export function App() {
@@ -44,8 +51,10 @@ export function App() {
       <Suspense fallback={null}>
         {screen === 'heroes' && <HeroSelect />}
         {screen === 'prologue' && prologueHero && <Prologue hero={prologueHero} />}
+        {screen === 'world' && <WorldScreen />}
       </Suspense>
       <Dialogs />
+      <RotateDevice />
     </div>
   )
 }

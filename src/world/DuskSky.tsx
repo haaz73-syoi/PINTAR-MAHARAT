@@ -51,17 +51,36 @@ const fragmentShader = /* glsl */ `
   }
 `
 
-export function DuskSky() {
+export interface SkyPalette {
+  zenith: string
+  mid: string
+  horizon: string
+  glow: string
+  sun: THREE.Vector3
+  moon: THREE.Vector3
+}
+
+const DUSK: SkyPalette = {
+  zenith: '#121a38',
+  mid: '#4a3f66',
+  horizon: HORIZON_COLOR,
+  glow: '#ffb070',
+  sun: SUN_DIRECTION,
+  moon: MOON_DIRECTION,
+}
+
+/** The sky dome. Without a palette it is the dusk sky of the menu and the character stage. */
+export function DuskSky({ palette = DUSK }: { palette?: SkyPalette }) {
   const uniforms = useMemo(
     () => ({
-      uZenith: { value: new THREE.Color('#121a38') },
-      uMid: { value: new THREE.Color('#4a3f66') },
-      uHorizon: { value: new THREE.Color(HORIZON_COLOR) },
-      uGlow: { value: new THREE.Color('#ffb070') },
-      uSunDir: { value: SUN_DIRECTION },
-      uMoonDir: { value: MOON_DIRECTION },
+      uZenith: { value: new THREE.Color(palette.zenith) },
+      uMid: { value: new THREE.Color(palette.mid) },
+      uHorizon: { value: new THREE.Color(palette.horizon) },
+      uGlow: { value: new THREE.Color(palette.glow) },
+      uSunDir: { value: palette.sun },
+      uMoonDir: { value: palette.moon },
     }),
-    [],
+    [palette],
   )
 
   return (
