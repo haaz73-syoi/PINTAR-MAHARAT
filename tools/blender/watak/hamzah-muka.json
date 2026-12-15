@@ -1,0 +1,11 @@
+{
+  "nota": "Titik muka pada gambar depan (refs/depan.png, 1024x1536), dalam piksel. Diukur oleh Claude pada 15 Dis 2026.",
+  "tengah_x": 510.6,
+  "mata": [[483.8, 140.5], [537.5, 140.5]],
+  "sudut_mata_luar": [470, 551],
+  "kening_y": 121,
+  "rambut_y": 108,
+  "hidung": [511, 170],
+  "mulut": [510.5, 192.5],
+  "dagu_y": 230
+}

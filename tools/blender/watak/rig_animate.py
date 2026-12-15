@@ -1,6 +1,11 @@
-"""Add a simple humanoid armature to the textured Hamzah mesh, auto-weight it,
-make Idle + Walk actions and export a rigged GLB.
-Usage: python rig_animate.py in.glb out.glb"""
+"""Add a simple humanoid armature to a textured RAWI character mesh, auto-weight it,
+make Idle + Walk actions and export a rigged GLB (animate_v2.py then replaces the actions).
+Usage: python rig_animate.py in.glb out.glb [joints.json]
+
+joints.json: {"box": [left, top, right, bottom], "joints": {name: [px, py] or [px, py, depth]}}
+with joint pixels measured on the front reference image (character's right side only;
+the left side is mirrored). Without it, the Hamzah v0 joints (640x960 image) are used."""
+import json
 import math
 import sys
 
@@ -20,22 +25,34 @@ bpy.ops.mesh.remove_doubles(threshold=0.0005)
 bpy.ops.object.mode_set(mode="OBJECT")
 
 H = max(Vector(c).z for c in body.bound_box)
-# joints measured on the 640x960 front reference (pixels) -> metres
-S = H / (946 - 13)
+if len(sys.argv) > 3:
+    cfg = json.load(open(sys.argv[3]))
+    BOX = cfg["box"]
+    JPX = cfg["joints"]
+else:
+    BOX = [0, 13, 635, 946]
+    JPX = {
+        "hips": [317, 430], "spine": [317, 330], "chest": [317, 240], "neck": [317, 190],
+        "head": [317, 165], "head_end": [317, 20],
+        "upperarm.R": [250, 228], "forearm.R": [178, 325], "hand.R": [108, 425], "hand_end.R": [72, 500],
+        "thigh.R": [287, 445], "shin.R": [272, 680], "foot.R": [240, 885], "toe.R": [232, 930, -0.08],
+    }
+LEFT, TOP, RIGHT, BOTTOM = BOX
+S = H / (BOTTOM - TOP)
+CX = (LEFT + RIGHT) / 2
+
+
+# Joints sit in the middle of the body front-to-back (the feet push the bounding box forward).
+mid = sorted((body.matrix_world @ v.co).y for v in body.data.vertices if 0.45 * H < (body.matrix_world @ v.co).z < 0.75 * H)
+DEPTH0 = mid[len(mid) // 2] if mid else 0.0
 
 
 def P(px, py, depth=0.0):
     # image left is the character's right (-X)
-    return Vector(((px - 317.5) * S, depth, (946 - py) * S))
+    return Vector(((px - CX) * S, DEPTH0 + depth, (BOTTOM - py) * S))
 
 
-J = {
-    "hips": P(317, 430), "spine": P(317, 330), "chest": P(317, 240), "neck": P(317, 190),
-    "head": P(317, 165), "head_end": P(317, 20),
-    "shoulder.R": P(285, 215), "upperarm.R": P(250, 228), "forearm.R": P(178, 325),
-    "hand.R": P(108, 425), "hand_end.R": P(72, 500),
-    "thigh.R": P(287, 445), "shin.R": P(272, 680), "foot.R": P(240, 885), "toe.R": P(232, 930, -0.08),
-}
+J = {k: P(*v) for k, v in JPX.items()}
 for k in list(J):
     if k.endswith(".R"):
         v = J[k]
@@ -80,6 +97,35 @@ body.select_set(True)
 rig.select_set(True)
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+
+
+def stiffen_feet(below=0.04, above=0.03):
+    """Automatic weights give the heel half to the shin (the foot bone points forward
+    and down, so the heel is nearer the shin), and the heel then sinks into the ground
+    when the knee bends. Make the shoe move with the foot alone: everything lower than
+    `below` under the ankle belongs to the foot, blending back to the automatic weights
+    by `above` over the ankle. Only touches vertices weighted to that leg alone."""
+    to_rig = rig.matrix_world.inverted() @ body.matrix_world
+    for s in ("L", "R"):
+        foot = body.vertex_groups[f"foot.{s}"]
+        leg = {body.vertex_groups[n].index for n in (f"foot.{s}", f"shin.{s}") if n in body.vertex_groups}
+        ankle_z = rig.data.bones[f"foot.{s}"].head_local.z
+        for v in body.data.vertices:
+            ws = {e.group: e.weight for e in v.groups if e.weight > 1e-4}
+            if not ws or not set(ws) <= leg or foot.index not in ws:
+                continue
+            t = ((to_rig @ v.co).z - (ankle_z - below)) / (below + above)
+            if t >= 1:
+                continue
+            t = max(0.0, t)
+            f = 1 - t * t * (3 - 2 * t)  # how much of the vertex the foot takes over
+            total = sum(ws.values())
+            for gi, w in ws.items():
+                new = (1 - f) * w / total + (f if gi == foot.index else 0)
+                body.vertex_groups[gi].add([v.index], new, "REPLACE")
+
+
+stiffen_feet()
 groups = {g.index: g.name for g in body.vertex_groups}
 weighted = sum(1 for v in body.data.vertices if any(g.weight > 0.01 for g in v.groups))
 print("weighted verts", weighted, "of", len(body.data.vertices), "groups", len(groups))

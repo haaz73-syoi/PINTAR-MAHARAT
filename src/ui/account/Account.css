@@ -226,3 +226,67 @@
     grid-template-columns: 1fr;
   }
 }
+
+/*
+ * A phone on its side: the sign-in leaf opens like a book, ways in on one page and
+ * the email form on the other, so nothing hides below the fold.
+ */
+@media (max-height: 520px) and (orientation: landscape) {
+  .dialog:is(.dialog--auth, .dialog--verify, .dialog--profile) {
+    width: min(46rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .account {
+    gap: var(--space-1);
+  }
+
+  .dialog--auth .account {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'title tabs'
+      'lead form'
+      'google form'
+      'or form'
+      'guest form';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--space-3);
+    align-items: start;
+  }
+
+  .dialog--auth .account > .dialog__title {
+    grid-area: title;
+  }
+
+  .dialog--auth .account__lead {
+    grid-area: lead;
+    font-size: var(--step--1);
+  }
+
+  .dialog--auth .account__google {
+    grid-area: google;
+  }
+
+  .dialog--auth .account__or {
+    grid-area: or;
+  }
+
+  .dialog--auth .account__tabs {
+    grid-area: tabs;
+  }
+
+  .dialog--auth .account__form {
+    grid-area: form;
+  }
+
+  .dialog--auth .account__guest {
+    grid-area: guest;
+  }
+
+  .account__google,
+  .account__primary,
+  .account__secondary {
+    min-height: 2.5rem;
+    padding-block: 0.4rem;
+  }
+}

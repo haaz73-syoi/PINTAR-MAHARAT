@@ -26,6 +26,8 @@ interface Light {
   fog: string
   stars: boolean
   exposure: number
+  /** How much the character lights itself, so the face stays readable. */
+  fill: number
 }
 
 const LIGHTS: Record<Phase, Light> = {
@@ -40,6 +42,7 @@ const LIGHTS: Record<Phase, Light> = {
     fog: '#dccfb4',
     stars: false,
     exposure: 0.86,
+    fill: 0.3,
   },
   dusk: {
     sky: { zenith: '#121a38', mid: '#4a3f66', horizon: HORIZON_COLOR, glow: '#ffb070', sun: SUN_DIRECTION, moon: MOON_DIRECTION },
@@ -52,6 +55,7 @@ const LIGHTS: Record<Phase, Light> = {
     fog: '#b78567',
     stars: true,
     exposure: 1.05,
+    fill: 0.26,
   },
   night: {
     sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize() },
@@ -64,6 +68,7 @@ const LIGHTS: Record<Phase, Light> = {
     fog: '#121a30',
     stars: true,
     exposure: 1.25,
+    fill: 0.14,
   },
 }
 
@@ -163,7 +168,7 @@ export default function MadinahWorld() {
         <Buildings />
         <AssetBoundary>
           <Suspense fallback={null}>
-            <Player />
+            <Player fill={light.fill} />
           </Suspense>
         </AssetBoundary>
       </Canvas>

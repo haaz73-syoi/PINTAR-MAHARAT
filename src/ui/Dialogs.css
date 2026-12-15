@@ -57,3 +57,17 @@
     scale: 0.96;
   }
 }
+
+/* A phone on its side: less padding, and the leaf scrolls inside itself. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .dialog {
+    max-height: calc(100dvh - 1rem);
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog__title {
+    font-size: var(--step-1);
+  }
+}

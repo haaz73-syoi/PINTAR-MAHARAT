@@ -2,25 +2,54 @@
 
 Ujian pertama dibuat dengan Hamzah. Laluan A (`blender_build.py`, watak dibina dari kod) disimpan sebagai perbandingan sahaja.
 
-## Langkah
+## Langkah (Hamzah v1, 15 Dis 2026)
 
-1. **Gambar watak.** Pemilik jana gambar dengan ChatGPT dalam gaya kartun 3D, dari beberapa sisi: depan, belakang, kiri dan kanan. Semua gambar dalam pose A, latar kelabu, dan disimpan di laptop dalam `RAWI-REBUILD/02-DEPAN-BELAKANG-UNTUK-3D/<watak>/`.
-2. **Bentuk 3D.** Bentuk dijana dengan Hunyuan3D-2 di Hugging Face (`tencent/Hunyuan3D-2`, endpoint `/shape_generation`). Panggilan dibuat dari laptop pemilik dengan curl, kerana kuota ZeroGPU percuma dikira ikut IP dan cukup untuk lebih kurang satu jana sehari. Hasilnya `white_mesh.glb`, tanpa warna.
-3. **Topeng dan isian latar.** Topeng watak dibuat dengan `rembg`. Piksel latar kemudian diisi dengan warna watak yang terdekat, dan hasilnya disimpan sebagai `depan_fill.png` dan `belakang_fill.png`.
-4. **`texture_bake.py in.glb out.glb`** memproses model:
-   - kurangkan kepada 40 ribu segi tiga;
-   - buat UV;
-   - tayang gambar depan/belakang ke atas model, kemudian bakar sebagai tekstur 2048 px.
+1. **Gambar watak.**
+   - Pemilik jana gambar dengan ChatGPT: depan HD, belakang HD, dan set 360 (8 sisi). Semua dalam pose A dengan latar kelabu.
+   - Gambar disimpan di laptop dalam `RAWI-REBUILD/02-DEPAN-BELAKANG-UNTUK-3D/<watak>/`.
+2. **Bentuk 3D.**
+   - Dijana dengan Hunyuan3D-2mv di Hugging Face (`tencent/Hunyuan3D-2mv`, endpoint `/shape_generation`).
+   - Input: depan, belakang dan satu sisi. Pilih sisi tanpa beg.
+   - Panggilan dibuat dari laptop pemilik dengan curl, kerana kuota ZeroGPU percuma dikira ikut IP.
+   - Hasilnya model tanpa warna.
+3. **Topeng.** Topeng watak dibuat dengan `rembg` dan disimpan sebagai `<sisi>_mask.png` di sebelah gambar.
+3b. **`simetri.py in.glb out.glb kanan`** menjadikan model simetri kiri-kanan, supaya muka tidak nampak "lari bentuk".
+   - Skrip mencari satah cermin, meluruskan model, kemudian mencerminkan sisi kanan watak ke kiri.
+3c. **`kemas_muka.py in.glb out.glb refs/ muka.json`** mengemaskan bentuk muka.
+   - `muka.json` (contohnya `hamzah-muka.json`) ialah piksel tanda muka pada gambar depan: tengah muka, mata, sudut luar mata, kening, garis rambut, hidung, mulut dan dagu. Diukur dengan tangan.
+   - Kawasan dahi hingga hidung dilicinkan (benjolan rambut dari model AI hilang), kemudian lekuk mata yang cetek ditekan masuk.
+4. **Kepala berasingan (pilihan, untuk telinga dan mata yang lebih terperinci).** Model badan penuh tiada telinga dan lekuk mata, kerana kepalanya kecil dalam gambar.
+   - **`potong_kepala.py kepala/ depan=… belakang=… kiri=… kanan=…`** memotong gambar dekat kepala dari setiap sisi, dengan bingkai yang sama.
+   - Kepala dijana sekali lagi dengan Hunyuan3D-2mv dari gambar-gambar ini.
+   - **`tukar_kepala.py badan.glb kepala.glb out.glb`** meletakkan kepala baharu pada badan:
+     - padanan bentuk tengkorak (ICP dengan skala);
+     - potong di leher;
+     - cantum leher supaya tiada lubang.
+5. **`texture_multiview.py in.glb out.glb refs/ [muka.json]`** memproses model:
+   - kurangkan kepada sekitar 46 ribu segi tiga (kepala dikekalkan lebih halus);
+   - buat UV: muka jadi satu kepingan tanpa sambungan, dan kepala dapat 3.2 kali ganda piksel tekstur;
+   - letak setiap gambar pada kepala dengan padanan garis luar;
+   - tayang gambar depan/belakang ke seluruh badan, dan gambar kanan/kiri ke sisi kepala sahaja (warnanya dipadankan dengan kulit muka depan);
+   - dengan `muka.json`: bujur muka sentiasa diambil dari gambar depan, dan gambar depan diletak tepat di tengah muka;
+   - bakar sebagai tekstur 2048 px.
+6. **`rig_animate.py in.glb out.glb sendi.json`** memasang rangka 19 tulang dengan pemberat automatik.
+   - Kasut/tapak kaki dipaksa ikut tulang kaki sahaja (`stiffen_feet`). Tanpa ini tumit separuh ikut betis dan tenggelam ke dalam tanah bila lutut bengkok.
+   - Titik sendi diukur pada gambar depan dan disimpan dalam json, contohnya `hamzah-sendi.json`. Isinya `box` = kotak watak dalam gambar, dan `joints` = piksel setiap sendi.
+6b. **`lebar_bahu.py in.glb out.glb 1.25`** melebarkan bahu (Hamzah: +25%, kerana dari depan bahu nampak terlalu kecil).
+   - Lengan dan tulangnya ditolak keluar; bahagian atas badan antara leher dan sendi bahu diregang mengikut. Kepala, leher, pinggang dan jubah kekal.
+   - Jalankan selepas langkah 6 dan sebelum langkah 7 (animasi dibina semula ikut tulang baharu).
+7. **`animate_v2.py in.glb out.glb`** menggantikan animasi dengan Idle, Walk dan Run.
+   - Jalan dan lari dibina daripada laluan kaki (`gait()`): kaki yang berpijak kekal di tanah, kaki yang dihayun bergerak dalam satu lengkung licin, dan lutut dibengkokkan dengan IK.
+   - Kaki yang condong bergolek pada tumit (ketika mendarat) atau hujung jari (ketika menolak), tidak tenggelam.
+   - Tangan berayun bertentangan dengan kaki. Badan condong ke depan ketika lari, dan ada fasa "terbang".
+   - Skrip mencetak baris `SYNC` (jarak satu kitaran klip). Nilai × `MODEL_SCALE` dipakai untuk `WALK_LOOP_M`/`RUN_LOOP_M` dalam `Player.tsx`.
+8. **Semak** dengan `render_views.py` (4 pandangan dalam Cycles), kemudian dalam permainan.
 
-   Kotak `FRONT_BOX` dan `BACK_BOX` (kedudukan watak dalam piksel gambar) mesti dikemas kini untuk setiap watak.
-5. **`rig_animate.py in.glb out.glb`** pasang rangka 19 tulang dengan pemberat automatik, dan animasi Idle + Walk.
-   - Titik sendi `J` diukur pada gambar depan, jadi perlu dilaras untuk setiap watak.
-6. **Semak** dengan `render_views.py`, iaitu 4 pandangan dalam Cycles. Kemudian buka `viewer.html` + `viewer-shots.cjs` untuk melihat animasi dalam three.js.
+Semua skrip dijalankan dengan `bpy` (pip) dalam venv. Gunakan Cycles CPU, kerana Workbench perlukan EGL.
 
-Semua skrip dijalankan dengan `bpy` (pip) dalam venv.
+Skrip lama `texture_bake.py` (depan/belakang sahaja) disimpan sebagai rujukan.
 
-## Isu yang diketahui (Hamzah v0)
+## Isu yang diketahui (Hamzah v1)
 
-- Sisi kepala comot kerana tiada gambar sisi. Perlu tambah tayangan kiri/kanan.
-- Jubah mengikut tulang kaki ketika berjalan.
-- Belum dipasang di skrin pilih watak (GATE 3–5 belum diuji).
+- Jubah mengikut tulang kaki ketika berlari (tiada tulang kain).
+- Beg di belakang belum jadi prop berasingan.

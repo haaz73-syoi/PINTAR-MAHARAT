@@ -293,3 +293,64 @@
     justify-content: center;
   }
 }
+
+/*
+ * A phone on its side: the panel takes the room left under the top bar and scrolls
+ * inside it, so the start button can always be reached.
+ */
+@media (max-height: 520px) and (orientation: landscape) {
+  .heroes {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-1);
+    padding: var(--space-2) clamp(var(--space-2), 4vw, var(--space-4));
+  }
+
+  .heroes__panel {
+    align-self: stretch;
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 0.5rem;
+    padding-block-end: var(--space-1);
+    scrollbar-width: thin;
+  }
+
+  .heroes__title {
+    font-size: var(--step-1);
+  }
+
+  .heroes__subtitle,
+  .heroes__note {
+    display: none;
+  }
+
+  .heroes__card {
+    padding: var(--space-1) var(--space-2);
+    gap: 0.15rem;
+    font-size: var(--step--1);
+  }
+
+  .heroes__name {
+    font-size: var(--step-1);
+  }
+
+  .heroes__tagline {
+    margin-block: 0.15rem;
+  }
+
+  /* The start button stays in view at the foot of the panel while the card scrolls. */
+  .heroes__cta {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    padding-block: 0.45rem;
+    font-size: var(--step-0);
+    box-shadow: 0 -6px 18px rgb(13 20 40 / 0.55), 0 10px 30px rgb(212 173 85 / 0.3);
+  }
+
+  .heroes__cta-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}

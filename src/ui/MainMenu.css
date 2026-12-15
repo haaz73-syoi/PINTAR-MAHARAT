@@ -232,3 +232,38 @@
     padding-block-end: var(--space-4);
   }
 }
+
+/*
+ * A phone on its side has little height: shrink the words so they fit, and let the
+ * column scroll if they still do not (the page itself never scrolls).
+ */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    padding-block: var(--space-2);
+  }
+
+  .menu__body {
+    padding-block-end: var(--space-1);
+  }
+
+  .menu__logo {
+    width: clamp(12rem, 30vw, 18rem);
+  }
+
+  .menu__tagline {
+    margin-block: var(--space-1) var(--space-2);
+    font-size: var(--step-0);
+  }
+
+  .menu__actions {
+    gap: var(--space-1);
+  }
+
+  .menu__cta {
+    padding-block: 0.45rem;
+    font-size: var(--step-0);
+  }
+}

@@ -9,14 +9,21 @@ import { useWorld } from './worldStore'
 import { PLAYER_MODEL, playerHeading, playerPosition } from './playerState'
 
 /*
- * The traveller (Hamzah v0 for every character until the four real models exist),
+ * The traveller (Hamzah v1 for every character until the other three models exist),
  * walking through Madinah with a third-person camera that orbits on drag.
  */
 
-const MODEL_SCALE = 0.82 // the model is 1.96 m tall; Hamzah is about 1.6 m
+const MODEL_SCALE = 0.82 // the model is 2.0 m tall; Hamzah is about 1.64 m
 const RADIUS = 0.35
 const WALK = 1.7
-const RUN = 4.6
+const RUN = 3.6
+/*
+ * Ground covered by one loop of each clip (two steps): the "SYNC" line animate_v2.py
+ * prints, in model units, x MODEL_SCALE. The legs advance by distance walked, so the
+ * standing foot stays put on the ground.
+ */
+const WALK_LOOP_M = 1.5 * MODEL_SCALE
+const RUN_LOOP_M = 2.8 * MODEL_SCALE
 const INDOOR = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
@@ -82,21 +89,41 @@ function underRoof(x: number, z: number) {
   return ROOFS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
 }
 
-export function Player() {
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * fill: how much the character lights itself (0..1). The sun often sits behind the
+ * player, so without it the face is lost in shadow when the character turns to the camera.
+ */
+export function Player({ fill = 0.3 }: { fill?: number }) {
   const gltf = useGLTF(PLAYER_MODEL)
   const root = useRef<THREE.Group>(null)
   // Our own copy of the model, so shadows and animation never touch the cached original.
   const model = useMemo(() => {
     const scene = cloneSkinned(gltf.scene)
     scene.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
-        o.receiveShadow = true
-      }
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      // Casts a shadow on the ground, but its own cap never shades its face.
+      mesh.castShadow = true
+      mesh.receiveShadow = false
+      const m = (mesh.material as THREE.MeshStandardMaterial).clone()
+      m.emissive = new THREE.Color('#ffffff')
+      m.emissiveMap = m.map
+      mesh.material = m
     })
     return scene
   }, [gltf])
-  const rig = useRef<{ mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; walk?: THREE.AnimationAction } | null>(null)
+  const rig = useRef<{
+    mixer: THREE.AnimationMixer
+    idle?: THREE.AnimationAction
+    walk?: THREE.AnimationAction
+    run?: THREE.AnimationAction
+    phase: number
+  } | null>(null)
   const setZone = useWorld((s) => s.setZone)
   const setNearPortal = useWorld((s) => s.setNearPortal)
 
@@ -105,10 +132,10 @@ export function Player() {
     heading: SPAWN.heading,
     speed: 0,
     camDist: CAMERA_FAR,
-    moving: false,
     target: new THREE.Vector3(),
     camPos: new THREE.Vector3(),
     ray: new THREE.Vector3(),
+    fill: -1,
   })
 
   useEffect(() => {
@@ -116,17 +143,24 @@ export function Player() {
     const clip = (name: string) => gltf.animations.find((a) => a.name === name)
     const idleClip = clip('Idle')
     const walkClip = clip('Walk')
+    const runClip = clip('Run')
     const idle = idleClip ? mixer.clipAction(idleClip) : undefined
     const walk = walkClip ? mixer.clipAction(walkClip) : undefined
-    idle?.play()
-    rig.current = { mixer, idle, walk }
+    const run = runClip ? mixer.clipAction(runClip) : undefined
+    // All three always play; their weights follow the speed. Walk and run share one
+    // step phase (set by hand each frame), so blending them never crosses the legs.
+    for (const a of [idle, walk, run]) a?.play()
+    for (const a of [walk, run]) if (a) a.timeScale = 0
+    walk?.setEffectiveWeight(0)
+    run?.setEffectiveWeight(0)
+    rig.current = { mixer, idle, walk, run, phase: 0 }
     input.yaw = 0
     input.pitch = 0.32
     // Test builds only: jump to a spot for screenshots.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
-      ;(window as unknown as { __rawiTeleport?: (x: number, z: number, yaw?: number, pitch?: number) => void }).__rawiTeleport = (x, z, yaw = 0, pitch = 0.32) => {
+      ;(window as unknown as { __rawiTeleport?: (x: number, z: number, yaw?: number, pitch?: number, heading?: number) => void }).__rawiTeleport = (x, z, yaw = 0, pitch = 0.32, heading) => {
         stateRef.current.pos.set(x, 0, z)
-        stateRef.current.heading = yaw + Math.PI
+        stateRef.current.heading = heading ?? yaw + Math.PI
         input.yaw = yaw
         input.pitch = pitch
       }
@@ -142,6 +176,13 @@ export function Player() {
     const dt = Math.min(rawDt, 0.05)
     const s = stateRef.current
     const r = rig.current
+    if (s.fill !== fill && root.current) {
+      s.fill = fill
+      root.current.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+        if (m?.emissiveMap) m.emissiveIntensity = fill
+      })
+    }
     const indoor = insideMosque(s.pos.x, s.pos.z)
 
     // Move relative to where the camera looks.
@@ -173,17 +214,21 @@ export function Player() {
       g.rotation.y = s.heading
     }
 
-    // Idle ↔ walk, with the walk sped up for running.
-    const moving = s.speed > 0.25
+    // Idle → walk → run, blended by speed; legs advance with the distance covered.
     if (r) {
-      if (moving !== s.moving) {
-        s.moving = moving
-        const from = moving ? r.idle : r.walk
-        const to = moving ? r.walk : r.idle
-        to?.reset().fadeIn(0.25).play()
-        from?.fadeOut(0.25)
+      const moving = smooth(0.08, 0.7, s.speed)
+      const running = smooth(WALK + 0.1, RUN - 0.3, s.speed)
+      const loop = WALK_LOOP_M + (RUN_LOOP_M - WALK_LOOP_M) * running
+      r.phase = (r.phase + (s.speed * dt) / loop) % 1
+      r.idle?.setEffectiveWeight(1 - moving)
+      if (r.walk) {
+        r.walk.setEffectiveWeight(moving * (1 - running))
+        r.walk.time = r.phase * r.walk.getClip().duration
       }
-      if (r.walk) r.walk.timeScale = Math.max(0.6, s.speed / WALK)
+      if (r.run) {
+        r.run.setEffectiveWeight(moving * running)
+        r.run.time = r.phase * r.run.getClip().duration
+      }
       r.mixer.update(dt)
     }
 

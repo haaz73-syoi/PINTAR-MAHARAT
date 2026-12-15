@@ -1,7 +1,26 @@
 # Sumber model watak
 
-## hamzah-v0.glb (model ujian sementara, 14 Dis 2026)
-- **Gambar rujukan:** `depan.png` / `belakang.png` Hamzah, dijana oleh pemilik dengan ChatGPT.
-- **Bentuk 3D:** Hunyuan3D-2 (Tencent) di Hugging Face Space `tencent/Hunyuan3D-2`, dijana atas persetujuan pemilik. Tertakluk pada *Tencent Hunyuan 3D 2.0 Community License*: tidak terpakai di EU, UK dan Korea Selatan, dan ada had untuk produk melebihi 1 juta pengguna aktif bulanan. Kedua-dua had ini tidak menjejaskan penggunaan sekolah di Malaysia. Teks lesen penuh perlu disemak sebelum projek dibuka kepada umum.
-- **Tekstur, rangka dan animasi** (Idle, Walk): dibuat oleh Claude dalam Blender (`tools/blender/watak/`).
-- Model ini akan diganti dengan versi berdasarkan gambar 360° terbaru (`RAWI-REBUILD/02-DEPAN-BELAKANG-UNTUK-3D`).
+## hamzah-v1.glb (15 Dis 2026)
+- **Gambar rujukan:** dijana oleh pemilik dengan ChatGPT.
+  - `depan-hd.png` dan `belakang-hd.png` Hamzah.
+  - Set 360° (`3-sisi-kanan.png`, `7-sisi-kiri.png`) dalam `RAWI-REBUILD/02-DEPAN-BELAKANG-UNTUK-3D/Hamzah`.
+- **Bentuk 3D:** Hunyuan3D-2mv (Tencent, versi pelbagai sisi) di Hugging Face Space `tencent/Hunyuan3D-2mv`. Bentuk dijana daripada gambar depan, belakang dan sisi kanan, dengan persetujuan pemilik.
+  - Tertakluk pada *Tencent Hunyuan 3D 2.0 Community License*:
+    - tidak terpakai di EU, UK dan Korea Selatan;
+    - ada had bagi produk yang melebihi 1 juta pengguna aktif sebulan.
+  - Kedua-dua had ini tidak menjejaskan penggunaan sekolah di Malaysia.
+  - Teks lesen penuh perlu disemak sebelum projek dibuka kepada umum.
+- **Simetri:** bentuk dijadikan simetri kiri-kanan oleh Claude (`tools/blender/watak/simetri.py`). Sisi kanan watak dicerminkan ke kiri.
+- **Muka:** bentuk muka dikemaskan oleh Claude (`tools/blender/watak/kemas_muka.py`, tanda muka dalam `hamzah-muka.json`): dahi hingga hidung dilicinkan dan lekuk mata ditambah.
+- **Tekstur:** diwarnakan oleh Claude daripada empat arah (`tools/blender/watak/texture_multiview.py`). Muka dapat ruang tekstur tambahan, dan setiap gambar diletakkan ikut garis luar kepala.
+  - Depan dan belakang mewarnakan seluruh badan.
+  - Gambar sisi mewarnakan kepala sahaja, kerana beg dan talinya kelihatan di bahagian badan.
+- **Rangka dan animasi** (Idle, Walk, Run): dibuat oleh Claude dalam Blender.
+  - Rangka: `rig_animate.py` dengan sendi dari `hamzah-sendi.json`.
+  - Bahu dilebarkan 25% (`lebar_bahu.py`) atas permintaan pemilik.
+  - Animasi: `animate_v2.py` (jalan dan lari daripada laluan kaki dengan IK).
+- **Ini badan sahaja.** Beg dan barang lain akan dimodel berasingan.
+
+## hamzah-v0.glb (dibuang, 15 Dis 2026)
+- Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
+- Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.
