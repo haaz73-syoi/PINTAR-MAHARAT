@@ -36,6 +36,7 @@ Ujian pertama dibuat dengan Hamzah. Laluan A (`blender_build.py`, watak dibina d
    - Kasut/tapak kaki dipaksa ikut tulang kaki sahaja (`stiffen_feet`). Tanpa ini tumit separuh ikut betis dan tenggelam ke dalam tanah bila lutut bengkok.
    - Titik sendi diukur pada gambar depan dan disimpan dalam json, contohnya `hamzah-sendi.json`. Isinya `box` = kotak watak dalam gambar, dan `joints` = piksel setiap sendi.
 6b. **`lebar_bahu.py in.glb out.glb 1.25`** melebarkan bahu (Hamzah: +25%, kerana dari depan bahu nampak terlalu kecil).
+6c. **`kecil_tangan.py in.glb out.glb 0.85`** mengecilkan tapak tangan ke arah pergelangan (Hamzah: 85%, kerana tapak tangan model asal kira-kira 15% tinggi badan, jadi lengan nampak panjang).
    - Lengan dan tulangnya ditolak keluar; bahagian atas badan antara leher dan sendi bahu diregang mengikut. Kepala, leher, pinggang dan jubah kekal.
    - Jalankan selepas langkah 6 dan sebelum langkah 7 (animasi dibina semula ikut tulang baharu).
 7. **`animate_v2.py in.glb out.glb`** menggantikan animasi dengan Idle, Walk dan Run.

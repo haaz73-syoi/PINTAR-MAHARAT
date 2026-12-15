@@ -18,6 +18,7 @@
 - **Rangka dan animasi** (Idle, Walk, Run): dibuat oleh Claude dalam Blender.
   - Rangka: `rig_animate.py` dengan sendi dari `hamzah-sendi.json`.
   - Bahu dilebarkan 25% (`lebar_bahu.py`) atas permintaan pemilik.
+  - Tapak tangan dikecilkan ke 85% (`kecil_tangan.py`); ayunan lengan jalan/lari dibaiki (siku lebih bengkok di depan, ayun lebih ke belakang, pergelangan santai) atas permintaan pemilik.
   - Animasi: `animate_v2.py` (jalan dan lari daripada laluan kaki dengan IK).
 - **Ini badan sahaja.** Beg dan barang lain akan dimodel berasingan.
 

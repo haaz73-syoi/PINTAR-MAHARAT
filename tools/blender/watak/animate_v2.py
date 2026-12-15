@@ -110,8 +110,12 @@ def pose(p, hips_dz=0.0):
         set_world(f"shoulder.{s}", euler_q(x=p["lean"] * 1.3, z=p["chest_turn"]))
         arm = p[f"arm.{s}"]
         swing_aim(f"upperarm.{s}", arm, p["arm_out"], side)
-        swing_aim(f"forearm.{s}", arm + p[f"elbow.{s}"], p["arm_out"] * 0.6, side)
-        swing_aim(f"hand.{s}", arm + p[f"elbow.{s}"] + 6, p["arm_out"] * 0.5, side)
+        fore = arm + p[f"elbow.{s}"]
+        fore_out = p["arm_out"] * 0.6 - p.get(f"cross.{s}", 0.0)  # forearm swings in across the body
+        swing_aim(f"forearm.{s}", fore, fore_out, side)
+        # a relaxed hand: the wrist drops a little and the palm turns in towards the body,
+        # instead of carrying straight on from the forearm (which reads as a long, reaching arm)
+        swing_aim(f"hand.{s}", fore - p.get("hand_drop", 0.0), fore_out - p.get("hand_in", 0.0), side)
         tilt = p[f"ankle.{s}"]  # + toes up
         if f"ik.{s}" in p:
             lift, ahead = leg_ik(s, p[f"ik.{s}"])
@@ -286,7 +290,8 @@ def bump(u, centre, width):
 
 
 def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_bias=0.0, sway=0.0,
-         run=False, toe_up=10.0, toe_down=15.0, back=0.06, rise=3.0, fall=5.0):
+         run=False, toe_up=10.0, toe_down=15.0, back=0.06, rise=3.0, fall=5.0,
+         arm_lag=0.0, cross=0.0, hand_drop=0.0, hand_in=0.0):
     """A walk or run cycle built from foot paths.
 
     D: ground covered per loop (two steps), model units. beta: part of the loop a foot
@@ -297,7 +302,10 @@ def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_
     hips bob on a smooth curve: highest over the standing foot for a walk, lowest there
     for a run (and highest in the air). No curve has a corner.
     u = 0 is this leg's heel strike; the left leg is half a loop behind the right.
-    back: the foot lands this much nearer under the body than it leaves behind it."""
+    back: the foot lands this much nearer under the body than it leaves behind it.
+    Arms: upper arm swings B either side of arm_bias (- = back), arm_lag (part of a loop)
+    behind the legs like a loose pendulum; the elbow bends elbow0 at the back, elbow0 +
+    elbow1 at the front, and the forearm comes in across the body by cross at the front."""
     S = beta * D
     peak = rise / (rise + fall)  # w^rise (1-w)^fall is largest here
 
@@ -355,17 +363,19 @@ def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_
 
     def params(ph):
         uR = ph / (2 * math.pi)
-        p = {"lean": lean, "breath": 0.0, "arm_out": arm_out}
+        p = {"lean": lean, "breath": 0.0, "arm_out": arm_out, "hand_drop": hand_drop, "hand_in": hand_in}
         for s, off in (("R", 0.0), ("L", 0.5)):
             u = wrap01(uR + off)
             p[f"ik.{s}"] = foot(s, u)
             p[f"ankle.{s}"] = tilt(u)
             p[f"keep.{s}"] = u < beta or u > beta + 0.5 * (1 - beta)  # standing, or landing
-            x = math.pi / 2 + 2 * math.pi * u           # thigh furthest forward at heel strike
+            x = math.pi / 2 + 2 * math.pi * (u - arm_lag)  # thigh furthest forward at heel strike
             arm = -B * math.sin(x)                       # against the same-side leg
             p[f"arm.{s}"] = arm + arm_bias
             e = (arm / max(B, 1) + 1) / 2               # 0 arm back .. 1 arm forward
-            p[f"elbow.{s}"] = elbow0 + elbow1 * e * e
+            e = e * e * (3 - 2 * e)                     # eased: the elbow opens and folds softly
+            p[f"elbow.{s}"] = elbow0 + elbow1 * e
+            p[f"cross.{s}"] = cross * e
         p["hips_dz"] = hips_dz(uR)
         x = math.pi / 2 + 2 * math.pi * uR
         p["hip_turn"] = turn * math.sin(x) * 0.5
@@ -377,7 +387,8 @@ def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_
 
 def idle_params(ph):
     b = math.sin(ph)
-    p = {"lean": 0.5, "breath": 1.4 * b, "arm_out": 8 + 0.6 * b, "hip_turn": 0, "chest_turn": 0}
+    p = {"lean": 0.5, "breath": 1.4 * b, "arm_out": 8 + 0.6 * b, "hip_turn": 0, "chest_turn": 0,
+         "hand_drop": -4, "hand_in": 6}
     for s in ("L", "R"):
         p.update({f"thigh.{s}": 0, f"knee.{s}": 3, f"ankle.{s}": 0, f"arm.{s}": 2, f"elbow.{s}": 9 + b})
     return p
@@ -387,11 +398,13 @@ WALK_FRAMES, RUN_FRAMES = 32, 24  # keys per loop
 WALK_D, RUN_D = 1.5, 2.8          # ground per loop (two steps), model units
 print("leg reach %.3f, hip height %.3f (model units)" % (REACH, REST_HIP_H))
 bake("Idle", 90, idle_params)
-bake("Walk", WALK_FRAMES, gait(D=WALK_D, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=19, elbow0=12,
-                               elbow1=14, arm_out=9, lean=3, turn=6, sway=2.0))
-bake("Run", RUN_FRAMES, gait(D=RUN_D, beta=0.32, lift=0.18, bob=0.04, h_mid=0.90, B=30, elbow0=80, elbow1=20,
-                             arm_out=11, lean=10, turn=9, arm_bias=-12, sway=1.5, run=True,
-                             toe_up=6.0, toe_down=20.0, back=0.1, rise=2.0, fall=1.5))
+bake("Walk", WALK_FRAMES, gait(D=WALK_D, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=18, elbow0=8,
+                               elbow1=22, arm_out=9, lean=3, turn=6, sway=2.0, arm_bias=-6,
+                               arm_lag=0.04, cross=6, hand_drop=8, hand_in=12))
+bake("Run", RUN_FRAMES, gait(D=RUN_D, beta=0.32, lift=0.18, bob=0.04, h_mid=0.90, B=35, elbow0=70, elbow1=35,
+                             arm_out=10, lean=10, turn=9, arm_bias=-24, sway=1.5, run=True,
+                             toe_up=6.0, toe_down=20.0, back=0.1, rise=2.0, fall=1.5,
+                             arm_lag=0.03, cross=20, hand_drop=20, hand_in=10))
 
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_image_format="WEBP",
