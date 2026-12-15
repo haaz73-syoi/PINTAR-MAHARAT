@@ -167,7 +167,9 @@
   bottom: max(0.9rem, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: max-content;
-  max-width: 90vw;
+  /* clear of the joystick (left) and the run button (right) */
+  max-width: min(90vw, calc(100vw - 2 * (clamp(7rem, 22vh, 9.5rem) + 2.2rem)));
+  text-align: center;
   padding: 0.4rem 0.9rem;
   font-size: var(--step--1);
   color: var(--vellum);

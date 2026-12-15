@@ -28,6 +28,9 @@ const INDOOR = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
 const EYE = 1.35
+/** Closest the camera comes (face close-up), and the height it then looks at. */
+const CAMERA_MIN = 0.85
+const FACE = 1.45
 
 /** Push a circle out of every box it overlaps (2D, on the ground). */
 function collide(p: THREE.Vector3) {
@@ -235,15 +238,18 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     // Camera: orbit behind, closer under roofs, pulled in front of walls.
     const roofed = underRoof(s.pos.x, s.pos.z)
     const want = roofed ? CAMERA_NEAR : CAMERA_FAR
-    s.camDist += (want - s.camDist) * (1 - Math.exp(-dt * 4))
-    const pitch = roofed ? Math.min(input.pitch, 0.28) : input.pitch
-    s.target.set(s.pos.x, EYE, s.pos.z)
+    s.camDist += (want * input.zoom - s.camDist) * (1 - Math.exp(-dt * 6))
+    // Zoomed in close, the camera comes down level with the face instead of looking down.
+    const close = Math.min(1, Math.max(0, (s.camDist - CAMERA_MIN) / (CAMERA_NEAR - CAMERA_MIN)))
+    const tilt = roofed ? Math.min(input.pitch, 0.28) : input.pitch
+    const pitch = tilt * (0.3 + 0.7 * close)
+    s.target.set(s.pos.x, FACE + (EYE - FACE) * close, s.pos.z)
     s.ray.set(Math.sin(input.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(input.yaw) * Math.cos(pitch))
-    let dist = s.camDist
+    let dist = Math.max(CAMERA_MIN, s.camDist)
     for (const b of SOLIDS) {
       if (b === MOSQUE.hujrah || b.height < 1.2) continue
       const t = rayBox(s.target, s.ray, b)
-      if (t < dist) dist = Math.max(0.8, t - 0.3)
+      if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
     }
     s.camPos.copy(s.target).addScaledVector(s.ray, dist)
     camera.position.lerp(s.camPos, 1 - Math.exp(-dt * 12))

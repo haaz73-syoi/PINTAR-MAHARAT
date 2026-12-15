@@ -11,12 +11,22 @@ export const input = {
   /** Camera orbit, radians. */
   yaw: 0,
   pitch: 0.32,
+  /** Camera distance as a share of the normal distance: ZOOM_MIN (face close-up) .. ZOOM_MAX. */
+  zoom: 1,
   /** Set by the touch joystick; keys are added on top. */
   stickX: 0,
   stickY: 0,
   stickRun: false,
   /** Interaction requested (E key or the tap button); consumed by the world. */
   interact: false,
+}
+
+export const ZOOM_MIN = 0.13
+export const ZOOM_MAX = 1.35
+
+/** Multiply the camera distance by f (below 1 = closer), within the limits. */
+export function zoomBy(f: number) {
+  input.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, input.zoom * f))
 }
 
 const keys = new Set<string>()
@@ -58,6 +68,8 @@ function down(e: KeyboardEvent) {
     sync()
   }
   if (e.code === 'KeyE' || e.code === 'Enter') input.interact = true
+  if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomBy(0.8)
+  if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomBy(1.25)
 }
 
 function up(e: KeyboardEvent) {
@@ -82,37 +94,62 @@ export function attachKeyboard() {
   }
 }
 
-/** Drag anywhere on the world to look around (mouse or a finger off the joystick). */
+/**
+ * Drag anywhere on the world to look around (mouse or a finger off the joystick).
+ * Mouse wheel / two-finger trackpad scroll, or pinching with two fingers, zooms in and
+ * out, right up to the character's face.
+ */
 export function attachLook(el: HTMLElement) {
-  let id: number | null = null
-  let lx = 0
-  let ly = 0
+  const pts = new Map<number, { x: number; y: number }>()
+  let pinch = 0
+  const spread = () => {
+    const [a, b] = [...pts.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
+  }
   const start = (e: PointerEvent) => {
-    if (id !== null) return
-    id = e.pointerId
-    lx = e.clientX
-    ly = e.clientY
+    if (pts.size >= 2) return
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     el.setPointerCapture(e.pointerId)
+    if (pts.size === 2) pinch = spread()
   }
   const move = (e: PointerEvent) => {
-    if (e.pointerId !== id) return
+    const p = pts.get(e.pointerId)
+    if (!p) return
+    const dx = e.clientX - p.x
+    const dy = e.clientY - p.y
+    p.x = e.clientX
+    p.y = e.clientY
+    if (pts.size === 2) {
+      const d = spread()
+      if (pinch > 0 && d > 0) zoomBy(pinch / d)
+      pinch = d
+      return
+    }
     const k = 0.0055
-    input.yaw -= (e.clientX - lx) * k
-    input.pitch = Math.min(1.05, Math.max(0.08, input.pitch + (e.clientY - ly) * k * 0.7))
-    lx = e.clientX
-    ly = e.clientY
+    input.yaw -= dx * k
+    input.pitch = Math.min(1.05, Math.max(0.08, input.pitch + dy * k * 0.7))
   }
   const end = (e: PointerEvent) => {
-    if (e.pointerId === id) id = null
+    pts.delete(e.pointerId)
+    pinch = 0
+  }
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault()
+    // pixels, lines or pages; a trackpad pinch arrives as a wheel event with ctrlKey
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
+    const k = e.ctrlKey ? 0.01 : 0.0015
+    zoomBy(Math.exp(Math.max(-80, Math.min(80, e.deltaY * unit)) * k))
   }
   el.addEventListener('pointerdown', start)
   el.addEventListener('pointermove', move)
   el.addEventListener('pointerup', end)
   el.addEventListener('pointercancel', end)
+  el.addEventListener('wheel', wheel, { passive: false })
   return () => {
     el.removeEventListener('pointerdown', start)
     el.removeEventListener('pointermove', move)
     el.removeEventListener('pointerup', end)
     el.removeEventListener('pointercancel', end)
+    el.removeEventListener('wheel', wheel)
   }
 }

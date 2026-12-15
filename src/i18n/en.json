@@ -188,8 +188,8 @@
       "masjid": "Walk calmly inside the mosque."
     },
     "portalLocked": "The portal is locked. The next city opens after Madinah.",
-    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around",
-    "hintTouch": "Joystick to walk · run button · drag the screen to look around",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom",
+    "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom",
     "run": "Run",
     "time": {
       "label": "Time",

@@ -291,7 +291,7 @@ def bump(u, centre, width):
 
 def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_bias=0.0, sway=0.0,
          run=False, toe_up=10.0, toe_down=15.0, back=0.06, rise=3.0, fall=5.0,
-         arm_lag=0.0, cross=0.0, hand_drop=0.0, hand_in=0.0):
+         arm_lag=0.0, cross=0.0, hand_drop=0.0, hand_in=0.0, foot_x=None):
     """A walk or run cycle built from foot paths.
 
     D: ground covered per loop (two steps), model units. beta: part of the loop a foot
@@ -303,6 +303,9 @@ def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_
     for a run (and highest in the air). No curve has a corner.
     u = 0 is this leg's heel strike; the left leg is half a loop behind the right.
     back: the foot lands this much nearer under the body than it leaves behind it.
+    foot_x: ankle distance from the middle (model units). The model's rest stance puts the
+    ankles well outside the hips (a wide A-pose stance), which reads as straddling;
+    people put their feet down nearly under the hips, a little closer when running.
     Arms: upper arm swings B either side of arm_bias (- = back), arm_lag (part of a loop)
     behind the legs like a loose pendulum; the elbow bends elbow0 at the back, elbow0 +
     elbow1 at the front, and the forearm comes in across the body by cross at the front."""
@@ -338,7 +341,8 @@ def gait(D, beta, lift, bob, h_mid, B, elbow0, elbow1, arm_out, lean, turn, arm_
             # (fall 5) settles softly onto the heel; a run (fall < 2) comes down at speed,
             # so the landing foot does not hover and the flight shows.
             z = lift * (w / peak) ** rise * ((1 - w) / (1 - peak)) ** fall
-        return Vector((rest.x, rest.y + y, rest.z + z))
+        x = rest.x if foot_x is None else rest.x - LEG[s]["ankle"].x + (foot_x if s == "L" else -foot_x)
+        return Vector((x, rest.y + y, rest.z + z))
 
     # Right after toe-off the foot is still far behind and the leg cannot reach it on
     # the planned path, so it has to rise (the heel kicks up). Lifting it only as much
@@ -400,11 +404,11 @@ print("leg reach %.3f, hip height %.3f (model units)" % (REACH, REST_HIP_H))
 bake("Idle", 90, idle_params)
 bake("Walk", WALK_FRAMES, gait(D=WALK_D, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=18, elbow0=8,
                                elbow1=22, arm_out=9, lean=3, turn=6, sway=2.0, arm_bias=-6,
-                               arm_lag=0.04, cross=6, hand_drop=8, hand_in=12))
+                               arm_lag=0.04, cross=6, hand_drop=8, hand_in=12, foot_x=0.085))
 bake("Run", RUN_FRAMES, gait(D=RUN_D, beta=0.32, lift=0.18, bob=0.04, h_mid=0.90, B=35, elbow0=70, elbow1=35,
                              arm_out=10, lean=10, turn=9, arm_bias=-24, sway=1.5, run=True,
                              toe_up=6.0, toe_down=20.0, back=0.1, rise=2.0, fall=1.5,
-                             arm_lag=0.03, cross=20, hand_drop=20, hand_in=10))
+                             arm_lag=0.03, cross=20, hand_drop=20, hand_in=10, foot_x=0.07))
 
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.ops.export_scene.gltf(filepath=dst, export_format="GLB", export_image_format="WEBP",
