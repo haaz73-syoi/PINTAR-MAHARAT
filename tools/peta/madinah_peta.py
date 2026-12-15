@@ -5,7 +5,11 @@ import math
 import random
 import sys
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "madinah-pandangan-atas.svg"
+# --game: peta bersih untuk permainan (tiada tajuk, label, kompas atau petunjuk; label
+# dilukis oleh permainan dalam 3 bahasa), dipangkas tepat pada kawasan 400 x 400 m.
+GAME = "--game" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--game"]
+OUT = ARGS[0] if ARGS else "madinah-pandangan-atas.svg"
 S = 2.0  # px per metre
 CX, CY = 500, 560  # pusat peta dalam px
 
@@ -29,7 +33,7 @@ ROAD_EAST = [(-6, 40), (60, 35), (100, 20), (110, 0)]
 random.seed(7)
 o = []
 add = o.append
-add(f'''<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1180" viewBox="0 0 1000 1180">
+add(f'''<svg xmlns="http://www.w3.org/2000/svg" {'width="1600" height="1600" viewBox="100 160 800 800"' if GAME else 'width="1000" height="1180" viewBox="0 0 1000 1180"'}>
 <defs>
 <style>
 @font-face{{font-family:Kufi;src:url(../../node_modules/@fontsource/reem-kufi/files/reem-kufi-latin-600-normal.woff2)}}
@@ -81,16 +85,48 @@ def inside_zone(x, z, pad=8):
     return abs(x) < 20 and z < -150  # kawasan portal
 
 
-# rumah-rumah bata lumpur (bumbung rata)
+# rumah-rumah bata lumpur (bumbung rata): kelompok rumah bercantum (berkongsi dinding),
+# dengan lorong sempit di antara kelompok. Ruang lapang dikosongkan di depan pintu masjid.
+GAP = 2.2
+
+
+def near_gate(x, z):
+    north = abs(x) < 24 and -86 < z < -55  # depan pintu utama (utara)
+    west = -68 < x < -44 and abs(z + 34) < 13  # depan pintu barat
+    return north or west
+
+
+def clear(x, z, w, h, group):
+    if inside_zone(x, z, 9) or near_gate(x, z):
+        return False
+    for i, (hx, hz, hw, hh) in enumerate(houses):
+        gap = -0.01 if i in group else GAP  # dalam kelompok: boleh bersentuh, tidak bertindih
+        if abs(x - hx) < (w + hw) / 2 + gap and abs(z - hz) < (h + hh) / 2 + gap:
+            return False
+    return True
+
+
 houses = []
-for _ in range(900):
+for _ in range(1600):
     x, z = random.uniform(-160, 120), random.uniform(-150, 135)
-    w, h = random.uniform(8, 16), random.uniform(8, 14)
-    if inside_zone(x, z, 10):
+    w, h = random.uniform(11, 18), random.uniform(10, 15)
+    if not clear(x, z, w, h, set()):
         continue
-    if any(abs(x - hx) < (w + hw) / 2 + 3 and abs(z - hz) < (h + hh) / 2 + 3 for hx, hz, hw, hh in houses):
-        continue
+    group = {len(houses)}
     houses.append((x, z, w, h))
+    for _ in range(random.choice((0, 1, 1, 2, 2, 3))):
+        mx, mz, mw, mh = houses[random.choice(sorted(group))]
+        aw, ah = random.uniform(7, 12), random.uniform(7, 11)
+        side = random.choice("nsew")
+        if side in "ew":
+            ax = mx + (1 if side == "e" else -1) * (mw + aw) / 2
+            az = mz + random.uniform(-abs(mh - ah) / 2, abs(mh - ah) / 2)
+        else:
+            az = mz + (1 if side == "s" else -1) * (mh + ah) / 2
+            ax = mx + random.uniform(-abs(mw - aw) / 2, abs(mw - aw) / 2)
+        if clear(ax, az, aw, ah, group):
+            group.add(len(houses))
+            houses.append((ax, az, aw, ah))
 for x, z, w, h in houses:
     px, py = P(x - w / 2, z - h / 2)
     shade = random.choice(["#c79c68", "#cfa673", "#bf935f", "#d4ae7c"])
@@ -158,23 +194,32 @@ for x, z in [(-60, 182), (-48, 186), (55, 186), (68, 182)]:  # unta (ikon ringka
 sx, sy = P(0, 178)
 add(f'<circle cx="{sx}" cy="{sy}" r="22" fill="url(#glow)"/><path d="M{sx},{sy-12} l3.5,8 8.5,.8 -6.5,5.6 2,8.4 -7.5,-4.4 -7.5,4.4 2,-8.4 -6.5,-5.6 8.5,-.8z" fill="#f6d27a" stroke="#7a4f12" stroke-width="1.5"/>')
 
-# ---- Masjid Nabawi ----
+# ---- Masjid Nabawi (pelan pemilik 90 x 78 m, versi kubah hijau; docs/rujukan/masjid/) ----
 m = ZONES["masjid"]
-mx, my = P(m["x"] - m["w"] / 2, m["z"] - m["h"] / 2)
-mw, mh = m["w"] * S, m["h"] * S
-add(f'<g filter="url(#soft)"><rect x="{mx}" y="{my}" width="{mw}" height="{mh}" fill="#efe1c2" stroke="#6b4a26" stroke-width="3"/>')
-hall = mh * 0.42  # dewan solat beratap di sebelah kiblat (selatan)
-add(f'<rect x="{mx+6}" y="{my+mh-hall-6}" width="{mw-12}" height="{hall}" fill="url(#cols)" stroke="#8a6a45" stroke-width="1.5"/>')
-for side in (0, 1):  # serambi beratap timur & barat
-    add(f'<rect x="{mx+6 if side==0 else mx+mw-30}" y="{my+6}" width="24" height="{mh-hall-14}" fill="url(#cols)"/>')
-add(f'<rect x="{mx+6}" y="{my+6}" width="{mw-12}" height="20" fill="url(#cols)"/>')
-for cx_, cy_ in ((mx, my), (mx + mw, my), (mx, my + mh), (mx + mw, my + mh)):  # menara (perlu disahkan)
-    add(f'<circle cx="{cx_}" cy="{cy_}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
-hx, hy = mx + mw - 44, my + mh - 40  # hujrah di penjuru tenggara
-add(f'<rect x="{hx}" y="{hy}" width="30" height="28" fill="#b9a47c" stroke="#6b4a26" stroke-width="2"/>'
-    f'<path d="M{hx},{hy} l30,28 M{hx+30},{hy} l-30,28" stroke="#6b4a26" stroke-width="1" opacity=".6"/></g>')
-gx, gy = mx, my + mh * .45  # pintu barat
-add(f'<rect x="{gx-4}" y="{gy-8}" width="8" height="16" fill="#c9a46c"/>')
+def R(x0, z0, x1, z1, extra):
+    a, b_ = P(x0, z0)
+    c, d = P(x1, z1)
+    add(f'<rect x="{a:.1f}" y="{b_:.1f}" width="{c-a:.1f}" height="{d-b_:.1f}" {extra}/>')
+mz0, mz1 = m["z"] - 39, m["z"] + 39
+add('<g filter="url(#soft)">')
+R(-45, mz0, 45, mz1, 'fill="#efe1c2" stroke="#6b4a26" stroke-width="3"')
+R(-1.6, mz0 + 1.4, 1.6, -12, 'fill="#f7ecd4"')  # laluan tengah
+R(-30, -35.4, 30, -32.2, 'fill="#f7ecd4"')
+R(-33, -12, 33, 14, 'fill="url(#cols)" stroke="#8a6a45" stroke-width="1.5"')  # dewan solat
+for sx in (-1, 1):  # serambi batu
+    R(min(sx * 32, sx * 43.6), -52, max(sx * 32, sx * 43.6), -16, 'fill="url(#cols)"')
+R(34.5, -4, 43.6, 12, 'fill="#b9a47c" stroke="#6b4a26" stroke-width="2"')  # hujrah
+R(-43.6, -11, -36, -1, 'fill="#e3d2ae" stroke="#8a6a45" stroke-width="1.2"')  # wuduk
+R(-43.6, 1, -36, 13, 'fill="#e3d2ae" stroke="#8a6a45" stroke-width="1.2"')  # tandas
+dx, dy = P(0, 1)
+add(f'<circle cx="{dx}" cy="{dy}" r="{7*S}" fill="#2e7a55" stroke="#d8b46e" stroke-width="2"/>')  # kubah hijau
+for cx_, cz_ in ((-45, mz0), (45, mz0), (-45, mz1), (45, mz1)):  # menara (reka bentuk menunggu lakaran)
+    a, b_ = P(cx_, cz_)
+    add(f'<circle cx="{a}" cy="{b_}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
+gx, gy = P(-45, -34)  # pintu barat
+add(f'<rect x="{gx-4}" y="{gy-6}" width="8" height="12" fill="#c9a46c"/>')
+gx, gy = P(0, mz0)  # pintu utama (utara)
+add(f'<rect x="{gx-10}" y="{gy-4}" width="20" height="8" fill="#c9a46c"/></g>')
 
 # ---- rumah ilmu ----
 r = ZONES["rumah_ilmu"]
@@ -199,44 +244,45 @@ def label(n, text, x, z, dx=0, dy=0, anchor="middle"):
         f'<text x="{px - (0 if anchor=="middle" else -16)}" y="{py}" text-anchor="{anchor}" class="t" style="font-size:16px;paint-order:stroke;stroke:#f4e6c8;stroke-width:4px">{text}</text></g>')
 
 
-label(1, "Tempat Karavan", 0, 200, dy=6)
-label(2, "Pasar", 40, 95, anchor="start")
-label(3, "Masjid Nabawi", 0, -66)
-label(4, "Rumah Ilmu", -82, -40)
-label(5, "Kebun Kurma &amp; Telaga", 140, -82)
-label(6, "Portal (berkunci)", 14, -186, anchor="start")
-for tx, txt in ((122, "Harrah (padang batu lava)"), (878, "Harrah (padang batu lava)")):
-    add(f'<text x="{tx}" y="560" transform="rotate(-90 {tx} 560)" text-anchor="middle" class="b" style="font-size:14px;fill:#f1e3c6">{txt}</text>')
+if not GAME:
+    label(1, "Tempat Karavan", 0, 200, dy=6)
+    label(2, "Pasar", 40, 95, anchor="start")
+    label(3, "Masjid Nabawi", 0, -66)
+    label(4, "Rumah Ilmu", -82, -40)
+    label(5, "Kebun Kurma &amp; Telaga", 140, -82)
+    label(6, "Portal (berkunci)", 14, -186, anchor="start")
+    for tx, txt in ((122, "Harrah (padang batu lava)"), (878, "Harrah (padang batu lava)")):
+        add(f'<text x="{tx}" y="560" transform="rotate(-90 {tx} 560)" text-anchor="middle" class="b" style="font-size:14px;fill:#f1e3c6">{txt}</text>')
 
-# tajuk, kompas, skala, petunjuk
-add('<text x="500" y="62" text-anchor="middle" class="t" style="font-size:34px">Peta Madinah: Peringkat 1</text>'
-    '<text x="500" y="92" text-anchor="middle" class="b" style="font-size:17px">Gambaran rekaan, zaman Imam Nafi&#8217; (tanpa kubah hijau). Draf untuk kelulusan pemilik.</text>'
-    '<text x="500" y="122" text-anchor="middle" class="b" style="font-size:14px;font-style:italic">Gunung Uhud di latar, jauh ke utara (tidak boleh dicapai)</text>'
-    '<path d="M330,152 l30,-14 20,8 24,-16 26,14 30,-6 22,10" fill="none" stroke="#8d6239" stroke-width="2"/>')
-cx_, cy_ = 840, 230
-add(f'<g transform="translate({cx_},{cy_})"><circle r="34" fill="#f1e3c6" stroke="#8d6239" stroke-width="2"/>'
-    '<path d="M0,-28 L7,0 L0,28 L-7,0Z" fill="#3b2414"/><path d="M0,-28 L7,0 L-7,0Z" fill="#b8862e"/>'
-    '<text y="-38" text-anchor="middle" class="t" style="font-size:15px">U</text>'
-    '<text y="52" text-anchor="middle" class="b" style="font-size:12px">kiblat: selatan</text></g>')
-add('<g transform="translate(120,1000)"><rect width="200" height="8" fill="#3b2414"/><rect width="100" height="8" fill="#f1e3c6" stroke="#3b2414"/>'
-    '<text x="0" y="28" class="b" style="font-size:13px">0</text><text x="100" y="28" text-anchor="middle" class="b" style="font-size:13px">50 m</text>'
-    '<text x="200" y="28" text-anchor="middle" class="b" style="font-size:13px">100 m</text>'
-    '<text x="0" y="52" class="b" style="font-size:13px">Saiz peta: 400 &#215; 400 m</text></g>')
-leg = [("star", "Titik mula pemain"), ("hujrah", "Hujrah: tidak dimodel terperinci, tidak boleh dimasuki"),
-       ("cols", "Kawasan beratap bertiang (dewan solat di sebelah kiblat)"), ("tower", "Menara (bilangan &amp; kedudukan perlu disahkan)")]
-add('<g transform="translate(420,990)">')
-for i, (kind, txt) in enumerate(leg):
-    y = i * 26
-    if kind == "star":
-        add(f'<path d="M10,{y-10} l3,7 7.5,.7 -5.7,5 1.8,7.4 -6.6,-3.9 -6.6,3.9 1.8,-7.4 -5.7,-5 7.5,-.7z" fill="#f6d27a" stroke="#7a4f12"/>')
-    elif kind == "hujrah":
-        add(f'<rect x="0" y="{y-11}" width="20" height="16" fill="#b9a47c" stroke="#6b4a26"/>')
-    elif kind == "cols":
-        add(f'<rect x="0" y="{y-11}" width="20" height="16" fill="url(#cols)" stroke="#8a6a45"/>')
-    else:
-        add(f'<circle cx="10" cy="{y-3}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
-    add(f'<text x="30" y="{y+2}" class="b" style="font-size:14px">{txt}</text>')
-add('</g>')
+    # tajuk, kompas, skala, petunjuk
+    add('<text x="500" y="62" text-anchor="middle" class="t" style="font-size:34px">Peta Madinah: Peringkat 1</text>'
+        '<text x="500" y="92" text-anchor="middle" class="b" style="font-size:17px">Gambaran rekaan untuk permainan: Masjid Nabawi versi kubah hijau (reka bentuk pemilik).</text>'
+        '<text x="500" y="122" text-anchor="middle" class="b" style="font-size:14px;font-style:italic">Gunung Uhud di latar, jauh ke utara (tidak boleh dicapai)</text>'
+        '<path d="M330,152 l30,-14 20,8 24,-16 26,14 30,-6 22,10" fill="none" stroke="#8d6239" stroke-width="2"/>')
+    cx_, cy_ = 840, 230
+    add(f'<g transform="translate({cx_},{cy_})"><circle r="34" fill="#f1e3c6" stroke="#8d6239" stroke-width="2"/>'
+        '<path d="M0,-28 L7,0 L0,28 L-7,0Z" fill="#3b2414"/><path d="M0,-28 L7,0 L-7,0Z" fill="#b8862e"/>'
+        '<text y="-38" text-anchor="middle" class="t" style="font-size:15px">U</text>'
+        '<text y="52" text-anchor="middle" class="b" style="font-size:12px">kiblat: selatan</text></g>')
+    add('<g transform="translate(120,1000)"><rect width="200" height="8" fill="#3b2414"/><rect width="100" height="8" fill="#f1e3c6" stroke="#3b2414"/>'
+        '<text x="0" y="28" class="b" style="font-size:13px">0</text><text x="100" y="28" text-anchor="middle" class="b" style="font-size:13px">50 m</text>'
+        '<text x="200" y="28" text-anchor="middle" class="b" style="font-size:13px">100 m</text>'
+        '<text x="0" y="52" class="b" style="font-size:13px">Saiz peta: 400 &#215; 400 m</text></g>')
+    leg = [("star", "Titik mula pemain"), ("hujrah", "Hujrah: tertutup, tidak boleh dimasuki"),
+           ("cols", "Kawasan beratap bertiang (dewan solat di sebelah kiblat, serambi)"), ("tower", "Menara (bilangan &amp; kedudukan perlu disahkan)")]
+    add('<g transform="translate(420,990)">')
+    for i, (kind, txt) in enumerate(leg):
+        y = i * 26
+        if kind == "star":
+            add(f'<path d="M10,{y-10} l3,7 7.5,.7 -5.7,5 1.8,7.4 -6.6,-3.9 -6.6,3.9 1.8,-7.4 -5.7,-5 7.5,-.7z" fill="#f6d27a" stroke="#7a4f12"/>')
+        elif kind == "hujrah":
+            add(f'<rect x="0" y="{y-11}" width="20" height="16" fill="#b9a47c" stroke="#6b4a26"/>')
+        elif kind == "cols":
+            add(f'<rect x="0" y="{y-11}" width="20" height="16" fill="url(#cols)" stroke="#8a6a45"/>')
+        else:
+            add(f'<circle cx="10" cy="{y-3}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
+        add(f'<text x="30" y="{y+2}" class="b" style="font-size:14px">{txt}</text>')
+    add('</g>')
 add('<rect width="1000" height="1180" fill="url(#vig)" pointer-events="none"/><rect width="1000" height="1180" filter="url(#paper)" opacity=".8"/>')
 add("</svg>")
 open(OUT, "w").write("\n".join(o))

@@ -8,7 +8,7 @@ import raw from './layout.json'
 
 export type ZoneId = 'karavan' | 'pasar' | 'masjid' | 'rumah_ilmu' | 'kebun' | 'portal'
 
-interface Rect {
+export interface Rect {
   x: number
   z: number
   w: number
@@ -43,63 +43,88 @@ export function box(x: number, z: number, w: number, d: number, height: number):
   return { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, height }
 }
 
-/* ---------- Masjid Nabawi (blockout; historical details awaiting the owner's sources) ---------- */
+/* ---------- Masjid Nabawi: the owner's plan (docs/rujukan/masjid/pelan-90x78.svg), green-dome version ----------
+ *
+ * The plan is drawn with the qibla at the top; in the world the qibla is south (+z),
+ * so the plan's top is south, its left is east and its right is west.
+ */
 
 const M = LAYOUT.zones.masjid
+const MZ0 = M.z - 39
+const MZ1 = M.z + 39
+
+/** A room or part of the mosque, as a rectangle in world metres. */
+export interface Area {
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+}
+
 export const MOSQUE = {
   minX: M.x - M.w / 2,
   maxX: M.x + M.w / 2,
-  minZ: M.z - M.h / 2,
-  maxZ: M.z + M.h / 2,
+  minZ: MZ0,
+  maxZ: MZ1,
   wall: 1.4,
-  wallHeight: 7,
-  /** The prayer hall is on the qibla (south) side. */
-  hallDepth: M.h * 0.42,
-  porticoDepth: 10,
-  sideDepth: 12,
-  roofHeight: 6,
-  /** West gate, as on the map. */
-  gateZ: M.z - M.h / 2 + M.h * 0.45,
+  wallHeight: 6,
+  /** Prayer hall, 66 x 26 m, on the qibla side; mihrab in the middle of its south wall. */
+  hall: { minX: M.x - 33, maxX: M.x + 33, minZ: MZ1 - 31, maxZ: MZ1 - 5 } as Area,
+  hallWall: 1.2,
+  hallCeiling: 8,
+  hallHeight: 9.6,
+  /** Piers inside the hall: arcades run north-south, the nave in the middle is left clear. */
+  pierX: [-26, -19.5, -13, -6.5, 6.5, 13, 19.5, 26].map((x) => M.x + x),
+  pierZ: [-5.5, 1, 7.5].map((z) => MZ1 - 18 + z),
+  /** Green dome over the middle of the hall: 13 m across. */
+  dome: { x: M.x, z: MZ1 - 18, r: 6.5 },
+  /** Doors from the courtyard into the hall (east, middle, west). */
+  hallDoors: [23, 0, -23].map((x) => M.x + x),
+  hallDoorWidth: 3,
+  /** Open courtyard, 60 x 34 m. */
+  court: { minX: M.x - 30, maxX: M.x + 30, minZ: MZ1 - 70, maxZ: MZ1 - 36 } as Area,
+  /** Stone porticoes on both sides of the courtyard: piers on the courtyard side every 5 m. */
+  porticoZ: [MZ1 - 71, MZ1 - 35] as [number, number],
+  porticoPierX: 32.5,
+  porticoPierZ: [40.5, 45.5, 50.5, 55.5, 60.5, 65.5].map((d) => MZ1 - d),
+  porticoHeight: 5.4,
+  /** Main gate (north, 10 m) and side gate (west, 6 m). */
+  mainGate: { x: M.x, width: 10 },
+  gateZ: MZ1 - 53,
   gateWidth: 6,
-  /** The Hujrah: marked in the south-east corner, not modelled in detail and not enterable. */
-  hujrah: box(M.x + M.w / 2 - 14.5, M.z + M.h / 2 - 13, 15, 14, 4.5),
+  /** The Hujrah, east of the hall: closed on every side, never entered. */
+  hujrah: box(M.x + 39.05, MZ1 - 15, 9.1, 16, 6.5),
+  /** Ablution room and toilets, west of the hall, opening away from it. */
+  wuduk: { minX: M.x - 43.6, maxX: M.x - 36, minZ: MZ1 - 30, maxZ: MZ1 - 20 } as Area,
+  tandas: { minX: M.x - 43.6, maxX: M.x - 36, minZ: MZ1 - 18, maxZ: MZ1 - 6 } as Area,
+  roomHeight: 3.8,
 }
 
 export function insideMosque(x: number, z: number) {
   return x > MOSQUE.minX && x < MOSQUE.maxX && z > MOSQUE.minZ && z < MOSQUE.maxZ
 }
 
-/** The covered parts of the mosque: hall (south), portico (north) and side galleries. */
+const asRect = (a: Area): Rect => ({ x: (a.minX + a.maxX) / 2, z: (a.minZ + a.maxZ) / 2, w: a.maxX - a.minX, h: a.maxZ - a.minZ })
+
+/** The roofed parts (the camera stays low under them): hall, both porticoes, wuduk and toilets. */
 export function mosqueRoofs(): Rect[] {
-  const { minX, maxX, minZ, maxZ, hallDepth, porticoDepth, sideDepth, wall } = MOSQUE
-  const w = maxX - minX - wall * 2
-  const hallZ0 = maxZ - wall - hallDepth
-  const midDepth = hallZ0 - (minZ + wall + porticoDepth)
+  const { hall, porticoZ, porticoPierX, minX, maxX, wall } = MOSQUE
+  const [z0, z1] = porticoZ
   return [
-    { x: (minX + maxX) / 2, z: maxZ - wall - hallDepth / 2, w, h: hallDepth },
-    { x: (minX + maxX) / 2, z: minZ + wall + porticoDepth / 2, w, h: porticoDepth },
-    { x: minX + wall + sideDepth / 2, z: hallZ0 - midDepth / 2, w: sideDepth, h: midDepth },
-    { x: maxX - wall - sideDepth / 2, z: hallZ0 - midDepth / 2, w: sideDepth, h: midDepth },
+    asRect(hall),
+    asRect({ minX: M.x + porticoPierX - 0.5, maxX: maxX - wall, minZ: z0, maxZ: z1 }),
+    asRect({ minX: minX + wall, maxX: M.x - porticoPierX + 0.5, minZ: z0, maxZ: z1 }),
+    asRect(MOSQUE.wuduk),
+    asRect(MOSQUE.tandas),
   ]
 }
 
-/** Column positions under the roofs (5 m grid). */
-export function mosqueColumns(): [number, number][] {
-  const cols: [number, number][] = []
-  const { hujrah } = MOSQUE
-  for (const r of mosqueRoofs()) {
-    const nx = Math.max(1, Math.floor(r.w / 5))
-    const nz = Math.max(1, Math.floor(r.h / 5))
-    for (let i = 0; i < nx; i++) {
-      for (let j = 0; j < nz; j++) {
-        const x = r.x - r.w / 2 + (i + 0.5) * (r.w / nx)
-        const z = r.z - r.h / 2 + (j + 0.5) * (r.h / nz)
-        if (x > hujrah.minX - 1.5 && x < hujrah.maxX + 1.5 && z > hujrah.minZ - 1.5 && z < hujrah.maxZ + 1.5) continue
-        cols.push([x, z])
-      }
-    }
-  }
-  return cols
+/** Every pier: in the hall, and along both porticoes. */
+export function mosquePiers(): [number, number][] {
+  const out: [number, number][] = []
+  for (const x of MOSQUE.pierX) for (const z of MOSQUE.pierZ) out.push([x, z])
+  for (const s of [-1, 1]) for (const z of MOSQUE.porticoPierZ) out.push([M.x + s * MOSQUE.porticoPierX, z])
+  return out
 }
 
 /* ---------- Rumah ilmu: a courtyard house with its door facing the road (east) ---------- */
@@ -148,7 +173,33 @@ function wallBoxes(minX: number, maxX: number, minZ: number, maxZ: number, t: nu
 
 export const MOSQUE_WALLS = wallBoxes(MOSQUE.minX, MOSQUE.maxX, MOSQUE.minZ, MOSQUE.maxZ, MOSQUE.wall, MOSQUE.wallHeight, [
   { side: 'w', at: MOSQUE.gateZ, width: MOSQUE.gateWidth },
+  { side: 'n', at: MOSQUE.mainGate.x, width: MOSQUE.mainGate.width },
 ])
+
+/** The hall's walls, open at its three doors. */
+export const HALL_WALLS = wallBoxes(
+  MOSQUE.hall.minX,
+  MOSQUE.hall.maxX,
+  MOSQUE.hall.minZ,
+  MOSQUE.hall.maxZ,
+  MOSQUE.hallWall,
+  MOSQUE.hallHeight,
+  MOSQUE.hallDoors.map((x) => ({ side: 'n' as const, at: x, width: MOSQUE.hallDoorWidth })),
+)
+
+const W = MOSQUE.wuduk
+const T = MOSQUE.tandas
+/** Wuduk opens north to the portico; the toilets open east to the passage beside the hall. */
+export const ROOM_WALLS = [
+  ...wallBoxes(W.minX, W.maxX, W.minZ, W.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'n', at: (W.minX + W.maxX) / 2 + 1.2, width: 2.2 }]),
+  ...wallBoxes(T.minX, T.maxX, T.minZ, T.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'e', at: T.minZ + 1.8, width: 1.8 }]),
+]
+
+/** Minbar, mihrab (behind the qibla wall) and the low lattice rails in the hall. */
+export const HALL_FURNITURE: Box[] = [
+  box(MOSQUE.dome.x - 3.4, MOSQUE.hall.maxZ - MOSQUE.hallWall - 2.2, 1.3, 4.2, 3.2),
+  box(MOSQUE.dome.x, MOSQUE.hall.maxZ + 0.9, 4.6, 1.8, 7),
+]
 
 export const LEARNING_WALLS = wallBoxes(
   HOUSE_OF_LEARNING.minX,
@@ -167,8 +218,36 @@ export const MINARETS: [number, number][] = [
   [MOSQUE.maxX, MOSQUE.maxZ],
 ]
 
+/** Repeatable 0..1 number for house i (and a salt), so every visit builds the same city. */
+export function houseRandom(i: number, salt = 0) {
+  const k = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453
+  return k - Math.floor(k)
+}
+
+/**
+ * Four kinds of house, mixed through the city:
+ * single (one storey), tall (an upper storey on part of the roof),
+ * yard (a walled courtyard in front) and roof (a palm-frond shelter on the roof).
+ */
+export type HouseKind = 'single' | 'tall' | 'yard' | 'roof'
+
+export function houseKind(i: number): HouseKind {
+  const [, , w, d] = LAYOUT.houses[i]
+  if (Math.min(w, d) >= 10 && houseRandom(i, 1) < 0.55) return 'yard'
+  const r = houseRandom(i, 3)
+  if (r < 0.38) return 'tall'
+  if (r < 0.68) return 'roof'
+  return 'single'
+}
+
+export const STOREY = 3.3
+
+/** Height of the solid part of house i (the walls the camera must not pass through). */
 export function houseHeight(i: number) {
-  return 3.2 + ((i * 7919) % 100) / 100 * 2.6
+  const kind = houseKind(i)
+  if (kind === 'tall') return STOREY * 2
+  if (kind === 'yard') return STOREY + 0.3
+  return STOREY + houseRandom(i, 2) * 0.6
 }
 
 export const PORTAL = { x: LAYOUT.zones.portal.x, z: LAYOUT.zones.portal.z, width: 7, height: 9 }
@@ -176,9 +255,12 @@ export const PORTAL = { x: LAYOUT.zones.portal.x, z: LAYOUT.zones.portal.z, widt
 export const SOLIDS: Box[] = [
   ...LAYOUT.houses.map(([x, z, w, d], i) => box(x, z, w, d, houseHeight(i))),
   ...MOSQUE_WALLS,
+  ...HALL_WALLS,
+  ...ROOM_WALLS,
+  ...HALL_FURNITURE,
   MOSQUE.hujrah,
   ...MINARETS.map(([x, z]) => box(x, z, 3.4, 3.4, 18)),
-  ...mosqueColumns().map(([x, z]) => box(x, z, 0.7, 0.7, MOSQUE.roofHeight)),
+  ...mosquePiers().map(([x, z]) => box(x, z, 1, 1, MOSQUE.hallCeiling)),
   ...LEARNING_WALLS,
   ...LAYOUT.stalls.map(([x, z]) => box(x, z, 7, 4, 2.8)),
   ...LAYOUT.tents.map(([x, z]) => box(x, z, 5, 5, 3)),

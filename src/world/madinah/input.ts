@@ -19,6 +19,8 @@ export const input = {
   stickRun: false,
   /** Interaction requested (E key or the tap button); consumed by the world. */
   interact: false,
+  /** True while the full map is open: the traveller stands still. */
+  paused: false,
 }
 
 export const ZOOM_MIN = 0.13
@@ -37,14 +39,20 @@ function sync() {
   const x = kx + input.stickX
   const y = ky + input.stickY
   const len = Math.hypot(x, y)
-  input.moveX = len > 1 ? x / len : x
-  input.moveY = len > 1 ? y / len : y
+  const k = input.paused ? 0 : len > 1 ? 1 / len : 1
+  input.moveX = x * k
+  input.moveY = y * k
   input.run = keys.has('ShiftLeft') || keys.has('ShiftRight') || input.stickRun
 }
 
 export function setStick(x: number, y: number) {
   input.stickX = x
   input.stickY = y
+  sync()
+}
+
+export function setPaused(on: boolean) {
+  input.paused = on
   sync()
 }
 

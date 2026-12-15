@@ -32,13 +32,8 @@
   gap: var(--space-1);
 }
 
-.world__draft {
-  margin-inline: auto;
-  font-size: var(--step--1);
-  color: var(--vellum-dim);
-  background: rgb(13 20 40 / 0.45);
-  padding: 0.2rem 0.75rem;
-  border-radius: 999px;
+.world__spacer {
+  flex: 1;
 }
 
 .world__settings {
@@ -327,10 +322,6 @@
 
   .world__chip {
     padding-inline: 0.6rem;
-  }
-
-  .world__draft {
-    display: none;
   }
 
   .world__banner {

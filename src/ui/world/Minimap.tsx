@@ -1,0 +1,211 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { input, setPaused } from '../../world/madinah/input'
+import { LAYOUT } from '../../world/madinah/layout'
+import { playerHeading, playerPosition } from '../../world/madinah/playerState'
+import { CloseIcon, MapIcon } from '../icons'
+import './Minimap.css'
+
+/*
+ * The approved top-view map (tools/peta/madinah_peta.py --game), drawn without words so
+ * that the names can follow the chosen language. 1024 px covers the whole 400 m world.
+ */
+const MAP_SRC = '/peta/madinah.webp'
+const MAP_PX = 1024
+const SIZE = LAYOUT.size
+const PX_PER_M = MAP_PX / SIZE
+/** Metres from the centre to the rim of the minimap. */
+const MINI_RADIUS_M = 55
+
+const toMap = (x: number, z: number) => [(x + SIZE / 2) * PX_PER_M, (z + SIZE / 2) * PX_PER_M] as const
+
+/** The traveller: a gold arrowhead pointing where the character faces. */
+function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.beginPath()
+  ctx.moveTo(0, -r)
+  ctx.lineTo(r * 0.72, r * 0.8)
+  ctx.lineTo(0, r * 0.38)
+  ctx.lineTo(-r * 0.72, r * 0.8)
+  ctx.closePath()
+  ctx.fillStyle = '#f6d27a'
+  ctx.strokeStyle = '#3b2414'
+  ctx.lineWidth = r * 0.22
+  ctx.lineJoin = 'round'
+  ctx.shadowColor = 'rgb(0 0 0 / 0.45)'
+  ctx.shadowBlur = r * 0.6
+  ctx.stroke()
+  ctx.shadowBlur = 0
+  ctx.fill()
+  ctx.restore()
+}
+
+/** Heading on the map: the character moves along (sin h, cos h) in x/z, and +z is down. */
+const arrowAngle = (h: number) => Math.PI - h
+
+function useMapImage() {
+  const [img, setImg] = useState<HTMLImageElement | null>(null)
+  useEffect(() => {
+    const i = new Image()
+    i.decoding = 'async'
+    i.onload = () => setImg(i)
+    i.src = MAP_SRC
+  }, [])
+  return img
+}
+
+/** Round map in the corner. It turns with the camera, so "up" is always where you look. */
+function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const north = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    let raf = 0
+    const draw = () => {
+      raf = requestAnimationFrame(draw)
+      const c = canvas.current
+      if (!c) return
+      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const css = c.clientWidth
+      if (c.width !== Math.round(css * dpr)) c.width = c.height = Math.round(css * dpr)
+      const ctx = c.getContext('2d')!
+      const w = c.width
+      const scale = w / 2 / (MINI_RADIUS_M * PX_PER_M)
+      // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up.
+      const turn = input.yaw
+      const [px, py] = toMap(playerPosition.x, playerPosition.z)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      ctx.fillStyle = '#cdb07e'
+      ctx.fillRect(0, 0, w, w)
+      ctx.translate(w / 2, w / 2)
+      ctx.rotate(turn)
+      ctx.scale(scale, scale)
+      ctx.drawImage(img, -px, -py)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.075)
+      // The north letter rides the rim.
+      if (north.current) {
+        const a = -Math.PI / 2 + turn
+        const r = css / 2 - css * 0.085
+        north.current.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`
+      }
+    }
+    raf = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(raf)
+  }, [img])
+
+  return (
+    <button className="minimap" onClick={onOpen} aria-label={t('world.map.open')} title={t('world.map.open')}>
+      <canvas ref={canvas} className="minimap__canvas" aria-hidden="true" />
+      <span className="minimap__ring" aria-hidden="true" />
+      <span ref={north} className="minimap__north" aria-hidden="true">
+        {t('world.map.north')}
+      </span>
+      <span className="minimap__key" aria-hidden="true">
+        <MapIcon />M
+      </span>
+    </button>
+  )
+}
+
+/** Area names: id, x, z, and whether the name ends at that point (near the east edge). */
+const LABELS = [
+  ['karavan', 0, 134, false],
+  ['pasar', 26, 95, false],
+  ['masjid', 0, -66, false],
+  ['rumah_ilmu', -82, -40, false],
+  ['kebun', 178, -84, true],
+  ['portal', 0, -168, false],
+] as const
+
+/** Whole map, north up, with the area names in the chosen language. */
+function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) {
+  const { t } = useTranslation()
+  const dialog = useRef<HTMLDivElement>(null)
+  const me = useRef<HTMLSpanElement>(null)
+  const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false)
+
+  useEffect(() => {
+    dialog.current?.focus()
+    let raf = 0
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      if (!me.current) return
+      const x = ((playerPosition.x + SIZE / 2) / SIZE) * 100
+      const y = ((playerPosition.z + SIZE / 2) / SIZE) * 100
+      me.current.style.left = `${x}%`
+      me.current.style.top = `${y}%`
+      me.current.style.setProperty('--turn', `${arrowAngle(playerHeading.value)}rad`)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  return (
+    <div className="bigmap" role="dialog" aria-modal="true" aria-label={t('world.map.title')} onPointerDown={(e) => e.stopPropagation()}>
+      <div className="bigmap__panel" ref={dialog} tabIndex={-1}>
+        <header className="bigmap__head">
+          <h2>{t('world.map.title')}</h2>
+          <button className="world__chip" onClick={onClose} aria-label={t('world.map.close')}>
+            <CloseIcon />
+            <span>{t('world.map.close')}</span>
+          </button>
+        </header>
+        <div className="bigmap__sheet">
+          <img src={img.src} alt="" draggable={false} />
+          {LABELS.map(([id, x, z, end], i) => (
+            <span key={id} className="bigmap__label" data-end={end} style={{ left: `${((x + SIZE / 2) / SIZE) * 100}%`, top: `${((z + SIZE / 2) / SIZE) * 100}%` }}>
+              <b>{i + 1}</b>
+              {t(`world.areas.${id}`)}
+            </span>
+          ))}
+          <span ref={me} className="bigmap__me">
+            <svg viewBox="-10 -10 20 20" aria-hidden="true">
+              <path d="M0,-9 L6.5,7.2 L0,3.4 L-6.5,7.2Z" />
+            </svg>
+            <em>{t('world.map.you')}</em>
+          </span>
+          <span className="bigmap__compass" aria-hidden="true">
+            {t('world.map.north')}
+          </span>
+        </div>
+        <p className="bigmap__note">{t(touch ? 'world.map.noteTouch' : 'world.map.note')}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Minimap in the corner; M (or a tap on it) opens the whole map, M or Esc closes it. */
+export function Minimap() {
+  const img = useMapImage()
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    setPaused(open)
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
+      if (e.code === 'KeyM') setOpen((o) => !o)
+      if (open && e.key === 'Escape') {
+        e.stopImmediatePropagation()
+        setOpen(false)
+      }
+    }
+    // Capture, so Esc closes the map before it would leave the world.
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [open])
+
+  useEffect(() => () => setPaused(false), [])
+
+  if (!img) return null
+  return (
+    <>
+      <Mini img={img} onOpen={() => setOpen(true)} />
+      {open && <Full img={img} onClose={() => setOpen(false)} />}
+    </>
+  )
+}

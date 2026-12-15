@@ -1,0 +1,259 @@
+/* Minimap: a round window on the approved map, framed in the menu's gold. */
+.minimap {
+  pointer-events: auto;
+  position: absolute;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.1rem);
+  inset-inline-end: max(0.9rem, env(safe-area-inset-right));
+  width: clamp(6.5rem, 21vh, 10rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+  transition: transform 0.3s var(--ease-out);
+}
+
+.minimap:hover {
+  transform: scale(1.04);
+}
+
+.minimap:focus-visible {
+  outline: 2px solid var(--mihrab-bright);
+  outline-offset: 4px;
+}
+
+.minimap__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* Gold rim with a thin dark inner line, like the menu's frames. */
+.minimap__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--mihrab);
+  box-shadow:
+    inset 0 0 0 3px rgb(13 20 40 / 0.75),
+    inset 0 0 18px rgb(59 36 20 / 0.45);
+  pointer-events: none;
+}
+
+.minimap__north {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: -0.675rem 0 0 -0.675rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 600 0.7rem / 1 var(--font-display);
+  color: var(--lazuardi-deep);
+  background: var(--mihrab-bright);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+.minimap__key {
+  position: absolute;
+  bottom: -0.55rem;
+  left: 50%;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font: 600 0.68rem / 1.2 var(--font-body);
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.9);
+  border: 1px solid rgb(212 173 85 / 0.6);
+}
+
+.minimap__key svg {
+  color: var(--mihrab-bright);
+}
+
+@media (pointer: coarse) {
+  .minimap__key {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .minimap__key svg {
+    font-size: 0.8rem;
+  }
+}
+
+/* Full map: a parchment sheet in a dark-glass panel. */
+.bigmap {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left));
+  background: rgb(8 12 26 / 0.62);
+  backdrop-filter: blur(6px);
+  animation: bigmap-in 0.4s var(--ease-out) both;
+  z-index: 5;
+}
+
+@keyframes bigmap-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.bigmap__panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  height: min(46rem, 100%);
+  min-height: 0;
+  max-width: 100%;
+  padding: 0.7rem 0.9rem 0.6rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgb(22 33 61 / 0.92), rgb(13 20 40 / 0.94));
+  border: 1px solid rgb(212 173 85 / 0.55);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  animation: bigmap-rise 0.5s var(--ease-out) both;
+  outline: none;
+}
+
+@keyframes bigmap-rise {
+  from {
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.bigmap__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bigmap__head h2 {
+  margin: 0;
+  font: 500 clamp(1.1rem, 3.2vh, 1.6rem) / 1.1 var(--font-display);
+  color: var(--vellum);
+}
+
+.bigmap__sheet {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  justify-self: center;
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 2px solid var(--mihrab);
+  box-shadow: inset 0 0 0 3px rgb(13 20 40 / 0.6);
+}
+
+.bigmap__sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bigmap__label {
+  position: absolute;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  font: 600 clamp(0.62rem, 1.8vh, 0.9rem) / 1 var(--font-display);
+  color: #3b2414;
+  text-shadow:
+    0 0 3px #f4e6c8,
+    0 0 3px #f4e6c8,
+    0 0 6px #f4e6c8;
+}
+
+.bigmap__label[data-end='true'] {
+  translate: -100% -50%;
+}
+
+.bigmap__label b {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  font-size: 0.85em;
+  color: #f6d27a;
+  background: #3b2414;
+  text-shadow: none;
+}
+
+.bigmap__me {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.bigmap__me svg {
+  width: clamp(1rem, 3vh, 1.5rem);
+  rotate: var(--turn, 0rad);
+  fill: #f6d27a;
+  stroke: #3b2414;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgb(246 210 122 / 0.9));
+}
+
+.bigmap__me em {
+  position: absolute;
+  top: 115%;
+  font: italic 600 clamp(0.55rem, 1.6vh, 0.78rem) / 1 var(--font-body);
+  white-space: nowrap;
+  color: #3b2414;
+  background: rgb(246 210 122 / 0.92);
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+}
+
+.bigmap__compass {
+  position: absolute;
+  top: 0.6rem;
+  inset-inline-end: 0.6rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 600 0.8rem / 1 var(--font-display);
+  color: var(--lazuardi-deep);
+  background: var(--mihrab-bright);
+  border: 2px solid #3b2414;
+}
+
+.bigmap__note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bigmap,
+  .bigmap__panel,
+  .minimap {
+    animation: none;
+    transition: none;
+  }
+}

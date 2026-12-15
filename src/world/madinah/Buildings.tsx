@@ -1,20 +1,17 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { stoneBox } from '../architecture/stone'
+import { buildHouses } from './houses'
+import { Builder, type Mat } from './kit'
+import { buildMosque } from './mosque'
+import { useMadinahPbr } from './pbr'
+import { useLowQuality } from './worldStore'
 import {
   HALF,
   HOUSE_OF_LEARNING,
   LAYOUT,
   LEARNING_WALLS,
-  MINARETS,
-  MOSQUE,
-  MOSQUE_WALLS,
   PORTAL,
-  houseHeight,
-  mosqueColumns,
-  mosqueRoofs,
-  type Box,
 } from './layout'
 import { madinahMaterials } from './materials'
 
@@ -22,14 +19,6 @@ import { madinahMaterials } from './materials'
  * Madinah blockout: everything is built from code. Shapes are deliberately
  * simple; each area gets its detail pass after the owner approves the layout.
  */
-
-function boxGeo(b: Box, y0 = 0) {
-  const w = b.maxX - b.minX
-  const d = b.maxZ - b.minZ
-  const g = stoneBox(w, b.height, d)
-  g.translate((b.minX + b.maxX) / 2, y0 + b.height / 2, (b.minZ + b.maxZ) / 2)
-  return g
-}
 
 function useMerged(make: () => THREE.BufferGeometry[]) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,119 +187,54 @@ function DistantHills() {
   )
 }
 
-/* ---------- houses ---------- */
+/* ---------- houses, Masjid Nabawi, rumah ilmu (photographed materials) ---------- */
+
+/** Flat or tiny pieces that need not cast shadows (saves drawing them twice). */
+const NO_SHADOW = new Set<Mat>(['fabric', 'carpet', 'dark', 'gold', 'glow', 'mirror'])
+
+/** One mesh per material for a merged group of pieces. */
+function Merged({ parts, shadows = true }: { parts: Map<Mat, THREE.BufferGeometry>; shadows?: boolean }) {
+  const m = useMadinahPbr()
+  return (
+    <group>
+      {[...parts].map(([mat, g]) => (
+        <mesh key={mat} geometry={g} material={m[mat]} castShadow={shadows && !NO_SHADOW.has(mat)} receiveShadow />
+      ))}
+    </group>
+  )
+}
 
 function Houses() {
-  const m = madinahMaterials()
-  const walls = useMerged(() =>
-    LAYOUT.houses.map(([x, z, w, d], i) => {
-      const g = stoneBox(w, houseHeight(i), d)
-      g.translate(x, houseHeight(i) / 2, z)
-      return g
-    }),
-  )
-  // A low parapet around each flat roof, and dark door openings.
-  const trims = useMerged(() =>
-    LAYOUT.houses.flatMap(([x, z, w, d], i) => {
-      const h = houseHeight(i)
-      const t = 0.25
-      const top = (gw: number, gd: number, gx: number, gz: number) => {
-        const g = stoneBox(gw, 0.5, gd)
-        g.translate(gx, h + 0.25, gz)
-        return g
-      }
-      return [top(w, t, x, z - d / 2 + t / 2), top(w, t, x, z + d / 2 - t / 2), top(t, d, x - w / 2 + t / 2, z), top(t, d, x + w / 2 - t / 2, z)]
-    }),
-  )
-  const doors = useMerged(() =>
-    LAYOUT.houses.map(([x, z, w, d], i) => {
-      const g = new THREE.BoxGeometry(1.3, 2.2, 0.08)
-      // Doors face the nearest road side (simply: towards x = 0).
-      const side = i % 2 === 0 ? 1 : -1
-      g.translate(x + (w / 4) * side * 0.5, 1.1, z + (d / 2 + 0.04) * (z < 0 ? 1 : -1))
-      return g
-    }),
-  )
+  const { houses, props } = useMemo(() => buildHouses(), [])
+  const low = useLowQuality()
   return (
     <group>
-      <mesh geometry={walls} material={m.mud} castShadow receiveShadow />
-      <mesh geometry={trims} material={m.mudDark} castShadow />
-      <mesh geometry={doors}>
-        <meshStandardMaterial color="#3a2618" roughness={1} />
-      </mesh>
+      <Merged parts={houses} />
+      {/* Pots, sacks, mats and benches by the doors: left out on the low setting. */}
+      {!low && <Merged parts={props} shadows={false} />}
     </group>
   )
 }
-
-/* ---------- Masjid Nabawi (blockout) ---------- */
 
 function Mosque() {
-  const m = madinahMaterials()
-  const walls = useMerged(() => [...MOSQUE_WALLS.map((b) => boxGeo(b)), boxGeo(MOSQUE.hujrah)])
-  const columns = useMerged(() =>
-    mosqueColumns().map(([x, z]) => {
-      const g = new THREE.CylinderGeometry(0.32, 0.38, MOSQUE.roofHeight, 10)
-      g.translate(x, MOSQUE.roofHeight / 2, z)
-      return g
-    }),
-  )
-  // Roofs face downward only: seen from inside, see-through from the player's camera above.
-  const roofs = useMerged(() =>
-    mosqueRoofs().map((r) => {
-      const g = new THREE.PlaneGeometry(r.w, r.h).rotateX(Math.PI / 2)
-      g.translate(r.x, MOSQUE.roofHeight, r.z)
-      return g
-    }),
-  )
-  const minarets = useMerged(() =>
-    MINARETS.flatMap(([x, z]) => {
-      const shaft = stoneBox(3.4, 16, 3.4)
-      shaft.translate(x, 8, z)
-      const gallery = stoneBox(4.4, 0.6, 4.4)
-      gallery.translate(x, 16.3, z)
-      const top = stoneBox(2.2, 2.4, 2.2)
-      top.translate(x, 17.8, z)
-      return [shaft, gallery, top]
-    }),
-  )
-  const floor = useMemo(() => {
-    const g = stoneBox(MOSQUE.maxX - MOSQUE.minX - 2, 0.12, MOSQUE.maxZ - MOSQUE.minZ - 2)
-    g.translate((MOSQUE.minX + MOSQUE.maxX) / 2, 0.06, (MOSQUE.minZ + MOSQUE.maxZ) / 2)
-    return g
-  }, [])
-  return (
-    <group>
-      <mesh geometry={floor} material={m.limewash} receiveShadow />
-      <mesh geometry={walls} material={m.limewash} castShadow receiveShadow />
-      <mesh geometry={columns} material={m.wood} castShadow />
-      <mesh geometry={roofs} receiveShadow>
-        <meshStandardMaterial color="#6e5236" roughness={1} side={THREE.FrontSide} />
-      </mesh>
-      <mesh geometry={minarets} material={m.limewash} castShadow />
-    </group>
-  )
+  const parts = useMemo(() => buildMosque(), [])
+  return <Merged parts={parts} />
 }
 
-/* ---------- rumah ilmu ---------- */
-
 function HouseOfLearning() {
-  const m = madinahMaterials()
-  const walls = useMerged(() => LEARNING_WALLS.map((b) => boxGeo(b)))
-  const h = HOUSE_OF_LEARNING
-  return (
-    <group>
-      <mesh geometry={walls} material={m.limewash} castShadow receiveShadow />
-      {/* Shaded reading benches along the inner walls. */}
-      <mesh position={[(h.minX + h.maxX) / 2, 0.25, h.minZ + 3]} castShadow receiveShadow>
-        <boxGeometry args={[h.maxX - h.minX - 4, 0.5, 2]} />
-        <meshStandardMaterial color="#8a6a48" roughness={0.9} />
-      </mesh>
-      <mesh position={[(h.minX + h.maxX) / 2, 0.25, h.maxZ - 3]} castShadow receiveShadow>
-        <boxGeometry args={[h.maxX - h.minX - 4, 0.5, 2]} />
-        <meshStandardMaterial color="#8a6a48" roughness={0.9} />
-      </mesh>
-    </group>
-  )
+  const parts = useMemo(() => {
+    const b = new Builder()
+    for (const w of LEARNING_WALLS) {
+      b.soft('plaster', w.maxX - w.minX, w.height, w.maxZ - w.minZ, (w.minX + w.maxX) / 2, 0, (w.minZ + w.maxZ) / 2, undefined, 0.12)
+      b.box('plaster', w.maxX - w.minX + 0.1, 0.5, w.maxZ - w.minZ + 0.1, (w.minX + w.maxX) / 2, w.height, (w.minZ + w.maxZ) / 2)
+    }
+    const h = HOUSE_OF_LEARNING
+    // Shaded reading benches along the inner walls.
+    for (const z of [h.minZ + 3, h.maxZ - 3]) b.box('planks', h.maxX - h.minX - 4, 0.5, 2, (h.minX + h.maxX) / 2, 0, z)
+    b.box('clay', h.maxX - h.minX - 1, 0.06, h.maxZ - h.minZ - 1, (h.minX + h.maxX) / 2, 0, (h.minZ + h.maxZ) / 2)
+    return b.merged()
+  }, [])
+  return <Merged parts={parts} />
 }
 
 /* ---------- pasar, karavan, kebun ---------- */

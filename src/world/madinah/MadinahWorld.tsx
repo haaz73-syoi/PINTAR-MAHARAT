@@ -1,5 +1,5 @@
 import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
@@ -8,7 +8,8 @@ import { Buildings } from './Buildings'
 import { Player } from './Player'
 import { playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
-import { phaseFromClock, useWorld, type Phase } from './worldStore'
+import { MOSQUE_LIGHTS } from './mosque'
+import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 
 /*
  * Madinah, Peringkat 1: the open map the player walks through.
@@ -30,15 +31,19 @@ interface Light {
   fill: number
 }
 
+const DAY_SUN = new THREE.Vector3(0.35, 0.82, -0.45).normalize()
+
 const LIGHTS: Record<Phase, Light> = {
   day: {
-    sky: { zenith: '#3f78bd', mid: '#8fbbe0', horizon: '#ecdcbc', glow: '#fff1c8', sun: new THREE.Vector3(0.35, 0.82, -0.45).normalize(), moon: MOON_DIRECTION },
-    sun: new THREE.Vector3(0.45, 0.8, 0.4).normalize(),
-    sunColor: '#fff3dc',
+    sky: { zenith: '#3f78bd', mid: '#8fbbe0', horizon: '#ecdcbc', glow: '#fff1c8', sun: DAY_SUN, moon: MOON_DIRECTION },
+    // The light comes from where the sun is drawn in the sky (north-east, a summer morning),
+    // so the mosque's gate and the hall's courtyard face are lit, not in shade.
+    sun: DAY_SUN,
+    sunColor: '#fff0d4',
     sunIntensity: 2.6,
-    hemiSky: '#bcd4ee',
-    hemiGround: '#a87e52',
-    hemiIntensity: 0.8,
+    hemiSky: '#c9dcef',
+    hemiGround: '#b8895a',
+    hemiIntensity: 0.95,
     fog: '#dccfb4',
     stars: false,
     exposure: 0.86,
@@ -134,17 +139,27 @@ class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-/** A device is treated as modest when it is a phone/tablet or reports few cores. */
-function lowByDefault() {
-  const coarse = window.matchMedia?.('(pointer: coarse)').matches
-  const cores = navigator.hardwareConcurrency ?? 8
-  return coarse || cores <= 4
+/** Draw calls and triangles of the last frame, for the performance check in tests. */
+function GlInfo() {
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    const w = window as unknown as { __rawiGl?: () => Record<string, number> }
+    w.__rawiGl = () => ({
+      calls: gl.info.render.calls,
+      triangles: gl.info.render.triangles,
+      geometries: gl.info.memory.geometries,
+      textures: gl.info.memory.textures,
+    })
+    return () => {
+      delete w.__rawiGl
+    }
+  }, [gl])
+  return null
 }
 
 export default function MadinahWorld() {
   const phase = usePhase()
-  const quality = useWorld((s) => s.quality)
-  const low = quality === 'low' || (quality === 'auto' && lowByDefault())
+  const low = useLowQuality()
   const light = LIGHTS[phase]
   const wrap = useRef<HTMLDivElement>(null)
 
@@ -165,7 +180,22 @@ export default function MadinahWorld() {
         {light.stars && <Stars radius={700} depth={80} count={phase === 'night' ? 3000 : 900} factor={6} fade speed={0} />}
         <hemisphereLight args={[light.hemiSky, light.hemiGround, light.hemiIntensity]} />
         <SunLight light={light} shadowSize={low ? 0 : 2048} />
-        <Buildings />
+        <GlInfo />
+        {/* The mosque's lanterns: a soft fill indoors by day, the main light after sunset. */}
+        {!low &&
+          MOSQUE_LIGHTS.map(([x, y, z], i) => (
+            <pointLight
+              key={i}
+              position={[x, y, z]}
+              color="#ffbf73"
+              intensity={phase === 'night' ? 60 : phase === 'dusk' ? 34 : 16}
+              distance={i < 3 ? 26 : 14}
+              decay={1.6}
+            />
+          ))}
+        <Suspense fallback={null}>
+          <Buildings />
+        </Suspense>
         <AssetBoundary>
           <Suspense fallback={null}>
             <Player fill={light.fill} />

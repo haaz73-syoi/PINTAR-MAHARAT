@@ -78,3 +78,16 @@ export const useWorld = create<WorldState>((set, get) => ({
 if (import.meta.env.VITE_USE_EMULATORS === '1') {
   ;(window as unknown as { __rawiWorld?: typeof useWorld }).__rawiWorld = useWorld
 }
+
+/** A device is treated as modest when it is a phone/tablet or reports few cores. */
+function lowByDefault() {
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches
+  const cores = navigator.hardwareConcurrency ?? 8
+  return coarse || cores <= 4
+}
+
+/** True when the world should be drawn on the low setting (chosen, or "auto" on a phone or small machine). */
+export function useLowQuality() {
+  const quality = useWorld((s) => s.quality)
+  return quality === 'low' || (quality === 'auto' && lowByDefault())
+}

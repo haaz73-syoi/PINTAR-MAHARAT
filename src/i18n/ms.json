@@ -188,8 +188,8 @@
       "masjid": "Berjalan dengan tenang di dalam masjid."
     },
     "portalLocked": "Portal berkunci. Kota seterusnya akan dibuka selepas Madinah.",
-    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum",
-    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta",
+    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka",
     "run": "Lari",
     "time": {
       "label": "Waktu",
@@ -208,7 +208,15 @@
     "assetError": "Model watak tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi.",
     "webglError": "Pelayar ini tidak dapat menjalankan dunia 3D (WebGL). Cuba pelayar lain seperti Chrome, atau hidupkan pecutan perkakasan.",
     "retry": "Cuba lagi",
-    "draft": "Rangka awal: bangunan masih ringkas."
+    "map": {
+      "title": "Peta Madinah",
+      "open": "Buka peta (M)",
+      "close": "Tutup",
+      "you": "Anda di sini",
+      "north": "U",
+      "note": "Madinah zaman Imam Nafi'. Tekan M atau Esc untuk tutup.",
+      "noteTouch": "Madinah zaman Imam Nafi'. Ketik ✕ untuk tutup."
+    }
   },
   "rotate": {
     "title": "Sila pusingkan peranti",

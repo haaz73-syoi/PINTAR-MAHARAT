@@ -5,6 +5,7 @@ import { useAppStore } from '../../app/store'
 import { setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
 import { BackIcon, ClockIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { Minimap } from './Minimap'
 import './WorldScreen.css'
 
 const MadinahWorld = lazy(() => import('../../world/madinah/MadinahWorld'))
@@ -218,9 +219,10 @@ export function WorldScreen() {
             <BackIcon />
             <span>{t('world.back')}</span>
           </button>
-          <span className="world__draft">{t('world.draft')}</span>
+          <span className="world__spacer" aria-hidden="true" />
           <Settings />
         </div>
+        <Minimap />
         <AreaBanner />
         <PortalNotice />
         <p className="world__hint" data-show={hint}>
