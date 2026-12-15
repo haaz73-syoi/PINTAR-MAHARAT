@@ -399,14 +399,14 @@ def idle_params(ph):
 
 
 WALK_FRAMES, RUN_FRAMES = 32, 24  # keys per loop
-WALK_D, RUN_D = 1.5, 2.8          # ground per loop (two steps), model units
+WALK_D, RUN_D = 1.5, 3.2          # ground per loop (two steps), model units
 print("leg reach %.3f, hip height %.3f (model units)" % (REACH, REST_HIP_H))
 bake("Idle", 90, idle_params)
 bake("Walk", WALK_FRAMES, gait(D=WALK_D, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=18, elbow0=8,
                                elbow1=22, arm_out=9, lean=3, turn=6, sway=2.0, arm_bias=-6,
                                arm_lag=0.04, cross=6, hand_drop=8, hand_in=12, foot_x=0.085))
-bake("Run", RUN_FRAMES, gait(D=RUN_D, beta=0.32, lift=0.18, bob=0.04, h_mid=0.90, B=35, elbow0=70, elbow1=35,
-                             arm_out=10, lean=10, turn=9, arm_bias=-24, sway=1.5, run=True,
+bake("Run", RUN_FRAMES, gait(D=RUN_D, beta=0.30, lift=0.20, bob=0.045, h_mid=0.89, B=40, elbow0=72, elbow1=35,
+                             arm_out=10, lean=13, turn=10, arm_bias=-24, sway=1.5, run=True,
                              toe_up=6.0, toe_down=20.0, back=0.1, rise=2.0, fall=1.5,
                              arm_lag=0.03, cross=20, hand_drop=20, hand_in=10, foot_x=0.07))
 

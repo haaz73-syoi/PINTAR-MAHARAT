@@ -16,14 +16,14 @@ import { PLAYER_MODEL, playerHeading, playerPosition } from './playerState'
 const MODEL_SCALE = 0.82 // the model is 2.0 m tall; Hamzah is about 1.64 m
 const RADIUS = 0.35
 const WALK = 1.7
-const RUN = 3.6
+const RUN = 5.0
 /*
  * Ground covered by one loop of each clip (two steps): the "SYNC" line animate_v2.py
  * prints, in model units, x MODEL_SCALE. The legs advance by distance walked, so the
  * standing foot stays put on the ground.
  */
 const WALK_LOOP_M = 1.5 * MODEL_SCALE
-const RUN_LOOP_M = 2.8 * MODEL_SCALE
+const RUN_LOOP_M = 3.2 * MODEL_SCALE
 const INDOOR = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
