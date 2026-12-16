@@ -21,3 +21,11 @@ Nota Blender: skill ini memerlukan Blender 5.2+. Pemilik tidak perlu memasang ap
 | Semua 285 skill dalam `agent-skills/` (3d, game-development, game-combat, web-design, ui, procedural-film, mac-development, illustration, media, codex, video-editing, workflow), diratakan ke `.claude/skills/<nama>/` | github.com/mengto/skills (commit 05c9baf) | MIT (salinan `LICENSE` dalam setiap folder) |
 
 Pemilik menemui sumber ini melalui tutorial Meng To "I Built a 3D Smart Home App with Claude Code" (youtu.be/aSYzO2FGMpU), yang ditulis sebagai skill `build-mac-app-with-threejs`. Hanya fail teks di bawah 300 KB disalin; gambar, video dan aset binari besar ditinggalkan supaya repo kekal ringan. Semakan keselamatan: tiada arahan tersembunyi atau kod berbahaya. Skill video (`project-to-tutorial-film`, `sponsored-tutorial-film`) ada skrip pemasangan untuk pelayan GPU sewaan; ia tidak dipakai untuk RAWI.
+
+## Skill pemilik (ditambah 16 Disember 2026)
+
+| Skill | Sumber | Lesen |
+|---|---|---|
+| rawi-game-dev | Ditulis oleh pemilik untuk RAWI (fail `rawi-game-dev.zip`, satu `SKILL.md`) | Milik pemilik |
+
+Dipanggil secara manual sahaja (`/rawi-game-dev rancang|bina|semak|istilah …`), kerana `disable-model-invocation: true`. Semakan keselamatan: satu fail teks, tiada skrip, tiada pautan luar. Bahagian "Bab 1 Madinah" ialah reka bentuk sasaran, bukan ciri yang sudah wujud; angka harga dan upah ialah imbangan permainan, bukan fakta sejarah.
