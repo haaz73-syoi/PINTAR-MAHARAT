@@ -127,27 +127,37 @@ function Joystick() {
 function DoorPrompt({ touch }: { touch: boolean }) {
   const { t } = useTranslation()
   const door = useWorld((s) => s.door)
+  const name = useWorld((s) => s.doorName)
+  // A mosque gate says which gate it is: "E Open Bab al-Salam".
+  const label = name
+    ? t(door === 'open' ? 'world.gateClose' : 'world.gateOpen', { name: t(`world.gate.${name}`) })
+    : t(door === 'open' ? 'world.doorClose' : 'world.doorOpen')
   if (touch) {
     return (
-      <button
-        className="world__door"
-        data-show={door !== null}
-        tabIndex={door ? 0 : -1}
-        aria-hidden={door === null}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={() => {
-          input.interact = true
-        }}
-      >
-        <DoorIcon />
-        <span>{door === 'open' ? t('world.close') : t('world.open')}</span>
-      </button>
+      <>
+        <button
+          className="world__door"
+          data-show={door !== null}
+          tabIndex={door ? 0 : -1}
+          aria-hidden={door === null}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => {
+            input.interact = true
+          }}
+        >
+          <DoorIcon />
+          <span>{door === 'open' ? t('world.close') : t('world.open')}</span>
+        </button>
+        <p className="world__door-tag" data-show={door !== null && name !== null} role="status">
+          <span>{name ? t(`world.gate.${name}`) : ''}</span>
+        </p>
+      </>
     )
   }
   return (
     <p className="world__door-tag" data-show={door !== null} role="status">
       <kbd>E</kbd>
-      <span>{door === 'open' ? t('world.doorClose') : t('world.doorOpen')}</span>
+      <span>{label}</span>
     </p>
   )
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { Builder, type Mat } from './kit'
-import { HOUSES, HOUSE_DOOR, HOUSE_OF_LEARNING, HOUSE_WALL, MOSQUE, UPPER_DOOR, YARD, houseRandom, type Box } from './layout'
-import { sideFrame } from './mosque'
+import { HOUSES, HOUSE_DOOR, HOUSE_OF_LEARNING, HOUSE_WALL, UPPER_DOOR, YARD, houseRandom, type Box } from './layout'
+import { GATES, GATE_LEAVES, type GateId } from './masjid'
 
 /*
  * Every door in Madinah starts closed. Walk up to one and press E (or the Buka
@@ -9,8 +9,12 @@ import { sideFrame } from './mosque'
  * by itself once the player has walked away. A closed door is solid.
  */
 
-/** carved: mosque doors; gate: the same carving at gate size; pair: small carved double door of a two-storey house. */
-export type DoorStyle = 'plank' | 'carved' | 'gate' | 'pair' | 'saloon' | 'cubicle'
+/**
+ * pair: small carved double door of a two-storey house. bab: the leaves of a mosque gate,
+ * which are part of the gate model (Gates.tsx turns them), so they are not drawn here.
+ */
+export type DoorStyle = 'plank' | 'carved' | 'gate' | 'pair' | 'saloon' | 'cubicle' | 'bab'
+/** Styles whose leaves Doors.tsx draws. */
 export const DOOR_STYLES: DoorStyle[] = ['plank', 'carved', 'gate', 'pair', 'saloon', 'cubicle']
 
 export interface Door {
@@ -39,6 +43,8 @@ export interface Door {
   /** 0 closed … 1 open, and where it is heading. */
   t: number
   target: 0 | 1
+  /** A mosque gate: which one (its name in world.gate.*). */
+  gate?: GateId
 }
 
 function makeDoor(
@@ -88,47 +94,13 @@ const at = (x: number, z: number, rotY: number, y = 0) => new THREE.Matrix4().ma
 
 function buildDoors(): Door[] {
   const out: Door[] = []
-  const { minX, maxX, minZ, maxZ, wall } = MOSQUE
-  const area = { minX, maxX, minZ, maxZ }
 
-  // The two gates in the outer wall: carved double doors set in the inner face.
-  const gate = (side: 'n' | 'w', pos: number, width: number, spring: number, depth: number) => {
-    const { frame, local } = sideFrame(area, side, wall / 2)
-    const m = frame.m.clone().multiply(at(local(pos), 0, 0))
-    out.push(makeDoor(m, 'gate', width, spring + 0.3, { zLeaf: -depth / 2 + 0.01, seconds: 2.2, maxAngle: 1.4, autoClose: 14 }))
-  }
-  gate('n', MOSQUE.mainGate.x, MOSQUE.mainGate.width, 6, 2.4)
-  gate('w', MOSQUE.gateZ, MOSQUE.gateWidth, 4, 2.2)
-
-  // The prayer hall's three doors.
-  {
-    const T = MOSQUE.hallWall
-    const { frame, local } = sideFrame(MOSQUE.hall, 'n', T / 2)
-    for (const x of MOSQUE.hallDoors) {
-      const m = frame.m.clone().multiply(at(local(x), 0, 0))
-      out.push(makeDoor(m, 'carved', MOSQUE.hallDoorWidth, 3.4, { zLeaf: -T / 2 + 0.01, seconds: 1.6 }))
-    }
-  }
-
-  // Wuduk: swinging half doors. Toilets: a carved double door, then three cubicles.
-  {
-    const a = MOSQUE.wuduk
-    const { frame, local } = sideFrame(a, 'n', 0.15)
-    const m = frame.m.clone().multiply(at(local((a.minX + a.maxX) / 2 + 1.2), 0, 0))
-    out.push(makeDoor(m, 'saloon', 2.2, 1.3, { y0: 0.45, zLeaf: -0.1, seconds: 0.55, maxAngle: 1.3, autoClose: 5 }))
-  }
-  {
-    const a = MOSQUE.tandas
-    const { frame, local } = sideFrame(a, 'e', 0.15)
-    const m = frame.m.clone().multiply(at(local(a.minZ + 1.8), 0, 0))
-    out.push(makeDoor(m, 'carved', 1.8, 2.5, { zLeaf: -0.1, autoClose: 6 }))
-    const x0 = a.minX + 0.3
-    const cw = (a.maxX - 0.3 - x0) / 3
-    const zFront = a.maxZ - 0.3 - 2.1
-    for (let k = 0; k < 3; k++) {
-      // +z faces out of the cubicle (north), so the door swings in, towards the toilet.
-      out.push(makeDoor(at(x0 + (k + 0.5) * cw, zFront, Math.PI), 'cubicle', cw - 0.2, 2.1, { y0: 0.15, leaves: 1, hinge: -1, seconds: 0.9, maxAngle: 1.5, autoClose: 2.6 }))
-    }
+  // The mosque gates: two heavy leaves 3.4 m into the passage, swinging inwards.
+  for (const g of GATES) {
+    const m = at(g.x, g.z, g.rotY).multiply(at(0, GATE_LEAVES.z, 0))
+    const d = makeDoor(m, 'bab', GATE_LEAVES.hingeX * 2, GATE_LEAVES.height, { y0: GATE_LEAVES.y, seconds: 2.4, maxAngle: GATE_LEAVES.open, autoClose: 14 })
+    d.gate = g.id
+    out.push(d)
   }
 
   // Rumah Ilmu: a plank double door in the east wall.
@@ -180,6 +152,7 @@ export const LEAF_REF: Record<DoorStyle, [number, number]> = {
   pair: [0.545, 2.08],
   saloon: [1.1, 1.3],
   cubicle: [1.4, 2.1],
+  bab: [1.76, 3.95],
 }
 
 /** One leaf, hinged at x = 0 and reaching to +x, standing on y = 0, centred on z = 0. */
@@ -294,6 +267,7 @@ export const LEAF_MATS: Record<DoorStyle, Mat[]> = {
   pair: ['wood', 'lattice', 'brass'],
   saloon: ['wood'],
   cubicle: ['wood', 'gold', 'brass'],
+  bab: [],
 }
 
 /** Smooth start and stop. */

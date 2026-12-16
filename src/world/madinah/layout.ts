@@ -1,4 +1,6 @@
 import raw from './layout.json'
+import { MASJID, MASJID_SOLIDS, insideMasjid, masjidFloor } from './masjid'
+import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
 
 /*
  * Madinah, Peringkat 1: the layout drawn in docs/peta/madinah-pandangan-atas.svg.
@@ -22,7 +24,6 @@ export const LAYOUT = raw as unknown as {
   roadEast: [number, number][]
   houses: [number, number, number, number][]
   palms: [number, number][]
-  stalls: [number, number, string][]
   tents: [number, number, string][]
   well: [number, number]
 }
@@ -39,21 +40,19 @@ export interface Box {
   height: number
   /** Bottom of the box (0 when it stands on the ground). */
   base?: number
+  /** The camera sees through it (the lattice screen of the Prophet's chamber). */
+  seeThrough?: boolean
 }
 
 export function box(x: number, z: number, w: number, d: number, height: number): Box {
   return { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, height }
 }
 
-/* ---------- Masjid Nabawi: the owner's plan (docs/rujukan/masjid/pelan-90x78.svg), green-dome version ----------
+/* ---------- Masjid Nabawi: the owner's Blender model (masjid.ts has the measured data) ----------
  *
- * The plan is drawn with the qibla at the top; in the world the qibla is south (+z),
- * so the plan's top is south, its left is east and its right is west.
+ * The qibla is south (+z): the prayer hall and the green dome are on the south side, the
+ * open courtyard with its umbrellas on the north, the Prophet's chamber in the south-east.
  */
-
-const M = LAYOUT.zones.masjid
-const MZ0 = M.z - 39
-const MZ1 = M.z + 39
 
 /** A room or part of the mosque, as a rectangle in world metres. */
 export interface Area {
@@ -63,70 +62,10 @@ export interface Area {
   maxZ: number
 }
 
-export const MOSQUE = {
-  minX: M.x - M.w / 2,
-  maxX: M.x + M.w / 2,
-  minZ: MZ0,
-  maxZ: MZ1,
-  wall: 1.4,
-  wallHeight: 6,
-  /** Prayer hall, 66 x 26 m, on the qibla side; mihrab in the middle of its south wall. */
-  hall: { minX: M.x - 33, maxX: M.x + 33, minZ: MZ1 - 31, maxZ: MZ1 - 5 } as Area,
-  hallWall: 1.2,
-  hallCeiling: 8,
-  hallHeight: 9.6,
-  /** Piers inside the hall: arcades run north-south, the nave in the middle is left clear. */
-  pierX: [-26, -19.5, -13, -6.5, 6.5, 13, 19.5, 26].map((x) => M.x + x),
-  pierZ: [-5.5, 1, 7.5].map((z) => MZ1 - 18 + z),
-  /** Green dome over the middle of the hall: 13 m across. */
-  dome: { x: M.x, z: MZ1 - 18, r: 6.5 },
-  /** Doors from the courtyard into the hall (east, middle, west). */
-  hallDoors: [23, 0, -23].map((x) => M.x + x),
-  hallDoorWidth: 3,
-  /** Open courtyard, 60 x 34 m. */
-  court: { minX: M.x - 30, maxX: M.x + 30, minZ: MZ1 - 70, maxZ: MZ1 - 36 } as Area,
-  /** Stone porticoes on both sides of the courtyard: piers on the courtyard side every 5 m. */
-  porticoZ: [MZ1 - 71, MZ1 - 35] as [number, number],
-  porticoPierX: 32.5,
-  porticoPierZ: [40.5, 45.5, 50.5, 55.5, 60.5, 65.5].map((d) => MZ1 - d),
-  porticoHeight: 5.4,
-  /** Main gate (north, 10 m) and side gate (west, 6 m). */
-  mainGate: { x: M.x, width: 10 },
-  gateZ: MZ1 - 53,
-  gateWidth: 6,
-  /** The Hujrah, east of the hall: closed on every side, never entered. */
-  hujrah: box(M.x + 39.05, MZ1 - 15, 9.1, 16, 6.5),
-  /** Ablution room and toilets, west of the hall, opening away from it. */
-  wuduk: { minX: M.x - 43.6, maxX: M.x - 36, minZ: MZ1 - 30, maxZ: MZ1 - 20 } as Area,
-  tandas: { minX: M.x - 43.6, maxX: M.x - 36, minZ: MZ1 - 18, maxZ: MZ1 - 6 } as Area,
-  roomHeight: 3.8,
-}
+export const MOSQUE: Area = { minX: MASJID.minX, maxX: MASJID.maxX, minZ: MASJID.minZ, maxZ: MASJID.maxZ }
 
 export function insideMosque(x: number, z: number) {
-  return x > MOSQUE.minX && x < MOSQUE.maxX && z > MOSQUE.minZ && z < MOSQUE.maxZ
-}
-
-const asRect = (a: Area): Rect => ({ x: (a.minX + a.maxX) / 2, z: (a.minZ + a.maxZ) / 2, w: a.maxX - a.minX, h: a.maxZ - a.minZ })
-
-/** The roofed parts (the camera stays low under them): hall, both porticoes, wuduk and toilets. */
-export function mosqueRoofs(): Rect[] {
-  const { hall, porticoZ, porticoPierX, minX, maxX, wall } = MOSQUE
-  const [z0, z1] = porticoZ
-  return [
-    asRect(hall),
-    asRect({ minX: M.x + porticoPierX - 0.5, maxX: maxX - wall, minZ: z0, maxZ: z1 }),
-    asRect({ minX: minX + wall, maxX: M.x - porticoPierX + 0.5, minZ: z0, maxZ: z1 }),
-    asRect(MOSQUE.wuduk),
-    asRect(MOSQUE.tandas),
-  ]
-}
-
-/** Every pier: in the hall, and along both porticoes. */
-export function mosquePiers(): [number, number][] {
-  const out: [number, number][] = []
-  for (const x of MOSQUE.pierX) for (const z of MOSQUE.pierZ) out.push([x, z])
-  for (const s of [-1, 1]) for (const z of MOSQUE.porticoPierZ) out.push([M.x + s * MOSQUE.porticoPierX, z])
-  return out
+  return insideMasjid(x, z)
 }
 
 /* ---------- Rumah ilmu: a courtyard house with its door facing the road (east) ---------- */
@@ -173,38 +112,6 @@ function wallBoxes(minX: number, maxX: number, minZ: number, maxZ: number, t: nu
   return out
 }
 
-export const MOSQUE_WALLS = wallBoxes(MOSQUE.minX, MOSQUE.maxX, MOSQUE.minZ, MOSQUE.maxZ, MOSQUE.wall, MOSQUE.wallHeight, [
-  { side: 'w', at: MOSQUE.gateZ, width: MOSQUE.gateWidth },
-  { side: 'n', at: MOSQUE.mainGate.x, width: MOSQUE.mainGate.width },
-])
-
-/** The hall's walls, open at its three doors. */
-export const HALL_WALLS = wallBoxes(
-  MOSQUE.hall.minX,
-  MOSQUE.hall.maxX,
-  MOSQUE.hall.minZ,
-  MOSQUE.hall.maxZ,
-  MOSQUE.hallWall,
-  MOSQUE.hallHeight,
-  MOSQUE.hallDoors.map((x) => ({ side: 'n' as const, at: x, width: MOSQUE.hallDoorWidth })),
-)
-
-const W = MOSQUE.wuduk
-const T = MOSQUE.tandas
-/** Wuduk opens north to the portico; the toilets open east to the passage beside the hall. */
-export const ROOM_WALLS = [
-  ...wallBoxes(W.minX, W.maxX, W.minZ, W.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'n', at: (W.minX + W.maxX) / 2 + 1.2, width: 2.2 }]),
-  ...wallBoxes(T.minX, T.maxX, T.minZ, T.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'e', at: T.minZ + 1.8, width: 1.8 }]),
-  // Partitions between the three toilet cubicles along the south wall.
-  ...[0, 1, 2, 3].map((k) => box(T.minX + 0.3 + (k * (T.maxX - T.minX - 0.6)) / 3, T.maxZ - 0.3 - 1.05, 0.12, 2.1, 2.4)),
-]
-
-/** Minbar, mihrab (behind the qibla wall) and the low lattice rails in the hall. */
-export const HALL_FURNITURE: Box[] = [
-  box(MOSQUE.dome.x - 3.4, MOSQUE.hall.maxZ - MOSQUE.hallWall - 2.2, 1.3, 4.2, 3.2),
-  box(MOSQUE.dome.x, MOSQUE.hall.maxZ + 0.9, 4.6, 1.8, 7),
-]
-
 export const LEARNING_WALLS = wallBoxes(
   HOUSE_OF_LEARNING.minX,
   HOUSE_OF_LEARNING.maxX,
@@ -214,13 +121,6 @@ export const LEARNING_WALLS = wallBoxes(
   HOUSE_OF_LEARNING.height,
   [{ side: 'e', at: HOUSE_OF_LEARNING.doorZ, width: HOUSE_OF_LEARNING.doorWidth }],
 )
-
-export const MINARETS: [number, number][] = [
-  [MOSQUE.minX, MOSQUE.minZ],
-  [MOSQUE.maxX, MOSQUE.minZ],
-  [MOSQUE.minX, MOSQUE.maxZ],
-  [MOSQUE.maxX, MOSQUE.maxZ],
-]
 
 /** Repeatable 0..1 number for house i (and a salt), so every visit builds the same city. */
 export function houseRandom(i: number, salt = 0) {
@@ -574,51 +474,16 @@ export const HOUSE_ROOMS: Rect[] = HOUSES.map((p) => {
   return { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, w: b.maxX - b.minX, h: b.maxZ - b.minZ }
 })
 
-/** Thickness of the prayer rugs on the hall floor (mosque.ts lays them, the player stands on them). */
-export const RUG_T = 0.025
-/**
- * Prayer rugs filling the hall in rows facing the qibla (south, +z), each 2.4 x 3.2 m as the
- * owner's picture (3:4), laid edge to edge from the qibla wall; a strip of bare marble is left
- * at the north doors.
- */
-export const HALL_RUGS = (() => {
-  const T = MOSQUE.hallWall
-  const h = MOSQUE.hall
-  const w = 2.4
-  const d = 3.2
-  const gap = 0.04
-  const x0 = h.minX + T
-  const x1 = h.maxX - T
-  const cols = Math.floor((x1 - x0) / (w + gap))
-  const rows = Math.floor((h.maxZ - T - (h.minZ + T)) / (d + gap))
-  const minX = (x0 + x1) / 2 - (cols * (w + gap)) / 2
-  const maxZ = h.maxZ - T - 0.06
-  return { w, d, gap, cols, rows, minX, minZ: maxZ - rows * (d + gap), maxZ }
-})()
-
 /** Top of the house floors (a thin packed-earth slab, houses.ts). */
 export const HOUSE_FLOOR = 0.03
 
 /**
  * Height of the floor underfoot at ground level, so feet rest on the raised paving, paths,
- * porticoes, hall floor and rugs instead of sinking into them (heights as mosque.ts builds them).
+ * porticoes, hall floor and carpets instead of sinking into them (the mosque's floor is measured from its model).
  */
 export function groundHeight(x: number, z: number): number {
-  if (insideMosque(x, z)) {
-    const m = MOSQUE
-    const T = m.hallWall
-    const h = m.hall
-    if (x > h.minX + T && x < h.maxX - T && z > h.minZ + T && z < h.maxZ - T) return z > HALL_RUGS.minZ ? 0.1 + RUG_T : 0.1
-    for (const a of [m.wuduk, m.tandas]) if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ) return 0.08
-    const [z0, z1] = m.porticoZ
-    if (z > z0 && z < z1 && Math.abs(x - M.x) > m.porticoPierX && Math.abs(x - M.x) < m.maxX - M.x - m.wall + 0.5) return 0.15
-    const c = m.court
-    const ccx = (c.minX + c.maxX) / 2
-    const ccz = (c.minZ + c.maxZ) / 2
-    if (Math.abs(x - ccx) < 1.9 && z < h.minZ) return 0.11
-    if (Math.abs(z - ccz) < 1.9 && x > c.minX && x < c.maxX) return 0.11
-    return 0.06
-  }
+  if (insideMosque(x, z)) return masjidFloor(x, z)
+  if (insidePasar(x, z)) return pasarFloor(x, z)
   return insideHouse(x, z) ? HOUSE_FLOOR : 0
 }
 
@@ -664,15 +529,9 @@ export const PORTAL = { x: LAYOUT.zones.portal.x, z: LAYOUT.zones.portal.z, widt
 
 export const SOLIDS: Box[] = [
   ...HOUSES.flatMap(houseWalls),
-  ...MOSQUE_WALLS,
-  ...HALL_WALLS,
-  ...ROOM_WALLS,
-  ...HALL_FURNITURE,
-  MOSQUE.hujrah,
-  ...MINARETS.map(([x, z]) => box(x, z, 3.4, 3.4, 18)),
-  ...mosquePiers().map(([x, z]) => box(x, z, 1, 1, MOSQUE.hallCeiling)),
+  ...MASJID_SOLIDS,
   ...LEARNING_WALLS,
-  ...LAYOUT.stalls.map(([x, z]) => box(x, z, 7, 4, 2.8)),
+  ...PASAR_SOLIDS,
   ...LAYOUT.tents.map(([x, z]) => box(x, z, 5, 5, 3)),
   ...LAYOUT.palms.map(([x, z]) => box(x, z, 0.8, 0.8, 6)),
   box(LAYOUT.well[0], LAYOUT.well[1], 3.4, 3.4, 1),

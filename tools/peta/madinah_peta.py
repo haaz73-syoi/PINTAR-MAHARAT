@@ -136,7 +136,6 @@ for x, z, w, h in houses:
 
 
 PALMS = []
-STALLS = []
 TENTS = []
 
 
@@ -167,18 +166,20 @@ for _ in range(40):
     if not inside_zone(x, z, 4):
         palm(x, z, 4)
 
-# ---- pasar ----
-pz = ZONES["pasar"]
-awn = ["#a8432b", "#2f5d73", "#c58a2c", "#6d4d8a", "#3f7a4f"]
-for side in (-1, 1):
-    for j in range(6):
-        x = pz["x"] + side * 22
-        z = pz["z"] - 25 + j * 10
-        px, py = P(x - 7, z - 4)
-        c = awn[(j + (side > 0)) % len(awn)]
-        STALLS.append([x, z, c])
-        add(f'<g filter="url(#soft)"><rect x="{px}" y="{py}" width="28" height="16" fill="{c}"/>'
-            + "".join(f'<rect x="{px+i*7}" y="{py}" width="3.5" height="16" fill="#f2e3c4" opacity=".55"/>' for i in range(4)) + "</g>")
+# ---- pasar: satu lorong tujuh kedai (model Blender pemilik), membujur di sepanjang jalan ----
+add('<g filter="url(#soft)">')
+x0, y0 = P(-8.8, 81.4)
+add(f'<rect x="{x0}" y="{y0}" width="{17.6*S}" height="{27.2*S}" rx="2" fill="#d9c29a" stroke="#8a6a45" stroke-width="1.2"/>')
+awn = ["#5c7a6a", "#3f5f7f", "#8a3b3b", "#5c7a6a"]
+for j in range(4):  # deret barat: Kurma & Buah (paling selatan), Minyak Wangi, Kain & Sulaman, Manuskrip
+    a_, b2 = P(-8.5, 104.4 - (j + 1) * 4.7)
+    add(f'<rect x="{a_:.1f}" y="{b2:.1f}" width="{4.6*S:.1f}" height="{4.6*S:.1f}" fill="#cfa673" stroke="#6b4a26" stroke-width="1"/>'
+        f'<rect x="{a_+4.6*S-5:.1f}" y="{b2:.1f}" width="5" height="{4.6*S:.1f}" fill="{awn[j]}"/>')
+for j in range(3):  # deret timur: Daging, Sayur & Herba, Tembikar
+    a_, b2 = P(3.9, 104.4 - (j + 1) * 4.7)
+    add(f'<rect x="{a_:.1f}" y="{b2:.1f}" width="{4.6*S:.1f}" height="{4.6*S:.1f}" fill="#cfa673" stroke="#6b4a26" stroke-width="1"/>'
+        f'<rect x="{a_:.1f}" y="{b2:.1f}" width="5" height="{4.6*S:.1f}" fill="{awn[(j + 2) % 4]}"/>')
+add('</g>')
 
 # ---- Ketibaan Kafilah (titik mula; zon "karavan" dalam kod) ----
 kv = ZONES["karavan"]
@@ -194,32 +195,31 @@ for x, z in [(-60, 182), (-48, 186), (55, 186), (68, 182)]:  # unta (ikon ringka
 sx, sy = P(0, 178)
 add(f'<circle cx="{sx}" cy="{sy}" r="22" fill="url(#glow)"/><path d="M{sx},{sy-12} l3.5,8 8.5,.8 -6.5,5.6 2,8.4 -7.5,-4.4 -7.5,4.4 2,-8.4 -6.5,-5.6 8.5,-.8z" fill="#f6d27a" stroke="#7a4f12" stroke-width="1.5"/>')
 
-# ---- Masjid Nabawi (pelan pemilik 90 x 78 m, versi kubah hijau; docs/rujukan/masjid/) ----
-m = ZONES["masjid"]
+# ---- Masjid Nabawi (model Blender pemilik, RAWI-Masjid-Nabawi-90x78; ukuran dari tools/blender/masjid) ----
 def R(x0, z0, x1, z1, extra):
     a, b_ = P(x0, z0)
     c, d = P(x1, z1)
     add(f'<rect x="{a:.1f}" y="{b_:.1f}" width="{c-a:.1f}" height="{d-b_:.1f}" {extra}/>')
-mz0, mz1 = m["z"] - 39, m["z"] + 39
 add('<g filter="url(#soft)">')
-R(-45, mz0, 45, mz1, 'fill="#efe1c2" stroke="#6b4a26" stroke-width="3"')
-R(-1.6, mz0 + 1.4, 1.6, -12, 'fill="#f7ecd4"')  # laluan tengah
-R(-30, -35.4, 30, -32.2, 'fill="#f7ecd4"')
-R(-33, -12, 33, 14, 'fill="url(#cols)" stroke="#8a6a45" stroke-width="1.5"')  # dewan solat
-for sx in (-1, 1):  # serambi batu
-    R(min(sx * 32, sx * 43.6), -52, max(sx * 32, sx * 43.6), -16, 'fill="url(#cols)"')
-R(34.5, -4, 43.6, 12, 'fill="#b9a47c" stroke="#6b4a26" stroke-width="2"')  # hujrah
-R(-43.6, -11, -36, -1, 'fill="#e3d2ae" stroke="#8a6a45" stroke-width="1.2"')  # wuduk
-R(-43.6, 1, -36, 13, 'fill="#e3d2ae" stroke="#8a6a45" stroke-width="1.2"')  # tandas
-dx, dy = P(0, 1)
+R(-44.3, -58.3, 44.3, 18.3, 'fill="#efe1c2" stroke="#6b4a26" stroke-width="3"')
+R(-42.7, -13.5, 42.7, 16.8, 'fill="url(#cols)" stroke="#8a6a45" stroke-width="1.5"')  # dewan solat (kiblat di selatan)
+for sx in (-1, 1):  # serambi bertiang di sisi halaman
+    R(min(sx * 31, sx * 42.7), -56.8, max(sx * 31, sx * 42.7), -13.5, 'fill="url(#cols)"')
+R(-31, -56.8, 31, -51.8, 'fill="url(#cols)"')  # serambi utara
+R(33.3, -51.4, 43.4, -18.9, 'fill="#e3d2ae" stroke="#8a6a45" stroke-width="1.2"')  # wuduk dan tandas
+R(19.1, -2.4, 36.6, 16.8, 'fill="#b9a47c" stroke="#6b4a26" stroke-width="2"')  # maqsurah (tidak dimasuki)
+dx, dy = P(27.8, 7.2)
 add(f'<circle cx="{dx}" cy="{dy}" r="{7*S}" fill="#2e7a55" stroke="#d8b46e" stroke-width="2"/>')  # kubah hijau
-for cx_, cz_ in ((-45, mz0), (45, mz0), (-45, mz1), (45, mz1)):  # menara (reka bentuk menunggu lakaran)
+for cx_, cz_ in ((-40, -54), (40, -54), (-40, 14), (40, 14)):  # empat menara
     a, b_ = P(cx_, cz_)
-    add(f'<circle cx="{a}" cy="{b_}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
-gx, gy = P(-45, -34)  # pintu barat
-add(f'<rect x="{gx-4}" y="{gy-6}" width="8" height="12" fill="#c9a46c"/>')
-gx, gy = P(0, mz0)  # pintu utama (utara)
-add(f'<rect x="{gx-10}" y="{gy-4}" width="20" height="8" fill="#c9a46c"/></g>')
+    add(f'<circle cx="{a}" cy="{b_}" r="5" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
+for gx_, gz_, side in ((-44.3, 3, "w"), (-44.3, -32, "w"), (0, -58.3, "n"), (-16.75, -58.3, "n"), (16.75, -58.3, "n"), (44.3, -8, "e")):  # enam pintu
+    gx, gy = P(gx_, gz_)
+    if side == "n":
+        add(f'<rect x="{gx-10}" y="{gy-4}" width="20" height="8" fill="#c9a46c" stroke="#6b4a26" stroke-width="1"/>')
+    else:
+        add(f'<rect x="{gx-4}" y="{gy-10}" width="8" height="20" fill="#c9a46c" stroke="#6b4a26" stroke-width="1"/>')
+add('</g>')
 
 # ---- rumah ilmu ----
 r = ZONES["rumah_ilmu"]
@@ -268,8 +268,8 @@ if not GAME:
         '<text x="0" y="28" class="b" style="font-size:13px">0</text><text x="100" y="28" text-anchor="middle" class="b" style="font-size:13px">50 m</text>'
         '<text x="200" y="28" text-anchor="middle" class="b" style="font-size:13px">100 m</text>'
         '<text x="0" y="52" class="b" style="font-size:13px">Saiz peta: 400 &#215; 400 m</text></g>')
-    leg = [("star", "Titik mula pemain"), ("hujrah", "Hujrah: tertutup, tidak boleh dimasuki"),
-           ("cols", "Kawasan beratap bertiang (dewan solat di sebelah kiblat, serambi)"), ("tower", "Menara (bilangan &amp; kedudukan perlu disahkan)")]
+    leg = [("star", "Titik mula pemain"), ("hujrah", "Maqsurah: dilihat dari laluan pelawat, tidak dimasuki"),
+           ("cols", "Kawasan beratap bertiang (dewan solat di sebelah kiblat, serambi)"), ("tower", "Menara")]
     add('<g transform="translate(420,990)">')
     for i, (kind, txt) in enumerate(leg):
         y = i * 26
@@ -294,6 +294,6 @@ json.dump({
     "size": 400, "zones": ZONES, "road": ROAD, "roadEast": ROAD_EAST,
     "houses": [[round(x, 2), round(z, 2), round(w, 2), round(h, 2)] for x, z, w, h in houses],
     "palms": [[round(x, 2), round(z, 2)] for x, z in PALMS],
-    "stalls": STALLS, "tents": TENTS, "well": [ZONES["kebun"]["x"], ZONES["kebun"]["z"] + 6],
+    "tents": TENTS, "well": [ZONES["kebun"]["x"], ZONES["kebun"]["z"] + 6],
 }, open(LAYOUT, "w"), indent=None, separators=(",", ":"))
 print("rumah", len(houses), "palma", len(PALMS), "->", os.path.normpath(LAYOUT))

@@ -193,6 +193,25 @@
     "run": "Lari",
     "doorOpen": "Buka pintu",
     "doorClose": "Tutup pintu",
+    "gateOpen": "Buka {{name}}",
+    "gateClose": "Tutup {{name}}",
+    "gate": {
+      "salam": "Bab al-Salam",
+      "rahmah": "Bab al-Rahmah",
+      "utara": "Bab al-Majidi",
+      "utara_barat": "Bab Umar",
+      "utara_timur": "Bab Uthman",
+      "nisa": "Bab al-Nisa'"
+    },
+    "shop": {
+      "kurma": "Kurma & Buah",
+      "minyak": "Minyak Wangi",
+      "kain": "Kain & Sulaman",
+      "manuskrip": "Manuskrip",
+      "daging": "Daging",
+      "sayur": "Sayur & Herba",
+      "tembikar": "Tembikar"
+    },
     "open": "Buka",
     "close": "Tutup",
     "time": {

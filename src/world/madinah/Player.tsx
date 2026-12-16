@@ -5,7 +5,6 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   HOUSE_ROOMS,
-  MOSQUE,
   PORTAL,
   SPAWN,
   UPPER_H,
@@ -14,7 +13,6 @@ import {
   inStairwell,
   insideHouse,
   insideMosque,
-  mosqueRoofs,
   stairHeight,
   groundHeight,
   worldToHouse,
@@ -22,6 +20,7 @@ import {
   type Box,
 } from './layout'
 import { collide, solids } from './collide'
+import { masjidRoofed } from './masjid'
 import { input } from './input'
 import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, ride, type Animal } from './mounts'
 import { makeRiderPose, type RiderPose } from './riderPose'
@@ -84,9 +83,9 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
   return t0
 }
 
-const ROOFS = [...mosqueRoofs(), ...HOUSE_ROOMS]
 function underRoof(x: number, z: number) {
-  return ROOFS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
+  if (insideMosque(x, z)) return masjidRoofed(x, z)
+  return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
 }
 
 /**
@@ -579,7 +578,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       if (s.level === 0) yield* UPPER_SOLIDS
     })()
     for (const b of blockers) {
-      if (b === MOSQUE.hujrah || b.height - (b.base ?? 0) < 1.2) continue
+      if (b.seeThrough || b.height - (b.base ?? 0) < 1.2) continue
       const t = rayBox(s.target, s.ray, b)
       if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
     }

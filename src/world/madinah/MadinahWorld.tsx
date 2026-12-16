@@ -11,7 +11,9 @@ import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
-import { MOSQUE_LIGHTS } from './mosque'
+import { MASJID_LIGHTS } from './masjid'
+import { Gates, MasjidModel } from './Masjid'
+import { Pasar } from './Pasar'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 
 /*
@@ -198,19 +200,22 @@ export default function MadinahWorld() {
         <GlInfo />
         {/* The mosque's lanterns: a soft fill indoors by day, the main light after sunset. */}
         {!low &&
-          MOSQUE_LIGHTS.map(([x, y, z], i) => (
+          MASJID_LIGHTS.map(([x, y, z], i) => (
             <pointLight
               key={i}
               position={[x, y, z]}
               color="#ffbf73"
               intensity={phase === 'night' ? 60 : phase === 'dusk' ? 34 : 16}
-              distance={i < 3 ? 26 : 14}
+              distance={i < 2 ? 26 : 14}
               decay={1.6}
             />
           ))}
         <HouseLight phase={phase} />
         <Suspense fallback={null}>
           <Buildings />
+          <MasjidModel />
+          <Gates />
+          <Pasar />
           <Doors />
         </Suspense>
         <AssetBoundary>

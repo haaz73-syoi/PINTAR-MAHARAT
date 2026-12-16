@@ -194,6 +194,25 @@
     "run": "ركض",
     "doorOpen": "افتح الباب",
     "doorClose": "أغلق الباب",
+    "gateOpen": "افتح {{name}}",
+    "gateClose": "أغلق {{name}}",
+    "gate": {
+      "salam": "باب السلام",
+      "rahmah": "باب الرحمة",
+      "utara": "باب المجيدي",
+      "utara_barat": "باب عمر",
+      "utara_timur": "باب عثمان",
+      "nisa": "باب النساء"
+    },
+    "shop": {
+      "kurma": "التمر والفاكهة",
+      "minyak": "العطور",
+      "kain": "الأقمشة والتطريز",
+      "manuskrip": "المخطوطات",
+      "daging": "اللحوم",
+      "sayur": "الخضار والأعشاب",
+      "tembikar": "الفخّار"
+    },
     "open": "افتح",
     "close": "أغلق",
     "time": {

@@ -6,7 +6,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { buildHouses, type RoomChunk } from './houses'
 import { playerPosition } from './playerState'
 import { Builder, type Mat } from './kit'
-import { buildMosque } from './mosque'
 import { useMadinahPbr } from './pbr'
 import { useLowQuality } from './worldStore'
 import {
@@ -22,11 +21,6 @@ import { madinahMaterials } from './materials'
  * Madinah blockout: everything is built from code. Shapes are deliberately
  * simple; each area gets its detail pass after the owner approves the layout.
  */
-
-function useMerged(make: () => THREE.BufferGeometry[]) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => mergeGeometries(make(), false)!, [])
-}
 
 /* ---------- ground, roads, harrah, distant hills ---------- */
 
@@ -248,11 +242,6 @@ function Houses() {
   )
 }
 
-function Mosque() {
-  const parts = useMemo(() => buildMosque(), [])
-  return <Merged parts={parts} />
-}
-
 function HouseOfLearning() {
   const parts = useMemo(() => {
     const b = new Builder()
@@ -273,35 +262,6 @@ function HouseOfLearning() {
 }
 
 /* ---------- pasar, karavan, kebun ---------- */
-
-function Stalls() {
-  const m = madinahMaterials()
-  const frames = useMerged(() =>
-    LAYOUT.stalls.flatMap(([x, z]) => {
-      const out: THREE.BufferGeometry[] = []
-      for (const [dx, dz] of [[-2.8, -2], [2.8, -2], [-2.8, 2], [2.8, 2]]) {
-        const p = new THREE.CylinderGeometry(0.09, 0.09, 2.8, 6)
-        p.translate(x + dx, 1.4, z + dz)
-        out.push(p)
-      }
-      const counter = new THREE.BoxGeometry(5, 0.9, 1.2)
-      counter.translate(x, 0.45, z + (x < 0 ? 1.2 : -1.2))
-      out.push(counter)
-      return out
-    }),
-  )
-  return (
-    <group>
-      <mesh geometry={frames} material={m.wood} castShadow receiveShadow />
-      {LAYOUT.stalls.map(([x, z, colour], i) => (
-        <mesh key={i} position={[x, 2.9, z]} rotation-z={x < 0 ? -0.12 : 0.12} castShadow>
-          <boxGeometry args={[6.2, 0.06, 4.6]} />
-          <meshStandardMaterial color={colour} roughness={0.9} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
 
 function Tents() {
   return (
@@ -520,9 +480,7 @@ export function Buildings() {
       <Ground />
       <DistantHills />
       <Houses />
-      <Mosque />
       <HouseOfLearning />
-      <Stalls />
       <Tents />
       <Palms />
       <Well />

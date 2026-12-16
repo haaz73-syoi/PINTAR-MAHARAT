@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { ZoneId } from './layout'
+import type { GateId } from './masjid'
 import type { AnimalKind } from './mounts'
 
 export type TimeMode = 'auto' | 'day' | 'dusk' | 'night'
@@ -41,6 +42,8 @@ interface WorldState {
   nearPortal: boolean
   /** The door within reach, if any, and whether it stands open. */
   door: 'open' | 'closed' | null
+  /** When that door is a mosque gate: which one (world.gate.* in the language files). */
+  doorName: GateId | null
   /** An animal to get on ('board') or the one being ridden ('leave'), for the E / Naik prompt. */
   mount: 'board' | 'leave' | null
   /** Which animal that prompt is about. */
@@ -53,7 +56,7 @@ interface WorldState {
   quality: Quality
   setZone: (zone: ZoneId | null) => void
   setNearPortal: (near: boolean) => void
-  setDoor: (door: 'open' | 'closed' | null) => void
+  setDoor: (door: 'open' | 'closed' | null, name?: GateId | null) => void
   setMount: (mount: 'board' | 'leave' | null, kind?: AnimalKind) => void
   flashNotice: (key: 'mustDismount' | 'tied' | 'loose', animal: AnimalKind) => void
   setAssetError: (message: string | null) => void
@@ -67,6 +70,7 @@ export const useWorld = create<WorldState>((set, get) => ({
   zone: null,
   nearPortal: false,
   door: null,
+  doorName: null,
   mount: null,
   mountKind: 'unta',
   notice: null,
@@ -79,8 +83,8 @@ export const useWorld = create<WorldState>((set, get) => ({
   setNearPortal: (nearPortal) => {
     if (get().nearPortal !== nearPortal) set({ nearPortal })
   },
-  setDoor: (door) => {
-    if (get().door !== door) set({ door })
+  setDoor: (door, name = null) => {
+    if (get().door !== door || get().doorName !== name) set({ door, doorName: name })
   },
   setMount: (mount, kind) => {
     const g = get()

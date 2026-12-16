@@ -30,6 +30,8 @@ export function Doors() {
     const byKey = new Map<string, Group>()
     const where: [string, number][][] = DOORS.map(() => [])
     DOORS.forEach((d, i) => {
+      // A gate's leaves belong to its model (Gates.tsx).
+      if (d.style === 'bab') return
       for (let k = 0; k < d.leaves; k++) {
         const mirrored = leafMirrored(d, k)
         const key = `${d.style}-${mirrored ? 'm' : 'n'}`
@@ -81,7 +83,7 @@ export function Doors() {
     // Test builds only: where each door is, which way it faces, how far open.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
       ;(window as unknown as { __rawiDoors?: () => object[] }).__rawiDoors = () =>
-        DOORS.map((d) => ({ style: d.style, x: d.centre.x, z: d.centre.z, ox: d.frame.elements[8], oz: d.frame.elements[10], w: d.width, t: d.t, level: d.level, leaves: d.leaves }))
+        DOORS.map((d) => ({ style: d.style, gate: d.gate, x: d.centre.x, z: d.centre.z, ox: d.frame.elements[8], oz: d.frame.elements[10], w: d.width, t: d.t, level: d.level, leaves: d.leaves }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -121,7 +123,7 @@ export function Doors() {
     }
     near.current = best
     const b = best as Door | null
-    setDoor(b ? (b.target === 1 ? 'open' : 'closed') : null)
+    setDoor(b ? (b.target === 1 ? 'open' : 'closed') : null, b?.gate ?? null)
   })
 
   return (
