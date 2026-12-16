@@ -37,6 +37,8 @@ export interface Box {
   minZ: number
   maxZ: number
   height: number
+  /** Bottom of the box (0 when it stands on the ground). */
+  base?: number
 }
 
 export function box(x: number, z: number, w: number, d: number, height: number): Box {
@@ -193,6 +195,8 @@ const T = MOSQUE.tandas
 export const ROOM_WALLS = [
   ...wallBoxes(W.minX, W.maxX, W.minZ, W.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'n', at: (W.minX + W.maxX) / 2 + 1.2, width: 2.2 }]),
   ...wallBoxes(T.minX, T.maxX, T.minZ, T.maxZ, 0.3, MOSQUE.roomHeight, [{ side: 'e', at: T.minZ + 1.8, width: 1.8 }]),
+  // Partitions between the three toilet cubicles along the south wall.
+  ...[0, 1, 2, 3].map((k) => box(T.minX + 0.3 + (k * (T.maxX - T.minX - 0.6)) / 3, T.maxZ - 0.3 - 1.05, 0.12, 2.1, 2.4)),
 ]
 
 /** Minbar, mihrab (behind the qibla wall) and the low lattice rails in the hall. */
@@ -250,10 +254,368 @@ export function houseHeight(i: number) {
   return STOREY + houseRandom(i, 2) * 0.6
 }
 
+/* ---------- Houses: the door's side, the rooms inside, the walls ---------- */
+
+/** Closest point on the roads, so each house turns its door towards the street. */
+function nearestRoad(x: number, z: number) {
+  let best = { d: Infinity, x: 0, z: 0 }
+  for (const road of [LAYOUT.road, LAYOUT.roadEast]) {
+    for (let i = 0; i < road.length - 1; i++) {
+      const [ax, az] = road[i]
+      const [bx, bz] = road[i + 1]
+      const dx = bx - ax
+      const dz = bz - az
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+      const px = ax + dx * t
+      const pz = az + dz * t
+      const d = Math.hypot(x - px, z - pz)
+      if (d < best.d) best = { d, x: px, z: pz }
+    }
+  }
+  return best
+}
+
+/** How much of each side (s, e, n, w) of house i is covered by a joined neighbour, 0..1. */
+function sharedSides(i: number) {
+  const [x, z, w, d] = LAYOUT.houses[i]
+  const cover = { s: 0, e: 0, n: 0, w: 0 }
+  LAYOUT.houses.forEach(([hx, hz, hw, hd], j) => {
+    if (j === i) return
+    const ox = Math.min(x + w / 2, hx + hw / 2) - Math.max(x - w / 2, hx - hw / 2)
+    const oz = Math.min(z + d / 2, hz + hd / 2) - Math.max(z - d / 2, hz - hd / 2)
+    if (ox > 0.5 && Math.abs(hz - hd / 2 - (z + d / 2)) < 0.3) cover.s += ox / w
+    if (ox > 0.5 && Math.abs(hz + hd / 2 - (z - d / 2)) < 0.3) cover.n += ox / w
+    if (oz > 0.5 && Math.abs(hx - hw / 2 - (x + w / 2)) < 0.3) cover.e += oz / d
+    if (oz > 0.5 && Math.abs(hx + hw / 2 - (x - w / 2)) < 0.3) cover.w += oz / d
+  })
+  return cover
+}
+
+const SIDE_ROT = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }
+
+/**
+ * Which side is the front: the rotation that turns local +z towards the street,
+ * skipping sides shared with a joined neighbour (the door must open onto a lane).
+ */
+function frontRotation(i: number) {
+  const [x, z] = LAYOUT.houses[i]
+  const r = nearestRoad(x, z)
+  const vx = r.x - x
+  const vz = r.z - z
+  const cover = sharedSides(i)
+  const sides = (['s', 'e', 'n', 'w'] as const)
+    .map((s) => {
+      const dir = s === 's' ? vz : s === 'n' ? -vz : s === 'e' ? vx : -vx
+      return { s, score: cover[s] * 1000 - dir }
+    })
+    .sort((a, b) => a.score - b.score)
+  return SIDE_ROT[sides[0].s]
+}
+
+/** Thickness of a house wall and width of a house door (a single plank leaf). */
+export const HOUSE_WALL = 0.4
+export const HOUSE_DOOR = 1.15
+/** Yard: wall thickness and height, and the gate's width. */
+export const YARD = { t: 0.34, h: 2.2, gate: 1.5 }
+
+/**
+ * The owner's three interiors (docs/rujukan/rumah):
+ * A, one storey, compact (single and roof houses): a majlis in front, a bedroom and a
+ *   store-kitchen behind it;
+ * B, one storey, family (yard houses): an open courtyard with a portico, a majlis in the
+ *   middle of the house, a bedroom on one side and a kitchen on the other;
+ * C, two storeys (tall houses): a majlis below, a stair along the side wall from the
+ *   front door, and a bedroom upstairs reached from the stair landing.
+ */
+export type HouseStyle = 'A' | 'B' | 'C'
+
+/** A wall inside a house: along x at z = at (axis x) or along z at x = at (axis z), from a to b, with openings [centre, width]. */
+export interface Partition {
+  axis: 'x' | 'z'
+  at: number
+  a: number
+  b: number
+  t: number
+  gaps: [number, number][]
+}
+
+/**
+ * A stair against a side wall, between x0 and x1: a landing at the back (zBack to zTop),
+ * then a flight down to the floor at zBot (near the front door).
+ */
+export interface Stair {
+  side: 1 | -1
+  x0: number
+  x1: number
+  zBack: number
+  zTop: number
+  zBot: number
+  /** Where the hole in the upper floor ends (the flight is open to the room above up to here). */
+  zHole: number
+}
+
+/** The upper storey of a C house: a block at the back, on the stair's side, and its wall between landing and bedroom. */
+export interface Upper {
+  x: number
+  z: number
+  W: number
+  D: number
+  /** The wall between the stair and the bedroom (x of its middle), and its door (z). */
+  wallX: number
+  doorZ: number
+}
+
+/**
+ * One house, in its own frame (x across the front, +z out of the front, y up):
+ * the rooms are the ground floor of the main block, entered by one door.
+ */
+export interface HousePlan {
+  i: number
+  x: number
+  z: number
+  rot: number
+  kind: HouseKind
+  style: HouseStyle
+  /** Size along the front (W) and from front to back (D). */
+  W: number
+  D: number
+  /** Height of the ground-floor walls. */
+  H: number
+  /** The main block: from bz0 (back) to bz1 (front, where the door is). */
+  bz0: number
+  bz1: number
+  doorX: number
+  /** Inner walls between rooms. */
+  parts: Partition[]
+  /** Walled yard in front of the main block: the gate's x. */
+  gateX: number | null
+  stair: Stair | null
+  upper: Upper | null
+}
+
+/** Thickness of an inner wall. */
+const PART = 0.22
+/** Width of an opening in an inner wall. */
+export const ROOM_GAP = 1.05
+/** Width of the stair, depth of its landing, and the most the flight may take. */
+const STAIR_W = 1.05
+const LANDING = 1.15
+const FLIGHT = 4.6
+/** Upstairs: the walls' height (floor to roof) and the door between landing and bedroom. */
+export const UPPER_H = STOREY - 0.3
+export const UPPER_DOOR = 0.9
+
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+
+function planHouse(i: number): HousePlan {
+  const [x, z, w, d] = LAYOUT.houses[i]
+  const rot = frontRotation(i)
+  const across = Math.abs(Math.sin(rot)) > 0.5
+  const W = across ? d : w
+  const D = across ? w : d
+  const kind = houseKind(i)
+  const style: HouseStyle = kind === 'yard' ? 'B' : kind === 'tall' ? 'C' : 'A'
+  const rndDoor = (houseRandom(i, 9) - 0.5) * (W * 0.45)
+  const yard = kind === 'yard'
+  const bz0 = -D / 2
+  const bz1 = yard ? -D / 2 + D * 0.55 : D / 2
+  let doorX = yard ? -rndDoor * 0.6 : rndDoor
+  const T = HOUSE_WALL
+  const x0 = -W / 2 + T
+  const x1 = W / 2 - T
+  const zb = bz0 + T
+  const zf = bz1 - T
+  const iw = x1 - x0
+  const id = zf - zb
+  const parts: Partition[] = []
+  let stair: Stair | null = null
+  let upper: Upper | null = null
+  const H = kind === 'tall' ? STOREY : houseHeight(i)
+
+  if (style === 'A') {
+    // Back third: bedroom on the left (-x), store and kitchen on the right, each with an opening.
+    const back = clamp(id * 0.42, 2.7, 3.8)
+    const sz = zb + back
+    const xc = x0 + iw * (0.52 + (houseRandom(i, 60) - 0.5) * 0.12)
+    parts.push({ axis: 'x', at: sz, a: x0, b: x1, t: PART, gaps: [[(x0 + xc) / 2, ROOM_GAP], [(xc + x1) / 2, ROOM_GAP]] })
+    parts.push({ axis: 'z', at: xc, a: zb, b: sz - PART / 2, t: 0.18, gaps: [] })
+  } else if (style === 'B') {
+    // Three rooms side by side: the majlis behind the door, bedroom and kitchen either side.
+    const cw = clamp(iw * 0.4, 3.4, 5.2)
+    const cx = clamp(doorX, x0 + 2.45 + cw / 2, x1 - 2.45 - cw / 2)
+    doorX = clamp(doorX, cx - cw / 2 + 0.85, cx + cw / 2 - 0.85)
+    for (const s of [-1, 1]) parts.push({ axis: 'z', at: cx + (s * cw) / 2, a: zb, b: zf, t: PART, gaps: [[zf - 0.95, ROOM_GAP]] })
+  } else {
+    // The stair climbs from beside the door towards the back, on the side away from the door.
+    const side = doorX > 0 ? -1 : 1
+    const sx0 = side > 0 ? x1 - STAIR_W : x0
+    const sx1 = side > 0 ? x1 : x0 + STAIR_W
+    const zTop = zb + LANDING
+    const run = Math.min(FLIGHT, zf - 0.5 - zTop)
+    const zBot = zTop + run
+    const zHole = zTop + (run * 2.2) / STOREY
+    stair = { side, x0: sx0, x1: sx1, zBack: zb, zTop, zBot, zHole }
+    doorX = side > 0 ? Math.min(doorX, sx0 - 0.3 - HOUSE_DOOR / 2) : Math.max(doorX, sx1 + 0.3 + HOUSE_DOOR / 2)
+    // Upstairs: wide enough for the stair and a bedroom, deep enough to cover the hole.
+    const Wu = clamp(W * (0.55 + houseRandom(i, 12) * 0.15), 5.2, W)
+    const Du = Math.min(D - 1, Math.max(D * (0.55 + houseRandom(i, 13) * 0.1), zHole - bz0 + T + 0.05))
+    upper = {
+      x: (side * (W - Wu)) / 2,
+      z: bz0 + Du / 2,
+      W: Wu,
+      D: Du,
+      wallX: side > 0 ? sx0 - 0.08 : sx1 + 0.08,
+      doorZ: zb + LANDING / 2,
+    }
+  }
+
+  return { i, x, z, rot, kind, style, W, D, H, bz0, bz1, doorX, parts, gateX: yard ? rndDoor : null, stair, upper }
+}
+
+export const HOUSES: HousePlan[] = LAYOUT.houses.map((_, i) => planHouse(i))
+
+/** A point in a house's own frame, in world metres. */
+export function houseToWorld(p: HousePlan, lx: number, lz: number): [number, number] {
+  const c = Math.cos(p.rot)
+  const s = Math.sin(p.rot)
+  return [p.x + lx * c + lz * s, p.z - lx * s + lz * c]
+}
+
+/** A world point in a house's own frame. */
+export function worldToHouse(p: HousePlan, wx: number, wz: number): [number, number] {
+  const c = Math.cos(p.rot)
+  const s = Math.sin(p.rot)
+  const dx = wx - p.x
+  const dz = wz - p.z
+  return [dx * c - dz * s, dx * s + dz * c]
+}
+
+/** A box given in a house's own frame (the house turns by quarter turns, so it stays axis-aligned). */
+export function houseBox(p: HousePlan, x0: number, x1: number, z0: number, z1: number, h: number, base = 0): Box {
+  const [ax, az] = houseToWorld(p, x0, z0)
+  const [bx, bz] = houseToWorld(p, x1, z1)
+  const out: Box = { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz), height: h }
+  if (base) out.base = base
+  return out
+}
+
+/** Pieces of a wall from a to b, leaving out its openings: [from, to] pairs. */
+export function wallRuns(a: number, b: number, gaps: [number, number][]): [number, number][] {
+  const out: [number, number][] = []
+  let from = a
+  for (const [c, w] of [...gaps].sort((g, h) => g[0] - h[0])) {
+    if (c - w / 2 > from + 0.02) out.push([from, c - w / 2])
+    from = Math.max(from, c + w / 2)
+  }
+  if (b > from + 0.02) out.push([from, b])
+  return out
+}
+
+function partitionBoxes(p: HousePlan, q: Partition, h: number, base = 0): Box[] {
+  return wallRuns(q.a, q.b, q.gaps).map(([a, b]) =>
+    q.axis === 'x' ? houseBox(p, a, b, q.at - q.t / 2, q.at + q.t / 2, h, base) : houseBox(p, q.at - q.t / 2, q.at + q.t / 2, a, b, h, base),
+  )
+}
+
+function houseWalls(p: HousePlan): Box[] {
+  const { W, bz0, bz1, doorX } = p
+  const T = HOUSE_WALL
+  const h = p.H
+  const half = HOUSE_DOOR / 2
+  const out = [
+    houseBox(p, -W / 2, W / 2, bz0, bz0 + T, h),
+    houseBox(p, -W / 2, -W / 2 + T, bz0, bz1, h),
+    houseBox(p, W / 2 - T, W / 2, bz0, bz1, h),
+    houseBox(p, -W / 2, doorX - half, bz1 - T, bz1, h),
+    houseBox(p, doorX + half, W / 2, bz1 - T, bz1, h),
+  ]
+  for (const q of p.parts) out.push(...partitionBoxes(p, q, p.H))
+  if (p.stair) {
+    // The rail along the open side of the stair (the stair is entered only from its foot).
+    const s = p.stair
+    const rx = s.side > 0 ? s.x0 : s.x1
+    out.push(houseBox(p, rx - 0.06, rx + 0.06, s.zBack, s.zBot - 0.35, p.H))
+  }
+  if (p.gateX !== null) {
+    const { t, h: yh, gate } = YARD
+    const D2 = p.D / 2
+    out.push(houseBox(p, -W / 2, p.gateX - gate / 2, D2 - t, D2, yh))
+    out.push(houseBox(p, p.gateX + gate / 2, W / 2, D2 - t, D2, yh))
+    out.push(houseBox(p, -W / 2, -W / 2 + t, bz1, D2, yh))
+    out.push(houseBox(p, W / 2 - t, W / 2, bz1, D2, yh))
+  }
+  return out
+}
+
+/** Upstairs walls of the C houses: their outer walls, and the wall between landing and bedroom. */
+function upperWalls(p: HousePlan): Box[] {
+  const u = p.upper
+  if (!u) return []
+  const T = HOUSE_WALL
+  const y = p.H
+  const top = y + UPPER_H
+  const x0 = u.x - u.W / 2
+  const x1 = u.x + u.W / 2
+  const z0 = u.z - u.D / 2
+  const z1 = u.z + u.D / 2
+  const out = [
+    houseBox(p, x0, x1, z0, z0 + T, top, y),
+    houseBox(p, x0, x1, z1 - T, z1, top, y),
+    houseBox(p, x0, x0 + T, z0, z1, top, y),
+    houseBox(p, x1 - T, x1, z0, z1, top, y),
+  ]
+  out.push(...partitionBoxes(p, { axis: 'z', at: u.wallX, a: z0 + T, b: z1 - T, t: 0.16, gaps: [[u.doorZ, UPPER_DOOR + 0.1]] }, top, y))
+  return out
+}
+
+/** The rooms inside each house (roofed: the camera stays low and close in them). */
+export const HOUSE_ROOMS: Rect[] = HOUSES.map((p) => {
+  const b = houseBox(p, -p.W / 2 + HOUSE_WALL, p.W / 2 - HOUSE_WALL, p.bz0 + HOUSE_WALL, p.bz1 - HOUSE_WALL, 0)
+  return { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, w: b.maxX - b.minX, h: b.maxZ - b.minZ }
+})
+
+export function insideHouse(x: number, z: number) {
+  return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
+}
+
+/** Which house the point is inside (its ground-floor rooms), or null. */
+export function houseAt(x: number, z: number): HousePlan | null {
+  for (let k = 0; k < HOUSES.length; k++) {
+    const r = HOUSE_ROOMS[k]
+    if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return HOUSES[k]
+  }
+  return null
+}
+
+/** Height of the stair under a point (in the house's frame), or null when the point is off the stair. */
+export function stairHeight(p: HousePlan, lx: number, lz: number): number | null {
+  const s = p.stair
+  if (!s || lx < s.x0 || lx > s.x1 || lz < s.zBack || lz > s.zBot) return null
+  if (lz <= s.zTop) return p.H
+  return (p.H * (s.zBot - lz)) / (s.zBot - s.zTop)
+}
+
+/** Is the point (house frame) under the open stairwell, where the room above shows? */
+export function inStairwell(p: HousePlan, lx: number, lz: number) {
+  const s = p.stair
+  return !!s && lx >= s.x0 && lx <= s.x1 && lz >= s.zTop && lz <= s.zHole
+}
+
+/** Inside the upstairs rooms (house frame)? */
+export function insideUpper(p: HousePlan, lx: number, lz: number) {
+  const u = p.upper
+  if (!u) return false
+  const T = HOUSE_WALL
+  return Math.abs(lx - u.x) < u.W / 2 - T && Math.abs(lz - u.z) < u.D / 2 - T
+}
+
+/** Solids upstairs (walls and doors are matched to the player's floor). */
+export const UPPER_SOLIDS: Box[] = HOUSES.flatMap(upperWalls)
+
 export const PORTAL = { x: LAYOUT.zones.portal.x, z: LAYOUT.zones.portal.z, width: 7, height: 9 }
 
 export const SOLIDS: Box[] = [
-  ...LAYOUT.houses.map(([x, z, w, d], i) => box(x, z, w, d, houseHeight(i))),
+  ...HOUSES.flatMap(houseWalls),
   ...MOSQUE_WALLS,
   ...HALL_WALLS,
   ...ROOM_WALLS,

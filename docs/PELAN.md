@@ -84,9 +84,9 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
    - Idea: pandangan rumah "tanpa bumbung" (dari atas, lampu malam) untuk melihat ke dalam rumah ilmu / halaqah. Diilhamkan daripada tutorial three.js Meng To yang dikongsi pemilik.
    - **Keputusan grill 14 Dis 2026 (menggantikan butiran di atas jika bercanggah):**
      - Madinah zaman Imam Nafi', **tanpa kubah hijau**, ditanda "gambaran rekaan". Butiran seni bina dicatat bersama sumber dan disahkan pemilik.
-     - Satu peta terbuka sekitar 400 × 400 m (boleh dibesarkan), **tanpa pintu dalam kota**. **Portal** hanya untuk pergi dari kota ke kota. Dalam Peringkat 1, satu portal berkunci di hujung utara ("akan datang").
+     - Satu peta terbuka sekitar 400 × 400 m (boleh dibesarkan), **tanpa skrin muat dalam kota** (pintu bangunan dibuka terus dalam dunia). **Portal** hanya untuk pergi dari kota ke kota. Dalam Peringkat 1, satu portal berkunci di hujung utara ("akan datang").
      - Susun atur:
-       - tempat karavan di selatan (titik mula);
+       - Ketibaan Kafilah di selatan (titik mula; dahulu "tempat karavan");
        - pasar;
        - Masjid Nabawi di tengah, dengan rumah ilmu di sebelahnya;
        - kebun kurma dan telaga di timur;
@@ -168,7 +168,9 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Bangunan realistik three.js (prosedural, tekstur CC0 Poly Haven dalam `public/textures/madinah/`): 4 jenis rumah kota (setingkat, dua tingkat, beranda bumbung, halaman) bercampur, tingkap berjeriji, alang kayu, pancur, tangga; Masjid Nabawi terperinci (serambi bertiang dan lengkung, menara, pintu gerbang barat, mihrab, minbar, tikar, Hujrah); hiasan (tempayan, karung, tikar, bangku). Satu draw call setiap bahan
   - ✅ Masjid Nabawi dibina semula ikut lakaran pemilik (`docs/rujukan/masjid/`): versi kubah hijau, 90 × 78 m, kiblat ke selatan. Gerbang utama utara + pintu barat, halaman berlaluan bersilang, dua serambi bertiang, dewan solat 3 pintu (tiang, lengkung runcing, siling kayu, permaidani hijau bersaf, lampu tembaga, mihrab berjubin, minbar), kubah hijau berusuk atas dram oktagon, Hujrah tertutup (tidak boleh dimasuki), bilik wuduk (paip, tempat duduk) dan tandas (3 bilik berpintu, mangkuk tandas, sinki, cermin). Tekstur jubin bintang, permaidani dan kekisi dijana oleh `tools/tekstur/masjid_tekstur.py`
   - ✅ Rumah kota lebih besar, bercantum dalam kelompok (berkongsi dinding) dengan lorong sempit; pintu menghadap lorong; ruang lapang di depan pintu masjid. Peta dikemas kini
-  - ⏭️ **Sambung di sini:** lakaran menara daripada pemilik; kemasan pasar, kebun, karavan dan pokok kurma; peta mini sudah siap; anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
+  - ✅ Pintu: setiap pintu (gerbang dan dewan masjid, bilik wuduk berpintu separuh, tandas dan 3 biliknya, Rumah Ilmu, setiap rumah, pagar halaman, bilik atas) bermula tertutup dan pejal. Tekan E atau butang Buka; pintu berat berayun perlahan dan tertutup sendiri bila pemain jauh
+  - ✅ Dalaman rumah ikut lakaran pemilik (`docs/rujukan/rumah/`): A setingkat kompak (71 rumah: majlis terakota berbentuk L, bilik tidur, stor-dapur), B setingkat keluarga (55: laman berturap dengan pokok zaitun dan serambi bertiang di depan, majlis zaitun, bilik 2 katil, dapur berdiang), C dua tingkat (33: majlis indigo, tangga kapur berpemegang kayu, pelantar, pintu ke bilik tidur di aras atas). Perabot dilukis hanya untuk rumah berhampiran pemain
+  - ⏭️ **Sambung di sini:** lakaran menara daripada pemilik; kemasan pasar, kebun, Ketibaan Kafilah dan pokok kurma; peta mini sudah siap; anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

@@ -177,7 +177,7 @@
     "loadingHint": "An imagined Madinah in the time of Imam Nafi'.",
     "back": "Menu",
     "areas": {
-      "karavan": "Caravan Ground",
+      "karavan": "Caravan Arrival",
       "pasar": "Madinah Market",
       "masjid": "The Prophet's Mosque",
       "rumah_ilmu": "House of Learning",
@@ -188,9 +188,13 @@
       "masjid": "Walk calmly inside the mosque."
     },
     "portalLocked": "The portal is locked. The next city opens after Madinah.",
-    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map",
-    "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door",
+    "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door",
     "run": "Run",
+    "doorOpen": "Open the door",
+    "doorClose": "Close the door",
+    "open": "Open",
+    "close": "Close",
     "time": {
       "label": "Time",
       "auto": "Device clock",

@@ -38,12 +38,15 @@ export function phaseFromClock(date = new Date()): Phase {
 interface WorldState {
   zone: ZoneId | null
   nearPortal: boolean
+  /** The door within reach, if any, and whether it stands open. */
+  door: 'open' | 'closed' | null
   /** The character model failed to load (message for the error panel). */
   assetError: string | null
   time: TimeMode
   quality: Quality
   setZone: (zone: ZoneId | null) => void
   setNearPortal: (near: boolean) => void
+  setDoor: (door: 'open' | 'closed' | null) => void
   setAssetError: (message: string | null) => void
   setTime: (time: TimeMode) => void
   setQuality: (quality: Quality) => void
@@ -54,6 +57,7 @@ const initial = load()
 export const useWorld = create<WorldState>((set, get) => ({
   zone: null,
   nearPortal: false,
+  door: null,
   assetError: null,
   time: initial.time,
   quality: initial.quality,
@@ -62,6 +66,9 @@ export const useWorld = create<WorldState>((set, get) => ({
   },
   setNearPortal: (nearPortal) => {
     if (get().nearPortal !== nearPortal) set({ nearPortal })
+  },
+  setDoor: (door) => {
+    if (get().door !== door) set({ door })
   },
   setAssetError: (assetError) => set({ assetError }),
   setTime: (time) => {

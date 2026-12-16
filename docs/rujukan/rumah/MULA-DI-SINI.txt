@@ -1,0 +1,20 @@
+Rujukan dalaman rumah Madinah (daripada pemilik, 15 Dis 2026). Lakaran konsep PNG, bukan fail .blend.
+
+01 A · Setingkat kompak: cadangan 70 rumah — Majlis kusyen terracotta, bangku rapat ke dinding, katil di aras bawah. Tiada tangga.
+02 B · Setingkat keluarga: cadangan 55 rumah — Majlis kusyen zaitun, laman tengah terbuka, bilik keluarga di aras bawah. Tiada tangga.
+03 C · Dua tingkat: cadangan 34 rumah — Aras bawah: majlis kusyen indigo dan tangga sepanjang dinding kanan dari pintu utama. Aras atas: bilik tidur dan pelantar tangga. Padankan lubang lantai dengan tangga di bawah.
+
+70 + 55 + 34 = 159. Ini kuota cadangan, bukan padanan lot sedia ada. Semak bilangan tingkat dan ruang dalaman setiap rumah sebelum mengumpukkan jenis. Tiada bangunan atau susun atur peta diubah.
+
+Nota binaan:
+- Ikut pelan atas setiap helaian untuk kedudukan; sudut lain untuk rupa dan bahan. Jika pandangan sudut bercanggah dengan pelan, ikut pelan.
+- C: padankan kedudukan tangga dan pelantar pada kedua-dua aras.
+- Modul berasingan (bangku, kusyen, lampu, permaidani, kekisi, katil).
+- Pelbagaikan tekstil: terakota, zaitun, indigo, krim. Jangan ubah laluan pemain.
+- Siang: cahaya lembut dari kekisi atau laman. Malam: cahaya hangat di majlis dan di pelantar tangga.
+
+SEMAKAN BLOCKOUT — A: putuskan segmen bangku jika ia menghalang bukaan bilik tidur. C: sediakan pintu dari pelantar atas ke bilik; semak bukaan pada pandangan 3D.
+
+Dalam RAWI (three.js, prosedural, src/world/madinah/interiors.ts):
+- A = rumah "single" + "roof" (71), B = rumah "yard" (55), C = rumah "tall" (33). Jenis rumah dalam peta tidak diubah.
+- B: peta meletakkan halaman di depan rumah, jadi laman terbuka (berturap, pokok zaitun dalam pasu, serambi bertiang) berada di depan; majlis di tengah blok rumah, bilik tidur dan dapur di kiri/kanan.

@@ -2,9 +2,9 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgress } from '@react-three/drei'
 import { useAppStore } from '../../app/store'
-import { setStick, setStickRun } from '../../world/madinah/input'
+import { input, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
-import { BackIcon, ClockIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { BackIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
 import { Minimap } from './Minimap'
 import './WorldScreen.css'
 
@@ -120,6 +120,38 @@ function Joystick() {
   )
 }
 
+/**
+ * Near a door: on a keyboard, a small "E Open the door" tag; on a touch screen, a round
+ * Open / Close button above the run button.
+ */
+function DoorPrompt({ touch }: { touch: boolean }) {
+  const { t } = useTranslation()
+  const door = useWorld((s) => s.door)
+  if (touch) {
+    return (
+      <button
+        className="world__door"
+        data-show={door !== null}
+        tabIndex={door ? 0 : -1}
+        aria-hidden={door === null}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          input.interact = true
+        }}
+      >
+        <DoorIcon />
+        <span>{door === 'open' ? t('world.close') : t('world.open')}</span>
+      </button>
+    )
+  }
+  return (
+    <p className="world__door-tag" data-show={door !== null} role="status">
+      <kbd>E</kbd>
+      <span>{door === 'open' ? t('world.doorClose') : t('world.doorOpen')}</span>
+    </p>
+  )
+}
+
 function RunButton() {
   const { t } = useTranslation()
   const [on, setOn] = useState(false)
@@ -225,6 +257,7 @@ export function WorldScreen() {
         <Minimap />
         <AreaBanner />
         <PortalNotice />
+        <DoorPrompt touch={touch} />
         <p className="world__hint" data-show={hint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>

@@ -143,6 +143,16 @@ export function RunIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function DoorIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M5 21V5.5A2.5 2.5 0 0 1 7.5 3h7A2.5 2.5 0 0 1 17 5.5V21M3 21h18" />
+      <path d="M17 7.5l3-1.5v15" />
+      <circle cx="13.5" cy="12.5" r="0.9" />
+    </Icon>
+  )
+}
+
 export function PhoneRotateIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

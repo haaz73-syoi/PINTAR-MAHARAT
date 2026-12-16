@@ -3,10 +3,30 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { HALF, MOSQUE, PORTAL, SOLIDS, SPAWN, insideMosque, mosqueRoofs, zoneAt, type Box } from './layout'
+import {
+  HALF,
+  HOUSE_ROOMS,
+  MOSQUE,
+  PORTAL,
+  SOLIDS,
+  SPAWN,
+  UPPER_H,
+  UPPER_SOLIDS,
+  houseAt,
+  inStairwell,
+  insideHouse,
+  insideMosque,
+  mosqueRoofs,
+  stairHeight,
+  worldToHouse,
+  zoneAt,
+  type Box,
+} from './layout'
+import { DOORS, ease } from './doors'
+import { FURNITURE, FURNITURE_UP } from './houses'
 import { input } from './input'
 import { useWorld } from './worldStore'
-import { PLAYER_MODEL, playerHeading, playerPosition } from './playerState'
+import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition } from './playerState'
 
 /*
  * The traveller (Hamzah v1 for every character until the other three models exist),
@@ -16,7 +36,9 @@ import { PLAYER_MODEL, playerHeading, playerPosition } from './playerState'
 const MODEL_SCALE = 0.82 // the model is 2.0 m tall; Hamzah is about 1.64 m
 const RADIUS = 0.35
 const WALK = 1.7
-const RUN = 5.0
+const RUN = 7.0
+/** Speed at which the legs have fully changed from walking to running. */
+const RUN_GAIT = 4.4
 /*
  * Ground covered by one loop of each clip (two steps): the "SYNC" line animate_v2.py
  * prints, in model units, x MODEL_SCALE. The legs advance by distance walked, so the
@@ -24,7 +46,13 @@ const RUN = 5.0
  */
 const WALK_LOOP_M = 1.5 * MODEL_SCALE
 const RUN_LOOP_M = 3.2 * MODEL_SCALE
-const INDOOR = 1.15
+/*
+ * The mosque is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
+ * never a run; the houses are small rooms with stairs, so they stay slow.
+ */
+const MOSQUE_WALK = 2.2
+const MOSQUE_BRISK = 3.0
+const HOUSE_WALK = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
 const EYE = 1.35
@@ -32,10 +60,25 @@ const EYE = 1.35
 const CAMERA_MIN = 0.85
 const FACE = 1.45
 
-/** Push a circle out of every box it overlaps (2D, on the ground). */
-function collide(p: THREE.Vector3) {
+/**
+ * Everything solid now on the player's floor (0 the ground, 1 upstairs in a two-storey
+ * house): walls, furniture, and the doors that are (mostly) closed.
+ */
+function* solids(level: number) {
+  if (level === 0) {
+    yield* SOLIDS
+    yield* FURNITURE
+  } else {
+    yield* UPPER_SOLIDS
+    yield* FURNITURE_UP
+  }
+  for (const d of DOORS) if (d.level === level && ease(d.t) < 0.55) yield d.box
+}
+
+/** Push a circle out of every box it overlaps (2D, on the player's floor). */
+function collide(p: THREE.Vector3, level: number) {
   for (let pass = 0; pass < 2; pass++) {
-    for (const b of SOLIDS) {
+    for (const b of solids(level)) {
       if (p.x < b.minX - RADIUS || p.x > b.maxX + RADIUS || p.z < b.minZ - RADIUS || p.z > b.maxZ + RADIUS) continue
       const cx = Math.max(b.minX, Math.min(p.x, b.maxX))
       const cz = Math.max(b.minZ, Math.min(p.z, b.maxZ))
@@ -69,7 +112,7 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
   let t1 = Infinity
   const axes: [number, number, number, number][] = [
     [o.x, d.x, b.minX, b.maxX],
-    [o.y, d.y, 0, b.height],
+    [o.y, d.y, b.base ?? 0, b.height],
     [o.z, d.z, b.minZ, b.maxZ],
   ]
   for (const [oo, dd, lo, hi] of axes) {
@@ -87,9 +130,25 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
   return t0
 }
 
-const ROOFS = mosqueRoofs()
+const ROOFS = [...mosqueRoofs(), ...HOUSE_ROOMS]
 function underRoof(x: number, z: number) {
   return ROOFS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
+}
+
+/**
+ * Inside a house: the ceiling over a point on a floor (under the stairwell the ceiling is
+ * the upper room's), and the lowest a camera may go upstairs (the floor, except over the
+ * stairwell). Outside houses: no limits.
+ */
+function roomLimits(x: number, z: number, level: number): [number, number] {
+  const h = houseAt(x, z)
+  if (!h) return [-Infinity, Infinity]
+  const upperCeil = h.H + UPPER_H - 0.3
+  if (!h.upper) return [-Infinity, h.H - 0.3]
+  const [lx, lz] = worldToHouse(h, x, z)
+  const well = inStairwell(h, lx, lz)
+  if (level === 1) return [well ? -Infinity : h.H + 0.3, upperCeil]
+  return [-Infinity, well ? upperCeil : h.H - 0.3]
 }
 
 const smooth = (a: number, b: number, x: number) => {
@@ -132,8 +191,10 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
 
   const stateRef = useRef({
     pos: new THREE.Vector3(SPAWN.x, 0, SPAWN.z),
+    level: 0,
     heading: SPAWN.heading,
     speed: 0,
+    gait: 1, // 1 = may run, 0 = walking legs only (eased)
     camDist: CAMERA_FAR,
     target: new THREE.Vector3(),
     camPos: new THREE.Vector3(),
@@ -161,13 +222,21 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     input.pitch = 0.32
     // Test builds only: jump to a spot for screenshots.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
-      ;(window as unknown as { __rawiTeleport?: (x: number, z: number, yaw?: number, pitch?: number, heading?: number) => void }).__rawiTeleport = (x, z, yaw = 0, pitch = 0.32, heading) => {
-        stateRef.current.pos.set(x, 0, z)
+      ;(window as unknown as { __rawiTeleport?: (x: number, z: number, yaw?: number, pitch?: number, heading?: number, level?: number) => void }).__rawiTeleport = (
+        x,
+        z,
+        yaw = 0,
+        pitch = 0.32,
+        heading,
+        level = 0,
+      ) => {
+        stateRef.current.level = level
+        stateRef.current.pos.set(x, level ? (houseAt(x, z)?.H ?? 0) : 0, z)
         stateRef.current.heading = heading ?? yaw + Math.PI
         input.yaw = yaw
         input.pitch = pitch
       }
-      ;(window as unknown as { __rawiPos?: () => number[] }).__rawiPos = () => [stateRef.current.pos.x, stateRef.current.pos.z]
+      ;(window as unknown as { __rawiPos?: () => number[] }).__rawiPos = () => [stateRef.current.pos.x, stateRef.current.pos.z, stateRef.current.pos.y, stateRef.current.level, stateRef.current.speed]
     }
     return () => {
       mixer.stopAllAction()
@@ -186,7 +255,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         if (m?.emissiveMap) m.emissiveIntensity = fill
       })
     }
-    const indoor = insideMosque(s.pos.x, s.pos.z)
+    const inMosque = insideMosque(s.pos.x, s.pos.z)
+    const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
 
     // Move relative to where the camera looks.
     const fx = -Math.sin(input.yaw)
@@ -194,7 +264,16 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     const dirX = fx * input.moveY - fz * input.moveX
     const dirZ = fz * input.moveY + fx * input.moveX
     const amount = Math.min(1, Math.hypot(dirX, dirZ))
-    const top = indoor ? INDOOR : input.run ? RUN : WALK
+    const top = inHouse
+      ? HOUSE_WALK
+      : inMosque
+        ? input.run
+          ? MOSQUE_BRISK
+          : MOSQUE_WALK
+        : input.run
+          ? RUN
+          : WALK
+    s.gait += ((inMosque || inHouse ? 0 : 1) - s.gait) * (1 - Math.exp(-dt * 6))
     const wanted = amount * top
     // Ease speed in and out (no abrupt starts or stops).
     s.speed += (wanted - s.speed) * (1 - Math.exp(-dt * 8))
@@ -209,7 +288,20 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       s.pos.x += Math.sin(s.heading) * s.speed * dt
       s.pos.z += Math.cos(s.heading) * s.speed * dt
     }
-    collide(s.pos)
+    collide(s.pos, s.level)
+    // Up and down: on a stair the floor follows the steps; past its middle the player is upstairs.
+    const home = houseAt(s.pos.x, s.pos.z)
+    if (home?.stair) {
+      const [lx, lz] = worldToHouse(home, s.pos.x, s.pos.z)
+      const sy = stairHeight(home, lx, lz)
+      if (sy !== null) {
+        s.pos.y = sy
+        s.level = sy > home.H / 2 ? 1 : 0
+      } else s.pos.y = s.level ? home.H : 0
+    } else {
+      s.level = 0
+      s.pos.y = 0
+    }
 
     const g = root.current
     if (g) {
@@ -220,7 +312,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     // Idle → walk → run, blended by speed; legs advance with the distance covered.
     if (r) {
       const moving = smooth(0.08, 0.7, s.speed)
-      const running = smooth(WALK + 0.1, RUN - 0.3, s.speed)
+      const running = smooth(WALK + 0.1, RUN_GAIT, s.speed) * s.gait
       const loop = WALK_LOOP_M + (RUN_LOOP_M - WALK_LOOP_M) * running
       r.phase = (r.phase + (s.speed * dt) / loop) % 1
       r.idle?.setEffectiveWeight(1 - moving)
@@ -243,21 +335,39 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     const close = Math.min(1, Math.max(0, (s.camDist - CAMERA_MIN) / (CAMERA_NEAR - CAMERA_MIN)))
     const tilt = roofed ? Math.min(input.pitch, 0.28) : input.pitch
     const pitch = tilt * (0.3 + 0.7 * close)
-    s.target.set(s.pos.x, FACE + (EYE - FACE) * close, s.pos.z)
+    const ceiling = roomLimits(s.pos.x, s.pos.z, s.level)[1]
+    s.target.set(s.pos.x, Math.min(s.pos.y + FACE + (EYE - FACE) * close, ceiling - 0.3), s.pos.z)
     s.ray.set(Math.sin(input.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(input.yaw) * Math.cos(pitch))
     let dist = Math.max(CAMERA_MIN, s.camDist)
-    for (const b of SOLIDS) {
-      if (b === MOSQUE.hujrah || b.height < 1.2) continue
+    const blockers = (function* () {
+      yield* solids(s.level)
+      // From the lanes, the upper storeys stop the camera too.
+      if (s.level === 0) yield* UPPER_SOLIDS
+    })()
+    for (const b of blockers) {
+      if (b === MOSQUE.hujrah || b.height - (b.base ?? 0) < 1.2) continue
       const t = rayBox(s.target, s.ray, b)
       if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
     }
+    // Indoors, keep the camera under the ceiling (and above the upper floor).
+    if (ceiling < Infinity) {
+      for (; dist > CAMERA_MIN; dist -= 0.2) {
+        s.camPos.copy(s.target).addScaledVector(s.ray, dist)
+        const [lo, hi] = roomLimits(s.camPos.x, s.camPos.z, s.level)
+        if (s.camPos.y < hi - 0.15 && s.camPos.y > lo) break
+      }
+      dist = Math.max(CAMERA_MIN, dist)
+    }
     s.camPos.copy(s.target).addScaledVector(s.ray, dist)
-    camera.position.lerp(s.camPos, 1 - Math.exp(-dt * 12))
-    camera.lookAt(s.target)
+    if (!cameraOverride.on) {
+      camera.position.lerp(s.camPos, 1 - Math.exp(-dt * 12))
+      camera.lookAt(s.target)
+    }
 
     setZone(zoneAt(s.pos.x, s.pos.z))
     setNearPortal(Math.hypot(s.pos.x - PORTAL.x, s.pos.z - PORTAL.z) < 9)
     playerPosition.copy(s.pos)
+    playerLevel.value = s.level
     playerHeading.value = s.heading
   })
 

@@ -1,7 +1,9 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { buildHouses } from './houses'
+import { buildHouses, type RoomChunk } from './houses'
+import { playerPosition } from './playerState'
 import { Builder, type Mat } from './kit'
 import { buildMosque } from './mosque'
 import { useMadinahPbr } from './pbr'
@@ -190,7 +192,7 @@ function DistantHills() {
 /* ---------- houses, Masjid Nabawi, rumah ilmu (photographed materials) ---------- */
 
 /** Flat or tiny pieces that need not cast shadows (saves drawing them twice). */
-const NO_SHADOW = new Set<Mat>(['fabric', 'carpet', 'dark', 'gold', 'glow', 'mirror'])
+const NO_SHADOW = new Set<Mat>(['fabric', 'cloth', 'carpet', 'dark', 'gold', 'glow', 'mirror'])
 
 /** One mesh per material for a merged group of pieces. */
 function Merged({ parts, shadows = true }: { parts: Map<Mat, THREE.BufferGeometry>; shadows?: boolean }) {
@@ -204,12 +206,41 @@ function Merged({ parts, shadows = true }: { parts: Map<Mat, THREE.BufferGeometr
   )
 }
 
+/** Rooms are drawn only within this distance of the player (their doors close behind anyone farther). */
+const ROOMS_SHOWN = 30
+
+/** The furniture of the rooms, square by square of the city: only the squares near the player are drawn. */
+function Rooms({ chunks }: { chunks: RoomChunk[] }) {
+  const groups = useRef<(THREE.Group | null)[]>([])
+  useFrame(() => {
+    const { x, z } = playerPosition
+    chunks.forEach((c, i) => {
+      const g = groups.current[i]
+      if (!g) return
+      const dx = Math.max(c.minX - x, 0, x - c.maxX)
+      const dz = Math.max(c.minZ - z, 0, z - c.maxZ)
+      g.visible = Math.hypot(dx, dz) < ROOMS_SHOWN
+    })
+  })
+  return (
+    <group>
+      {chunks.map((c, i) => (
+        <group key={i} ref={(g) => void (groups.current[i] = g)}>
+          {/* In the roof's shade: no shadows of their own. */}
+          <Merged parts={c.parts} shadows={false} />
+        </group>
+      ))}
+    </group>
+  )
+}
+
 function Houses() {
-  const { houses, props } = useMemo(() => buildHouses(), [])
+  const { houses, props, rooms } = useMemo(() => buildHouses(), [])
   const low = useLowQuality()
   return (
     <group>
       <Merged parts={houses} />
+      <Rooms chunks={rooms} />
       {/* Pots, sacks, mats and benches by the doors: left out on the low setting. */}
       {!low && <Merged parts={props} shadows={false} />}
     </group>
@@ -229,6 +260,9 @@ function HouseOfLearning() {
       b.box('plaster', w.maxX - w.minX + 0.1, 0.5, w.maxZ - w.minZ + 0.1, (w.minX + w.maxX) / 2, w.height, (w.minZ + w.maxZ) / 2)
     }
     const h = HOUSE_OF_LEARNING
+    // Over the doorway: a wall on a palm-trunk lintel (the plank doors swing below it, doors.ts).
+    b.soft('plaster', h.wall, h.height - 2.85, h.doorWidth + 0.2, h.maxX - h.wall / 2, 2.85, h.doorZ, undefined, 0.08)
+    b.box('bark', h.wall + 0.3, 0.25, h.doorWidth + 0.8, h.maxX - h.wall / 2, 2.8, h.doorZ)
     // Shaded reading benches along the inner walls.
     for (const z of [h.minZ + 3, h.maxZ - 3]) b.box('planks', h.maxX - h.minX - 4, 0.5, 2, (h.minX + h.maxX) / 2, 0, z)
     b.box('clay', h.maxX - h.minX - 1, 0.06, h.maxZ - h.minZ - 1, (h.minX + h.maxX) / 2, 0, (h.minZ + h.maxZ) / 2)

@@ -103,6 +103,18 @@ function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Mat
     beige.color.setRGB(1.06, 0.99, 0.86)
     groundGrime(sandstone, 0.72)
     groundGrime(beige, 0.75)
+    const fabric = make('fabric')
+    // Plain woven cloth: the fabric's weave (normal and roughness) without its printed colours,
+    // so cushions and blankets take their own colour from the tint.
+    const cloth = new THREE.MeshStandardMaterial({
+      normalMap: tex.fabric_n,
+      roughnessMap: tex.fabric_a,
+      aoMap: tex.fabric_a,
+      aoMapIntensity: 0.5,
+      normalScale: new THREE.Vector2(1.4, 1.4),
+      metalness: 0,
+      vertexColors: true,
+    })
     const mats: Record<Mat, THREE.Material> = {
       clay,
       plaster,
@@ -112,7 +124,8 @@ function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Mat
       wood: make('wood'),
       bark: make('bark'),
       thatch: make('thatch', { side: THREE.DoubleSide }),
-      fabric: make('fabric'),
+      fabric,
+      cloth,
       ceiling: make('ceiling', { side: THREE.FrontSide }),
       tile: make('tile', { aoMapIntensity: 0.3 }),
       carpet: make('carpet'),

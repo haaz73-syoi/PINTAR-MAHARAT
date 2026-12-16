@@ -17,6 +17,7 @@ export type Mat =
   | 'bark'
   | 'thatch'
   | 'fabric'
+  | 'cloth'
   | 'ceiling'
   | 'tile'
   | 'carpet'

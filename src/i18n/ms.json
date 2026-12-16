@@ -177,7 +177,7 @@
     "loadingHint": "Gambaran rekaan Madinah pada zaman Imam Nafi'.",
     "back": "Menu",
     "areas": {
-      "karavan": "Tempat Karavan",
+      "karavan": "Ketibaan Kafilah",
       "pasar": "Pasar Madinah",
       "masjid": "Masjid Nabawi",
       "rumah_ilmu": "Rumah Ilmu",
@@ -188,9 +188,13 @@
       "masjid": "Berjalan dengan tenang di dalam masjid."
     },
     "portalLocked": "Portal berkunci. Kota seterusnya akan dibuka selepas Madinah.",
-    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta",
-    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu",
+    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu",
     "run": "Lari",
+    "doorOpen": "Buka pintu",
+    "doorClose": "Tutup pintu",
+    "open": "Buka",
+    "close": "Tutup",
     "time": {
       "label": "Waktu",
       "auto": "Ikut jam peranti",

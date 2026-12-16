@@ -237,6 +237,76 @@
   color: var(--lazuardi-deep);
 }
 
+/* Near a door: a tag on a keyboard, a round button on a touch screen (above Run). */
+.world__door-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.45rem 0.95rem 0.45rem 0.5rem;
+  color: var(--vellum);
+  font: 500 var(--step--1) var(--font-body);
+  background: rgb(13 20 40 / 0.78);
+  border: 1px solid rgb(212 173 85 / 0.6);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+  pointer-events: none;
+}
+
+.world__door-tag[data-show='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.world__door-tag kbd {
+  display: grid;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  font: 600 0.85rem var(--font-body);
+  color: var(--lazuardi-deep);
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  border-radius: 6px;
+}
+
+.world__door {
+  pointer-events: auto;
+  position: absolute;
+  right: max(1.6rem, env(safe-area-inset-right));
+  bottom: calc(max(1.8rem, env(safe-area-inset-bottom)) + clamp(4.4rem, 15vh, 5.6rem) + 0.8rem);
+  width: clamp(4.4rem, 15vh, 5.6rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  color: var(--lazuardi-deep);
+  font: 600 0.75rem var(--font-body);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  border: 1.5px solid rgb(255 236 190 / 0.7);
+  box-shadow: 0 0 0 0 rgb(212 173 85 / 0.5);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  visibility: hidden;
+}
+
+.world__door[data-show='true'] {
+  opacity: 1;
+  transform: scale(1);
+  visibility: visible;
+}
+
+.world__door svg {
+  font-size: 1.6rem;
+}
+
 /* Loading: the logo over deep lapis, with a thin gold bar. */
 .world__loading {
   position: absolute;

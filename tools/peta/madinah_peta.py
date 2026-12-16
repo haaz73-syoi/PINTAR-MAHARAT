@@ -180,7 +180,7 @@ for side in (-1, 1):
         add(f'<g filter="url(#soft)"><rect x="{px}" y="{py}" width="28" height="16" fill="{c}"/>'
             + "".join(f'<rect x="{px+i*7}" y="{py}" width="3.5" height="16" fill="#f2e3c4" opacity=".55"/>' for i in range(4)) + "</g>")
 
-# ---- tempat karavan (titik mula) ----
+# ---- Ketibaan Kafilah (titik mula; zon "karavan" dalam kod) ----
 kv = ZONES["karavan"]
 x0, y0 = P(kv["x"] - kv["w"] / 2, kv["z"] - kv["h"] / 2)
 add(f'<rect x="{x0}" y="{y0}" width="{kv["w"]*S}" height="{kv["h"]*S}" rx="14" fill="#d8bd88" stroke="#9a7a48" stroke-width="2" stroke-dasharray="6 4"/>')
@@ -245,7 +245,7 @@ def label(n, text, x, z, dx=0, dy=0, anchor="middle"):
 
 
 if not GAME:
-    label(1, "Tempat Karavan", 0, 200, dy=6)
+    label(1, "Ketibaan Kafilah", 0, 200, dy=6)
     label(2, "Pasar", 40, 95, anchor="start")
     label(3, "Masjid Nabawi", 0, -66)
     label(4, "Rumah Ilmu", -82, -40)

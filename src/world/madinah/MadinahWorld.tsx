@@ -5,8 +5,10 @@ import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
 import { Buildings } from './Buildings'
+import { Doors } from './Doors'
+import { HouseLight } from './HouseLight'
 import { Player } from './Player'
-import { playerPosition } from './playerState'
+import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
 import { MOSQUE_LIGHTS } from './mosque'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
@@ -142,7 +144,19 @@ class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean
 /** Draw calls and triangles of the last frame, for the performance check in tests. */
 function GlInfo() {
   const gl = useThree((s) => s.gl)
+  const camera = useThree((s) => s.camera)
   useEffect(() => {
+    // Test builds only: a cut-away view (everything above y cut off) from a fixed camera.
+    if (import.meta.env.VITE_USE_EMULATORS === '1') {
+      ;(window as unknown as { __rawiCutaway?: (y: number | null, cam?: number[]) => void }).__rawiCutaway = (y, cam) => {
+        gl.clippingPlanes = y === null ? [] : [new THREE.Plane(new THREE.Vector3(0, -1, 0), y)]
+        cameraOverride.on = !!cam
+        if (cam) {
+          camera.position.set(cam[0], cam[1], cam[2])
+          camera.lookAt(cam[3], cam[4], cam[5])
+        }
+      }
+    }
     const w = window as unknown as { __rawiGl?: () => Record<string, number> }
     w.__rawiGl = () => ({
       calls: gl.info.render.calls,
@@ -153,7 +167,7 @@ function GlInfo() {
     return () => {
       delete w.__rawiGl
     }
-  }, [gl])
+  }, [gl, camera])
   return null
 }
 
@@ -193,8 +207,10 @@ export default function MadinahWorld() {
               decay={1.6}
             />
           ))}
+        <HouseLight phase={phase} />
         <Suspense fallback={null}>
           <Buildings />
+          <Doors />
         </Suspense>
         <AssetBoundary>
           <Suspense fallback={null}>

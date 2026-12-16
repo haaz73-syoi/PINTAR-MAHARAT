@@ -12,7 +12,7 @@ import { MINARETS, MOSQUE, MOSQUE_WALLS, type Area } from './layout'
  * Tile bands sit on multiples of 0.45 m so one row of stars shows whole.
  */
 
-type Side = 'n' | 's' | 'e' | 'w'
+export type Side = 'n' | 's' | 'e' | 'w'
 
 /** An opening in a wall: centre along the wall, width, sill, springing height, pointedness. */
 interface Opening {
@@ -29,7 +29,7 @@ const ROT: Record<Side, number> = { n: Math.PI, s: 0, e: Math.PI / 2, w: -Math.P
  * A frame on one side of an area, its +z pointing out of the area, with a function
  * turning a world coordinate along that side into the frame's local x.
  */
-function sideFrame(a: Area, side: Side, inset: number) {
+export function sideFrame(a: Area, side: Side, inset: number) {
   const cx = (a.minX + a.maxX) / 2
   const cz = (a.minZ + a.maxZ) / 2
   const at: Record<Side, [number, number]> = {
@@ -204,25 +204,6 @@ function railing(b: Builder, x0: number, z0: number, x1: number, z1: number, h =
   b.add('lattice', p, f)
 }
 
-/** Carved double door: two leaves, opened by `open` radians towards the inside (-z). */
-function doubleDoor(b: Builder, o: Opening, T: number, frame: Frame, open: number) {
-  const leafW = o.w / 2 - 0.04
-  const h = o.spring + 0.3
-  for (const s of [-1, 1]) {
-    const hinge = frame.child(o.x + (s * o.w) / 2, -T / 2 + 0.06, 0)
-    const leaf = hinge.child(0, 0, s * open)
-    const cx = (-s * leafW) / 2
-    b.box('wood', leafW, h, 0.1, cx, 0, -0.05, leaf)
-    // Raised panels and a lattice light in the upper half.
-    b.box('wood', leafW * 0.7, h * 0.32, 0.06, cx, 0.4, -0.12, leaf)
-    b.box('wood', leafW * 0.7, h * 0.08, 0.06, cx, h * 0.82, -0.12, leaf)
-    const p = new THREE.PlaneGeometry(leafW * 0.62, h * 0.32)
-    p.translate(cx, h * 0.6, -0.125)
-    b.add('lattice', p, leaf)
-    b.box('brass', 0.06, 0.3, 0.06, -s * (leafW - 0.18), h * 0.42, -0.14, leaf)
-  }
-}
-
 /* ---------- outer walls, gates and porticoes ---------- */
 
 function enclosure(b: Builder) {
@@ -259,7 +240,7 @@ function enclosure(b: Builder) {
 }
 
 /** A tiled gateway: pylons, a pointed arch, a rectangular tile frame and a star above. */
-function gateway(b: Builder, side: Side, at: number, width: number, spring: number, height: number, depth: number, open: number) {
+function gateway(b: Builder, side: Side, at: number, width: number, spring: number, height: number, depth: number) {
   const { minX, maxX, minZ, maxZ, wall } = MOSQUE
   const area: Area = { minX, maxX, minZ, maxZ }
   const { frame: f0, local } = sideFrame(area, side, wall / 2)
@@ -296,7 +277,6 @@ function gateway(b: Builder, side: Side, at: number, width: number, spring: numb
   inner.rotateZ(Math.PI / 8)
   inner.translate(0, top + 0.45, face + 0.12)
   b.add('dome', inner, f)
-  doubleDoor(b, o, depth, f, open)
   lantern(b, 0, top - 0.3, -0.2, 1.4, 1.3)
 }
 
@@ -407,7 +387,6 @@ function hallWalls(b: Builder) {
       if (p.side !== 'n') continue
       archRing(b, 'tile', d, 0.45, T / 2, 0.05, frame)
       archRing(b, 'tile', d, 0.35, -T / 2, -0.05, frame)
-      doubleDoor(b, d, T, frame, 1.35)
     }
   }
   // Corner pinnacles.
@@ -774,7 +753,6 @@ function room(b: Builder, a: Area, door: { side: Side; at: number; w: number }, 
     b.box('beige', L + 0.3, 0.2, 0.25, 0, H + 0.5, T / 2, frame)
     for (const d of doors) {
       archRing(b, 'beige', d, 0.2, T / 2, 0.1, frame)
-      doubleDoor(b, d, T, frame, 1.3)
     }
   }
   const cx = (a.minX + a.maxX) / 2
@@ -853,14 +831,7 @@ function tandas(b: Builder) {
   for (let k = 0; k < 3; k++) {
     const cx = x0 + (k + 0.5) * cw
     toilet(b, cx, zBack - 0.55)
-    // The last door stands ajar.
-    const hinge = new Frame(cx - cw / 2 + 0.1, zFront, k === 2 ? -0.9 : 0)
-    b.box('wood', cw - 0.2, 2.1, 0.06, (cw - 0.2) / 2, 0.15, 0, hinge)
-    const st = new THREE.CircleGeometry(0.22, 8)
-    st.rotateY(Math.PI)
-    st.translate((cw - 0.2) / 2, 1.5, -0.04)
-    b.add('gold', st, hinge)
-    b.box('brass', 0.04, 0.16, 0.06, cw - 0.45, 1.0, -0.06, hinge)
+    // Each cubicle's door is a moving door (doors.ts).
     // Louvres above each door.
     for (let j = 0; j < 4; j++) b.box('wood', cw - 0.1, 0.05, 0.12, cx, 2.6 + j * 0.16, zFront)
   }
@@ -924,8 +895,8 @@ export function buildMosque() {
     b.box('tile', court.maxX - court.minX, 0.11, 0.3, ccx, 0, ccz + s * 1.75)
   }
   enclosure(b)
-  gateway(b, 'n', MOSQUE.mainGate.x, MOSQUE.mainGate.width, 6, 13, 2.4, 1.2)
-  gateway(b, 'w', MOSQUE.gateZ, MOSQUE.gateWidth, 4, 9.2, 2.2, 1.2)
+  gateway(b, 'n', MOSQUE.mainGate.x, MOSQUE.mainGate.width, 6, 13, 2.4)
+  gateway(b, 'w', MOSQUE.gateZ, MOSQUE.gateWidth, 4, 9.2, 2.2)
   porticoes(b)
   hallWalls(b)
   hallPortal(b)
