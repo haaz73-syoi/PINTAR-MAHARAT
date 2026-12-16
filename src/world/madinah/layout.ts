@@ -574,6 +574,54 @@ export const HOUSE_ROOMS: Rect[] = HOUSES.map((p) => {
   return { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2, w: b.maxX - b.minX, h: b.maxZ - b.minZ }
 })
 
+/** Thickness of the prayer rugs on the hall floor (mosque.ts lays them, the player stands on them). */
+export const RUG_T = 0.025
+/**
+ * Prayer rugs filling the hall in rows facing the qibla (south, +z), each 2.4 x 3.2 m as the
+ * owner's picture (3:4), laid edge to edge from the qibla wall; a strip of bare marble is left
+ * at the north doors.
+ */
+export const HALL_RUGS = (() => {
+  const T = MOSQUE.hallWall
+  const h = MOSQUE.hall
+  const w = 2.4
+  const d = 3.2
+  const gap = 0.04
+  const x0 = h.minX + T
+  const x1 = h.maxX - T
+  const cols = Math.floor((x1 - x0) / (w + gap))
+  const rows = Math.floor((h.maxZ - T - (h.minZ + T)) / (d + gap))
+  const minX = (x0 + x1) / 2 - (cols * (w + gap)) / 2
+  const maxZ = h.maxZ - T - 0.06
+  return { w, d, gap, cols, rows, minX, minZ: maxZ - rows * (d + gap), maxZ }
+})()
+
+/** Top of the house floors (a thin packed-earth slab, houses.ts). */
+export const HOUSE_FLOOR = 0.03
+
+/**
+ * Height of the floor underfoot at ground level, so feet rest on the raised paving, paths,
+ * porticoes, hall floor and rugs instead of sinking into them (heights as mosque.ts builds them).
+ */
+export function groundHeight(x: number, z: number): number {
+  if (insideMosque(x, z)) {
+    const m = MOSQUE
+    const T = m.hallWall
+    const h = m.hall
+    if (x > h.minX + T && x < h.maxX - T && z > h.minZ + T && z < h.maxZ - T) return z > HALL_RUGS.minZ ? 0.1 + RUG_T : 0.1
+    for (const a of [m.wuduk, m.tandas]) if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ) return 0.08
+    const [z0, z1] = m.porticoZ
+    if (z > z0 && z < z1 && Math.abs(x - M.x) > m.porticoPierX && Math.abs(x - M.x) < m.maxX - M.x - m.wall + 0.5) return 0.15
+    const c = m.court
+    const ccx = (c.minX + c.maxX) / 2
+    const ccz = (c.minZ + c.maxZ) / 2
+    if (Math.abs(x - ccx) < 1.9 && z < h.minZ) return 0.11
+    if (Math.abs(z - ccz) < 1.9 && x > c.minX && x < c.maxX) return 0.11
+    return 0.06
+  }
+  return insideHouse(x, z) ? HOUSE_FLOOR : 0
+}
+
 export function insideHouse(x: number, z: number) {
   return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
 }

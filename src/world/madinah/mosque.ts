@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { Builder, Frame } from './kit'
-import { MINARETS, MOSQUE, MOSQUE_WALLS, type Area } from './layout'
+import { HALL_RUGS, MINARETS, MOSQUE, MOSQUE_WALLS, RUG_T, type Area } from './layout'
 
 /*
  * Masjid Nabawi, the owner's green-dome design (docs/rujukan/masjid/): pale
@@ -426,9 +426,16 @@ function hallInterior(b: Builder) {
   const inMaxX = hall.maxX - T
   const inMinZ = hall.minZ + T
   const inMaxZ = hall.maxZ - T
-  // Marble floor and the green carpet in prayer rows (one row every 1.2 m).
+  // Marble floor, then the prayer rugs edge to edge in rows (each one whole picture, layout.ts).
   b.box('beige', inMaxX - inMinX, 0.1, inMaxZ - inMinZ, midX, 0, (inMinZ + inMaxZ) / 2)
-  b.box('carpet', inMaxX - inMinX - 3, 0.03, inMaxZ - inMinZ - 3.8, midX, 0.1, (inMinZ + inMaxZ) / 2 - 0.4)
+  const R = HALL_RUGS
+  for (let i = 0; i < R.cols; i++) {
+    for (let j = 0; j < R.rows; j++) {
+      const g = new THREE.BoxGeometry(R.w, RUG_T, R.d)
+      g.translate(R.minX + (i + 0.5) * (R.w + R.gap), 0.1 + RUG_T / 2, R.minZ + (j + 0.5) * (R.d + R.gap))
+      b.add('carpet', g, undefined, true)
+    }
+  }
   // Piers with bases and carved capitals; arcades of pointed arches running towards the qibla.
   for (const x of pierX) {
     for (const z of pierZ) {

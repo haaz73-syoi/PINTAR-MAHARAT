@@ -170,7 +170,11 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Rumah kota lebih besar, bercantum dalam kelompok (berkongsi dinding) dengan lorong sempit; pintu menghadap lorong; ruang lapang di depan pintu masjid. Peta dikemas kini
   - ✅ Pintu: setiap pintu (gerbang dan dewan masjid, bilik wuduk berpintu separuh, tandas dan 3 biliknya, Rumah Ilmu, setiap rumah, pagar halaman, bilik atas) bermula tertutup dan pejal. Tekan E atau butang Buka; pintu berat berayun perlahan dan tertutup sendiri bila pemain jauh
   - ✅ Dalaman rumah ikut lakaran pemilik (`docs/rujukan/rumah/`): A setingkat kompak (71 rumah: majlis terakota berbentuk L, bilik tidur, stor-dapur), B setingkat keluarga (55: laman berturap dengan pokok zaitun dan serambi bertiang di depan, majlis zaitun, bilik 2 katil, dapur berdiang), C dua tingkat (33: majlis indigo, tangga kapur berpemegang kayu, pelantar, pintu ke bilik tidur di aras atas). Perabot dilukis hanya untuk rumah berhampiran pemain
-  - ⏭️ **Sambung di sini:** lakaran menara daripada pemilik; kemasan pasar, kebun, Ketibaan Kafilah dan pokok kurma; peta mini sudah siap; anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
+  - ✅ Kelajuan: lari 7 m/s; dalam masjid jalan 2.2 m/s (Shift 3.0 m/s), tanpa berlari
+  - ✅ Permaidani dewan solat ikut gambar pemilik (`docs/rujukan/karpet/`): 182 permaidani 2.4 × 3.2 m dalam baris saf menghadap kiblat, memenuhi dewan. Kaki pemain berpijak pada lantai, laluan, serambi dan permaidani (tidak lagi tenggelam)
+  - ✅ Kamera boleh mendongak ke langit, kubah dan menara: seret tetikus atau jari ke bawah
+  - ✅ Pokok kurma baharu dibina dalam Blender ikut lakaran pemilik (`docs/rujukan/kurma/`, `tools/blender/kurma/kurma.py`): batang bersisik, 46 pelepah, kira-kira 3 daripada 5 pokok bertandan kurma keemasan. Semua 68 pokok diganti
+  - ⏭️ **Sambung di sini:** lakaran menara daripada pemilik; kemasan pasar, kebun dan Ketibaan Kafilah; variasi kurma tinggi jika pemilik hantar lakaran; peta mini sudah siap; anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

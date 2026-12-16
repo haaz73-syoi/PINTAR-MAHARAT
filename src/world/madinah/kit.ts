@@ -86,11 +86,14 @@ export class Builder {
     return this
   }
 
-  add(mat: Mat, g: THREE.BufferGeometry, frame?: Frame) {
+  /** Adds a piece; its own UVs are kept with `ownUV` (a whole picture per piece), else metres. */
+  add(mat: Mat, g: THREE.BufferGeometry, frame?: Frame, ownUV = false) {
     let geo = g.index ? g.toNonIndexed() : g
     if (frame) frame.apply(geo)
-    for (const key of Object.keys(geo.attributes)) if (key !== 'position' && key !== 'normal') geo.deleteAttribute(key)
-    geo = worldUV(geo)
+    for (const key of Object.keys(geo.attributes)) {
+      if (key !== 'position' && key !== 'normal' && !(ownUV && key === 'uv')) geo.deleteAttribute(key)
+    }
+    if (!ownUV) geo = worldUV(geo)
     const colors = new Float32Array(geo.getAttribute('position').count * 3)
     for (let i = 0; i < colors.length; i += 3) {
       colors[i] = this.tint.r

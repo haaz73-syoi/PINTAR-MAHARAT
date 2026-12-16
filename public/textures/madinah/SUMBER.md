@@ -24,5 +24,12 @@ Dijana oleh Claude dengan kod (`tools/tekstur/masjid_tekstur.py`, Python PIL), t
 | Tekstur | Saiz sebenar (m) | Dipakai untuk |
 |---|---|---|
 | `star_tiles` | 0.9 × 0.9 | jalur jubin bintang hijau (masjid) |
-| `carpet` | 1.2 × 1.2 | permaidani hijau bersaf (dewan solat) |
 | `lattice` | 1.0 × 0.8 | kekisi tingkap (mashrabiya), lut sinar |
+
+## Permaidani dewan solat
+
+`sejadah_diff` ialah gambar rujukan pemilik (`docs/rujukan/karpet/karpet-dewan-solat.webp`, dihasilkan pemilik, 16 Dis 2026), satu gambar untuk satu permaidani 2.4 × 3.2 m. `sejadah_nor_gl` (bulu permaidani) dan `sejadah_arm` dijana dengan kod (`tools/tekstur/karpet_dewan.py`).
+
+## Pokok kurma
+
+`kurma_pelepah_diff` (pelepah dengan anak daun, alfa) dan `kurma_batang_{diff,nor_gl,arm}` (sisik pangkal pelepah) dilukis dengan kod (`tools/tekstur/kurma_tekstur.py`), ikut lakaran pemilik `docs/rujukan/kurma/kurma-variasi-rendah.webp`.

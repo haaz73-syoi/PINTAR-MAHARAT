@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { buildHouses, type RoomChunk } from './houses'
@@ -315,46 +316,153 @@ function Tents() {
   )
 }
 
-/** Date palms as two instanced meshes (trunks and crowns) for speed. */
+/*
+ * Date palms: one model built in Blender from the owner's sketch (tools/blender/kurma/kurma.py),
+ * drawn as instanced meshes. Every palm has a trunk and crown; some also carry date bunches.
+ */
+const PALM_MODEL = '/models/alam/kurma-rendah.glb'
+const TEX = '/textures/madinah/'
+/** Palms that carry dates: about three in five, picked by position in the list. */
+const bearsFruit = (i: number) => (i * 7) % 5 < 3
+/** Date bunches are small: drawn only on palms this near the player (rechecked twice a second). */
+const FRUIT_SHOWN = 45
+/** Trunks and crowns are grouped by 60 m cells, so cells out of view (and out of the shadow) are skipped. */
+const PALM_CELL = 60
+const PALM_CELLS = (() => {
+  const cells = new Map<string, number[]>()
+  LAYOUT.palms.forEach(([x, z], i) => {
+    const key = `${Math.floor(x / PALM_CELL)},${Math.floor(z / PALM_CELL)}`
+    cells.set(key, [...(cells.get(key) ?? []), i])
+  })
+  return [...cells.values()]
+})()
+
 function Palms() {
-  const m = madinahMaterials()
-  const trunkRef = useRef<THREE.InstancedMesh>(null)
-  const crownRef = useRef<THREE.InstancedMesh>(null)
-  const geos = useMemo(() => {
-    const trunk = new THREE.CylinderGeometry(0.22, 0.34, 7, 7, 4).translate(0, 3.5, 0)
-    const fronds: THREE.BufferGeometry[] = []
-    for (let i = 0; i < 9; i++) {
-      const f = new THREE.PlaneGeometry(3.6, 0.7, 6, 1)
-      const p = f.getAttribute('position') as THREE.BufferAttribute
-      for (let v = 0; v < p.count; v++) {
-        const x = p.getX(v) + 1.8
-        p.setXYZ(v, x, Math.sin((x / 3.6) * Math.PI * 0.8) * 0.9 - (x * x) / 9, p.getY(v))
-      }
-      f.rotateY((i / 9) * Math.PI * 2)
-      fronds.push(f)
+  const gltf = useGLTF(PALM_MODEL)
+  const tex = useTexture({
+    bark: TEX + 'kurma_batang_diff.webp',
+    barkN: TEX + 'kurma_batang_nor_gl.webp',
+    barkA: TEX + 'kurma_batang_arm.webp',
+    frond: TEX + 'kurma_pelepah_diff.webp',
+  })
+  const parts = useMemo(() => {
+    const geo = (name: string) => (gltf.scene.getObjectByName(name) as THREE.Mesh).geometry
+    // Own copies of the loaded textures (sharing their images), set up for this model.
+    const setUp = (t: THREE.Texture, colour: boolean, wrap: boolean) => {
+      const c = t.clone()
+      if (wrap) c.wrapS = c.wrapT = THREE.RepeatWrapping
+      if (colour) c.colorSpace = THREE.SRGBColorSpace
+      c.anisotropy = 8
+      c.needsUpdate = true
+      return c
     }
-    const crown = mergeGeometries(fronds)!.translate(0, 7, 0)
-    crown.computeVertexNormals()
-    return { trunk, crown }
-  }, [])
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D()
-    LAYOUT.palms.forEach(([x, z], i) => {
-      const s = 0.8 + ((i * 37) % 10) / 25
-      o.position.set(x, 0, z)
-      o.rotation.set(((i % 5) - 2) * 0.03, i * 1.7, ((i % 3) - 1) * 0.04)
-      o.scale.set(s, s, s)
-      o.updateMatrix()
-      trunkRef.current!.setMatrixAt(i, o.matrix)
-      crownRef.current!.setMatrixAt(i, o.matrix)
+    const barkA = setUp(tex.barkA, false, true)
+    const bark = new THREE.MeshStandardMaterial({
+      map: setUp(tex.bark, true, true),
+      normalMap: setUp(tex.barkN, false, true),
+      roughnessMap: barkA,
+      aoMap: barkA,
+      aoMapIntensity: 0.4,
+      color: new THREE.Color(1.3, 1.22, 1.12),
+      normalScale: new THREE.Vector2(1.3, 1.3),
     })
-    trunkRef.current!.instanceMatrix.needsUpdate = true
-    crownRef.current!.instanceMatrix.needsUpdate = true
+    // Alpha-tested leaflets, lit on both sides; the shadow follows the leaflets too.
+    const frond = new THREE.MeshStandardMaterial({ map: setUp(tex.frond, true, false), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.78 })
+    // The leaflet normals point up (set in Blender); keep them on the underside too, so fronds
+    // seen from below are lit like the sky-facing side instead of turning black.
+    frond.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'),
+      )
+    }
+    // Golden dates as in the sketch; a little glow keeps them golden in the crown's shade.
+    const dates = new THREE.MeshStandardMaterial({ color: '#f2b334', emissive: '#a8620c', emissiveIntensity: 0.35, roughness: 0.4 })
+    return [
+      { geo: geo('batang'), mat: bark, fruit: false },
+      { geo: geo('pelepah'), mat: frond, fruit: false },
+      { geo: geo('tandan'), mat: frond, fruit: true },
+      { geo: geo('buah'), mat: dates, fruit: true },
+    ]
+  }, [gltf, tex])
+  const matrices = useMemo(() => {
+    const o = new THREE.Object3D()
+    return LAYOUT.palms.map(([x, z], i) => {
+      const s = 0.9 + ((i * 37) % 10) / 30
+      o.position.set(x, 0, z)
+      o.rotation.set(((i % 5) - 2) * 0.02, i * 1.7, ((i % 3) - 1) * 0.025)
+      o.scale.set(s, s * (0.95 + ((i * 13) % 7) / 40), s)
+      o.updateMatrix()
+      return o.matrix.clone()
+    })
   }, [])
+  const refs = useRef<(THREE.InstancedMesh | null)[]>([])
+  /** Fills a part's instances with the palms that pass `keep`. */
+  const fill = (k: number, keep: (i: number) => boolean) => {
+    const mesh = refs.current[k]
+    if (!mesh) return
+    let n = 0
+    matrices.forEach((m, i) => {
+      if (keep(i)) mesh.setMatrixAt(n++, m)
+    })
+    mesh.count = n
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }
+  const cellRefs = useRef<(THREE.InstancedMesh | null)[]>([])
+  useLayoutEffect(() => {
+    // Trunks and crowns: fixed, one instanced mesh per part and cell.
+    PALM_CELLS.forEach((list, c) => {
+      parts.forEach((part, k) => {
+        const mesh = cellRefs.current[c * parts.length + k]
+        if (!mesh || part.fruit) return
+        list.forEach((i, n) => mesh.setMatrixAt(n, matrices[i]))
+        mesh.instanceMatrix.needsUpdate = true
+        mesh.computeBoundingSphere()
+      })
+    })
+  }, [parts, matrices])
+  const nextCheck = useRef(0)
+  useFrame(({ clock }) => {
+    if (clock.elapsedTime < nextCheck.current) return
+    nextCheck.current = clock.elapsedTime + 0.5
+    const near = (i: number) => {
+      const [x, z] = LAYOUT.palms[i]
+      return bearsFruit(i) && Math.hypot(x - playerPosition.x, z - playerPosition.z) < FRUIT_SHOWN
+    }
+    parts.forEach((part, k) => {
+      if (part.fruit) fill(k, near)
+    })
+  })
   return (
     <group>
-      <instancedMesh ref={trunkRef} args={[geos.trunk, m.palmTrunk, LAYOUT.palms.length]} castShadow />
-      <instancedMesh ref={crownRef} args={[geos.crown, m.frond, LAYOUT.palms.length]} castShadow />
+      {PALM_CELLS.map((list, c) =>
+        parts.map((part, k) =>
+          part.fruit ? null : (
+            <instancedMesh
+              key={`${c}-${k}`}
+              ref={(m) => {
+                cellRefs.current[c * parts.length + k] = m
+              }}
+              args={[part.geo, part.mat, list.length]}
+              castShadow
+              receiveShadow
+            />
+          ),
+        ),
+      )}
+      {parts.map((part, k) =>
+        part.fruit ? (
+          <instancedMesh
+            key={k}
+            ref={(m) => {
+              refs.current[k] = m
+            }}
+            args={[part.geo, part.mat, LAYOUT.palms.length]}
+            receiveShadow
+          />
+        ) : null,
+      )}
     </group>
   )
 }

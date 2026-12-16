@@ -18,6 +18,7 @@ import {
   insideMosque,
   mosqueRoofs,
   stairHeight,
+  groundHeight,
   worldToHouse,
   zoneAt,
   type Box,
@@ -160,6 +161,11 @@ const smooth = (a: number, b: number, x: number) => {
  * fill: how much the character lights itself (0..1). The sun often sits behind the
  * player, so without it the face is lost in shadow when the character turns to the camera.
  */
+/** Step up or down onto a raised floor quickly but not in one jump (kerbs are a few cm). */
+function stepTo(p: THREE.Vector3, y: number, dt: number) {
+  p.y += (y - p.y) * (1 - Math.exp(-dt * 25))
+}
+
 export function Player({ fill = 0.3 }: { fill?: number }) {
   const gltf = useGLTF(PLAYER_MODEL)
   const root = useRef<THREE.Group>(null)
@@ -297,10 +303,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       if (sy !== null) {
         s.pos.y = sy
         s.level = sy > home.H / 2 ? 1 : 0
-      } else s.pos.y = s.level ? home.H : 0
+      } else if (s.level) s.pos.y = home.H
+      else stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
     } else {
       s.level = 0
-      s.pos.y = 0
+      stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
     }
 
     const g = root.current
@@ -333,8 +340,10 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     s.camDist += (want * input.zoom - s.camDist) * (1 - Math.exp(-dt * 6))
     // Zoomed in close, the camera comes down level with the face instead of looking down.
     const close = Math.min(1, Math.max(0, (s.camDist - CAMERA_MIN) / (CAMERA_NEAR - CAMERA_MIN)))
+    // Looking up (pitch below zero): the camera sinks towards the floor and tilts up past the head.
+    const up = Math.max(0, -input.pitch)
     const tilt = roofed ? Math.min(input.pitch, 0.28) : input.pitch
-    const pitch = tilt * (0.3 + 0.7 * close)
+    const pitch = up > 0 ? -up * 0.35 : tilt * (0.3 + 0.7 * close)
     const ceiling = roomLimits(s.pos.x, s.pos.z, s.level)[1]
     s.target.set(s.pos.x, Math.min(s.pos.y + FACE + (EYE - FACE) * close, ceiling - 0.3), s.pos.z)
     s.ray.set(Math.sin(input.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(input.yaw) * Math.cos(pitch))
@@ -359,9 +368,12 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       dist = Math.max(CAMERA_MIN, dist)
     }
     s.camPos.copy(s.target).addScaledVector(s.ray, dist)
+    // Never below the floor under the camera.
+    s.camPos.y = Math.max(s.camPos.y, (s.level ? s.pos.y : groundHeight(s.camPos.x, s.camPos.z)) + 0.3)
     if (!cameraOverride.on) {
       camera.position.lerp(s.camPos, 1 - Math.exp(-dt * 12))
       camera.lookAt(s.target)
+      if (up > 0) camera.rotateX(up * 0.6)
     }
 
     setZone(zoneAt(s.pos.x, s.pos.z))

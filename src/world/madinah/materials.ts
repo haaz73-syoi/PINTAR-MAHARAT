@@ -98,8 +98,6 @@ function create() {
     sand: new THREE.MeshStandardMaterial({ map: sand, roughness: 1, vertexColors: true }),
     road: new THREE.MeshStandardMaterial({ map: road, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }),
     wood: new THREE.MeshStandardMaterial({ color: '#7a5434', roughness: 0.85 }),
-    palmTrunk: new THREE.MeshStandardMaterial({ color: '#5a3f28', roughness: 1 }),
-    frond: new THREE.MeshStandardMaterial({ color: '#56702f', roughness: 0.85, side: THREE.DoubleSide }),
     lava: new THREE.MeshStandardMaterial({ color: '#3d3430', roughness: 1, flatShading: true }),
     water: new THREE.MeshStandardMaterial({ color: '#2f5a62', roughness: 0.15, metalness: 0.1 }),
     gold: new THREE.MeshStandardMaterial({ color: '#e0a94a', metalness: 1, roughness: 0.3 }),

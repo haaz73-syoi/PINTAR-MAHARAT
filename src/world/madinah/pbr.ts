@@ -23,7 +23,8 @@ const SETS = {
   ceiling: ['roof_planks', 1.8],
   // Drawn in code by tools/tekstur/masjid_tekstur.py.
   tile: ['star_tiles', 0.9],
-  carpet: ['carpet', 1.2],
+  // One prayer rug per picture (UV 0..1), from the owner's reference: tools/tekstur/karpet_dewan.py.
+  carpet: ['sejadah', 1],
 } as const
 
 /** Carved wooden lattice (mashrabiya), with holes in its alpha; 0.8 m across. */
@@ -128,7 +129,8 @@ function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Mat
       cloth,
       ceiling: make('ceiling', { side: THREE.FrontSide }),
       tile: make('tile', { aoMapIntensity: 0.3 }),
-      carpet: make('carpet'),
+      // Brighter than the picture: the hall is lit only through its doors and lanterns.
+      carpet: make('carpet', { color: new THREE.Color(1.5, 1.5, 1.4), aoMapIntensity: 0.25 }),
       lattice: latticeMaterial(tex.lattice),
       brass: new THREE.MeshStandardMaterial({ color: '#b8873a', metalness: 0.85, roughness: 0.38, vertexColors: true }),
       glow: new THREE.MeshStandardMaterial({ color: '#ffd38a', emissive: '#ffb347', emissiveIntensity: 2.2, roughness: 0.6, vertexColors: true }),

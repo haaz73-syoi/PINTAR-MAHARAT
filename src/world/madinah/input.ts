@@ -3,6 +3,9 @@
  * Plain module state read every frame: no React re-renders while moving.
  */
 
+/** Lowest pitch: dragging down past level looks up, to about 60 degrees above the horizon. */
+export const LOOK_UP_MIN = -0.75
+
 export const input = {
   /** Joystick or keys: x = right, y = forward, each -1..1. */
   moveX: 0,
@@ -135,7 +138,8 @@ export function attachLook(el: HTMLElement) {
     }
     const k = 0.0055
     input.yaw -= dx * k
-    input.pitch = Math.min(1.05, Math.max(0.08, input.pitch + dy * k * 0.7))
+    // Below zero the player looks up (sky, domes, minarets); see Player.tsx.
+    input.pitch = Math.min(1.05, Math.max(LOOK_UP_MIN, input.pitch + dy * k * 0.7))
   }
   const end = (e: PointerEvent) => {
     pts.delete(e.pointerId)

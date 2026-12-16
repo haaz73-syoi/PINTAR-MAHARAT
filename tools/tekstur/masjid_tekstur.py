@@ -2,7 +2,6 @@
 
 Menjana ke public/textures/madinah/:
   star_tiles_{diff,nor_gl,arm}.webp  jubin bintang hijau-krim (2x2 bintang, 0.9 m)
-  carpet_{diff,nor_gl,arm}.webp      permaidani hijau dengan garis saf (1.2 m)
   lattice_diff.webp                  kekisi kayu bercorak bintang, dengan alfa (0.8 m)
 
 Jalankan: python3 tools/tekstur/masjid_tekstur.py
@@ -91,35 +90,6 @@ def star_tiles():
     save(arm(240, rough), "star_tiles_arm.webp")
 
 
-# ---------- permaidani ----------
-def carpet():
-    pile = rng.normal(0, 1, (N, N)).astype(np.float32)
-    pile = np.asarray(Image.fromarray(((pile * 18) + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1)), np.float32)
-    base = np.array([50, 150, 102], np.float32)
-    img = base[None, None, :] * (0.86 + (pile[..., None] - 128) / 128 * 0.3)
-    im = Image.fromarray(img.clip(0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(im)
-    hgt = Image.fromarray(pile.clip(0, 255).astype(np.uint8))
-    dh = ImageDraw.Draw(hgt)
-    gold, gold2 = (204, 170, 98), (150, 120, 62)
-    # Garis saf di hadapan setiap baris: dua garis emas dengan wajik kecil di antaranya.
-    for y in (8, 52):
-        d.rectangle((0, y, N, y + 6), fill=gold)
-        dh.rectangle((0, y, N, y + 6), fill=190)
-    for x in range(0, N, 64):
-        d.polygon([(x + 32, 18), (x + 48, 33), (x + 32, 48), (x + 16, 33)], fill=gold2)
-        d.polygon([(x + 32, 25), (x + 40, 33), (x + 32, 41), (x + 24, 33)], fill=gold)
-    # Lengkung sejadah halus di setiap 1.2 m sepanjang baris.
-    for x in range(0, N, 256):
-        d.arc((x + 40, 120, x + 216, 420), 180, 360, fill=(40, 112, 80), width=6)
-        d.line((x + 40, 270, x + 40, 980), fill=(40, 112, 80), width=6)
-        d.line((x + 216, 270, x + 216, 980), fill=(40, 112, 80), width=6)
-    im = im.filter(ImageFilter.GaussianBlur(0.7))
-    save(im, "carpet_diff.webp")
-    save(normal_from_height(np.asarray(hgt, np.float32) / 255, 2.2), "carpet_nor_gl.webp")
-    save(arm(255, 242), "carpet_arm.webp")
-
-
 # ---------- kekisi (mashrabiya) ----------
 def lattice():
     S = 4  # lukis besar, kecilkan untuk tepi licin
@@ -147,5 +117,4 @@ def lattice():
 
 if __name__ == "__main__":
     star_tiles()
-    carpet()
     lattice()
