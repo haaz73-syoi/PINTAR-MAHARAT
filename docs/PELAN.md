@@ -147,7 +147,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
 - Main penuh Madinah: log masuk → pilih watak → kumpul 8 rekod → 2 kuiz → cabaran syeikh → sijil. Pastikan rekod muncul dalam Firestore.
 - Selepas terbit: awak uji pautan sebenar di laptop dan telefon.
 
-## Status terkini (10 Disember 2026)
+## Status terkini (16 Disember 2026)
 - ✅ Langkah 0: 16 skill dipasang (`.claude/skills/SUMBER.md`)
 - ✅ Langkah 1: kemas rumah
 - ✅ Langkah 2: rangka projek. Menu utama 3 bahasa (BM/EN/AR, RTL) dengan dunia padang pasir 3D
@@ -180,7 +180,20 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Permaidani dewan solat ikut gambar pemilik (`docs/rujukan/karpet/`): 182 permaidani 2.4 × 3.2 m dalam baris saf menghadap kiblat, memenuhi dewan. Kaki pemain berpijak pada lantai, laluan, serambi dan permaidani (tidak lagi tenggelam)
   - ✅ Kamera boleh mendongak ke langit, kubah dan menara: seret tetikus atau jari ke bawah
   - ✅ Pokok kurma baharu dibina dalam Blender ikut lakaran pemilik (`docs/rujukan/kurma/`, `tools/blender/kurma/kurma.py`): batang bersisik, 46 pelepah, kira-kira 3 daripada 5 pokok bertandan kurma keemasan. Semua 68 pokok diganti
-  - ⏭️ **Sambung di sini:** lakaran menara daripada pemilik; kemasan pasar, kebun dan Ketibaan Kafilah; variasi kurma tinggi jika pemilik hantar lakaran; peta mini sudah siap; anak panah rekod, penanda emas dan butang E/sentuh yang cantik; lampu malam; orang ramai dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
+  - ✅ Tunggangan (commit 0c79178): unta dan kuda dari fail Blender pemilik, boleh dinaiki/turun, diikat, merayau
+  - ✅ Masjid Nabawi diganti dengan model Blender pemilik `RAWI-Masjid-Nabawi-90x78.blend` (commit afaa59e): kubah hijau, 4 menara, payung halaman, dewan, karpet baharu, maqsurah (laluan pelawat boleh dilalui, kekisi tidak boleh ditembusi). Skrip `tools/blender/masjid/masjid.py`, data `src/world/madinah/masjid-data.json`, sumber `public/models/masjid/SUMBER.md`
+  - ✅ Gerbang Bab al-Salam terbaru (`RAWI-Bab-Al-Salam.glb`) di 6 pintu, bermula tertutup, buka dengan E/butang, nama pintu pada papan dan prompt: Bab al-Salam, Bab al-Rahmah (barat), Bab al-Majidi, Bab Umar, Bab Uthman (utara), Bab al-Nisa' (timur, sayap timur dewan). Tiada pintu di sisi Hujrah
+  - ✅ Pasar: satu lorong 7 kedai dari `RAWI-Pasar-Madinah-V2.blend` (Kurma & Buah, Minyak Wangi, Kain & Sulaman, Manuskrip, Daging, Sayur & Herba, Tembikar), jalan melalui tengah lorong, papan nama ikut bahasa (BM/EN/AR). Gerai lama dibuang. Skrip `tools/blender/pasar/pasar.py`
+  - ✅ Skill pemilik `rawi-game-dev` dipasang (commit 6ca026d): panggil `/rawi-game-dev rancang|bina|semak|istilah …`
+  - ✅ Diuji (16 Dis): 6 gerbang, sempadan maqsurah, pasar, 6 saiz landscape BM/AR, potret, telefon, tiada ralat konsol. Prestasi: Tinggi 1.7–2.3 juta segi tiga (≤539 draw call), Rendah 0.83–1.49 juta
+  - ⏳ **Menunggu pemilik:**
+    - Sahkan nama pintu (draf, semakan: belum). Paling tidak pasti: tiga pintu utara (Bab al-Majidi, Bab Umar, Bab Uthman) dan kedudukan Bab al-Nisa'
+    - Semak teks Arab: nama pintu, افتح / أغلق {{name}}, 7 nama kedai; juga teks lama: المناخة, افتح الباب, أغلق الباب, افتح, أغلق, teks tunggangan, Langkah 4 dan 5C
+    - Rumah di depan Bab al-Nisa' (x 48.8–63.7, z −12.2–1.6) hanya meninggalkan lorong 4.8 m: alihkan atau kekalkan?
+    - Papan pintu jana game tiada nombor (hanya papan asal Bab al-Salam ada "01"): perlu nombor?
+    - Pasar: pemilik mahu lihat hasil satu lorong dahulu sebelum menambah lorong lain
+    - Skill `rawi-game-dev` guna "syiling" dan ekonomi Bab 1 (kerja air, upah 12, sewa 3, tenaga), sedangkan pelan ini menangguhkan sistem pekerjaan/dirham. Putuskan bila sampai ke peringkat itu (grill dahulu)
+  - ⏭️ **Sambung di sini:** jawapan pemilik untuk senarai di atas; kemudian kemasan kebun dan Ketibaan Kafilah; anak panah rekod, penanda emas; lampu malam; orang ramai/NPC (navmesh boleh dibina dari grid perlanggaran 25 cm masjid/pasar) dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

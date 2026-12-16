@@ -10,7 +10,7 @@ Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod ke
 - Kerja peringkat demi peringkat. Tunjuk tangkapan skrin dahulu, kemudian push terus ke `main`.
 - Keputusan teknikal kecil: buat sendiri. Kandungan & reka bentuk: tanya pemilik.
 - Berterus-terang tentang had dan alat lain yang diperlukan.
-- Skill yang dipasang dan sumbernya: `.claude/skills/SUMBER.md`.
+- Skill yang dipasang dan sumbernya: `.claude/skills/SUMBER.md`. Skill pemilik `rawi-game-dev` dipanggil secara manual (`/rawi-game-dev …`).
 
 ## Hala tuju
 - **Dibina dari kosong, semua kod oleh Claude.** RAWI v13 (dibina pemilik dengan ChatGPT Codex, ada di laptop pemilik) ialah **rujukan sahaja** dan tidak disalin ke repo.
@@ -29,13 +29,13 @@ Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod ke
 - Rujukan biografi imam & rawi: 10 kitab PDF imbasan (Ghayat al-Nihayah, Ma'rifat al-Qurra', al-Nashr, al-Sab'ah, Tarikh al-Qurra' al-'Asharah, dll.) di laptop pemilik, `~/Downloads/BIOGRAFI IMAM QIRAAT/BIOGRAFI IMAM QIRAAT.zip` (senarai dan pautan dalam `INDEKS DAN SUMBER.txt`). Guna setiap kali bina kandungan satu kota. **Sumber utama: 01 Ghayat al-Nihayah & 02 Ma'rifat al-Qurra' al-Kibar**; 03–10 untuk menguatkan hujah. Catat kitab, jilid dan halaman bagi setiap fakta; jika 01 dan 02 berbeza, catat kedua-duanya untuk pemilik putuskan. Pemilik akan kemas kini sumber.
 - Sijil sanad mesti menyatakan ia pencapaian permainan, bukan ijazah.
 - **Watak:** 4 watak tetap (Hamzah, Idris, Umar, Asiah), iaitu nama anak-anak pemilik. Jangan tukar nama atau tambah watak bernama. Cerita, pakaian dan prompt ada dalam `docs/cerita/watak.md` (diluluskan). Murid pilih satu watak; setiap watak ada simpanan sendiri. Aurat ditutup sepenuhnya, dan tiada tema perang.
-- Sistem pekerjaan, dirham dan tahap ditangguh sehingga teras Madinah siap.
+- Sistem pekerjaan, dirham dan tahap ditangguh sehingga teras Madinah siap. (Skill `rawi-game-dev` ada reka bentuk sasaran ekonomi Bab 1 dengan "syiling"; belum diputuskan, grill dahulu.)
 - Peringkat kemudian: 5 kota lain, audio qari (sumber berlesen), kuiz gerak tangan MediaPipe Hands, mod kelas live, papan pemuka guru.
 
 ## Teknikal
 - Vite + React + TypeScript. Three.js melalui @react-three/fiber + drei, @react-three/rapier dan @react-three/postprocessing.
 - i18next untuk bahasa. Fon Amiri untuk teks Arab.
-- Seni bina Madinah dibina secara prosedural dari kod. Watak 3D (dan bunyi) daripada pek CC0; simpan LICENSE bersama aset.
+- Seni bina Madinah: rumah dan tanah dibina secara prosedural dari kod three.js; masjid, gerbang, pasar, pokok kurma, unta dan kuda daripada fail Blender pemilik, disediakan oleh skrip dalam `tools/blender/` (sumber dalam `public/models/*/SUMBER.md`). Semua hasil game dibuat dalam Blender dan three.js. Watak 3D (dan bunyi) daripada pek CC0; simpan LICENSE bersama aset.
 - Firebase: Auth (Google + emel dengan pengesahan, dan tetamu Anonymous), Firestore, Hosting. Data murid minimum: nama penuh, Tingkatan 1–5, nama kelas, markah, masa.
 - Tetamu hanya boleh main Madinah dan tidak boleh dapat Sijil Sanad. Bila mendaftar, akaun tetamu dipautkan (uid sama) supaya kemajuan terbawa.
 - Terbit automatik ke Firebase Hosting melalui GitHub Actions setiap push ke `main`.
