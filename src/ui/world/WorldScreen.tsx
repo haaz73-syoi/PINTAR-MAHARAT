@@ -4,7 +4,7 @@ import { useProgress } from '@react-three/drei'
 import { useAppStore } from '../../app/store'
 import { input, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
-import { BackIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { BackIcon, CamelIcon, HorseIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
 import { Minimap } from './Minimap'
 import './WorldScreen.css'
 
@@ -152,6 +152,58 @@ function DoorPrompt({ touch }: { touch: boolean }) {
   )
 }
 
+/** Naik / Turun: the same place as the door button, since the two never show together. */
+function MountPrompt({ touch }: { touch: boolean }) {
+  const { t } = useTranslation()
+  const mount = useWorld((s) => s.mount)
+  const kind = useWorld((s) => s.mountKind)
+  const label = mount === 'leave' ? t('world.dismount') : t('world.mount')
+  const AnimalIcon = kind === 'kuda' ? HorseIcon : CamelIcon
+  if (touch) {
+    return (
+      <button
+        className="world__door"
+        data-show={mount !== null}
+        tabIndex={mount ? 0 : -1}
+        aria-hidden={mount === null}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          input.interact = true
+        }}
+      >
+        <AnimalIcon />
+        <span>{label}</span>
+      </button>
+    )
+  }
+  return (
+    <p className="world__door-tag" data-show={mount !== null} role="status">
+      <kbd>E</kbd>
+      <span>{mount === 'leave' ? t('world.dismount') : t(kind === 'kuda' ? 'world.mountHorse' : 'world.mountCamel')}</span>
+    </p>
+  )
+}
+
+/** Riding notices (tied, loose, must dismount), each shown for a few seconds. */
+function MountNotice() {
+  const { t } = useTranslation()
+  const notice = useWorld((s) => s.notice)
+  // The notice stays until its timer marks that very notice as done.
+  const [doneAt, setDoneAt] = useState(0)
+  useEffect(() => {
+    if (!notice) return
+    const id = window.setTimeout(() => setDoneAt(notice.at), 3200)
+    return () => window.clearTimeout(id)
+  }, [notice])
+  const show = notice !== null && notice.at !== doneAt
+  return (
+    <div className="world__toast world__notice" data-show={show} role="status">
+      {notice?.animal === 'kuda' ? <HorseIcon /> : <CamelIcon />}
+      <span>{notice ? t(`world.notice.${notice.key}`, { animal: t(`world.animal.${notice.animal}`) }) : ''}</span>
+    </div>
+  )
+}
+
 function RunButton() {
   const { t } = useTranslation()
   const [on, setOn] = useState(false)
@@ -258,6 +310,8 @@ export function WorldScreen() {
         <AreaBanner />
         <PortalNotice />
         <DoorPrompt touch={touch} />
+        <MountPrompt touch={touch} />
+        <MountNotice />
         <p className="world__hint" data-show={hint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>

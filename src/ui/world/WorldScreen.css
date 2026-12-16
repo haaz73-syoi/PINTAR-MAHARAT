@@ -424,3 +424,16 @@
     transition: none;
   }
 }
+
+/* Riding notices sit a little higher than the portal notice. */
+.world__notice {
+  bottom: 30%;
+}
+
+/* Phones held sideways: keep the notice clear of the rider. */
+@media (max-height: 500px) {
+  .world__notice {
+    bottom: auto;
+    top: 4.2rem;
+  }
+}

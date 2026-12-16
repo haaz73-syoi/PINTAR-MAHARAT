@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { ZoneId } from './layout'
+import type { AnimalKind } from './mounts'
 
 export type TimeMode = 'auto' | 'day' | 'dusk' | 'night'
 export type Phase = Exclude<TimeMode, 'auto'>
@@ -40,6 +41,12 @@ interface WorldState {
   nearPortal: boolean
   /** The door within reach, if any, and whether it stands open. */
   door: 'open' | 'closed' | null
+  /** An animal to get on ('board') or the one being ridden ('leave'), for the E / Naik prompt. */
+  mount: 'board' | 'leave' | null
+  /** Which animal that prompt is about. */
+  mountKind: AnimalKind
+  /** A short message about riding (see world.notice.* in the language files), shown a few seconds. */
+  notice: { key: 'mustDismount' | 'tied' | 'loose'; animal: AnimalKind; at: number } | null
   /** The character model failed to load (message for the error panel). */
   assetError: string | null
   time: TimeMode
@@ -47,6 +54,8 @@ interface WorldState {
   setZone: (zone: ZoneId | null) => void
   setNearPortal: (near: boolean) => void
   setDoor: (door: 'open' | 'closed' | null) => void
+  setMount: (mount: 'board' | 'leave' | null, kind?: AnimalKind) => void
+  flashNotice: (key: 'mustDismount' | 'tied' | 'loose', animal: AnimalKind) => void
   setAssetError: (message: string | null) => void
   setTime: (time: TimeMode) => void
   setQuality: (quality: Quality) => void
@@ -58,6 +67,9 @@ export const useWorld = create<WorldState>((set, get) => ({
   zone: null,
   nearPortal: false,
   door: null,
+  mount: null,
+  mountKind: 'unta',
+  notice: null,
   assetError: null,
   time: initial.time,
   quality: initial.quality,
@@ -69,6 +81,17 @@ export const useWorld = create<WorldState>((set, get) => ({
   },
   setDoor: (door) => {
     if (get().door !== door) set({ door })
+  },
+  setMount: (mount, kind) => {
+    const g = get()
+    if (g.mount !== mount || (kind && g.mountKind !== kind)) set(kind ? { mount, mountKind: kind } : { mount })
+  },
+  flashNotice: (key, animal) => {
+    const now = performance.now()
+    const n = get().notice
+    // The same message again within a few seconds is not repeated (riding along a wall).
+    if (n && n.key === key && n.animal === animal && now - n.at < 3500) return
+    set({ notice: { key, animal, at: now } })
   },
   setAssetError: (assetError) => set({ assetError }),
   setTime: (time) => {

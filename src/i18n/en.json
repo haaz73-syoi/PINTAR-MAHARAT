@@ -188,8 +188,8 @@
       "masjid": "Walk calmly inside the mosque."
     },
     "portalLocked": "The portal is locked. The next city opens after Madinah.",
-    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door",
-    "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
+    "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door · Ride/Get off button near a camel or horse",
     "run": "Run",
     "doorOpen": "Open the door",
     "doorClose": "Close the door",
@@ -220,6 +220,19 @@
       "north": "N",
       "note": "Madinah in the time of Imam Nafi'. Press M or Esc to close.",
       "noteTouch": "Madinah in the time of Imam Nafi'. Tap ✕ to close."
+    },
+    "mount": "Ride",
+    "dismount": "Get off",
+    "mountCamel": "Ride the camel",
+    "mountHorse": "Ride the horse",
+    "animal": {
+      "unta": "camel",
+      "kuda": "horse"
+    },
+    "notice": {
+      "mustDismount": "Get off first to go inside.",
+      "tied": "The {{animal}} is tied to the post.",
+      "loose": "The {{animal}} is not tied. It will wander nearby."
     }
   },
   "rotate": {

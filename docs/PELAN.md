@@ -98,6 +98,12 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
      - Peta kecil, anak panah ke rekod, penanda emas dan butang E/ketik mesti cantik, ikut gaya menu RAWI (panel gelap, bingkai emas).
      - Hamzah v0 dipakai untuk semua watak buat sementara.
      - Kemudian: orang ramai dengan wajah dan pakaian berbeza (bukan watak utama), dan haiwan (unta, kambing, burung).
+     - **Tunggangan (16 Dis 2026):** unta dan kuda dibina pemilik dalam Blender; dirangka dan dianimasi oleh Claude (`tools/blender/haiwan/`).
+       - Seekor unta tunggangan dan seekor kuda di Ketibaan Kafilah, serta 3 unta muatan yang tidak boleh ditunggang.
+       - E atau butang Naik/Turun. Unta melutut ketika naik dan turun; kuda menjulang sekali bila penunggang duduk.
+       - Laju: unta 2/7 m/s, kuda 2/11 m/s (jalan/lari).
+       - Haiwan tidak boleh masuk masjid, rumah atau rumah ilmu.
+       - Turun dalam 4.2 m dari tiang, haiwan diikat; jika tidak, ia merayau berdekatan.
      - Cara kerja:
        1. peta pandangan atas;
        2. rangka kasar seluruh peta;

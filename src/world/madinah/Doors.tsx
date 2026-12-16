@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DOORS, DOOR_STYLES, LEAF_MATS, doorDistance, ease, leafMatrix, leafMirrored, leafParts, mirrorX, type Door, type DoorStyle } from './doors'
 import { input } from './input'
+import { doorNear, mountWins, ride } from './mounts'
 import { useMadinahPbr } from './pbr'
 import { playerLevel, playerPosition } from './playerState'
 import { useWorld } from './worldStore'
@@ -110,7 +111,10 @@ export function Doors() {
         place(i)
       }
     })
-    if (input.interact) {
+    doorNear.dist = best ? bestD : Infinity
+    // Riding, or an animal nearer than the door: E belongs to the animal.
+    if (ride.phase !== 'none' || mountWins()) best = null
+    if (input.interact && !mountWins()) {
       input.interact = false
       const d = best as Door | null
       if (d) d.target = d.target === 1 ? 0 : 1

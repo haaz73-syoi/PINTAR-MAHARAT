@@ -1,0 +1,298 @@
+import * as THREE from 'three'
+import { HOUSE_OF_LEARNING, groundHeight, insideHouse, insideMosque } from './layout'
+import { CIRCLES, collide } from './collide'
+
+/*
+ * Animals the traveller can ride (the riding camel and the horse), the caravan's pack
+ * camels, and the hitching posts.
+ *
+ * Riding: walk up and press E (or Naik). The camel kneels, the rider climbs on, it
+ * stands; E again (Turun): it kneels, the rider steps off, it stands. The horse does
+ * not kneel: the rider swings up, and it rears once on its hind legs before setting off. Get off within
+ * reach of a post and it is tied there; anywhere else it is loose and wanders slowly
+ * round the place it was left, and can be ridden again from there. Animals never go
+ * into the mosque, a house or the house of learning: the rider must get off first.
+ */
+
+export type AnimalKind = 'unta' | 'kuda'
+export type AnimalRole = 'ride' | 'cargo'
+
+export interface AnimalSpec {
+  model: string
+  walk: number
+  run: number
+  /** Ground covered by one loop of Walk / Run (the SYNC line of tools/blender/haiwan/*_anim.py). */
+  walkLoop: number
+  runLoop: number
+  /** Body seen from above, for collisions: a circle this far in front of and behind the middle. */
+  radius: number
+  reach: number
+  /** Seconds to kneel all the way down (and to stand up again); 0: it never kneels. */
+  kneelSeconds: number
+}
+
+export const SPECS: Record<AnimalKind, AnimalSpec> = {
+  unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 2.267, runLoop: 4.667, radius: 0.62, reach: 0.7, kneelSeconds: 2.1 },
+  kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, kneelSeconds: 0 },
+}
+
+export const kneels = (a: { kind: AnimalKind }) => SPECS[a.kind].kneelSeconds > 0
+
+export interface Post {
+  x: number
+  z: number
+}
+
+/** Hitching posts: the caravan ground, outside both mosque gates, the market, the house of learning, the well. */
+export const POSTS: Post[] = [
+  { x: 5.5, z: 171 }, // the riding camel's post, beside the arrival point
+  { x: -5.5, z: 171 }, // the horse's post, on the other side
+  { x: -14, z: 166 }, // pack camels
+  { x: 14, z: 164 },
+  { x: -8, z: -64.5 }, // mosque, main (north) gate
+  { x: 8, z: -64.5 },
+  { x: -49.5, z: -42 }, // mosque, west gate
+  { x: -7, z: 128 }, // market, both ends
+  { x: 7, z: 62 },
+  { x: -58.5, z: -31 }, // house of learning
+  { x: 133, z: 12 }, // date garden well
+]
+export const POST_REACH = 4.2
+const POST_RADIUS = 0.18
+
+export interface AnimalView {
+  root: THREE.Object3D
+  mixer: THREE.AnimationMixer
+  idle?: THREE.AnimationAction
+  walk?: THREE.AnimationAction
+  run?: THREE.AnimationAction
+  kneel?: THREE.AnimationAction
+  rear?: THREE.AnimationAction
+  seat?: THREE.Object3D
+  rein?: THREE.Object3D
+}
+
+export interface Animal {
+  id: string
+  kind: AnimalKind
+  role: AnimalRole
+  pos: THREE.Vector3
+  heading: number
+  speed: number
+  /** 0 standing … 1 lying down (the Kneel clip), and where it is heading. */
+  kneel: number
+  kneelTarget: number
+  /** Seconds into the Rear clip (the horse rearing as the rider mounts), or -1. */
+  rear: number
+  tiedTo: Post | null
+  /** A loose animal wanders round this point. */
+  home: THREE.Vector3
+  wander: { mode: 'rest' | 'walk'; timer: number; target: THREE.Vector3 }
+  phase: number
+  /** Carries the rider now (or is kneeling for them). */
+  busy: boolean
+  view?: AnimalView
+}
+
+function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle: number, lying = false): Animal {
+  // Stands a little way from its post, facing it (the halter rope runs from post to head).
+  const pos = new THREE.Vector3(post.x + Math.sin(angle) * 2.3, 0, post.z + Math.cos(angle) * 2.3)
+  return {
+    id,
+    kind,
+    role,
+    pos,
+    heading: angle + Math.PI,
+    speed: 0,
+    kneel: lying ? 1 : 0,
+    kneelTarget: lying ? 1 : 0,
+    rear: -1,
+    tiedTo: post,
+    home: pos.clone(),
+    wander: { mode: 'rest', timer: 3, target: pos.clone() },
+    phase: 0,
+    busy: false,
+  }
+}
+
+export const HERD: Animal[] = [
+  tied('unta-tunggang', 'unta', 'ride', POSTS[0], 1.25),
+  tied('kuda-tunggang', 'kuda', 'ride', POSTS[1], -1.25),
+  tied('unta-muatan-1', 'unta', 'cargo', POSTS[2], -1.1),
+  tied('unta-muatan-2', 'unta', 'cargo', POSTS[2], -2.2, true),
+  tied('unta-muatan-3', 'unta', 'cargo', POSTS[3], 1.9, true),
+]
+
+/** The ride now in progress, shared by the player (who drives it) and the herd. */
+export type RidePhase = 'none' | 'kneelDown' | 'climbOn' | 'rise' | 'riding' | 'stopping' | 'kneelOff' | 'climbOff'
+export const ride = {
+  phase: 'none' as RidePhase,
+  animal: null as Animal | null,
+  /** 0..1 through climbOn / climbOff. */
+  t: 0,
+  /** The rideable animal within reach of the player on foot, and how far its edge is. */
+  near: null as Animal | null,
+  nearDist: Infinity,
+  /** Between the rider's hands (for the reins), set by the player while riding. */
+  hands: new THREE.Vector3(),
+}
+
+/** The nearest door within reach (set by Doors), so a door and an animal never both answer E. */
+export const doorNear = { dist: Infinity }
+
+/** The mount and the door both want E: the nearer one wins. */
+export function mountWins() {
+  return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist)
+}
+
+/** Places no animal may enter: the mosque, every house, the house of learning. */
+export function forbidden(x: number, z: number) {
+  const L = HOUSE_OF_LEARNING
+  return insideMosque(x, z) || insideHouse(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)
+}
+
+/** The animal's body (front and back circles) would stand somewhere forbidden. */
+export function bodyForbidden(a: Animal, x: number, z: number, heading = a.heading) {
+  const r = SPECS[a.kind].reach
+  const fx = Math.sin(heading) * r
+  const fz = Math.cos(heading) * r
+  return forbidden(x, z) || forbidden(x + fx * 1.9, z + fz * 1.9) || forbidden(x - fx * 1.4, z - fz * 1.4)
+}
+
+export function nearestPost(x: number, z: number, max = POST_REACH): Post | null {
+  let best: Post | null = null
+  let bd = max
+  for (const p of POSTS) {
+    const d = Math.hypot(p.x - x, p.z - z)
+    if (d < bd) {
+      bd = d
+      best = p
+    }
+  }
+  return best
+}
+
+/** Rebuild the round obstacles: every post, and two circles (front, back) per animal. */
+export function refreshCircles() {
+  const list: (typeof CIRCLES.list)[number][] = POSTS.map((p) => ({ x: p.x, z: p.z, r: POST_RADIUS }))
+  for (const a of HERD) {
+    const s = SPECS[a.kind]
+    const fx = Math.sin(a.heading) * s.reach
+    const fz = Math.cos(a.heading) * s.reach
+    list.push({ x: a.pos.x + fx, z: a.pos.z + fz, r: s.radius, owner: a })
+    list.push({ x: a.pos.x - fx, z: a.pos.z - fz, r: s.radius, owner: a })
+  }
+  CIRCLES.list = list
+}
+refreshCircles()
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
+  return t * t * (3 - 2 * t)
+}
+
+/** Move the animal's model to its place and blend its clips (idle / walk / run, kneeling or rearing). */
+export function poseAnimal(a: Animal, dt: number) {
+  const v = a.view
+  const s = SPECS[a.kind]
+  if (a.kneel !== a.kneelTarget) {
+    const step = dt / s.kneelSeconds
+    a.kneel = a.kneelTarget > a.kneel ? Math.min(a.kneelTarget, a.kneel + step) : Math.max(a.kneelTarget, a.kneel - step)
+  }
+  if (a.rear >= 0) {
+    a.rear += dt
+    if (!v?.rear || a.rear >= v.rear.getClip().duration) a.rear = -1
+  }
+  if (!v) return
+  v.root.position.copy(a.pos)
+  v.root.rotation.y = a.heading
+  if (a.rear >= 0 && v.rear) {
+    // The Rear clip starts and ends in the standing pose, so it cuts in and out cleanly.
+    v.rear.setEffectiveWeight(1)
+    v.rear.time = a.rear
+    v.idle?.setEffectiveWeight(0)
+    v.walk?.setEffectiveWeight(0)
+    v.run?.setEffectiveWeight(0)
+  } else if (a.kneel > 0.0005 && v.kneel) {
+    v.rear?.setEffectiveWeight(0)
+    v.kneel.setEffectiveWeight(1)
+    v.kneel.time = a.kneel * (v.kneel.getClip().duration - 1e-3)
+    v.idle?.setEffectiveWeight(0)
+    v.walk?.setEffectiveWeight(0)
+    v.run?.setEffectiveWeight(0)
+  } else {
+    v.kneel?.setEffectiveWeight(0)
+    v.rear?.setEffectiveWeight(0)
+    const moving = smooth(0.05, 0.6, a.speed)
+    const running = smooth(s.walk + 0.4, s.run * 0.75, a.speed)
+    const loop = s.walkLoop + (s.runLoop - s.walkLoop) * running
+    a.phase = (a.phase + (a.speed * dt) / loop) % 1
+    v.idle?.setEffectiveWeight(1 - moving)
+    if (v.walk) {
+      v.walk.setEffectiveWeight(moving * (1 - running))
+      v.walk.time = a.phase * v.walk.getClip().duration
+    }
+    if (v.run) {
+      v.run.setEffectiveWeight(moving * running)
+      v.run.time = a.phase * v.run.getClip().duration
+    }
+  }
+  v.mixer.update(dt)
+  v.root.updateMatrixWorld(true)
+}
+
+const WANDER_RADIUS = 11
+const WANDER_SPEED = 0.85
+const tmp = new THREE.Vector3()
+
+/** A loose animal: rests a while, then ambles to a nearby spot, never far from where it was left. */
+export function wander(a: Animal, dt: number) {
+  const w = a.wander
+  if (w.mode === 'rest') {
+    a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 3))
+    w.timer -= dt
+    if (w.timer <= 0) {
+      for (let k = 0; k < 8; k++) {
+        const ang = Math.random() * Math.PI * 2
+        const r = 3 + Math.random() * (WANDER_RADIUS - 3)
+        tmp.set(a.home.x + Math.sin(ang) * r, 0, a.home.z + Math.cos(ang) * r)
+        if (!bodyForbidden(a, tmp.x, tmp.z)) {
+          w.target.copy(tmp)
+          w.mode = 'walk'
+          w.timer = 25
+          break
+        }
+      }
+      if (w.mode === 'rest') w.timer = 2
+    }
+    return
+  }
+  const dx = w.target.x - a.pos.x
+  const dz = w.target.z - a.pos.z
+  const dist = Math.hypot(dx, dz)
+  w.timer -= dt
+  if (dist < 0.8 || w.timer <= 0) {
+    w.mode = 'rest'
+    w.timer = 4 + Math.random() * 6
+    return
+  }
+  const goal = Math.atan2(dx, dz)
+  let diff = goal - a.heading
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+  a.heading += diff * (1 - Math.exp(-dt * 1.6))
+  // Turn first, then walk on.
+  const want = Math.abs(diff) > 0.9 ? 0.25 : WANDER_SPEED
+  a.speed += (want - a.speed) * (1 - Math.exp(-dt * 2))
+  const before = a.pos.clone()
+  a.pos.x += Math.sin(a.heading) * a.speed * dt
+  a.pos.z += Math.cos(a.heading) * a.speed * dt
+  collide(a.pos, 0, SPECS[a.kind].radius + 0.15, a)
+  if (bodyForbidden(a, a.pos.x, a.pos.z)) a.pos.copy(before)
+  // Blocked (pushed back by something): give up this spot and rest.
+  const moved = a.pos.distanceTo(before)
+  if (moved < a.speed * dt * 0.3 && a.speed > 0.3) {
+    w.mode = 'rest'
+    w.timer = 2 + Math.random() * 3
+  }
+  a.pos.y = groundHeight(a.pos.x, a.pos.z)
+}

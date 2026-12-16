@@ -7,6 +7,7 @@ import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
 import { Buildings } from './Buildings'
 import { Doors } from './Doors'
 import { HouseLight } from './HouseLight'
+import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
@@ -215,6 +216,9 @@ export default function MadinahWorld() {
         <AssetBoundary>
           <Suspense fallback={null}>
             <Player fill={light.fill} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <Mounts />
           </Suspense>
         </AssetBoundary>
       </Canvas>

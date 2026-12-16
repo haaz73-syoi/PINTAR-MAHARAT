@@ -178,3 +178,25 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   )
 }
+
+export function CamelIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 9.5l2-1.5 1.5 1.2 1 4.3c.6 1.4 1.8 2 3 2h4.5c1.6 0 2.8-1 3-2.6l.4-2.4" />
+      <path d="M9 13.5c.6-3.6 2.4-6 4.6-6s3.8 2.2 4.8 4.5c.5 1 1 1.3 1.6 1" />
+      <path d="M9.5 15.3V21M12 15.5V21M16 15.5V21M18.4 14.5V21" />
+    </Icon>
+  )
+}
+
+export function HorseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M7 3.2l-.4 1.7-3.4 4.4c-.3.5 0 1.1.6 1.2l1.7.2 1-1.3c1 1.4 1.7 2.8 2.2 4.4" />
+      <path d="M6.6 4.9c2.4 1 3.8 2.5 4.5 4.3h6.3c1.5 0 2.6 1.1 2.6 2.6v2" />
+      <path d="M8.6 14h11.1" />
+      <path d="M19.8 10.2c1.3.8 1.7 2.6 1.2 4.8" />
+      <path d="M9.8 14v6.5M12.2 14v6.5M16.4 14v6.5M18.8 14v6.5" />
+    </Icon>
+  )
+}

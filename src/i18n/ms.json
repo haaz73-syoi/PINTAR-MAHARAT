@@ -188,8 +188,8 @@
       "masjid": "Berjalan dengan tenang di dalam masjid."
     },
     "portalLocked": "Portal berkunci. Kota seterusnya akan dibuka selepas Madinah.",
-    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu",
-    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",
+    "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu · butang Naik/Turun dekat unta atau kuda",
     "run": "Lari",
     "doorOpen": "Buka pintu",
     "doorClose": "Tutup pintu",
@@ -220,6 +220,19 @@
       "north": "U",
       "note": "Madinah zaman Imam Nafi'. Tekan M atau Esc untuk tutup.",
       "noteTouch": "Madinah zaman Imam Nafi'. Ketik ✕ untuk tutup."
+    },
+    "mount": "Naik",
+    "dismount": "Turun",
+    "mountCamel": "Naik unta",
+    "mountHorse": "Naik kuda",
+    "animal": {
+      "unta": "Unta",
+      "kuda": "Kuda"
+    },
+    "notice": {
+      "mustDismount": "Turun dahulu untuk masuk.",
+      "tied": "{{animal}} diikat pada tiang.",
+      "loose": "{{animal}} tidak diikat. Ia akan merayau berdekatan."
     }
   },
   "rotate": {

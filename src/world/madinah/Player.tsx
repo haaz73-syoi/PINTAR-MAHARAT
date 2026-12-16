@@ -4,11 +4,9 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import {
-  HALF,
   HOUSE_ROOMS,
   MOSQUE,
   PORTAL,
-  SOLIDS,
   SPAWN,
   UPPER_H,
   UPPER_SOLIDS,
@@ -23,9 +21,10 @@ import {
   zoneAt,
   type Box,
 } from './layout'
-import { DOORS, ease } from './doors'
-import { FURNITURE, FURNITURE_UP } from './houses'
+import { collide, solids } from './collide'
 import { input } from './input'
+import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, ride, type Animal } from './mounts'
+import { makeRiderPose, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition } from './playerState'
 
@@ -60,52 +59,6 @@ const EYE = 1.35
 /** Closest the camera comes (face close-up), and the height it then looks at. */
 const CAMERA_MIN = 0.85
 const FACE = 1.45
-
-/**
- * Everything solid now on the player's floor (0 the ground, 1 upstairs in a two-storey
- * house): walls, furniture, and the doors that are (mostly) closed.
- */
-function* solids(level: number) {
-  if (level === 0) {
-    yield* SOLIDS
-    yield* FURNITURE
-  } else {
-    yield* UPPER_SOLIDS
-    yield* FURNITURE_UP
-  }
-  for (const d of DOORS) if (d.level === level && ease(d.t) < 0.55) yield d.box
-}
-
-/** Push a circle out of every box it overlaps (2D, on the player's floor). */
-function collide(p: THREE.Vector3, level: number) {
-  for (let pass = 0; pass < 2; pass++) {
-    for (const b of solids(level)) {
-      if (p.x < b.minX - RADIUS || p.x > b.maxX + RADIUS || p.z < b.minZ - RADIUS || p.z > b.maxZ + RADIUS) continue
-      const cx = Math.max(b.minX, Math.min(p.x, b.maxX))
-      const cz = Math.max(b.minZ, Math.min(p.z, b.maxZ))
-      const dx = p.x - cx
-      const dz = p.z - cz
-      const d = Math.hypot(dx, dz)
-      if (d >= RADIUS) continue
-      if (d > 1e-5) {
-        p.x = cx + (dx / d) * RADIUS
-        p.z = cz + (dz / d) * RADIUS
-      } else {
-        // Centre inside the box: leave by the nearest side.
-        const options = [
-          [b.minX - RADIUS - p.x, 0],
-          [b.maxX + RADIUS - p.x, 0],
-          [0, b.minZ - RADIUS - p.z],
-          [0, b.maxZ + RADIUS - p.z],
-        ].sort((a, c) => Math.abs(a[0] + a[1]) - Math.abs(c[0] + c[1]))
-        p.x += options[0][0]
-        p.z += options[0][1]
-      }
-    }
-  }
-  p.x = Math.max(-HALF + 6, Math.min(HALF - 6, p.x))
-  p.z = Math.max(PORTAL.z - 4, Math.min(HALF - 4, p.z))
-}
 
 /** Distance along a ray before it enters a box (slab test), or Infinity. */
 function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
@@ -166,6 +119,235 @@ function stepTo(p: THREE.Vector3, y: number, dt: number) {
   p.y += (y - p.y) * (1 - Math.exp(-dt * 25))
 }
 
+/* ---------- Riding ---------- */
+
+/** Within this distance of an animal's side the traveller can get on. */
+const MOUNT_REACH = 1.5
+/** The camera stands farther back while riding (the rider sits high). */
+const RIDE_CAMERA = 1.3
+const CLIMB_ON = 0.9
+const CLIMB_OFF = 0.8
+const UP = new THREE.Vector3(0, 1, 0)
+
+/** Distance from a point to the edge of an animal's body (its front and back circles). */
+function edgeDistance(a: Animal, x: number, z: number) {
+  const s = SPECS[a.kind]
+  const fx = Math.sin(a.heading) * s.reach
+  const fz = Math.cos(a.heading) * s.reach
+  return Math.min(Math.hypot(x - a.pos.x - fx, z - a.pos.z - fz), Math.hypot(x - a.pos.x + fx, z - a.pos.z + fz)) - s.radius
+}
+
+function startRide(a: Animal) {
+  ride.animal = a
+  ride.phase = 'kneelDown'
+  ride.near = null
+  a.busy = true
+  a.tiedTo = null // untied to ride
+  a.speed = 0
+  a.kneelTarget = kneels(a) ? 1 : 0
+}
+
+const easeInOut = (t: number) => t * t * (3 - 2 * t)
+const climb = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), to: new THREE.Vector3(), toQ: new THREE.Quaternion() }
+const seatPos = new THREE.Vector3()
+const seatQ = new THREE.Quaternion()
+const hipsOffset = new THREE.Vector3()
+const front = new THREE.Vector3()
+const back = new THREE.Vector3()
+const before = new THREE.Vector3()
+
+/** Where the rider's feet origin goes so that the hips sit on the saddle, and how it is turned. */
+function seatFrame(a: Animal, hips: THREE.Vector3) {
+  const seat = a.view?.seat
+  if (seat) {
+    seat.getWorldPosition(seatPos)
+    seat.getWorldQuaternion(seatQ)
+  } else {
+    seatPos.copy(a.pos).setY(a.pos.y + 2.2)
+    seatQ.setFromAxisAngle(UP, a.heading)
+  }
+  hipsOffset.copy(hips).multiplyScalar(MODEL_SCALE).applyQuaternion(seatQ)
+  seatPos.sub(hipsOffset)
+}
+
+/** Keep the animal's body (front and back circles) out of walls, posts and other animals. */
+function bodyCollide(a: Animal) {
+  const s = SPECS[a.kind]
+  const fx = Math.sin(a.heading) * s.reach
+  const fz = Math.cos(a.heading) * s.reach
+  front.set(a.pos.x + fx, 0, a.pos.z + fz)
+  back.set(a.pos.x - fx, 0, a.pos.z - fz)
+  collide(front, 0, s.radius, a)
+  collide(back, 0, s.radius, a)
+  a.pos.x = (front.x + back.x) / 2
+  a.pos.z = (front.z + back.z) / 2
+}
+
+/** Riding: the stick and Shift drive the animal; it turns gently and never enters a building. */
+function drive(a: Animal, dt: number) {
+  const spec = SPECS[a.kind]
+  const fx = -Math.sin(input.yaw)
+  const fz = -Math.cos(input.yaw)
+  const dirX = fx * input.moveY - fz * input.moveX
+  const dirZ = fz * input.moveY + fx * input.moveX
+  const amount = Math.min(1, Math.hypot(dirX, dirZ))
+  const top = input.run ? spec.run : spec.walk
+  const headingBefore = a.heading
+  before.copy(a.pos)
+  if (amount > 0.05) {
+    let diff = Math.atan2(dirX, dirZ) - a.heading
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+    a.heading += diff * (1 - Math.exp(-dt * 2.6))
+    // A heavy animal slows down to turn round.
+    const turning = Math.min(1, Math.abs(diff) / 1.6)
+    a.speed += (amount * top * (1 - 0.7 * turning) - a.speed) * (1 - Math.exp(-dt * 2.2))
+  } else a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 2.6))
+  a.pos.x += Math.sin(a.heading) * a.speed * dt
+  a.pos.z += Math.cos(a.heading) * a.speed * dt
+  bodyCollide(a)
+  if (bodyForbidden(a, a.pos.x, a.pos.z)) {
+    // Slide along the doorway instead of entering; the rider is told to get off first.
+    if (!bodyForbidden(a, a.pos.x, before.z)) a.pos.z = before.z
+    else if (!bodyForbidden(a, before.x, a.pos.z)) a.pos.x = before.x
+    else {
+      a.pos.copy(before)
+      if (bodyForbidden(a, a.pos.x, a.pos.z)) a.heading = headingBefore
+    }
+    // Its legs only go as fast as it really moves (standing still against the gate).
+    a.speed = Math.min(a.speed, 1.2, Math.hypot(a.pos.x - before.x, a.pos.z - before.z) / Math.max(dt, 1e-3))
+    useWorld.getState().flashNotice('mustDismount', a.kind)
+  }
+  a.pos.y = groundHeight(a.pos.x, a.pos.z)
+}
+
+/** One frame of getting on, riding or getting off. Returns how seated the rider is (0..1). */
+function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: number; speed: number }, g: THREE.Group, rider: RiderPose): number {
+  const a = ride.animal
+  if (!a) {
+    ride.phase = 'none'
+    return 0
+  }
+  s.level = 0
+  s.speed = 0
+  // E only means "get off" while riding; presses during the kneeling are dropped.
+  if (ride.phase !== 'riding') input.interact = false
+  switch (ride.phase) {
+    case 'kneelDown': {
+      // Stand still and turn to the animal while it kneels (a horse: just turn to it).
+      let diff = Math.atan2(a.pos.x - s.pos.x, a.pos.z - s.pos.z) - s.heading
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+      s.heading += diff * (1 - Math.exp(-dt * 6))
+      poseAnimal(a, dt)
+      g.position.copy(s.pos)
+      g.rotation.set(0, s.heading, 0)
+      if (a.kneel >= 1 || (!kneels(a) && Math.abs(diff) < 0.15)) {
+        ride.phase = 'climbOn'
+        ride.t = 0
+        climb.pos.copy(s.pos)
+        climb.q.setFromAxisAngle(UP, s.heading)
+      }
+      return 0
+    }
+    case 'climbOn': {
+      ride.t = Math.min(1, ride.t + dt / CLIMB_ON)
+      poseAnimal(a, dt)
+      seatFrame(a, rider.hips)
+      const e = easeInOut(ride.t)
+      g.position.lerpVectors(climb.pos, seatPos, e)
+      g.position.y += Math.sin(Math.PI * e) * 0.3
+      g.quaternion.slerpQuaternions(climb.q, seatQ, e)
+      s.pos.copy(g.position)
+      if (ride.t >= 1) {
+        ride.phase = 'rise'
+        // The camel stands up; the horse rears once.
+        if (kneels(a)) a.kneelTarget = 0
+        else a.rear = 0
+      }
+      return e
+    }
+    case 'rise':
+    case 'riding':
+    case 'stopping': {
+      if (ride.phase === 'riding') {
+        if (input.interact) {
+          input.interact = false
+          ride.phase = 'stopping'
+        } else drive(a, dt)
+      }
+      if (ride.phase === 'stopping') {
+        a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 3.5))
+        a.pos.x += Math.sin(a.heading) * a.speed * dt
+        a.pos.z += Math.cos(a.heading) * a.speed * dt
+        bodyCollide(a)
+        if (a.speed < 0.1) {
+          a.speed = 0
+          a.kneelTarget = kneels(a) ? 1 : 0
+          ride.phase = 'kneelOff'
+        }
+      }
+      poseAnimal(a, dt)
+      if (ride.phase === 'rise' && a.kneel <= 0 && a.rear < 0) ride.phase = 'riding'
+      seatFrame(a, rider.hips)
+      g.position.copy(seatPos)
+      g.quaternion.copy(seatQ)
+      s.pos.copy(seatPos)
+      s.heading = a.heading
+      return 1
+    }
+    case 'kneelOff': {
+      poseAnimal(a, dt)
+      seatFrame(a, rider.hips)
+      g.position.copy(seatPos)
+      g.quaternion.copy(seatQ)
+      s.pos.copy(seatPos)
+      if (a.kneel >= 1 || !kneels(a)) {
+        ride.phase = 'climbOff'
+        ride.t = 0
+        climb.pos.copy(seatPos)
+        climb.q.copy(seatQ)
+        // Step off on the animal's left (+x of its model), or its right if that side is blocked.
+        for (const side of [1, -1]) {
+          climb.to.set(a.pos.x + side * Math.cos(a.heading) * 1.55, 0, a.pos.z - side * Math.sin(a.heading) * 1.55)
+          const probe = climb.to.clone()
+          collide(probe, 0, RADIUS, a)
+          if (probe.distanceTo(climb.to) < 0.05 && !bodyForbidden(a, climb.to.x, climb.to.z)) break
+        }
+        climb.to.y = groundHeight(climb.to.x, climb.to.z)
+        climb.toQ.setFromAxisAngle(UP, a.heading)
+      }
+      return 1
+    }
+    case 'climbOff': {
+      ride.t = Math.min(1, ride.t + dt / CLIMB_OFF)
+      poseAnimal(a, dt)
+      const e = easeInOut(ride.t)
+      g.position.lerpVectors(climb.pos, climb.to, e)
+      g.position.y += Math.sin(Math.PI * e) * 0.25
+      g.quaternion.slerpQuaternions(climb.q, climb.toQ, e)
+      s.pos.copy(g.position)
+      if (ride.t >= 1) {
+        s.pos.copy(climb.to)
+        s.heading = a.heading
+        ride.phase = 'none'
+        ride.animal = null
+        a.busy = false
+        a.speed = 0
+        a.kneelTarget = 0
+        // Tied if a post is within reach, else it is left loose and wanders round here.
+        const post = nearestPost(a.pos.x, a.pos.z)
+        a.tiedTo = post
+        a.home.copy(a.pos)
+        a.wander.mode = 'rest'
+        a.wander.timer = 5
+        useWorld.getState().flashNotice(post ? 'tied' : 'loose', a.kind)
+      }
+      return 1 - e
+    }
+    default:
+      return 0
+  }
+}
+
 export function Player({ fill = 0.3 }: { fill?: number }) {
   const gltf = useGLTF(PLAYER_MODEL)
   const root = useRef<THREE.Group>(null)
@@ -192,7 +374,9 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     run?: THREE.AnimationAction
     phase: number
   } | null>(null)
+  const rider = useMemo(() => makeRiderPose(model), [model])
   const setZone = useWorld((s) => s.setZone)
+  const setMount = useWorld((s) => s.setMount)
   const setNearPortal = useWorld((s) => s.setNearPortal)
 
   const stateRef = useRef({
@@ -239,10 +423,20 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         stateRef.current.level = level
         stateRef.current.pos.set(x, level ? (houseAt(x, z)?.H ?? 0) : 0, z)
         stateRef.current.heading = heading ?? yaw + Math.PI
+        // While riding, the animal goes along (the rider follows its saddle).
+        if (ride.animal && ride.phase !== 'none') {
+          ride.animal.pos.set(x, 0, z)
+          ride.animal.heading = heading ?? yaw + Math.PI
+        }
         input.yaw = yaw
         input.pitch = pitch
       }
       ;(window as unknown as { __rawiPos?: () => number[] }).__rawiPos = () => [stateRef.current.pos.x, stateRef.current.pos.z, stateRef.current.pos.y, stateRef.current.level, stateRef.current.speed]
+      ;(window as unknown as { __rawiRide?: () => object }).__rawiRide = () => ({
+        phase: ride.phase,
+        near: ride.near?.id ?? null,
+        herd: HERD.map((a) => ({ id: a.id, x: a.pos.x, z: a.pos.z, heading: a.heading, speed: a.speed, kneel: a.kneel, tied: !!a.tiedTo, busy: a.busy })),
+      })
     }
     return () => {
       mixer.stopAllAction()
@@ -261,67 +455,96 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         if (m?.emissiveMap) m.emissiveIntensity = fill
       })
     }
-    const inMosque = insideMosque(s.pos.x, s.pos.z)
-    const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
-
-    // Move relative to where the camera looks.
-    const fx = -Math.sin(input.yaw)
-    const fz = -Math.cos(input.yaw)
-    const dirX = fx * input.moveY - fz * input.moveX
-    const dirZ = fz * input.moveY + fx * input.moveX
-    const amount = Math.min(1, Math.hypot(dirX, dirZ))
-    const top = inHouse
-      ? HOUSE_WALK
-      : inMosque
-        ? input.run
-          ? MOSQUE_BRISK
-          : MOSQUE_WALK
-        : input.run
-          ? RUN
-          : WALK
-    s.gait += ((inMosque || inHouse ? 0 : 1) - s.gait) * (1 - Math.exp(-dt * 6))
-    const wanted = amount * top
-    // Ease speed in and out (no abrupt starts or stops).
-    s.speed += (wanted - s.speed) * (1 - Math.exp(-dt * 8))
-    if (amount > 0.05) {
-      const goal = Math.atan2(dirX, dirZ)
-      let diff = goal - s.heading
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-      s.heading += diff * (1 - Math.exp(-dt * 10))
-      s.pos.x += (dirX / amount) * s.speed * dt
-      s.pos.z += (dirZ / amount) * s.speed * dt
-    } else if (s.speed > 0.02) {
-      s.pos.x += Math.sin(s.heading) * s.speed * dt
-      s.pos.z += Math.cos(s.heading) * s.speed * dt
-    }
-    collide(s.pos, s.level)
-    // Up and down: on a stair the floor follows the steps; past its middle the player is upstairs.
-    const home = houseAt(s.pos.x, s.pos.z)
-    if (home?.stair) {
-      const [lx, lz] = worldToHouse(home, s.pos.x, s.pos.z)
-      const sy = stairHeight(home, lx, lz)
-      if (sy !== null) {
-        s.pos.y = sy
-        s.level = sy > home.H / 2 ? 1 : 0
-      } else if (s.level) s.pos.y = home.H
-      else stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
-    } else {
-      s.level = 0
-      stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
-    }
-
     const g = root.current
-    if (g) {
-      g.position.copy(s.pos)
-      g.rotation.y = s.heading
+    let sit = 0
+    if (ride.phase === 'none') {
+      const inMosque = insideMosque(s.pos.x, s.pos.z)
+      const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
+
+      // Move relative to where the camera looks.
+      const fx = -Math.sin(input.yaw)
+      const fz = -Math.cos(input.yaw)
+      const dirX = fx * input.moveY - fz * input.moveX
+      const dirZ = fz * input.moveY + fx * input.moveX
+      const amount = Math.min(1, Math.hypot(dirX, dirZ))
+      const top = inHouse
+        ? HOUSE_WALK
+        : inMosque
+          ? input.run
+            ? MOSQUE_BRISK
+            : MOSQUE_WALK
+          : input.run
+            ? RUN
+            : WALK
+      s.gait += ((inMosque || inHouse ? 0 : 1) - s.gait) * (1 - Math.exp(-dt * 6))
+      const wanted = amount * top
+      // Ease speed in and out (no abrupt starts or stops).
+      s.speed += (wanted - s.speed) * (1 - Math.exp(-dt * 8))
+      if (amount > 0.05) {
+        const goal = Math.atan2(dirX, dirZ)
+        let diff = goal - s.heading
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff))
+        s.heading += diff * (1 - Math.exp(-dt * 10))
+        s.pos.x += (dirX / amount) * s.speed * dt
+        s.pos.z += (dirZ / amount) * s.speed * dt
+      } else if (s.speed > 0.02) {
+        s.pos.x += Math.sin(s.heading) * s.speed * dt
+        s.pos.z += Math.cos(s.heading) * s.speed * dt
+      }
+      collide(s.pos, s.level, RADIUS)
+      // Up and down: on a stair the floor follows the steps; past its middle the player is upstairs.
+      const home = houseAt(s.pos.x, s.pos.z)
+      if (home?.stair) {
+        const [lx, lz] = worldToHouse(home, s.pos.x, s.pos.z)
+        const sy = stairHeight(home, lx, lz)
+        if (sy !== null) {
+          s.pos.y = sy
+          s.level = sy > home.H / 2 ? 1 : 0
+        } else if (s.level) s.pos.y = home.H
+        else stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
+      } else {
+        s.level = 0
+        stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
+      }
+
+      // A rideable animal within reach: E (or Naik) gets on, unless a door is nearer.
+      ride.near = null
+      ride.nearDist = Infinity
+      if (s.level === 0) {
+        for (const a of HERD) {
+          if (a.role !== 'ride' || a.busy || a.kneel > 0) continue
+          const d = edgeDistance(a, s.pos.x, s.pos.z)
+          if (d < MOUNT_REACH && d < ride.nearDist) {
+            ride.near = a
+            ride.nearDist = d
+          }
+        }
+      }
+      if (input.interact && ride.near && mountWins()) {
+        input.interact = false
+        startRide(ride.near)
+        s.speed = 0
+      }
+      if (g) {
+        g.position.copy(s.pos)
+        g.rotation.set(0, s.heading, 0)
+      }
+    } else if (g) {
+      sit = rideStep(dt, s, g, rider)
     }
+    setMount(
+      ride.phase === 'riding' ? 'leave' : ride.phase === 'none' && ride.near && mountWins() ? 'board' : null,
+      (ride.phase === 'none' ? ride.near : ride.animal)?.kind,
+    )
 
     // Idle → walk → run, blended by speed; legs advance with the distance covered.
+    // On an animal: the idle clip (breathing) under the riding pose.
     if (r) {
-      const moving = smooth(0.08, 0.7, s.speed)
-      const running = smooth(WALK + 0.1, RUN_GAIT, s.speed) * s.gait
+      const speed = ride.phase === 'none' ? s.speed : 0
+      const moving = smooth(0.08, 0.7, speed)
+      const running = smooth(WALK + 0.1, RUN_GAIT, speed) * s.gait
       const loop = WALK_LOOP_M + (RUN_LOOP_M - WALK_LOOP_M) * running
-      r.phase = (r.phase + (s.speed * dt) / loop) % 1
+      r.phase = (r.phase + (speed * dt) / loop) % 1
       r.idle?.setEffectiveWeight(1 - moving)
       if (r.walk) {
         r.walk.setEffectiveWeight(moving * (1 - running))
@@ -332,11 +555,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         r.run.time = r.phase * r.run.getClip().duration
       }
       r.mixer.update(dt)
+      rider.apply(sit)
+      if (sit > 0) rider.hands(ride.hands)
     }
 
     // Camera: orbit behind, closer under roofs, pulled in front of walls.
     const roofed = underRoof(s.pos.x, s.pos.z)
-    const want = roofed ? CAMERA_NEAR : CAMERA_FAR
+    const want = (roofed ? CAMERA_NEAR : CAMERA_FAR) * (ride.phase === 'none' ? 1 : RIDE_CAMERA)
     s.camDist += (want * input.zoom - s.camDist) * (1 - Math.exp(-dt * 6))
     // Zoomed in close, the camera comes down level with the face instead of looking down.
     const close = Math.min(1, Math.max(0, (s.camDist - CAMERA_MIN) / (CAMERA_NEAR - CAMERA_MIN)))
