@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Stars } from '@react-three/drei'
+import { PerformanceMonitor, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
@@ -12,7 +12,7 @@ import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
-import { MASJID_LIGHTS } from './masjid'
+import { LampPool } from './LampPool'
 import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { Pasar } from './Pasar'
@@ -150,7 +150,9 @@ class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean
 function GlInfo() {
   const gl = useThree((s) => s.gl)
   const camera = useThree((s) => s.camera)
+  const scene = useThree((s) => s.scene)
   useEffect(() => {
+    if (import.meta.env.VITE_USE_EMULATORS === '1') Object.assign(window, { __rawiScene: scene, __rawiCam: camera })
     // Test builds only: a cut-away view (everything above y cut off) from a fixed camera.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
       ;(window as unknown as { __rawiCutaway?: (y: number | null, cam?: number[]) => void }).__rawiCutaway = (y, cam) => {
@@ -172,14 +174,26 @@ function GlInfo() {
     return () => {
       delete w.__rawiGl
     }
-  }, [gl, camera])
+  }, [gl, camera, scene])
   return null
+}
+
+/**
+ * Sharpness: the pixel density the world is drawn at. A retina screen at its full density costs four
+ * times the pixels of a plain one, so the world starts a little below it and drops to plain pixels
+ * whenever the frame rate sinks (and climbs back when there is room again).
+ */
+function useSharpness(low: boolean) {
+  const top = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.5)
+  const [reduced, setReduced] = useState(false)
+  return { dpr: reduced ? 1 : top, setReduced }
 }
 
 export default function MadinahWorld() {
   const phase = usePhase()
   const low = useLowQuality()
   const light = LIGHTS[phase]
+  const sharp = useSharpness(low)
   const wrap = useRef<HTMLDivElement>(null)
 
   useEffect(() => attachKeyboard(), [])
@@ -189,10 +203,11 @@ export default function MadinahWorld() {
     <div ref={wrap} className="world__canvas" data-phase={phase} data-quality={low ? 'low' : 'high'}>
       <Canvas
         shadows={!low}
-        dpr={low ? [1, 1.25] : [1, 2]}
+        dpr={sharp.dpr}
         gl={{ antialias: !low, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
       >
+        <PerformanceMonitor flipflops={4} onDecline={() => sharp.setReduced(true)} onIncline={() => sharp.setReduced(false)} onFallback={() => sharp.setReduced(true)} />
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <DuskSky palette={light.sky} />
@@ -200,23 +215,13 @@ export default function MadinahWorld() {
         <hemisphereLight args={[light.hemiSky, light.hemiGround, light.hemiIntensity]} />
         <SunLight light={light} shadowSize={low ? 0 : 2048} />
         <GlInfo />
-        {/* The mosque's lanterns: a soft fill indoors by day, the main light after sunset. */}
-        {!low &&
-          MASJID_LIGHTS.map(([x, y, z], i) => (
-            <pointLight
-              key={i}
-              position={[x, y, z]}
-              color="#ffbf73"
-              intensity={phase === 'night' ? 42 : phase === 'dusk' ? 28 : 16}
-              distance={i < 2 ? 26 : 14}
-              decay={1.6}
-            />
-          ))}
+        {/* The masjid's lanterns and gate lamps: a few lights, hung at the lamps nearest the player. */}
+        <LampPool phase={phase} low={low} />
         <HouseLight phase={phase} />
         <Suspense fallback={null}>
           <Buildings />
           <MasjidModel />
-          <Gates phase={phase} low={low} />
+          <Gates phase={phase} />
           <MasjidLamps phase={phase} />
           <Pasar />
           <Doors />

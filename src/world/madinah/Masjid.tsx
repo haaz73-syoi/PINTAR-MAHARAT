@@ -134,11 +134,7 @@ interface GateParts {
 
 /** The chandelier hangs in the gate passage, just outside the leaves (gate space: +z is outside). */
 const LAMP = new THREE.Vector3(0, 5.35, -1.23)
-/** The light it throws, a little further out so the ground before the door is lit. */
-const LAMP_LIGHT = new THREE.Vector3(0, 4.6, 3)
-/** The masjid is never quiet at night: every gate's lamp is lit from dusk. */
-// Soft and local (owner, 17 Dec 2026: darker nights, gentler lamps): a warm pool at the doors, not a floodlight.
-const LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 28, night: 46 }
+/** The glow drawn at the chandelier; the light it throws comes from the lamp pool (LampPool.tsx). */
 const GLOW_POWER: Record<Phase, number> = { day: 0, dusk: 0.4, night: 0.6 }
 
 function gateSpace(g: { x: number; z: number; rotY: number }, local: THREE.Vector3) {
@@ -164,57 +160,25 @@ function glowTexture() {
   return t
 }
 
-/**
- * The lamp at every gate. A warm glow is drawn at the chandelier from any distance, and a light
- * falls on the ground in front of the doors. High quality lights all six gates; low quality keeps
- * one light, moved to the gate nearest the player (the same light count, so no shader rebuild).
- */
-function GateLamps({ phase, low }: { phase: Phase; low: boolean }) {
-  const lamps = useMemo(
-    () =>
-      GATES.map((g) => ({
-        id: g.id,
-        glow: gateSpace(g, LAMP),
-        light: gateSpace(g, LAMP_LIGHT),
-      })),
-    [],
-  )
+/** The warm glow at every gate's chandelier, drawn from any distance. */
+function GateLamps({ phase }: { phase: Phase }) {
+  const lamps = useMemo(() => GATES.map((g) => ({ id: g.id, glow: gateSpace(g, LAMP) })), [])
   const texture = useMemo(() => glowTexture(), [])
   useEffect(() => () => texture.dispose(), [texture])
-  const nearest = useRef<THREE.PointLight>(null)
-  useFrame(() => {
-    if (!low || !nearest.current) return
-    let best = lamps[0]
-    let bestD = Infinity
-    for (const l of lamps) {
-      const d = Math.hypot(l.light.x - playerPosition.x, l.light.z - playerPosition.z)
-      if (d < bestD) {
-        bestD = d
-        best = l
-      }
-    }
-    nearest.current.position.copy(best.light)
-  })
-  const power = LAMP_POWER[phase]
   const glow = GLOW_POWER[phase]
+  if (glow <= 0) return null
   return (
     <>
-      {low ? (
-        <pointLight ref={nearest} color="#ffbf73" intensity={power} distance={16} decay={1.8} />
-      ) : (
-        lamps.map((l) => <pointLight key={l.id} position={l.light} color="#ffbf73" intensity={power} distance={16} decay={1.8} />)
-      )}
-      {glow > 0 &&
-        lamps.map((l) => (
-          <sprite key={l.id} position={l.glow} scale={2.6}>
-            <spriteMaterial map={texture} color="#ffffff" opacity={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
-          </sprite>
-        ))}
+      {lamps.map((l) => (
+        <sprite key={l.id} position={l.glow} scale={2.6}>
+          <spriteMaterial map={texture} color="#ffffff" opacity={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+        </sprite>
+      ))}
     </>
   )
 }
 
-export function Gates({ phase, low }: { phase: Phase; low: boolean }) {
+export function Gates({ phase }: { phase: Phase }) {
   const near = useGLTF(GATE_MODEL)
   const far = useGLTF(GATE_FAR_MODEL)
 
@@ -295,7 +259,7 @@ export function Gates({ phase, low }: { phase: Phase; low: boolean }) {
 
   return (
     <>
-      <GateLamps phase={phase} low={low} />
+      <GateLamps phase={phase} />
       <group ref={root}>
         {GATES.map((g, i) => (
           <group key={g.id} position={[g.x, 0, g.z]} rotation={[0, g.rotY, 0]}>

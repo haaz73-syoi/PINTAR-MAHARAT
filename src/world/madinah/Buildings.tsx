@@ -230,14 +230,18 @@ function Rooms({ chunks }: { chunks: RoomChunk[] }) {
 }
 
 function Houses() {
-  const { houses, props, rooms } = useMemo(() => buildHouses(), [])
+  const { chunks, rooms } = useMemo(() => buildHouses(), [])
   const low = useLowQuality()
   return (
     <group>
-      <Merged parts={houses} />
+      {chunks.map((c, i) => (
+        <group key={i}>
+          <Merged parts={c.houses} />
+          {/* Pots, sacks, mats and benches by the doors: left out on the low setting. */}
+          {!low && <Merged parts={c.props} shadows={false} />}
+        </group>
+      ))}
       <Rooms chunks={rooms} />
-      {/* Pots, sacks, mats and benches by the doors: left out on the low setting. */}
-      {!low && <Merged parts={props} shadows={false} />}
     </group>
   )
 }

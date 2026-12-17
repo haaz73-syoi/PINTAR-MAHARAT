@@ -421,9 +421,19 @@ export interface RoomChunk {
   parts: Map<Mat, THREE.BufferGeometry>
 }
 
+/**
+ * House shells and their door-side props are grouped by larger squares: a square out of view,
+ * or out of the sun's shadow box round the player, is skipped (one city-wide mesh never is).
+ */
+export const SHELL_CELL = 60
+
+export interface ShellChunk {
+  houses: Map<Mat, THREE.BufferGeometry>
+  props: Map<Mat, THREE.BufferGeometry>
+}
+
 export function buildHouses() {
-  const b = new Builder()
-  const p = new Builder()
+  const shells = new Map<string, { b: Builder; p: Builder }>()
   const cells = new Map<string, { x: number; z: number; q: Builder }>()
   FURNITURE.length = 0
   FURNITURE_UP.length = 0
@@ -437,8 +447,15 @@ export function buildHouses() {
       cell = { x: cx * ROOM_CELL, z: cz * ROOM_CELL, q: new Builder() }
       cells.set(key, cell)
     }
-    house(b, p, cell.q, i)
+    const sKey = `${Math.floor(x / SHELL_CELL)},${Math.floor(z / SHELL_CELL)}`
+    let shell = shells.get(sKey)
+    if (!shell) {
+      shell = { b: new Builder(), p: new Builder() }
+      shells.set(sKey, shell)
+    }
+    house(shell.b, shell.p, cell.q, i)
   }
   const rooms: RoomChunk[] = [...cells.values()].map((c) => ({ minX: c.x, minZ: c.z, maxX: c.x + ROOM_CELL, maxZ: c.z + ROOM_CELL, parts: c.q.merged() }))
-  return { houses: b.merged(), props: p.merged(), rooms }
+  const chunks: ShellChunk[] = [...shells.values()].map((s) => ({ houses: s.b.merged(), props: s.p.merged() }))
+  return { chunks, rooms }
 }
