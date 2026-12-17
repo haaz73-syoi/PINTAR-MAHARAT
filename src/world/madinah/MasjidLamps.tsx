@@ -57,8 +57,9 @@ export function MasjidLamps({ phase }: { phase: Phase }) {
   const parts = useMemo(() => {
     const stone = new THREE.MeshStandardMaterial({ color: '#cdbb9b', roughness: 0.9 })
     const bronze = new THREE.MeshStandardMaterial({ color: '#4a3524', roughness: 0.45, metalness: 0.7 })
-    const glass = new THREE.MeshStandardMaterial({ color: '#ffe2b0', emissive: '#ffb45e', roughness: 0.3, transparent: true, opacity: 0.92 })
+    const glass = new THREE.MeshStandardMaterial({ name: 'lamp-glass', color: '#ffe2b0', emissive: '#ffb45e', roughness: 0.3, transparent: true, opacity: 0.92 })
     const halo = new THREE.MeshBasicMaterial({
+      name: 'lamp-glow',
       map: radial([
         [0, 'rgb(255 236 196 / 1)'],
         [0.2, 'rgb(255 196 112 / 0.7)'],
@@ -71,6 +72,7 @@ export function MasjidLamps({ phase }: { phase: Phase }) {
       fog: false,
     })
     const pool = new THREE.MeshBasicMaterial({
+      name: 'lamp-glow',
       map: radial([
         [0, 'rgb(255 200 130 / 0.55)'],
         [0.35, 'rgb(255 180 100 / 0.3)'],
@@ -110,12 +112,16 @@ export function MasjidLamps({ phase }: { phase: Phase }) {
     [parts],
   )
 
-  // The lantern glows and its halo and pool show from dusk to dawn.
+  // The lantern glows and its halo and pool show from dusk to dawn (set through the group,
+  // so the memoised materials are not modified directly).
+  const group = useRef<THREE.Group>(null)
   useEffect(() => {
-    parts.glass.emissiveIntensity = glow ? 2.2 + 2 * glow : 0.15
-    parts.halo.opacity = glow
-    parts.pool.opacity = glow
-  }, [parts, glow])
+    group.current?.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+      if (m?.name === 'lamp-glass') m.emissiveIntensity = glow ? 2.2 + 2 * glow : 0.15
+      else if (m?.name === 'lamp-glow') m.opacity = glow
+    })
+  }, [glow])
 
   const L = POST.lantern
   const top = POST.height - L
@@ -136,7 +142,7 @@ export function MasjidLamps({ phase }: { phase: Phase }) {
   const haloB = useMemo(() => (m: THREE.Matrix4, x: number, z: number) => m.makeRotationY(Math.PI / 2).setPosition(x, top + L / 2, z), [top, L])
 
   return (
-    <group>
+    <group ref={group}>
       <Instances geometry={parts.base} material={parts.stone} place={placers.base} />
       <Instances geometry={parts.pole} material={parts.bronze} place={placers.pole} />
       <Instances geometry={parts.frame} material={parts.bronze} place={placers.frame} />
