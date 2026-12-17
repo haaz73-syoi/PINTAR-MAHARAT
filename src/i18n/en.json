@@ -199,8 +199,8 @@
       "salam": "Bab al-Salam",
       "rahmah": "Bab al-Rahmah",
       "utara": "Bab al-Majidi",
-      "utara_barat": "Bab Umar",
-      "utara_timur": "Bab Uthman",
+      "utara_barat": "Bab Umar ibn al-Khattab",
+      "utara_timur": "Bab Uthman ibn Affan",
       "nisa": "Bab al-Nisa'"
     },
     "shop": {
@@ -237,13 +237,15 @@
       "close": "Close",
       "you": "You are here",
       "north": "N",
-      "note": "Madinah in the time of Imam Nafi'. Press M or Esc to close.",
-      "noteTouch": "Madinah in the time of Imam Nafi'. Tap ✕ to close."
+      "note": "RAWI's Madinah is inspired by Madinah, not an exact replica of Imam Nafi's time. Press M or Esc to close.",
+      "noteTouch": "RAWI's Madinah is inspired by Madinah, not an exact replica of Imam Nafi's time. Tap ✕ to close."
     },
     "mount": "Ride",
     "dismount": "Get off",
     "mountCamel": "Ride the camel",
     "mountHorse": "Ride the horse",
+    "dismountCamel": "Get off the camel",
+    "dismountHorse": "Get off the horse",
     "animal": {
       "unta": "camel",
       "kuda": "horse"

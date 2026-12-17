@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { DOORS, ease } from './doors'
 import { GATES, GATE_FAR_MODEL, GATE_MODEL, MASJID, MASJID_MODEL, insideMasjid, type GateId } from './masjid'
 import { playerPosition } from './playerState'
+import type { Phase } from './worldStore'
 
 /*
  * Masjid Nabawi and its gates, as the owner built them in Blender (tools/blender/masjid/masjid.py
@@ -58,17 +59,17 @@ export function MasjidModel() {
 const ARABIC: Record<GateId, string> = {
   salam: 'باب السلام',
   rahmah: 'باب الرحمة',
-  utara: 'باب المجيدي',
-  utara_barat: 'باب عمر',
-  utara_timur: 'باب عثمان',
+  utara: 'الباب المجيدي',
+  utara_barat: 'باب عمر بن الخطاب',
+  utara_timur: 'باب عثمان بن عفان',
   nisa: 'باب النساء',
 }
 const LATIN: Record<GateId, string> = {
   salam: 'BAB AL-SALAM',
   rahmah: 'BAB AL-RAHMAH',
   utara: 'BAB AL-MAJIDI',
-  utara_barat: 'BAB UMAR',
-  utara_timur: 'BAB UTHMAN',
+  utara_barat: 'BAB UMAR IBN AL-KHATTAB',
+  utara_timur: 'BAB UTHMAN IBN AFFAN',
   nisa: "BAB AL-NISA'",
 }
 
@@ -113,7 +114,8 @@ function drawPlaque(id: GateId) {
   g.direction = 'ltr'
   g.font = '500 30px Alegreya, Georgia, serif'
   g.letterSpacing = '6px'
-  g.fillText(LATIN[id], c.width / 2, 288)
+  // Long names (Bab Umar ibn al-Khattab) are squeezed to fit inside the gold frame.
+  g.fillText(LATIN[id], c.width / 2, 288, 640)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 8
@@ -128,7 +130,90 @@ interface GateParts {
   far: THREE.Object3D
 }
 
-export function Gates() {
+/* ---------- gate lamps ---------- */
+
+/** The chandelier hangs in the gate passage, just outside the leaves (gate space: +z is outside). */
+const LAMP = new THREE.Vector3(0, 5.35, -1.23)
+/** The light it throws, a little further out so the ground before the door is lit. */
+const LAMP_LIGHT = new THREE.Vector3(0, 4.6, 3)
+/** The masjid is never quiet at night: every gate's lamp is lit from dusk. */
+const LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 70, night: 120 }
+const GLOW_POWER: Record<Phase, number> = { day: 0, dusk: 0.6, night: 1 }
+
+function gateSpace(g: { x: number; z: number; rotY: number }, local: THREE.Vector3) {
+  return local
+    .clone()
+    .applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotY)
+    .add(new THREE.Vector3(g.x, 0, g.z))
+}
+
+function glowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')!
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  r.addColorStop(0, 'rgb(255 236 196 / 1)')
+  r.addColorStop(0.18, 'rgb(255 196 112 / 0.75)')
+  r.addColorStop(0.5, 'rgb(255 160 70 / 0.18)')
+  r.addColorStop(1, 'rgb(255 140 50 / 0)')
+  g.fillStyle = r
+  g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/**
+ * The lamp at every gate. A warm glow is drawn at the chandelier from any distance, and a light
+ * falls on the ground in front of the doors. High quality lights all six gates; low quality keeps
+ * one light, moved to the gate nearest the player (the same light count, so no shader rebuild).
+ */
+function GateLamps({ phase, low }: { phase: Phase; low: boolean }) {
+  const lamps = useMemo(
+    () =>
+      GATES.map((g) => ({
+        id: g.id,
+        glow: gateSpace(g, LAMP),
+        light: gateSpace(g, LAMP_LIGHT),
+      })),
+    [],
+  )
+  const texture = useMemo(() => glowTexture(), [])
+  useEffect(() => () => texture.dispose(), [texture])
+  const nearest = useRef<THREE.PointLight>(null)
+  useFrame(() => {
+    if (!low || !nearest.current) return
+    let best = lamps[0]
+    let bestD = Infinity
+    for (const l of lamps) {
+      const d = Math.hypot(l.light.x - playerPosition.x, l.light.z - playerPosition.z)
+      if (d < bestD) {
+        bestD = d
+        best = l
+      }
+    }
+    nearest.current.position.copy(best.light)
+  })
+  const power = LAMP_POWER[phase]
+  const glow = GLOW_POWER[phase]
+  return (
+    <>
+      {low ? (
+        <pointLight ref={nearest} color="#ffbf73" intensity={power} distance={32} decay={1.25} />
+      ) : (
+        lamps.map((l) => <pointLight key={l.id} position={l.light} color="#ffbf73" intensity={power} distance={32} decay={1.25} />)
+      )}
+      {glow > 0 &&
+        lamps.map((l) => (
+          <sprite key={l.id} position={l.glow} scale={3.2}>
+            <spriteMaterial map={texture} color="#ffffff" opacity={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+          </sprite>
+        ))}
+    </>
+  )
+}
+
+export function Gates({ phase, low }: { phase: Phase; low: boolean }) {
   const near = useGLTF(GATE_MODEL)
   const far = useGLTF(GATE_FAR_MODEL)
 
@@ -151,6 +236,17 @@ export function Gates() {
       return { id: g.id, near: n, far: f }
     })
   }, [near, far])
+
+  // The chandelier glass glows from dusk to dawn (one material, shared by every gate).
+  useEffect(() => {
+    near.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[]) {
+        if (m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = phase === 'day' ? 1 : phase === 'dusk' ? 3 : 5
+      }
+    })
+  }, [near, phase])
 
   // Every gate gets its own name plate (the owner's own plate for Bab al-Salam).
   useEffect(() => {
@@ -197,14 +293,17 @@ export function Gates() {
   })
 
   return (
-    <group ref={root}>
-      {GATES.map((g, i) => (
-        <group key={g.id} position={[g.x, 0, g.z]} rotation={[0, g.rotY, 0]}>
-          <primitive object={gates[i].near} />
-          <primitive object={gates[i].far} />
-        </group>
-      ))}
-    </group>
+    <>
+      <GateLamps phase={phase} low={low} />
+      <group ref={root}>
+        {GATES.map((g, i) => (
+          <group key={g.id} position={[g.x, 0, g.z]} rotation={[0, g.rotY, 0]}>
+            <primitive object={gates[i].near} />
+            <primitive object={gates[i].far} />
+          </group>
+        ))}
+      </group>
+    </>
   )
 }
 

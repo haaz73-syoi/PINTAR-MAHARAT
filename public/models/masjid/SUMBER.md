@@ -8,6 +8,29 @@
 
 Papan nama setiap pintu selain Bab al-Salam dilukis oleh game (`src/world/madinah/Masjid.tsx`) mengikut gaya papan asal pemilik.
 
+**Status model:** model gabungan yang diilhamkan daripada Masjid Nabawi, **bukan replika tepat zaman Imam Nafi'**. Peta dalam game menyatakan perkara ini.
+
+### Nama pintu (keputusan pemilik, 17 Dis 2026)
+
+| ID dalaman | Kunci kod | Nama | Kedudukan |
+|---|---|---|---|
+| GATE-01 | `salam` | باب السلام (Bab al-Salam) | barat, selatan |
+| GATE-02 | `rahmah` | باب الرحمة (Bab al-Rahmah) | barat, utara |
+| GATE-03 | `utara_barat` | باب عمر بن الخطاب (Bab Umar) | fasad utara, barat |
+| GATE-04 | `utara` | الباب المجيدي (Bab al-Majidi) | fasad utara, tengah |
+| GATE-05 | `utara_timur` | باب عثمان بن عفان (Bab Uthman) | fasad utara, timur |
+| GATE-06 | `nisa` | باب النساء (Bab al-Nisa') | timur, di utara kedudukan Bab Jibril (Bab Jibril tiada dalam model; tiada pintu di sisi Hujrah) |
+
+ID `GATE-xx` untuk kegunaan dalaman game sahaja dan bukan nombor rasmi pintu masjid. Papan fizikal menunjukkan nama pintu sahaja.
+
+Rujukan pemilik:
+- Susunan tiga pintu fasad utara era peluasan Saudi awal: https://ketabonline.com/ar/books/67636/read?index=4186169%2F4186239&page=105&part=1
+- Sejarah pintu Masjid Nabawi: https://alharamain.gov.sa/public/?page=nabawi-doors-ar&site=ar
+
+### Lampu malam (17 Dis 2026)
+
+Atas permintaan pemilik ("Masjid Nabawi tak sunyi"): candelier setiap pintu menyala dari senja hingga subuh, dengan cahaya jatuh ke tanah di depan pintu (`GateLamps` dalam `Masjid.tsx`). 27 tiang lampu dibina dalam three.js mengelilingi dinding luar (`MasjidLamps.tsx`, kedudukan dalam `masjidLamps.ts`). Tiang tidak diletakkan di depan pintu atau di lorong sempit.
+
 ## Cara dihasilkan semula
 
 Skrip ada dalam `tools/blender/masjid/` (bpy 5.3, dengan `npx` untuk mampatan meshopt):

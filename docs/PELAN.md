@@ -147,7 +147,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
 - Main penuh Madinah: log masuk → pilih watak → kumpul 8 rekod → 2 kuiz → cabaran syeikh → sijil. Pastikan rekod muncul dalam Firestore.
 - Selepas terbit: awak uji pautan sebenar di laptop dan telefon.
 
-## Status terkini (16 Disember 2026)
+## Status terkini (17 Disember 2026)
 - ✅ Langkah 0: 16 skill dipasang (`.claude/skills/SUMBER.md`)
 - ✅ Langkah 1: kemas rumah
 - ✅ Langkah 2: rangka projek. Menu utama 3 bahasa (BM/EN/AR, RTL) dengan dunia padang pasir 3D
@@ -186,13 +186,18 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ Pasar: satu lorong 7 kedai dari `RAWI-Pasar-Madinah-V2.blend` (Kurma & Buah, Minyak Wangi, Kain & Sulaman, Manuskrip, Daging, Sayur & Herba, Tembikar), jalan melalui tengah lorong, papan nama ikut bahasa (BM/EN/AR). Gerai lama dibuang. Skrip `tools/blender/pasar/pasar.py`
   - ✅ Skill pemilik `rawi-game-dev` dipasang (commit 6ca026d): panggil `/rawi-game-dev rancang|bina|semak|istilah …`
   - ✅ Diuji (16 Dis): 6 gerbang, sempadan maqsurah, pasar, 6 saiz landscape BM/AR, potret, telefon, tiada ralat konsol. Prestasi: Tinggi 1.7–2.3 juta segi tiga (≤539 draw call), Rendah 0.83–1.49 juta
+  - ✅ Jawapan pemilik (17 Dis 2026):
+    - Nama pintu: tiga pintu utara Bab Umar (باب عمر بن الخطاب), Bab al-Majidi (الباب المجيدي), Bab Uthman (باب عثمان بن عفان); Bab al-Nisa' (باب النساء) di timur, di utara kedudukan Bab Jibril. Model ialah gabungan yang diilhamkan, bukan replika tepat zaman Imam Nafi' (nota peta dikemas kini dalam 3 bahasa). Rujukan dalam `public/models/masjid/SUMBER.md`
+    - Teks Arab: افتح / أغلق; اركب / انزل pada butang sentuh, اركب الحصان / انزل عن الحصان pada tag E; 7 papan kedai berawalan دكان dan dipadankan dengan barang sebenar. Jadual semakan BM ↔ Arab untuk Langkah 4, 5C dan dunia: `docs/semakan/teks-arab.md` (belum lulus)
+    - Lorong Bab al-Nisa' (4.1 m boleh jalan) dikekalkan: diuji dua arah dan belok masuk pintu pada laptop dan telefon; tiada tersangkut, kamera tidak terlindung
+    - Nombor pintu: tiada pada papan. ID dalaman `GATE-01`…`GATE-06` (`GATE_CODE` dalam `masjid.ts`), bukan nombor rasmi masjid
+    - Pasar: satu lorong sahaja; tambah lorong belum diluluskan
+    - Syiling/ekonomi: ditangguh sehingga sesi grill. Jangan tambah baki, harga, sewa atau transaksi dalam fasa ini
+  - ✅ Lampu malam (17 Dis): candelier setiap pintu menyala dari senja dengan cahaya di depan pintu; 27 tiang lampu three.js mengelilingi masjid. Tinggi 225 draw call / 1.62 juta segi tiga, Rendah 100 / 0.84 juta (depan Bab al-Salam, malam)
   - ⏳ **Menunggu pemilik:**
-    - Sahkan nama pintu (draf, semakan: belum). Paling tidak pasti: tiga pintu utara (Bab al-Majidi, Bab Umar, Bab Uthman) dan kedudukan Bab al-Nisa'
-    - Semak teks Arab: nama pintu, افتح / أغلق {{name}}, 7 nama kedai; juga teks lama: المناخة, افتح الباب, أغلق الباب, افتح, أغلق, teks tunggangan, Langkah 4 dan 5C
-    - Rumah di depan Bab al-Nisa' (x 48.8–63.7, z −12.2–1.6) hanya meninggalkan lorong 4.8 m: alihkan atau kekalkan?
-    - Papan pintu jana game tiada nombor (hanya papan asal Bab al-Salam ada "01"): perlu nombor?
-    - Pasar: pemilik mahu lihat hasil satu lorong dahulu sebelum menambah lorong lain
-    - Skill `rawi-game-dev` guna "syiling" dan ekonomi Bab 1 (kerja air, upah 12, sewa 3, tenaga), sedangkan pelan ini menangguhkan sistem pekerjaan/dirham. Putuskan bila sampai ke peringkat itu (grill dahulu)
+    - Semak `docs/semakan/teks-arab.md` (terutama draf: اركب/انزل عن الجمل, 5 papan kedai gabungan, nota peta)
+    - Papan kedai sukar dibaca semasa berjalan (tulisan ~20 cm, menghadap lorong). Pilihan: papan gantung melintang lorong, papan lebih besar, atau label terapung bila dekat
+    - Papan asal Bab al-Salam masih ada "01" (aset pemilik): kekalkan atau lukis semula tanpa nombor?
   - ⏭️ **Sambung di sini:** jawapan pemilik untuk senarai di atas; kemudian kemasan kebun dan Ketibaan Kafilah; anak panah rekod, penanda emas; lampu malam; orang ramai/NPC (navmesh boleh dibina dari grid perlanggaran 25 cm masjid/pasar) dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu

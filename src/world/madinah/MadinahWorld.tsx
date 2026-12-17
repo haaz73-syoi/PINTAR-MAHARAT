@@ -12,6 +12,7 @@ import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
 import { MASJID_LIGHTS } from './masjid'
+import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { Pasar } from './Pasar'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
@@ -214,7 +215,8 @@ export default function MadinahWorld() {
         <Suspense fallback={null}>
           <Buildings />
           <MasjidModel />
-          <Gates />
+          <Gates phase={phase} low={low} />
+          <MasjidLamps phase={phase} />
           <Pasar />
           <Doors />
         </Suspense>
