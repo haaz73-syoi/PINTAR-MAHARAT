@@ -199,8 +199,8 @@
       "salam": "Bab al-Salam",
       "rahmah": "Bab al-Rahmah",
       "utara": "Bab al-Majidi",
-      "utara_barat": "Bab Umar",
-      "utara_timur": "Bab Uthman",
+      "utara_barat": "Bab Umar bin al-Khattab",
+      "utara_timur": "Bab Uthman bin Affan",
       "nisa": "Bab al-Nisa'"
     },
     "shop": {
@@ -237,13 +237,15 @@
       "close": "Tutup",
       "you": "Anda di sini",
       "north": "U",
-      "note": "Madinah zaman Imam Nafi'. Tekan M atau Esc untuk tutup.",
-      "noteTouch": "Madinah zaman Imam Nafi'. Ketik ✕ untuk tutup."
+      "note": "Madinah RAWI diilhamkan daripada Madinah, bukan replika tepat zaman Imam Nafi'. Tekan M atau Esc untuk tutup.",
+      "noteTouch": "Madinah RAWI diilhamkan daripada Madinah, bukan replika tepat zaman Imam Nafi'. Ketik ✕ untuk tutup."
     },
     "mount": "Naik",
     "dismount": "Turun",
     "mountCamel": "Naik unta",
     "mountHorse": "Naik kuda",
+    "dismountCamel": "Turun dari unta",
+    "dismountHorse": "Turun dari kuda",
     "animal": {
       "unta": "Unta",
       "kuda": "Kuda"

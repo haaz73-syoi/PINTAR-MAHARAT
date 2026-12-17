@@ -167,6 +167,7 @@ function MountPrompt({ touch }: { touch: boolean }) {
   const { t } = useTranslation()
   const mount = useWorld((s) => s.mount)
   const kind = useWorld((s) => s.mountKind)
+  // The round touch button keeps the short words (اركب / انزل); the E tag names the animal.
   const label = mount === 'leave' ? t('world.dismount') : t('world.mount')
   const AnimalIcon = kind === 'kuda' ? HorseIcon : CamelIcon
   if (touch) {
@@ -189,7 +190,7 @@ function MountPrompt({ touch }: { touch: boolean }) {
   return (
     <p className="world__door-tag" data-show={mount !== null} role="status">
       <kbd>E</kbd>
-      <span>{mount === 'leave' ? t('world.dismount') : t(kind === 'kuda' ? 'world.mountHorse' : 'world.mountCamel')}</span>
+      <span>{mount === 'leave' ? t(kind === 'kuda' ? 'world.dismountHorse' : 'world.dismountCamel') : t(kind === 'kuda' ? 'world.mountHorse' : 'world.mountCamel')}</span>
     </p>
   )
 }

@@ -70,6 +70,18 @@ export const MASJID_SOLIDS: Box[] = DATA.boxes.map(([minX, minZ, maxX, maxZ, hei
 /** Each gate (named after the doors of Masjid Nabawi: world.gate.* in the language files). */
 export type GateId = 'salam' | 'rahmah' | 'utara' | 'utara_barat' | 'utara_timur' | 'nisa'
 export const GATES = DATA.gates as { id: GateId; x: number; z: number; rotY: number }[]
+/**
+ * Internal game IDs only. The plates show the gate's name, not a number, and these are not
+ * the masjid's official door numbers (owner, 17 Dec 2026).
+ */
+export const GATE_CODE: Record<GateId, string> = {
+  salam: 'GATE-01',
+  rahmah: 'GATE-02',
+  utara_barat: 'GATE-03',
+  utara: 'GATE-04',
+  utara_timur: 'GATE-05',
+  nisa: 'GATE-06',
+}
 
 /**
  * The gate model (three.js axes): it faces +z (outside); the leaves hang on two hinges
