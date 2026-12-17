@@ -239,3 +239,80 @@ describe('everything else', () => {
     await assertFails(getDoc(doc(aisyah(), 'teachers/aisyah')))
   })
 })
+
+// ---------- Madinah, Bab 1: one document per character ----------
+const bab = (over: Record<string, unknown> = {}) => ({
+  rev: 1,
+  dinar: 0,
+  energy: 100,
+  day: 1,
+  rentUntil: 0,
+  items: [],
+  ink: 0,
+  water: 'none',
+  sack: false,
+  sackDay: 0,
+  flags: [],
+  heard: [],
+  answered: [],
+  notes: [],
+  spawn: 'kafilah',
+  updatedAt: serverTimestamp(),
+  ...over,
+})
+const BAB = 'users/aisyah/heroes/asiah/bab/madinah1'
+
+describe('bab 1', () => {
+  it('a new journey starts empty; only the owner reads it', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab()))
+    await assertSucceeds(getDoc(doc(aisyah(), BAB)))
+    await assertFails(getDoc(doc(bilal(), BAB)))
+  })
+
+  it('needs a started character and the one known document', async () => {
+    await assertFails(setDoc(doc(aisyah(), BAB), bab()))
+    await startAsiah(aisyah(), 'aisyah')
+    await assertFails(setDoc(doc(aisyah(), 'users/aisyah/heroes/asiah/bab/madinah9'), bab()))
+  })
+
+  it('guests may play Bab 1 too (Madinah)', async () => {
+    await startAsiah(guest(), 'tetamu')
+    await assertSucceeds(setDoc(doc(guest(), 'users/tetamu/heroes/asiah/bab/madinah1'), bab()))
+  })
+
+  it('each write moves the revision by exactly one: a stale write is refused', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab()))
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab({ rev: 2, water: 'offered' })))
+    // A second tab still at rev 1 tries to write rev 2 again.
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ rev: 2, dinar: 12, water: 'paid' })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ rev: 5 })))
+  })
+
+  it('no write earns more than one wage, and money never goes below zero', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab()))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ rev: 2, dinar: 24 })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ rev: 2, dinar: -1 })))
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab({ rev: 2, dinar: 12, water: 'paid' })))
+  })
+
+  it('odd values and unknown fields are refused', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ energy: 150 })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ ink: 6 })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ items: ['pedang'] })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ water: 'curi' })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ secret: 1 })))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ dinar: 13 })))
+  })
+
+  it('one new note per write, and the document is never deleted', async () => {
+    await startAsiah(aisyah(), 'aisyah')
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab()))
+    await assertFails(setDoc(doc(aisyah(), BAB), bab({ rev: 2, notes: ['a', 'b'] })))
+    await assertSucceeds(setDoc(doc(aisyah(), BAB), bab({ rev: 2, notes: ['a'] })))
+    await assertFails(deleteDoc(doc(aisyah(), BAB)))
+  })
+})

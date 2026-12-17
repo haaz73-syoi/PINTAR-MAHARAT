@@ -5,6 +5,9 @@ import { useAppStore } from '../../app/store'
 import { input, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
 import { BackIcon, CamelIcon, HorseIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { Bab1Card, Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
+import { useBab1Keys, useBab1Session } from './bab1Hooks'
+import { useBab1 } from '../../world/madinah/bab1/store'
 import { Minimap } from './Minimap'
 import './WorldScreen.css'
 
@@ -284,6 +287,9 @@ export function WorldScreen() {
   const [webgl] = useState(hasWebGL)
   const [touch] = useState(isTouch)
   const [hint, setHint] = useState(true)
+  const panel = useBab1((s) => s.panel)
+  useBab1Session()
+  useBab1Keys()
 
   useEffect(() => {
     const id = window.setTimeout(() => setHint(false), 9000)
@@ -323,15 +329,21 @@ export function WorldScreen() {
         <DoorPrompt touch={touch} />
         <MountPrompt touch={touch} />
         <MountNotice />
+        <Bab1Card />
+        <Bab1Prompt touch={touch} />
+        <Bab1Toast />
         <p className="world__hint" data-show={hint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>
-        {touch && (
+        {/* While a panel is open the traveller stands still: no joystick under it. */}
+        {touch && panel === null && (
           <>
             <Joystick />
             <RunButton />
           </>
         )}
+        <Bab1Panels />
+        <SleepFade />
       </div>
       <Loading />
       {assetError && <Problem message={t('world.assetError')} />}

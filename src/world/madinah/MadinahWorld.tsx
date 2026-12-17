@@ -4,6 +4,7 @@ import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
+import { Bab1World } from './bab1/Bab1World'
 import { Buildings } from './Buildings'
 import { Doors } from './Doors'
 import { HouseLight } from './HouseLight'
@@ -223,6 +224,8 @@ export default function MadinahWorld() {
         <AssetBoundary>
           <Suspense fallback={null}>
             <Player fill={light.fill} />
+            {/* After the player, so what it carries follows the hand in the same frame. */}
+            <Bab1World />
           </Suspense>
           <Suspense fallback={null}>
             <Mounts />

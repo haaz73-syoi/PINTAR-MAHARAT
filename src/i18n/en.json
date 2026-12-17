@@ -268,5 +268,240 @@
   "rotate": {
     "title": "Please rotate your device",
     "body": "RAWI is played in landscape."
+  },
+  "bab1": {
+    "dinar": "{{n}} dinar",
+    "energy": "Energy",
+    "day": "Day {{n}}",
+    "goalLabel": "Task",
+    "goal": {
+      "askCaravan": "Ask the caravan keeper the way to the guesthouse",
+      "meetHost": "Meet the guesthouse host, west of the market",
+      "takeContainer": "Take an empty water container from the guesthouse store room",
+      "fill": "Fill the container at the Well, Date Garden",
+      "pour": "Pour the water into the horses' trough at the caravan",
+      "returnContainer": "Return the container to the guesthouse store room",
+      "claim": "Collect your wage from the host",
+      "rent": "Rent a room from the host",
+      "sleep": "Sleep in the rented room's bed",
+      "buyTools": "Buy writing things: bag, blank book, pen",
+      "hear": "Listen for clues in the market",
+      "halaqah": "Confirm the clues in the halaqah, House of Learning",
+      "refill": "Refill your ink at the manuscript stall",
+      "record": "Write in the Book at the writing desk, House of Learning",
+      "finished": "The first day is complete. The next chapter will open."
+    },
+    "hand": {
+      "empty": "Water container: Empty",
+      "full": "Water container: Full",
+      "sack": "Sack of dates: Carried"
+    },
+    "hint": "Hint",
+    "hintLevel": {
+      "1": "Area marked on the map",
+      "2": "Target marked"
+    },
+    "timeline": "Timeline",
+    "kitab": "Book",
+    "close": "Close",
+    "cancel": "Cancel",
+    "step": {
+      "tiba": "Arrive",
+      "kerja": "First job",
+      "sewa": "Rent a room",
+      "alat": "Buy writing things",
+      "catatan": "First note"
+    },
+    "stepState": {
+      "done": "Done",
+      "active": "Now",
+      "locked": "Locked"
+    },
+    "side": {
+      "title": "Side job",
+      "karung": "Carry a sack of dates from the caravan to the date stall: {{n}} dinar, once a day",
+      "ready": "Available",
+      "doneToday": "Done today",
+      "carrying": "Carrying"
+    },
+    "room": {
+      "rented": "Room rented until you sleep",
+      "none": "No room rented"
+    },
+    "name": {
+      "penjaga": "Caravan keeper",
+      "tuan": "Guesthouse host",
+      "kain": "Cloth & bag seller",
+      "manuskrip": "Manuscript seller",
+      "kurma": "Date seller",
+      "guru": "Halaqah teacher",
+      "katil": "Bed",
+      "meja": "Writing desk",
+      "bangku": "Caravan bench",
+      "karung": "Sacks of dates",
+      "palung": "Horses' trough",
+      "stor": "Store room",
+      "telaga": "Well"
+    },
+    "prompt": {
+      "talk": "Talk to the {{name}}",
+      "bangku": "Rest on the bench",
+      "karung": "Pick up a sack of dates",
+      "telaga": "Fill the container at the well",
+      "palung": "Pour water into the trough",
+      "stor": "Store room: water container",
+      "katil": "Sleep",
+      "meja": "Sit at the writing desk"
+    },
+    "touch": {
+      "talk": "Talk",
+      "use": "Use"
+    },
+    "placeholderNpc": "Stand-in character: the real look will follow.",
+    "say": {
+      "penjaga": {
+        "hello": "Welcome to Madinah, traveller. A long road, was it not? If you need a place to stay, ask me.",
+        "ask": "Ask the way to the guesthouse",
+        "hint": "The guesthouse is west of the market: a brick house with a porch and a bench. Its host often needs someone to water the caravan's horses.",
+        "sack": "There are sacks of dates by the tents. If you want a small job, carry one to the date stall in the market."
+      },
+      "tuan": {
+        "hello": "Peace be upon you, traveller. Come onto the porch; sitting here costs nothing.",
+        "offer": "The caravan's horses are thirsty. Take a clay container from the store room at the back, fill it at the well in the Date Garden, pour it into the trough at the caravan, then bring the container back. The wage is {{n}} dinar.",
+        "accept": "Take the job",
+        "working": "Carry on: {{goal}}",
+        "claimLine": "The container is back. Here is your wage.",
+        "claim": "Collect the wage ({{n}} dinar)",
+        "paid": "Thank you. If you need a room, there is one at the back.",
+        "rentOffer": "Room: {{price}} dinar for one night, until you wake.",
+        "rent": "Rent the room",
+        "rentConfirm": "Rent one night for {{price}} dinar? You have {{have}} dinar.",
+        "rentYes": "Confirm",
+        "rented": "Your room is ready. The bed is in the back room."
+      },
+      "katil": {
+        "ask": "Sleep now? Your energy is restored and a new day begins. The rented night will be used up.",
+        "yes": "Sleep",
+        "notRented": "This room is not rented yet. Rent it from the host: {{price}} dinar a night."
+      },
+      "kain": {
+        "hello": "Cloth, embroidery and bags. Have a look."
+      },
+      "manuskrip": {
+        "hello": "Paper, blank books, reed pens and ink. Knowledge should be written down."
+      },
+      "kurma": {
+        "hello": "Dates of Madinah, sweet and fresh.",
+        "deliver": "Hand over the sack of dates ({{n}} dinar)",
+        "noSack": "If you have a sack from the caravan, bring it here. I pay {{n}} dinar."
+      },
+      "guru": {
+        "hello": "Sit down. Listen first, then we will check together.",
+        "needClues": "First listen for clues in the market: at the manuscript stall and the date stall.",
+        "done": "Correct. Write it at the writing desk before it slips from memory.",
+        "wrong": "Not quite. The answer: {{answer}}.",
+        "again": "Try again"
+      },
+      "meja": {
+        "ready": "This note will be written in the Book of the Sanad Trail.",
+        "write": "Write (1 ink)",
+        "noBook": "You have no book yet. Buy a blank book at the manuscript stall ({{n}} dinar).",
+        "noPen": "You have no pen yet. Buy a reed pen at the manuscript stall ({{n}} dinar).",
+        "noInk": "Out of ink. Refill at the manuscript stall in the market: {{n}} dinar. Your clues are kept.",
+        "notYet": "Nothing to write yet. Confirm it in the halaqah first.",
+        "written": "Already written. Read it in the Book (K)."
+      }
+    },
+    "listen": "Listen",
+    "heard": "Heard",
+    "item": {
+      "beg": "Cloth bag",
+      "kitab": "Blank book",
+      "pena": "Reed pen + ink ({{n}})",
+      "dakwat": "Refill ink"
+    },
+    "shop": {
+      "price": "{{n}} dinar",
+      "stock": "In stock",
+      "owned": "Owned",
+      "buy": "Buy",
+      "refill": "Refill",
+      "youHave": "Your money: {{n}} dinar",
+      "ink": "Ink: {{n}}/{{max}}"
+    },
+    "book": {
+      "none": "You have no book yet. Buy a blank book at the manuscript stall ({{n}} dinar). Clues you hear are still remembered.",
+      "notes": "Notes",
+      "noNotes": "No notes yet.",
+      "clues": "Clues heard",
+      "noClues": "No clues yet.",
+      "ink": "Ink: {{n}}/{{max}}",
+      "noPen": "No pen"
+    },
+    "why": {
+      "noMoney": "Not enough money.",
+      "owned": "You already have it.",
+      "emptyContainer": "The container is empty. Fill it at the well first.",
+      "notCarrying": "You are not carrying anything for that.",
+      "handsFull": "Your hands are full.",
+      "notDone": "The job is not finished.",
+      "alreadyPaid": "The wage has been paid.",
+      "notRented": "The room is not rented.",
+      "alreadyRented": "The room is already rented.",
+      "noPen": "You have no pen yet.",
+      "noBook": "You have no book yet.",
+      "noInk": "Out of ink.",
+      "inkFull": "The ink is still full.",
+      "notReady": "Not yet.",
+      "doneToday": "Today's sack has been delivered. Come back tomorrow.",
+      "rested": "You have rested enough here.",
+      "askHost": "Ask the host first.",
+      "storEmpty": "Nothing to take here right now."
+    },
+    "done": {
+      "hint": "You know the way to the guesthouse.",
+      "accepted": "Job taken: get a container from the store room.",
+      "rest": "Energy restored to {{n}}.",
+      "sackTaken": "Sack of dates picked up.",
+      "sackDelivered": "Sack delivered: +{{n}} dinar.",
+      "filled": "Container full. Running is a little slower.",
+      "poured": "The horses' trough is filled.",
+      "containerTaken": "Empty container taken.",
+      "containerReturned": "Container returned.",
+      "containerBack": "Container put back.",
+      "paid": "+{{n}} dinar.",
+      "rented": "Room rented: one night.",
+      "slept": "Day {{n}} begins. Energy full.",
+      "bought": "Bought: {{item}}.",
+      "refilled": "Ink full again.",
+      "heard": "Clue heard.",
+      "correct": "Answer confirmed.",
+      "recorded": "Note written in the Book."
+    },
+    "save": {
+      "failed": "Saving failed. Progress was reloaded from the last save.",
+      "offline": "The save could not be read. You can play, but progress is not saved."
+    },
+    "content": {
+      "qalun-1": {
+        "text": "[Clue about Qalun: waiting for the owner's text]"
+      },
+      "warsy-1": {
+        "text": "[Clue about Warsh: waiting for the owner's text]"
+      },
+      "guru-1": {
+        "question": "From whom did Qalun and Warsh take their reading?",
+        "choices": {
+          "nafi": "Imam Nafi'",
+          "pedagang": "A trader in the market",
+          "penjaga": "The caravan keeper"
+        },
+        "reason": "[Reason: waiting for the owner's text]"
+      },
+      "catatan-1": {
+        "title": "First note",
+        "text": "[First note: waiting for the owner's text]"
+      }
+    }
   }
 }

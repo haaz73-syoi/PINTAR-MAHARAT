@@ -11,6 +11,8 @@ import {
   type Timestamp,
 } from 'firebase/firestore'
 import { db } from './services'
+import { adoptGuestBab, loadBab } from './bab1'
+import type { BabState } from '../world/madinah/bab1/state'
 
 export const HERO_IDS = ['hamzah', 'idris', 'umar', 'asiah'] as const
 export type HeroId = (typeof HERO_IDS)[number]
@@ -106,6 +108,8 @@ export interface GuestHero {
   unlocked: Outfit[]
   outfit: Outfit
   progress: Progress | null
+  /** Madinah, Bab 1 (money, items, notes), if the guest reached it. */
+  bab: BabState | null
 }
 
 /** What a guest has done with each character, read before they switch accounts. */
@@ -117,7 +121,8 @@ export async function readGuestHeroes(uid: string): Promise<GuestHero[]> {
       .map(async (d) => {
         const data = d.data() as HeroDoc
         const id = d.id as HeroId
-        return { id, unlocked: data.unlocked, outfit: data.outfit, progress: await readProgress(uid, id, GUEST_CITY) }
+        const bab = await loadBab(uid, id).catch(() => null)
+        return { id, unlocked: data.unlocked, outfit: data.outfit, progress: await readProgress(uid, id, GUEST_CITY), bab: bab?.state ?? null }
       }),
   )
 }
@@ -134,6 +139,7 @@ export async function mergeGuestHeroes(uid: string, guest: GuestHero[] | null) {
       unlocked: union(current?.unlocked ?? ['biasa'], g.unlocked),
       lastPlayedAt: serverTimestamp(),
     })
+    await adoptGuestBab(uid, g.id, g.bab ?? null)
     if (!g.progress) continue
     const have = await readProgress(uid, g.id, GUEST_CITY)
     await setDoc(progressRef(uid, g.id, GUEST_CITY), {

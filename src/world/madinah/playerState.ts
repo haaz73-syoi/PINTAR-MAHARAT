@@ -13,3 +13,9 @@ export const playerLevel = { value: 0 }
 
 /** Test builds: a fixed camera for screenshots (the player's camera then stays put). */
 export const cameraOverride = { on: false }
+
+/** A place to put the player at the next frame (Bab 1: waking in the rented room after a reload). */
+export const teleport: { to: { x: number; z: number; heading: number } | null } = { to: null }
+
+/** The traveller's right hand (Bab 1: what is carried goes there). */
+export const playerHand: { bone: THREE.Object3D | null } = { bone: null }

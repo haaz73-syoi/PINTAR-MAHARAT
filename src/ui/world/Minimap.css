@@ -257,3 +257,21 @@
     transition: none;
   }
 }
+
+/* Bab 1's hint on the whole map. */
+.bigmap__hint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px dashed #f6d27a;
+  border-radius: 50%;
+  background: rgb(246 210 122 / 0.14);
+  pointer-events: none;
+}
+
+.bigmap__hint[data-pin='true'] {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid #3b2414;
+  background: #f6d27a;
+  box-shadow: 0 0 0 4px rgb(246 210 122 / 0.35);
+}

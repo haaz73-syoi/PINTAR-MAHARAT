@@ -1,0 +1,563 @@
+/* Bab 1 on screen, in the HUD's dark glass and gold. */
+
+/* ---------------------------------------------------------------- the card while walking */
+.b1card {
+  pointer-events: auto;
+  position: absolute;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.1rem);
+  inset-inline-start: max(0.9rem, env(safe-area-inset-left));
+  width: min(19rem, 38vw);
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem 0.65rem;
+  color: var(--vellum);
+  background: linear-gradient(180deg, rgb(22 33 61 / 0.82), rgb(13 20 40 / 0.82));
+  border: 1px solid rgb(212 173 85 / 0.5);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgb(240 212 140 / 0.15), 0 8px 22px rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.b1card[data-panel='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.b1card__stats {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: var(--step--1);
+}
+
+.b1card__money,
+.b1card__energy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.b1card__money svg {
+  color: var(--mihrab-bright);
+  font-size: 1.1rem;
+}
+
+.b1card__money b,
+.b1card__energy b {
+  font-variant-numeric: tabular-nums;
+}
+
+.b1card__money b {
+  font-size: var(--step-0);
+}
+
+.b1card__unit {
+  color: var(--vellum-dim);
+}
+
+.b1card__energy {
+  flex: 1;
+  min-width: 0;
+}
+
+.b1card__energy svg {
+  color: #9fd3a5;
+  flex: none;
+}
+
+.b1card__bar {
+  flex: 1;
+  height: 6px;
+  min-width: 2.5rem;
+  background: rgb(241 230 200 / 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.b1card__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6fb57a, #a9dcae);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out);
+}
+
+[dir='rtl'] .b1card__bar span {
+  transform-origin: right;
+}
+
+.b1card__bar span[data-low='true'] {
+  background: linear-gradient(90deg, #b5523a, #e0896b);
+}
+
+.b1card__day {
+  color: var(--vellum-dim);
+  white-space: nowrap;
+}
+
+.b1card__goal {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.b1card__diamond {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.35em;
+  background: var(--mihrab-bright);
+  transform: rotate(45deg);
+}
+
+.b1card__count {
+  color: var(--mihrab-bright);
+  white-space: nowrap;
+}
+
+.b1card__hand {
+  margin: 0;
+  padding-inline-start: 1rem;
+  font-size: var(--step--1);
+  color: #a7cfe0;
+}
+
+.b1card__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.b1btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.1rem;
+  padding: 0.25rem 0.55rem;
+  font: 500 0.78rem / 1 var(--font-body);
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.55);
+  border: 1px solid rgb(212 173 85 / 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.b1btn svg {
+  color: var(--mihrab-bright);
+  font-size: 1rem;
+}
+
+.b1btn kbd {
+  font: 600 0.65rem var(--font-body);
+  color: var(--vellum-dim);
+  border: 1px solid rgb(241 230 200 / 0.3);
+  border-radius: 4px;
+  padding: 0.05rem 0.25rem;
+}
+
+.b1btn[aria-pressed='true'] {
+  border-color: var(--mihrab-bright);
+  background: rgb(212 173 85 / 0.2);
+}
+
+.b1btn:focus-visible,
+.b1action:focus-visible {
+  outline: 2px solid var(--mihrab-bright);
+  outline-offset: 2px;
+}
+
+/* No keyboard on a touch screen: the key letters are left out. */
+@media (pointer: coarse) {
+  .b1btn kbd {
+    display: none;
+  }
+}
+
+/* The prompt tag (shared look with the door tag) may carry a longer name. */
+.b1tag {
+  max-width: min(28rem, 80vw);
+}
+
+/* ---------------------------------------------------------------- messages */
+.b1toast {
+  position: absolute;
+  left: 50%;
+  /* just above the prompt tag (bottom 16%), never on it */
+  bottom: calc(16% + 3.3rem);
+  max-width: min(28rem, calc(100vw - 2 * (clamp(7rem, 22vh, 9.5rem) + 2.2rem)));
+  padding: 0.55rem 1rem;
+  font-size: var(--step--1);
+  text-align: center;
+  color: var(--vellum);
+  background: rgb(13 20 40 / 0.88);
+  border: 1px solid rgb(212 173 85 / 0.7);
+  border-radius: 10px;
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  pointer-events: none;
+}
+
+.b1toast[data-show='true'] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.b1toast[data-tone='bad'] {
+  border-color: #c9785b;
+  color: #f6dccf;
+}
+
+.b1sleep {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #05070d;
+  animation: b1sleep 2.6s ease-in-out both;
+  pointer-events: none;
+}
+
+.b1sleep p {
+  font: 500 var(--step-2) var(--font-display);
+  color: var(--vellum);
+}
+
+@keyframes b1sleep {
+  0% {
+    opacity: 0;
+  }
+  30%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- panels */
+.b1panel {
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* clear of the minimap on the right (and of the joystick, hidden while a panel is open) */
+  padding: max(0.75rem, env(safe-area-inset-top)) calc(clamp(6.5rem, 21vh, 10rem) + 1.8rem) max(0.75rem, env(safe-area-inset-bottom));
+  background: rgb(5 8 16 / 0.35);
+}
+
+.b1panel__sheet {
+  width: min(34rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.9rem 1.1rem 1.1rem;
+  color: var(--vellum);
+  background: linear-gradient(180deg, rgb(22 33 61 / 0.96), rgb(13 20 40 / 0.96));
+  border: 1px solid rgb(212 173 85 / 0.6);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
+  outline: none;
+}
+
+.b1panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.b1panel__head h2 {
+  margin: 0;
+  font: 500 var(--step-1) / 1.2 var(--font-display);
+  color: var(--mihrab-bright);
+}
+
+.b1panel__head p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--vellum-dim);
+}
+
+.b1panel__body {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.b1line {
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.55;
+}
+
+.b1small {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--vellum-dim);
+}
+
+.b1row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.b1action {
+  justify-self: start;
+  min-height: 2.6rem;
+  padding: 0.45rem 1rem;
+  font: 600 var(--step--1) / 1.2 var(--font-body);
+  color: var(--lazuardi-deep);
+  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
+  border: 1px solid rgb(255 236 190 / 0.7);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.b1action:disabled {
+  color: var(--vellum-dim);
+  background: rgb(241 230 200 / 0.08);
+  border-color: rgb(241 230 200 / 0.2);
+  cursor: default;
+}
+
+.b1action--small {
+  min-height: 2.3rem;
+  padding-block: 0.3rem;
+}
+
+.b1action[data-wrong='true'] {
+  background: linear-gradient(180deg, #e0a48f, #b5684f);
+}
+
+.b1money {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0;
+  font-size: var(--step--1);
+  color: var(--vellum-dim);
+}
+
+.b1money svg {
+  color: var(--mihrab-bright);
+}
+
+.b1goods {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b1goods li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.6rem;
+  background: rgb(241 230 200 / 0.05);
+  border: 1px solid rgb(241 230 200 / 0.12);
+  border-radius: 10px;
+}
+
+.b1goods li[data-owned='true'] {
+  opacity: 0.7;
+}
+
+.b1goods__name {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.b1goods__name b {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.b1goods__name small {
+  font-size: 0.74rem;
+  color: var(--vellum-dim);
+}
+
+.b1goods__price {
+  font-size: var(--step--1);
+  color: var(--mihrab-bright);
+  white-space: nowrap;
+}
+
+.b1clue {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-inline-start: 2px solid var(--mihrab);
+  background: rgb(212 173 85 / 0.07);
+  border-radius: 6px;
+}
+
+.b1quiz {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.b1quiz__q {
+  margin: 0;
+  font: 500 var(--step-0) / 1.4 var(--font-body);
+}
+
+.b1quiz__choices {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.b1quiz__choices .b1action {
+  justify-self: stretch;
+  text-align: start;
+}
+
+.b1quiz__why {
+  padding: 0.5rem 0.7rem;
+  font-size: var(--step--1);
+  background: rgb(201 120 91 / 0.12);
+  border: 1px solid rgb(201 120 91 / 0.5);
+  border-radius: 8px;
+}
+
+.b1quiz__why p {
+  margin: 0;
+}
+
+.b1quiz__why p + p {
+  margin-top: 0.3rem;
+  color: var(--vellum-dim);
+}
+
+.b1note {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-size: var(--step--1);
+  color: #3b2414;
+  background: linear-gradient(180deg, #efe2c2, #e2d1a8);
+  border-radius: 6px;
+}
+
+.b1sub {
+  margin: 0.4rem 0 0;
+  font: 600 0.8rem var(--font-body);
+  letter-spacing: 0.04em;
+  color: var(--mihrab-bright);
+}
+
+.b1list {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.b1steps {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.b1steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  font-size: var(--step--1);
+  border-radius: 8px;
+  background: rgb(241 230 200 / 0.04);
+}
+
+.b1steps__dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(241 230 200 / 0.3);
+}
+
+.b1steps__state {
+  font-size: 0.74rem;
+  color: var(--vellum-dim);
+}
+
+.b1steps li[data-state='done'] .b1steps__dot {
+  color: var(--lazuardi-deep);
+  background: var(--mihrab);
+  border-color: var(--mihrab);
+}
+
+.b1steps li[data-state='active'] {
+  background: rgb(212 173 85 / 0.14);
+  border: 1px solid rgb(212 173 85 / 0.5);
+}
+
+.b1steps li[data-state='active'] .b1steps__dot {
+  border-color: var(--mihrab-bright);
+  color: var(--mihrab-bright);
+}
+
+.b1steps li[data-state='locked'] {
+  opacity: 0.55;
+}
+
+/* Short landscape phones: a smaller card, words on the buttons kept short. */
+@media (max-height: 480px) {
+  .b1card {
+    width: min(16rem, 36vw);
+    padding: 0.45rem 0.6rem 0.5rem;
+    gap: 0.3rem;
+  }
+
+  .b1card__unit,
+  .b1card__day {
+    display: none;
+  }
+
+  .b1btn span {
+    display: none;
+  }
+
+  .b1panel__sheet {
+    padding: 0.7rem 0.9rem 0.9rem;
+  }
+
+  .b1panel__head {
+    margin-bottom: 0.3rem;
+  }
+
+  .b1panel__body {
+    gap: 0.4rem;
+  }
+
+  .b1goods li {
+    padding: 0.3rem 0.5rem;
+  }
+
+  .b1clue {
+    padding: 0.35rem 0.5rem;
+  }
+
+  .b1action {
+    min-height: 2.3rem;
+    padding-block: 0.3rem;
+  }
+}

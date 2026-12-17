@@ -119,6 +119,51 @@ service cloud.firestore {
           allow delete: if false;
         }
 
+        // ---------- Madinah, Bab 1 ("Hari Pertama Seorang Musafir"): one document ----------
+        // Money, energy, the rented room, items, ink, the jobs' steps and the notes, all in one
+        // document so a wage and the step that earns it are written together. Every write
+        // carries rev + 1: a stale tab (or a replayed write) is refused instead of overwriting.
+        match /bab/{babId} {
+          function smallInt(value, lo, hi) {
+            return value is int && value >= lo && value <= hi;
+          }
+
+          function validBab() {
+            return babId == 'madinah1'
+              && hasExactly(['rev', 'dinar', 'energy', 'day', 'rentUntil', 'items', 'ink', 'water',
+                             'sack', 'sackDay', 'flags', 'heard', 'answered', 'notes', 'spawn', 'updatedAt'])
+              && smallInt(data().rev, 1, 1000000)
+              && smallInt(data().dinar, 0, 9999)
+              && smallInt(data().energy, 0, 100)
+              && smallInt(data().day, 1, 9999)
+              && smallInt(data().rentUntil, 0, 10000)
+              && data().items is list && data().items.size() <= 16
+              && data().items.hasOnly(['beg', 'kitab', 'pena'])
+              && smallInt(data().ink, 0, 5)
+              && data().water in ['none', 'offered', 'borrowed', 'full', 'poured', 'returned', 'paid']
+              && data().sack is bool
+              && smallInt(data().sackDay, 0, 9999)
+              && smallIdList(data().flags, 16)
+              && smallIdList(data().heard, 20)
+              && smallIdList(data().answered, 20)
+              && smallIdList(data().notes, 50)
+              && data().spawn in ['kafilah', 'rumah']
+              && isNow(data().updatedAt);
+          }
+
+          allow get: if isOwner(uid);
+          allow create: if isOwner(uid) && knownHero() && heroExists() && validBab()
+            && data().rev == 1
+            && data().dinar <= 12;
+          // One step at a time: the revision moves by one, and no single write
+          // earns more than the largest wage (12 dinar) or writes more than one new note.
+          allow update: if isOwner(uid) && knownHero() && validBab()
+            && data().rev == resource.data.rev + 1
+            && data().dinar <= resource.data.dinar + 12
+            && data().notes.size() <= resource.data.notes.size() + 1;
+          allow delete: if false;
+        }
+
         // ---------- quiz attempts: a permanent record, written once ----------
         match /attempts/{attemptId} {
           function validAttempt() {

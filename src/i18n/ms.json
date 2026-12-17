@@ -268,5 +268,240 @@
   "rotate": {
     "title": "Sila pusingkan peranti",
     "body": "RAWI dimainkan dalam paparan melintang (landscape)."
+  },
+  "bab1": {
+    "dinar": "{{n}} dinar",
+    "energy": "Tenaga",
+    "day": "Hari {{n}}",
+    "goalLabel": "Tugasan",
+    "goal": {
+      "askCaravan": "Tanya penjaga kafilah arah ke rumah tetamu",
+      "meetHost": "Jumpa tuan rumah tetamu, barat pasar",
+      "takeContainer": "Ambil bekas air kosong di stor rumah tetamu",
+      "fill": "Isi bekas air di Telaga, Kebun Kurma",
+      "pour": "Tuang air ke palung kuda di kafilah",
+      "returnContainer": "Pulangkan bekas ke stor rumah tetamu",
+      "claim": "Ambil upah daripada tuan rumah",
+      "rent": "Sewa bilik daripada tuan rumah",
+      "sleep": "Tidur di katil bilik sewa",
+      "buyTools": "Beli alat tulis: beg, kitab kosong, pena",
+      "hear": "Dengar petunjuk di pasar",
+      "halaqah": "Sahkan petunjuk di halaqah, Rumah Ilmu",
+      "refill": "Isi semula dakwat di gerai manuskrip",
+      "record": "Catat dalam Kitab di meja tulis, Rumah Ilmu",
+      "finished": "Hari pertama selesai. Bab seterusnya akan dibuka."
+    },
+    "hand": {
+      "empty": "Bekas air: Kosong",
+      "full": "Bekas air: Penuh",
+      "sack": "Karung kurma: Dibawa"
+    },
+    "hint": "Petunjuk",
+    "hintLevel": {
+      "1": "Kawasan ditanda pada peta",
+      "2": "Sasaran ditanda"
+    },
+    "timeline": "Garis Masa",
+    "kitab": "Kitab",
+    "close": "Tutup",
+    "cancel": "Batal",
+    "step": {
+      "tiba": "Tiba",
+      "kerja": "Kerja pertama",
+      "sewa": "Sewa bilik",
+      "alat": "Beli alat tulis",
+      "catatan": "Catatan pertama"
+    },
+    "stepState": {
+      "done": "Selesai",
+      "active": "Sedang",
+      "locked": "Belum dibuka"
+    },
+    "side": {
+      "title": "Kerja sampingan",
+      "karung": "Hantar karung kurma dari kafilah ke gerai kurma: {{n}} dinar, sekali sehari",
+      "ready": "Boleh dibuat",
+      "doneToday": "Sudah dibuat hari ini",
+      "carrying": "Sedang dibawa"
+    },
+    "room": {
+      "rented": "Bilik disewa sehingga anda tidur",
+      "none": "Tiada bilik disewa"
+    },
+    "name": {
+      "penjaga": "Penjaga kafilah",
+      "tuan": "Tuan rumah tetamu",
+      "kain": "Penjual kain & beg",
+      "manuskrip": "Penjual manuskrip",
+      "kurma": "Penjual kurma",
+      "guru": "Guru halaqah",
+      "katil": "Katil",
+      "meja": "Meja tulis",
+      "bangku": "Bangku kafilah",
+      "karung": "Karung kurma",
+      "palung": "Palung kuda",
+      "stor": "Stor",
+      "telaga": "Telaga"
+    },
+    "prompt": {
+      "talk": "Bercakap dengan {{name}}",
+      "bangku": "Rehat di bangku",
+      "karung": "Angkat karung kurma",
+      "telaga": "Isi bekas di telaga",
+      "palung": "Tuang air ke palung",
+      "stor": "Stor: bekas air",
+      "katil": "Tidur",
+      "meja": "Duduk di meja tulis"
+    },
+    "touch": {
+      "talk": "Cakap",
+      "use": "Guna"
+    },
+    "placeholderNpc": "Watak sementara: rupa sebenar akan menyusul.",
+    "say": {
+      "penjaga": {
+        "hello": "Selamat datang ke Madinah, wahai musafir. Perjalanan jauh, bukan? Kalau perlukan tempat bermalam, tanyalah aku.",
+        "ask": "Tanya arah rumah tetamu",
+        "hint": "Rumah tetamu di barat pasar: rumah bata dengan beranda berbangku. Tuan rumahnya selalu perlukan orang untuk memberi minum kuda kafilah.",
+        "sack": "Ada karung kurma di tepi khemah. Kalau mahu kerja kecil, hantarkan satu ke gerai kurma di pasar."
+      },
+      "tuan": {
+        "hello": "Assalamualaikum, musafir. Masuklah ke beranda, tiada bayaran untuk duduk di sini.",
+        "offer": "Kuda kafilah dahaga. Ambil bekas tanah liat di stor belakang, isi di telaga Kebun Kurma, tuang ke palung di kafilah, kemudian pulangkan bekas. Upahnya {{n}} dinar.",
+        "accept": "Terima kerja",
+        "working": "Teruskan kerja: {{goal}}",
+        "claimLine": "Bekas sudah kembali. Ini upah kamu.",
+        "claim": "Ambil upah ({{n}} dinar)",
+        "paid": "Terima kasih. Kalau perlukan bilik, ada satu di belakang.",
+        "rentOffer": "Bilik: {{price}} dinar untuk satu malam, sehingga kamu bangun tidur.",
+        "rent": "Sewa bilik",
+        "rentConfirm": "Sewa satu malam dengan {{price}} dinar? Wang anda: {{have}} dinar.",
+        "rentYes": "Sahkan sewa",
+        "rented": "Bilik kamu sedia. Katilnya di bilik belakang."
+      },
+      "katil": {
+        "ask": "Tidur sekarang? Tenaga penuh semula dan hari baharu bermula. Malam yang disewa akan habis.",
+        "yes": "Tidur",
+        "notRented": "Bilik ini belum disewa. Sewa dengan tuan rumah: {{price}} dinar satu malam."
+      },
+      "kain": {
+        "hello": "Kain, sulaman dan beg. Lihatlah dahulu."
+      },
+      "manuskrip": {
+        "hello": "Kertas, kitab kosong, pena buluh dan dakwat. Ilmu perlu dicatat."
+      },
+      "kurma": {
+        "hello": "Kurma Madinah, manis dan segar.",
+        "deliver": "Serahkan karung kurma ({{n}} dinar)",
+        "noSack": "Kalau ada karung dari kafilah, bawalah ke sini. Aku bayar {{n}} dinar."
+      },
+      "guru": {
+        "hello": "Duduklah. Dengar dahulu, kemudian kita semak bersama.",
+        "needClues": "Dengar dahulu petunjuk di pasar: di gerai manuskrip dan gerai kurma.",
+        "done": "Benar. Catatlah di meja tulis sebelum ia hilang dari ingatan.",
+        "wrong": "Belum tepat. Jawapan: {{answer}}.",
+        "again": "Cuba lagi"
+      },
+      "meja": {
+        "ready": "Catatan ini akan ditulis dalam Kitab Jejak Sanad.",
+        "write": "Catat (1 dakwat)",
+        "noBook": "Anda belum ada kitab. Beli kitab kosong di gerai manuskrip ({{n}} dinar).",
+        "noPen": "Anda belum ada pena. Beli pena buluh di gerai manuskrip ({{n}} dinar).",
+        "noInk": "Dakwat habis. Isi semula di gerai manuskrip, pasar: {{n}} dinar. Petunjuk anda tetap disimpan.",
+        "notYet": "Belum ada apa-apa untuk dicatat. Sahkan dahulu di halaqah.",
+        "written": "Sudah dicatat. Bacalah dalam Kitab (K)."
+      }
+    },
+    "listen": "Dengar",
+    "heard": "Sudah didengar",
+    "item": {
+      "beg": "Beg kain",
+      "kitab": "Kitab kosong",
+      "pena": "Pena buluh + dakwat ({{n}})",
+      "dakwat": "Isi semula dakwat"
+    },
+    "shop": {
+      "price": "{{n}} dinar",
+      "stock": "Stok: ada",
+      "owned": "Dimiliki",
+      "buy": "Beli",
+      "refill": "Isi",
+      "youHave": "Wang anda: {{n}} dinar",
+      "ink": "Dakwat: {{n}}/{{max}}"
+    },
+    "book": {
+      "none": "Anda belum ada kitab. Beli kitab kosong di gerai manuskrip ({{n}} dinar). Petunjuk yang didengar tetap diingat.",
+      "notes": "Catatan",
+      "noNotes": "Belum ada catatan.",
+      "clues": "Petunjuk didengar",
+      "noClues": "Belum ada petunjuk.",
+      "ink": "Dakwat: {{n}}/{{max}}",
+      "noPen": "Tiada pena"
+    },
+    "why": {
+      "noMoney": "Wang tidak cukup.",
+      "owned": "Anda sudah memilikinya.",
+      "emptyContainer": "Bekas masih kosong. Isi dahulu di telaga.",
+      "notCarrying": "Anda tidak membawa apa-apa untuk itu.",
+      "handsFull": "Tangan anda penuh.",
+      "notDone": "Kerja belum selesai.",
+      "alreadyPaid": "Upah sudah dibayar.",
+      "notRented": "Bilik belum disewa.",
+      "alreadyRented": "Bilik sudah disewa.",
+      "noPen": "Anda belum ada pena.",
+      "noBook": "Anda belum ada kitab.",
+      "noInk": "Dakwat habis.",
+      "inkFull": "Dakwat masih penuh.",
+      "notReady": "Belum masanya.",
+      "doneToday": "Karung hari ini sudah dihantar. Datang lagi esok.",
+      "rested": "Anda sudah cukup rehat di sini.",
+      "askHost": "Tanya tuan rumah dahulu.",
+      "storEmpty": "Tiada apa-apa untuk diambil di sini sekarang."
+    },
+    "done": {
+      "hint": "Arah ke rumah tetamu diketahui.",
+      "accepted": "Kerja diterima: ambil bekas di stor.",
+      "rest": "Tenaga dipulihkan hingga {{n}}.",
+      "sackTaken": "Karung kurma diangkat.",
+      "sackDelivered": "Karung dihantar: +{{n}} dinar.",
+      "filled": "Bekas penuh. Lari sedikit perlahan.",
+      "poured": "Palung kuda sudah diisi.",
+      "containerTaken": "Bekas kosong diambil.",
+      "containerReturned": "Bekas dipulangkan.",
+      "containerBack": "Bekas diletak semula.",
+      "paid": "+{{n}} dinar.",
+      "rented": "Bilik disewa: satu malam.",
+      "slept": "Hari {{n}} bermula. Tenaga penuh.",
+      "bought": "Dibeli: {{item}}.",
+      "refilled": "Dakwat penuh semula.",
+      "heard": "Petunjuk didengar.",
+      "correct": "Jawapan disahkan.",
+      "recorded": "Catatan ditulis dalam Kitab."
+    },
+    "save": {
+      "failed": "Simpanan gagal. Kemajuan dimuat semula daripada simpanan terakhir.",
+      "offline": "Simpanan tidak dapat dibaca. Anda boleh bermain, tetapi kemajuan tidak disimpan."
+    },
+    "content": {
+      "qalun-1": {
+        "text": "[Petunjuk tentang Qalun: menunggu teks pemilik]"
+      },
+      "warsy-1": {
+        "text": "[Petunjuk tentang Warsy: menunggu teks pemilik]"
+      },
+      "guru-1": {
+        "question": "Qalun dan Warsy mengambil bacaan mereka daripada siapa?",
+        "choices": {
+          "nafi": "Imam Nafi'",
+          "pedagang": "Seorang pedagang di pasar",
+          "penjaga": "Penjaga kafilah"
+        },
+        "reason": "[Sebab: menunggu teks pemilik]"
+      },
+      "catatan-1": {
+        "title": "Catatan pertama",
+        "text": "[Catatan pertama: menunggu teks pemilik]"
+      }
+    }
   }
 }

@@ -78,7 +78,8 @@ function down(e: KeyboardEvent) {
     if (e.code.startsWith('Arrow')) e.preventDefault()
     sync()
   }
-  if (e.code === 'KeyE' || e.code === 'Enter') input.interact = true
+  // While a map or panel is open, E / Enter belong to it (never to a door behind it).
+  if ((e.code === 'KeyE' || e.code === 'Enter') && !input.paused) input.interact = true
   if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomBy(0.8)
   if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomBy(1.25)
 }

@@ -22,10 +22,12 @@ import {
 import { collide, solids } from './collide'
 import { masjidRoofed } from './masjid'
 import { input } from './input'
-import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, ride, type Animal } from './mounts'
+import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, questNear, poseAnimal, ride, type Animal } from './mounts'
 import { makeRiderPose, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
-import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition } from './playerState'
+import { HEAVY_RUN, live } from './bab1/live'
+import { afterRunning } from './bab1/state'
+import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition, playerHand, teleport } from './playerState'
 
 /*
  * The traveller (Hamzah v1 for every character until the other three models exist),
@@ -392,6 +394,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   })
 
   useEffect(() => {
+    // The loader drops the dot from bone names (hand.R → handR).
+    playerHand.bone = model.getObjectByName('handR') ?? model.getObjectByName('hand.R') ?? null
     const mixer = new THREE.AnimationMixer(model)
     const clip = (name: string) => gltf.animations.find((a) => a.name === name)
     const idleClip = clip('Idle')
@@ -455,6 +459,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       })
     }
     const g = root.current
+    if (teleport.to && ride.phase === 'none') {
+      s.pos.set(teleport.to.x, 0, teleport.to.z)
+      s.level = 0
+      s.heading = teleport.to.heading
+      input.yaw = teleport.to.heading + Math.PI
+      teleport.to = null
+    }
     let sit = 0
     if (ride.phase === 'none') {
       const inMosque = insideMosque(s.pos.x, s.pos.z)
@@ -472,13 +483,15 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
           ? input.run
             ? MOSQUE_BRISK
             : MOSQUE_WALK
-          : input.run
-            ? RUN
+          : input.run && (!live.active || live.energy > 0)
+            ? RUN * (live.heavy ? HEAVY_RUN : 1)
             : WALK
       s.gait += ((inMosque || inHouse ? 0 : 1) - s.gait) * (1 - Math.exp(-dt * 6))
       const wanted = amount * top
       // Ease speed in and out (no abrupt starts or stops).
       s.speed += (wanted - s.speed) * (1 - Math.exp(-dt * 8))
+      // Bab 1: running outdoors uses energy; at zero the traveller still walks.
+      if (live.active && top > WALK && s.speed > WALK + 0.3) live.energy = afterRunning(live.energy, dt)
       if (amount > 0.05) {
         const goal = Math.atan2(dirX, dirZ)
         let diff = goal - s.heading
@@ -509,7 +522,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       // A rideable animal within reach: E (or Naik) gets on, unless a door is nearer.
       ride.near = null
       ride.nearDist = Infinity
-      if (s.level === 0) {
+      if (s.level === 0 && !questNear.handsFull) {
         for (const a of HERD) {
           if (a.role !== 'ride' || a.busy || a.kneel > 0) continue
           const d = edgeDistance(a, s.pos.x, s.pos.z)

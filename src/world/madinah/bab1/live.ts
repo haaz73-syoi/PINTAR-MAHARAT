@@ -1,0 +1,14 @@
+/*
+ * Bab 1 values read and written every frame (no React re-render): energy while running and
+ * whether the traveller carries something heavy. The store (store.ts) saves them now and then.
+ */
+export const live = {
+  /** Bab 1 is loaded for this character (otherwise running costs nothing). */
+  active: false,
+  energy: 100,
+  /** A full water container or a sack: running is a little slower. */
+  heavy: false,
+}
+
+/** Running speed with a heavy load, as a share of the normal run. */
+export const HEAVY_RUN = 0.72

@@ -140,9 +140,20 @@ export const ride = {
 /** The nearest door within reach (set by Doors), so a door and an animal never both answer E. */
 export const doorNear = { dist: Infinity }
 
-/** The mount and the door both want E: the nearer one wins. */
+/**
+ * Bab 1's nearest person or thing to use (bab1/Bab1World.tsx), and whether the hands are full
+ * (a traveller carrying water or a sack does not get on an animal).
+ */
+export const questNear = { dist: Infinity, handsFull: false }
+
+/** The mount, the door and Bab 1 all want E: only the nearest one gets it. */
 export function mountWins() {
-  return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist)
+  return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist && ride.nearDist <= questNear.dist)
+}
+
+/** Bab 1's target is nearer than any door and any animal (and the traveller is on foot). */
+export function questWins() {
+  return ride.phase === 'none' && questNear.dist < Infinity && questNear.dist < doorNear.dist && !(ride.near !== null && ride.nearDist <= questNear.dist)
 }
 
 /** Places no animal may enter: the mosque, every house, the house of learning. */

@@ -7,10 +7,14 @@ import { FURNITURE, FURNITURE_UP } from './houses'
  * Everything solid now on a floor (0 the ground, 1 upstairs in a two-storey house):
  * walls, furniture, and the doors that are (mostly) closed.
  */
+/** Solid things added by a chapter (Bab 1's trough, benches, porch), on the ground floor. */
+export const EXTRA_SOLIDS: Box[] = []
+
 export function* solids(level: number) {
   if (level === 0) {
     yield* SOLIDS
     yield* FURNITURE
+    yield* EXTRA_SOLIDS
   } else {
     yield* UPPER_SOLIDS
     yield* FURNITURE_UP
