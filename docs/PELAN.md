@@ -139,6 +139,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
 - Papan pemuka guru dan eksport ke Google Sheet
 - Pengoptimuman untuk peranti lemah
 - Repo private (sebelum projek siap)
+- **Video prolog dan cerita watak (sinematik 3D):** pemilik setuju (17 Dis) guna skill `cinematic-blender-shots` daripada repo `Prithvi-Web/cinematic-city-blender` (lesen MIT; dikongsi pemilik melalui Threads) bila sampai ke kerja ini. Skill itu membina syot Blender dari kod dan merender klip (Cycles) di komputer sendiri, jadi render dibuat di laptop pemilik (bekas Claude tiada GPU). Belum dipasang: baca dan semak isinya dahulu, salin folder `skill/` sahaja ke `.claude/skills/` dengan LICENSE dan catatan dalam `SUMBER.md`, grill dahulu (babak, panjang, resolusi, masa render). Idea kecil daripadanya untuk game: beza warna rawak kecil pada setiap bata/papan (warna bucu), tanpa menambah beban
 
 ## Pengesahan
 - `npm run build` dan `tsc --noEmit` lulus tanpa ralat.
