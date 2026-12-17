@@ -206,6 +206,25 @@ def load_gate():
 
 
 gate_objs = load_gate()
+
+
+def plaque_without_number():
+    """Papan asal pemilik tertulis "BAB AL-SALAM • 01". Pemilik (17 Dis 2026): buang "• 01", kekalkan
+    reka bentuk. Baris Latin dipadam dengan warna latar dan "BAB AL-SALAM" diletak semula di tengah."""
+    import numpy as np
+    img = next(i for i in bpy.data.images if i.name.startswith("plaque"))
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1].copy()  # baris 0 = atas
+    bg = px[270, 120].copy()
+    block = px[260:292, 180:478].copy()  # "BAB AL-SALAM" sahaja (x 184..473)
+    px[260:292, 175:600] = bg  # padam seluruh baris, termasuk "• 01" (x 506..583)
+    px[260:292, 235:533] = block  # pusat papan x = 384
+    img.pixels[:] = px[::-1].ravel()
+    img.update()
+    img.pack()
+
+
+plaque_without_number()
 gtris0 = sum(tris(o) for o in gate_objs if o.type == "MESH")
 GATE_COLLAPSE = {"Lorong": 0.4, "Batu luar": 0.5, "Kekisi": 0.5, "Candelier": 0.4, "Gerbang luar": 0.6, "Bingkai": 0.6}
 for o in gate_objs:

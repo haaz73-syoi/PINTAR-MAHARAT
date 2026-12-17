@@ -41,6 +41,7 @@ python -I tools/blender/masjid/masjid.py -- RAWI-Masjid-Nabawi-90x78.blend RAWI-
 
 Apa yang dibuat oleh `masjid.py`:
 - membuang kamera, lampu studio, lantai studio dan Bab al-Salam lama dalam fail masjid (diganti dengan gerbang terbaru);
+- membuang "• 01" daripada tekstur papan asal Bab al-Salam (keputusan pemilik, 17 Dis 2026); "BAB AL-SALAM" diletak semula di tengah, reka bentuk lain tidak berubah. ID `GATE-01` dalam kod kekal;
 - membuka dinding untuk pintu baharu (Bab al-Rahmah, tiga pintu utara dan Bab al-Nisa');
 - meringankan model tanpa mengubah rupa (model yang berubah bentuk dikekalkan asal);
 - mengasingkan bahagian dalam (dewan, maqsurah, wuduk, karpet) supaya hanya dilukis bila pemain dekat;

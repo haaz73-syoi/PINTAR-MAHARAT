@@ -38,7 +38,7 @@ export function UserChip() {
     action = { label: t('chip.profileAction'), go: () => setUpAccount() }
   } else {
     name = profile?.name ?? ''
-    detail = profile ? `${t('chip.formShort', { form: profile.form })} ${profile.className}` : null
+    detail = profile ? `${t('chip.formShort', { form: profile.form })} ⁨${profile.className}⁩` : null
   }
 
   return (

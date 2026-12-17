@@ -314,6 +314,32 @@
     gap: 0.5rem;
     padding-block-end: var(--space-1);
     scrollbar-width: thin;
+    /* Title and tabs share one row so the card (with its tagline) fits above the start button. */
+    width: min(34rem, 100%);
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+
+  .heroes__panel > * {
+    grid-column: 1 / -1;
+  }
+
+  .heroes__panel > .heroes__title {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  .heroes__panel > .heroes__tabs {
+    grid-column: 2;
+    justify-content: flex-end;
+    align-self: center;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+
+  .heroes__tab {
+    padding: 0.3rem 0.7rem;
+    font-size: var(--step--1);
   }
 
   .heroes__title {
@@ -326,9 +352,10 @@
   }
 
   .heroes__card {
-    padding: var(--space-1) var(--space-2);
-    gap: 0.15rem;
+    padding: 0.4rem var(--space-2);
+    gap: 0.1rem;
     font-size: var(--step--1);
+    line-height: 1.35;
   }
 
   .heroes__name {

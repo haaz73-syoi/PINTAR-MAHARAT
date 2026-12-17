@@ -32,7 +32,7 @@ export function AuthPanel() {
     if (!email.trim()) return setError(t('auth.resetNeedsEmail'))
     void run(async () => {
       await (await accountModule()).sendPasswordReset(email.trim())
-      setNotice(t('auth.resetSent', { email: email.trim() }))
+      setNotice(t('auth.resetSent', { email: '⁨' + email.trim() + '⁩' }))
     })
   }
 

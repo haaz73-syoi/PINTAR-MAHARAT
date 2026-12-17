@@ -212,6 +212,15 @@
       "sayur": "Vegetables & Herbs",
       "tembikar": "Pottery"
     },
+    "shopSign": {
+      "kurma": "Dates & Fruit",
+      "minyak": "Perfume",
+      "kain": "Cloth & Embroidery",
+      "manuskrip": "Manuscripts",
+      "daging": "Meat",
+      "sayur": "Vegetables & Herbs",
+      "tembikar": "Pottery"
+    },
     "open": "Open",
     "close": "Close",
     "time": {

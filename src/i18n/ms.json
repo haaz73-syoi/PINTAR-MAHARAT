@@ -212,6 +212,15 @@
       "sayur": "Sayur & Herba",
       "tembikar": "Tembikar"
     },
+    "shopSign": {
+      "kurma": "Kurma & Buah",
+      "minyak": "Minyak Wangi",
+      "kain": "Kain & Sulaman",
+      "manuskrip": "Manuskrip",
+      "daging": "Daging",
+      "sayur": "Sayur & Herba",
+      "tembikar": "Tembikar"
+    },
     "open": "Buka",
     "close": "Tutup",
     "time": {
