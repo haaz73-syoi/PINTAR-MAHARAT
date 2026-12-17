@@ -17,6 +17,7 @@ import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { Pasar } from './Pasar'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
+import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
 
 /*
  * Madinah, Peringkat 1: the open map the player walks through.
@@ -178,6 +179,43 @@ function GlInfo() {
   return null
 }
 
+/** Marks a part of the world as on screen: rendered last inside its Suspense boundary. */
+function Ready({ part }: { part: WorldPart }) {
+  const mark = useWorldReady((s) => s.mark)
+  useEffect(() => mark(part), [mark, part])
+  return null
+}
+
+/**
+ * Once every part is on screen, compile the shaders before the loading screen lifts (otherwise
+ * the first frames stall while the GPU builds them), then let two frames draw the finished city.
+ */
+function Warmup() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  const all = useWorldReady((s) => WORLD_PARTS.every((p) => s.parts.includes(p)))
+  useEffect(() => {
+    if (!all) return
+    let live = true
+    let raf = 0
+    const finish = () => {
+      if (!live) return
+      live = false
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => useWorldReady.getState().setReady())))
+    }
+    // A slow or missing parallel compile must not keep the player waiting for ever.
+    const guard = window.setTimeout(finish, 8000)
+    gl.compileAsync(scene, camera).then(finish, finish)
+    return () => {
+      live = false
+      window.clearTimeout(guard)
+      cancelAnimationFrame(raf)
+    }
+  }, [all, gl, scene, camera])
+  return null
+}
+
 /**
  * Sharpness: the pixel density the world is drawn at. A retina screen at its full density costs four
  * times the pixels of a plain one, so the world starts a little below it and drops to plain pixels
@@ -198,6 +236,8 @@ export default function MadinahWorld() {
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+  // A fresh visit loads (and lifts its loading screen) afresh.
+  useEffect(() => () => useWorldReady.getState().reset(), [])
 
   return (
     <div ref={wrap} className="world__canvas" data-phase={phase} data-quality={low ? 'low' : 'high'}>
@@ -225,17 +265,21 @@ export default function MadinahWorld() {
           <MasjidLamps phase={phase} />
           <Pasar />
           <Doors />
+          <Ready part="city" />
         </Suspense>
         <AssetBoundary>
           <Suspense fallback={null}>
             <Player fill={light.fill} />
             {/* After the player, so what it carries follows the hand in the same frame. */}
             <Bab1World />
+            <Ready part="traveller" />
           </Suspense>
           <Suspense fallback={null}>
             <Mounts />
+            <Ready part="animals" />
           </Suspense>
         </AssetBoundary>
+        <Warmup />
       </Canvas>
     </div>
   )

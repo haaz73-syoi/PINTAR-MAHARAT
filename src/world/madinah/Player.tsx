@@ -627,3 +627,5 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   )
 }
 
+// Fetched as soon as the world opens, alongside the city.
+useGLTF.preload(PLAYER_MODEL)

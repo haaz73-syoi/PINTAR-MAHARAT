@@ -4,6 +4,7 @@ import { useProgress } from '@react-three/drei'
 import { useAppStore } from '../../app/store'
 import { input, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
+import { useWorldReady } from '../../world/madinah/ready'
 import { BackIcon, CamelIcon, HorseIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
 import { Bab1Card, Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
@@ -28,7 +29,9 @@ const isTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 function AreaBanner() {
   const { t } = useTranslation()
   const zone = useWorld((s) => s.zone)
-  if (!zone) return null
+  // Not behind the loading screen: the first name glides in as the city appears.
+  const ready = useWorldReady((s) => s.ready)
+  if (!zone || !ready) return null
   // A new key restarts the CSS animation (in, hold, out) for each area entered.
   return (
     <div key={zone} className="world__banner" aria-live="polite">
@@ -241,20 +244,28 @@ function RunButton() {
 function Loading() {
   const { t } = useTranslation()
   const { active, progress } = useProgress()
+  // Stays up until the whole city is on screen (not merely until the first files arrive),
+  // or until a load fails and the problem notice takes over.
+  const ready = useWorldReady((s) => s.ready)
+  const failed = useWorld((s) => !!s.assetError)
+  const finished = failed || (ready && !active)
+  // Files are found in waves, so the loader's own figure can slip back: the bar only moves forward.
+  const [shown, setShown] = useState(0)
+  const target = finished ? 100 : Math.min(progress, 96)
+  if (target > shown) setShown(target)
   const [done, setDone] = useState(false)
   useEffect(() => {
-    if (!active && progress >= 100) {
-      const id = window.setTimeout(() => setDone(true), 350)
-      return () => window.clearTimeout(id)
-    }
-  }, [active, progress])
+    if (!finished) return
+    const id = window.setTimeout(() => setDone(true), 350)
+    return () => window.clearTimeout(id)
+  }, [finished])
   if (done) return null
   return (
-    <div className="world__loading" data-fading={!active && progress >= 100}>
+    <div className="world__loading" data-fading={finished}>
       <img src="/brand/rawi-logo.webp" alt="" />
       <p className="world__loading-title">{t('world.loading')}</p>
-      <div className="world__bar" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-        <span style={{ transform: `scaleX(${progress / 100})` }} />
+      <div className="world__bar" role="progressbar" aria-valuenow={Math.round(shown)} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ transform: `scaleX(${shown / 100})` }} />
       </div>
       <p className="world__loading-hint">{t('world.loadingHint')}</p>
     </div>

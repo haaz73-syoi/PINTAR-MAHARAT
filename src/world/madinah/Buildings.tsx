@@ -301,14 +301,19 @@ const PALM_CELLS = (() => {
   return [...cells.values()]
 })()
 
+const PALM_TEX = {
+  bark: TEX + 'kurma_batang_diff.webp',
+  barkN: TEX + 'kurma_batang_nor_gl.webp',
+  barkA: TEX + 'kurma_batang_arm.webp',
+  frond: TEX + 'kurma_pelepah_diff.webp',
+}
+// Fetched with everything else when the world opens, not after the palms' turn comes.
+useGLTF.preload(PALM_MODEL)
+useTexture.preload(Object.values(PALM_TEX))
+
 function Palms() {
   const gltf = useGLTF(PALM_MODEL)
-  const tex = useTexture({
-    bark: TEX + 'kurma_batang_diff.webp',
-    barkN: TEX + 'kurma_batang_nor_gl.webp',
-    barkA: TEX + 'kurma_batang_arm.webp',
-    frond: TEX + 'kurma_pelepah_diff.webp',
-  })
+  const tex = useTexture(PALM_TEX)
   const parts = useMemo(() => {
     const geo = (name: string) => (gltf.scene.getObjectByName(name) as THREE.Mesh).geometry
     // Own copies of the loaded textures (sharing their images), set up for this model.
