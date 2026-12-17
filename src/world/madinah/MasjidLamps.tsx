@@ -10,7 +10,7 @@ import type { Phase } from './worldStore'
  * than one draw call each for posts, glass, halos and pools.
  */
 
-const GLOW: Record<Phase, number> = { day: 0, dusk: 0.65, night: 1 }
+const GLOW: Record<Phase, number> = { day: 0, dusk: 0.45, night: 0.7 }
 const POOL_SIZE = 13
 
 function radial(stops: [number, string][]) {
@@ -118,7 +118,7 @@ export function MasjidLamps({ phase }: { phase: Phase }) {
   useEffect(() => {
     group.current?.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-      if (m?.name === 'lamp-glass') m.emissiveIntensity = glow ? 2.2 + 2 * glow : 0.15
+      if (m?.name === 'lamp-glass') m.emissiveIntensity = glow ? 1.2 + 1.5 * glow : 0.15
       else if (m?.name === 'lamp-glow') m.opacity = glow
     })
   }, [glow])

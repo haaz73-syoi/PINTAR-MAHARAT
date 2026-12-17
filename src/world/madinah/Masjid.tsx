@@ -137,8 +137,9 @@ const LAMP = new THREE.Vector3(0, 5.35, -1.23)
 /** The light it throws, a little further out so the ground before the door is lit. */
 const LAMP_LIGHT = new THREE.Vector3(0, 4.6, 3)
 /** The masjid is never quiet at night: every gate's lamp is lit from dusk. */
-const LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 70, night: 120 }
-const GLOW_POWER: Record<Phase, number> = { day: 0, dusk: 0.6, night: 1 }
+// Soft and local (owner, 17 Dec 2026: darker nights, gentler lamps): a warm pool at the doors, not a floodlight.
+const LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 28, night: 46 }
+const GLOW_POWER: Record<Phase, number> = { day: 0, dusk: 0.4, night: 0.6 }
 
 function gateSpace(g: { x: number; z: number; rotY: number }, local: THREE.Vector3) {
   return local
@@ -199,13 +200,13 @@ function GateLamps({ phase, low }: { phase: Phase; low: boolean }) {
   return (
     <>
       {low ? (
-        <pointLight ref={nearest} color="#ffbf73" intensity={power} distance={32} decay={1.25} />
+        <pointLight ref={nearest} color="#ffbf73" intensity={power} distance={16} decay={1.8} />
       ) : (
-        lamps.map((l) => <pointLight key={l.id} position={l.light} color="#ffbf73" intensity={power} distance={32} decay={1.25} />)
+        lamps.map((l) => <pointLight key={l.id} position={l.light} color="#ffbf73" intensity={power} distance={16} decay={1.8} />)
       )}
       {glow > 0 &&
         lamps.map((l) => (
-          <sprite key={l.id} position={l.glow} scale={3.2}>
+          <sprite key={l.id} position={l.glow} scale={2.6}>
             <spriteMaterial map={texture} color="#ffffff" opacity={glow} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
           </sprite>
         ))}
@@ -243,7 +244,7 @@ export function Gates({ phase, low }: { phase: Phase; low: boolean }) {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[]) {
-        if (m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = phase === 'day' ? 1 : phase === 'dusk' ? 3 : 5
+        if (m.emissive && m.emissive.getHex() !== 0) m.emissiveIntensity = phase === 'day' ? 1 : phase === 'dusk' ? 2 : 3
       }
     })
   }, [near, phase])

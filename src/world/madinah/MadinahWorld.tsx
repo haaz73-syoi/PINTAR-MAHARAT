@@ -72,13 +72,13 @@ const LIGHTS: Record<Phase, Light> = {
     sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize() },
     sun: new THREE.Vector3(-0.35, 0.75, -0.55).normalize(),
     sunColor: '#b4c6ec',
-    sunIntensity: 0.95,
+    sunIntensity: 0.6,
     hemiSky: '#3d5890',
     hemiGround: '#2a2230',
-    hemiIntensity: 0.8,
+    hemiIntensity: 0.55,
     fog: '#121a30',
     stars: true,
-    exposure: 1.25,
+    exposure: 1.05,
     fill: 0.14,
   },
 }
@@ -206,7 +206,7 @@ export default function MadinahWorld() {
               key={i}
               position={[x, y, z]}
               color="#ffbf73"
-              intensity={phase === 'night' ? 60 : phase === 'dusk' ? 34 : 16}
+              intensity={phase === 'night' ? 42 : phase === 'dusk' ? 28 : 16}
               distance={i < 2 ? 26 : 14}
               decay={1.6}
             />
