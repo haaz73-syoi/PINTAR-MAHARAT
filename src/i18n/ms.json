@@ -456,7 +456,8 @@
       "doneToday": "Karung hari ini sudah dihantar. Datang lagi esok.",
       "rested": "Anda sudah cukup rehat di sini.",
       "askHost": "Tanya tuan rumah dahulu.",
-      "storEmpty": "Tiada apa-apa untuk diambil di sini sekarang."
+      "storEmpty": "Tiada apa-apa untuk diambil di sini sekarang.",
+      "tired": "Terlalu letih untuk berlari. Rehat di bangku Kafilah atau tidur di bilik sewa."
     },
     "done": {
       "hint": "Arah ke rumah tetamu diketahui.",

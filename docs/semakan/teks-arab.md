@@ -308,6 +308,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `bab1.why.rested` | Anda sudah cukup rehat di sini. | <span dir="rtl">استرحت هنا بما يكفي.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.why.askHost` | Tanya tuan rumah dahulu. | <span dir="rtl">اسأل صاحب الدار أولًا.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.why.storEmpty` | Tiada apa-apa untuk diambil di sini sekarang. | <span dir="rtl">لا شيء تأخذه من هنا الآن.</span> | draf Claude (menunggu semakan) |  |
+| `bab1.why.tired` | Terlalu letih untuk berlari. Rehat di bangku Kafilah atau tidur di bilik sewa. | <span dir="rtl">أنت متعب جدًّا فلا تستطيع الجري. استرح على مقعد القافلة أو نم في غرفتك المستأجرة.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.done.hint` | Arah ke rumah tetamu diketahui. | <span dir="rtl">عرفت طريق دار الضيافة.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.done.accepted` | Kerja diterima: ambil bekas di stor. | <span dir="rtl">قُبل العمل: خذ وعاءً من المخزن.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.done.rest` | Tenaga dipulihkan hingga {{n}}. | <span dir="rtl">عادت الطاقة إلى {{n}}.</span> | draf Claude (menunggu semakan) |  |

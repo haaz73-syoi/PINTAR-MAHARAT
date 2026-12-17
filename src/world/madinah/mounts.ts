@@ -124,7 +124,7 @@ export const HERD: Animal[] = [
 ]
 
 /** The ride now in progress, shared by the player (who drives it) and the herd. */
-export type RidePhase = 'none' | 'kneelDown' | 'climbOn' | 'rise' | 'riding' | 'stopping' | 'kneelOff' | 'climbOff'
+export type RidePhase = 'none' | 'approach' | 'climbOn' | 'rise' | 'riding' | 'stopping' | 'kneelOff' | 'climbOff'
 export const ride = {
   phase: 'none' as RidePhase,
   animal: null as Animal | null,

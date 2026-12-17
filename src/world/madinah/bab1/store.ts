@@ -248,9 +248,15 @@ export const useBab1 = create<Bab1Store>((set, get) => {
 /** Energy shown on screen follows running (once a second), and is saved now and then. */
 export function watchEnergy() {
   let last = 0
+  let toldTired = 0
   const tick = window.setInterval(() => {
     const st = useBab1.getState()
     if (st.status !== 'ready' && st.status !== 'local') return
+    // Running is refused at zero energy: say why (not more than every ten seconds).
+    if (live.tiredAt > toldTired + 10_000 && performance.now() - live.tiredAt < 1500) {
+      toldTired = live.tiredAt
+      st.say('why.tired', 'bad')
+    }
     const e = Math.round(live.energy)
     if (e !== st.state.energy) useBab1.setState({ state: { ...st.state, energy: e } })
     last += 1
@@ -298,4 +304,5 @@ export function hintMark(s: Pick<Bab1Store, 'state' | 'hint' | 'hintFor'>): { x:
 if (import.meta.env.VITE_USE_EMULATORS === '1') {
   ;(window as unknown as { __rawiBab1?: typeof useBab1 }).__rawiBab1 = useBab1
   ;(window as unknown as { __rawiBab1Places?: unknown }).__rawiBab1Places = { places: PLACES, wake: wakeSpot() }
+  ;(window as unknown as { __rawiBab1Sync?: () => void }).__rawiBab1Sync = () => syncLive(useBab1.getState().state, true)
 }

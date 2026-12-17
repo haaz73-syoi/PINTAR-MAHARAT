@@ -5,6 +5,7 @@
  * within reach for the E key / tap button.
  */
 import { useEffect, useMemo, useRef } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EXTRA_SOLIDS } from '../collide'
@@ -32,7 +33,6 @@ const LOOKS: Partial<Record<TargetId, Look>> = {
   tuan: { height: 1.68, robe: '#cdbb95', sash: '#7d5a36', head: 'imamah', headColor: '#f1ebdf' },
   kain: { height: 1.66, robe: '#6c7a8c', sash: '#3f4856', head: 'imamah', headColor: '#e8dcc4' },
   manuskrip: { height: 1.7, robe: '#4f5e4b', sash: '#2f3a2c', head: 'taqiyah', headColor: '#efe6d6' },
-  kurma: { height: 1.64, robe: '#9a6b3c', sash: '#5d3e22', head: 'kufiyyah', headColor: '#d9cbb2' },
   guru: { height: 1.74, robe: '#ece4d3', sash: '#b39a6c', head: 'imamah', headColor: '#faf6ee' },
 }
 
@@ -135,6 +135,35 @@ function Person({ place, look }: { place: Place; look: Look }) {
     </group>
   )
 }
+
+/** Salim, the date seller: the owner's Blender model (tools/blender/npc/salim.py), breathing a little. */
+const SALIM_MODEL = '/models/npc/salim.glb'
+
+function Salim({ place }: { place: Place }) {
+  const gltf = useGLTF(SALIM_MODEL)
+  const ref = useRef<THREE.Group>(null)
+  const model = useMemo(() => {
+    const m = gltf.scene.clone(true)
+    m.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+      }
+    })
+    return m
+  }, [gltf.scene])
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.scale.y = 1 + Math.sin(clock.elapsedTime * 1.4 + place.x * 0.37) * 0.006
+  })
+  // A step back from the counter, so his bowl clears the baskets on it.
+  const face = place.face ?? 0
+  return (
+    <group ref={ref} position={[place.x - Math.sin(face) * 0.3, 0, place.z - Math.cos(face) * 0.3]} rotation-y={face}>
+      <primitive object={model} />
+    </group>
+  )
+}
+useGLTF.preload(SALIM_MODEL)
 
 /** People stand where they are: a small solid post so the traveller does not walk through them. */
 const PEOPLE_SOLIDS: Box[] = PLACES.filter((p) => p.person && (p.id === 'penjaga' || p.id === 'tuan' || p.id === 'guru')).map((p) => ({
@@ -460,6 +489,7 @@ export function Bab1World() {
   return (
     <group>
       {PLACES.filter((p) => p.person).map((p) => {
+        if (p.id === 'kurma') return <Salim key={p.id} place={p} />
         const look = LOOKS[p.id]
         return look ? <Person key={p.id} place={p} look={look} /> : null
       })}

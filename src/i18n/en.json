@@ -456,7 +456,8 @@
       "doneToday": "Today's sack has been delivered. Come back tomorrow.",
       "rested": "You have rested enough here.",
       "askHost": "Ask the host first.",
-      "storEmpty": "Nothing to take here right now."
+      "storEmpty": "Nothing to take here right now.",
+      "tired": "Too tired to run. Rest on the caravan bench or sleep in your rented room."
     },
     "done": {
       "hint": "You know the way to the guesthouse.",

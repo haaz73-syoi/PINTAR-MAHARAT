@@ -8,6 +8,8 @@ export const live = {
   energy: 100,
   /** A full water container or a sack: running is a little slower. */
   heavy: false,
+  /** When (performance.now) the traveller last tried to run with no energy left: the HUD says why. */
+  tiredAt: 0,
 }
 
 /** Running speed with a heavy load, as a share of the normal run. */
