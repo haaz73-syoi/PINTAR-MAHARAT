@@ -282,6 +282,18 @@ export function afterRunning(energy: number, dt: number) {
   return Math.max(0, energy - RUN_DRAIN * dt)
 }
 
+/** Energy won back per second of walking or standing (one point every two seconds). */
+export const REST_GAIN = 0.5
+
+/**
+ * Walking or standing for dt seconds: energy comes back slowly, but only up to the bench's
+ * level (owner, 21 Dec 2026). A full 100 still needs a night in the rented room.
+ */
+export function afterResting(energy: number, dt: number) {
+  if (energy >= BENCH_ENERGY) return energy
+  return Math.min(BENCH_ENERGY, energy + REST_GAIN * dt)
+}
+
 /* ---------------------------------------------------------------- reading saved data */
 
 const int = (v: unknown, lo: number, hi: number, d: number) =>

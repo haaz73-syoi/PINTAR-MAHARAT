@@ -4,6 +4,7 @@
  * works with the keyboard (Tab, Enter, Esc) and by touch, and gives movement back on closing.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { CLUES, FIRST_NOTE, FIRST_QUESTION, NOTES } from '../../world/madinah/bab1/content'
 import { inHand, objective, timeline, type TargetId } from '../../world/madinah/bab1/plan'
@@ -109,6 +110,15 @@ function ClockLine() {
   )
 }
 
+/**
+ * What to call someone: a person with a name of their own (Salim) is shown by name, with what
+ * they do (date seller) under it; anyone else by what they do.
+ */
+function personTitle(t: TFunction, id: string): { name: string; role?: string } {
+  const own = `bab1.personName.${id}`
+  return t(own, { defaultValue: '' }) ? { name: t(own), role: t(`bab1.name.${id}`) } : { name: t(`bab1.name.${id}`) }
+}
+
 /** "E Talk to the host" on a keyboard; a round Talk / Use button on a touch screen. */
 export function Bab1Prompt({ touch }: { touch: boolean }) {
   const { t } = useTranslation()
@@ -116,7 +126,15 @@ export function Bab1Prompt({ touch }: { touch: boolean }) {
   const panel = useBab1((s) => s.panel)
   const show = prompt !== null && panel === null
   const person = prompt !== null && PEOPLE.includes(prompt)
-  const label = prompt ? (person ? t('bab1.prompt.talk', { name: t(`bab1.name.${prompt}`) }) : t(`bab1.prompt.${prompt}`)) : ''
+  const who = prompt && person ? personTitle(t, prompt) : null
+  const label = prompt ? (who ? t('bab1.prompt.talk', { name: who.name }) : t(`bab1.prompt.${prompt}`)) : ''
+  // A person with a name of their own: the name on the first line, what they do under it.
+  const text = (
+    <span>
+      {label}
+      {who?.role && <small>{who.role}</small>}
+    </span>
+  )
   if (touch) {
     return (
       <>
@@ -133,7 +151,7 @@ export function Bab1Prompt({ touch }: { touch: boolean }) {
           <span>{person ? t('bab1.touch.talk') : t('bab1.touch.use')}</span>
         </button>
         <p className="world__door-tag b1tag" data-show={show} role="status">
-          <span>{label}</span>
+          {text}
         </p>
       </>
     )
@@ -141,7 +159,7 @@ export function Bab1Prompt({ touch }: { touch: boolean }) {
   return (
     <p className="world__door-tag b1tag" data-show={show} role="status">
       <kbd>E</kbd>
-      <span>{label}</span>
+      {text}
     </p>
   )
 }
@@ -498,6 +516,7 @@ function WritingDesk() {
 function Talk({ target }: { target: TargetId }) {
   const { t } = useTranslation()
   const person = PEOPLE.includes(target)
+  const who = personTitle(t, target)
   let body: ReactNode = null
   switch (target) {
     case 'penjaga':
@@ -539,7 +558,7 @@ function Talk({ target }: { target: TargetId }) {
       break
   }
   return (
-    <Sheet title={t(`bab1.name.${target}`)} subtitle={person ? t('bab1.placeholderNpc') : undefined}>
+    <Sheet title={who.name} subtitle={who.role ?? (person ? t('bab1.placeholderNpc') : undefined)}>
       {body}
     </Sheet>
   )

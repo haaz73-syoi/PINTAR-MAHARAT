@@ -26,7 +26,7 @@ import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal,
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
-import { afterRunning } from './bab1/state'
+import { afterResting, afterRunning } from './bab1/state'
 import { v2Ledge, v2RayHit } from './tapakV2'
 import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition, playerHand, teleport } from './playerState'
 
@@ -663,8 +663,12 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const wanted = amount * top
       // Ease speed in and out (no abrupt starts or stops).
       s.speed += (wanted - s.speed) * (1 - Math.exp(-dt * 8))
-      // Bab 1: running outdoors uses energy; at zero the traveller still walks.
-      if (live.active && top > WALK && s.speed > WALK + 0.3) live.energy = afterRunning(live.energy, dt)
+      // Bab 1: running outdoors uses energy; at zero the traveller still walks. Walking or
+      // standing slowly wins it back, up to the bench's level.
+      if (live.active) {
+        if (top > WALK && s.speed > WALK + 0.3) live.energy = afterRunning(live.energy, dt)
+        else live.energy = afterResting(live.energy, dt)
+      }
       if (amount > 0.05) {
         const goal = Math.atan2(dirX, dirZ)
         let diff = goal - s.heading

@@ -181,6 +181,15 @@
   max-width: min(28rem, 80vw);
 }
 
+/* A named person: what they do, small, under the name. */
+.b1tag small {
+  display: block;
+  font-size: 0.78em;
+  line-height: 1.2;
+  color: var(--mihrab-bright);
+  opacity: 0.9;
+}
+
 /* ---------------------------------------------------------------- messages */
 .b1toast {
   position: absolute;

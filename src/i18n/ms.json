@@ -358,6 +358,9 @@
       "stor": "Stor",
       "telaga": "Telaga"
     },
+    "personName": {
+      "kurma": "Salim"
+    },
     "prompt": {
       "talk": "Bercakap dengan {{name}}",
       "bangku": "Rehat di bangku",

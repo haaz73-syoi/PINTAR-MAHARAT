@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   acceptWaterJob,
+  afterResting,
+  BENCH_ENERGY,
   afterRunning,
   arrive,
   askCaravan,
@@ -136,6 +138,11 @@ describe('room, sleep and energy', () => {
   it('running drains energy, never below zero', () => {
     expect(afterRunning(1, 10)).toBe(0)
     expect(afterRunning(50, 1)).toBeCloseTo(48.8)
+  })
+  it('walking or standing wins energy back, one point per two seconds, only up to the bench', () => {
+    expect(afterResting(10, 2)).toBeCloseTo(11)
+    expect(afterResting(59, 10)).toBe(BENCH_ENERGY)
+    expect(afterResting(80, 10)).toBe(80)
   })
 })
 

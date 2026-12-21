@@ -358,6 +358,9 @@
       "stor": "Store room",
       "telaga": "Well"
     },
+    "personName": {
+      "kurma": "Salim"
+    },
     "prompt": {
       "talk": "Talk to the {{name}}",
       "bangku": "Rest on the bench",

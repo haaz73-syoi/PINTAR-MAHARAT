@@ -359,6 +359,9 @@
       "stor": "المخزن",
       "telaga": "البئر"
     },
+    "personName": {
+      "kurma": "سالم"
+    },
     "prompt": {
       "talk": "تحدّث مع {{name}}",
       "bangku": "استرح على المقعد",
