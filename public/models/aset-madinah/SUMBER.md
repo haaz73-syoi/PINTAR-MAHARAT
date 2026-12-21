@@ -5,23 +5,11 @@ Semua model di sini dibina oleh **pemilik dalam Blender** (folder `RAWI-Aset-Mad
 - model dekat: bentuk dan corak sama dengan fail asal (hanya bucu lebihan pada permukaan rata dibuang, dan segi tiga berluas 0 yang tidak kelihatan dibuang semasa import); model jauh `-jauh.glb` lebih ringan dan hanya dipapar dari jauh (lebih 190 m);
 - data lantai dan perlanggaran diukur dari model (`src/world/madinah/aset-data.json`).
 
-| Fail | Fail asal pemilik | Kedudukan game (x, z) |
+| Fail | Fail asal pemilik | Kegunaan |
 |---|---|---|
-| `qiblatain.glb`, `-jauh` | `02-Qiblatain` | (-330, -205), barat laut |
-| `ghamamah.glb`, `-jauh` | `03-Al-Ghamamah` | (-245, 110) |
-| `abubakar.glb`, `-jauh` | `04-Abu-Bakar` | (-306, 66) |
-| `ali.glb`, `-jauh` | `05-Ali-bin-Abi-Talib` | (-307, -26) |
-| `syuhada.glb`, `-jauh` | `06-Sayyid-al-Syuhada` | (85, -345), utara |
-| `pemanah.glb` | `Bukit-Pemanah` | bersama Syuhada |
-| `fath.glb` | `07-Al-Fath` | (-242, -190) |
-| `khandaq.glb`, `-jauh` | `Masjid-Khandaq-konteks` | bersama al-Fath |
-| `salman.glb`, `-jauh` | `Salman-al-Farisi-konteks` | bersama al-Fath |
-| `birali.glb`, `-jauh` | `08-Bir-Ali` | (-305, 280), barat daya |
-| `uhud.glb` | `Jabal-Uhud` | latar di utara (luar kawasan main) |
-| `sila.glb` | `Jabal-Sila` | latar di barat laut (luar kawasan main) |
 | `kaktus.glb` | `Kaktus` | 150 pokok di atas pasir luar kota |
 
-**Masjid Quba'** kini datang daripada pek V2 pemilik (`public/models/madinah-v2/SUMBER.md`), bukan dari folder ini.
+**Semua tempat** (Quba', Qiblatain, al-Ghamamah, Abu Bakar, Ali, Sayyid al-Syuhada' dan Bukit Pemanah, al-Fath dengan Salman dan Masjid Khandaq, Bir Ali, Uhud dan Sila) kini datang daripada pek V2 pemilik pada saiz penuh (`public/models/madinah-v2/SUMBER.md`, 21 Dis 2026). Model skala 0.6 dari folder ini sudah dipadam.
 
 **Tidak dipakai:**
 - Lampu jalan dalam koleksi pemilik: pemilik mahu lampu gaya lama, bukan lampu jalan moden. Obor dinding, tiang pelita gantung dan unggun api dibina dalam three.js (`src/world/madinah/Pelita.tsx`).

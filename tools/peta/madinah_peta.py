@@ -41,11 +41,11 @@ ROAD_EAST = [(-6, 40), (60, 35), (100, 20), (110, 0)]
 ROADS_OUT = [
     ([(0, -182), (0, -205), (-6, -260), (-6, -320), (0, -372), (0, -386)], 9),  # utara: Uhud dan portal
     ([(0, 205), (-120, 206), (-192, 200), (-194, 100), (-192, 0), (-194, -100), (-192, -205), (-100, -206), (0, -205)], 8),  # lingkar
-    ([(-6, -345), (30, -345), (54, -345)], 7),  # Sayyid al-Syuhada'
-    ([(-192, -212), (-250, -212), (-302, -206)], 7),  # al-Fath dan Qiblatain
-    ([(-194, 104), (-229, 108)], 7),  # al-Ghamamah
-    ([(-193, 30), (-250, 30), (-298, 30)], 7),  # Abu Bakar dan Ali
-    ([(-192, 200), (-230, 225), (-266, 246)], 7),  # Bir Ali
+    ([(-6, -322), (36, -322)], 7),  # Sayyid al-Syuhada' (V2: pinggir barat halaman)
+    ([(-192, -212), (-250, -216), (-278, -216)], 7),  # al-Fath (lalu di utaranya) dan Qiblatain (pinggir timur)
+    ([(-194, 104), (-219, 107)], 7),  # al-Ghamamah (pinggir timur halaman)
+    ([(-193, 30), (-250, 30), (-298, 30)], 7),  # Abu Bakar dan Ali (di antara keduanya)
+    ([(-192, 200), (-230, 214), (-266, 218)], 7),  # Bir Ali (pinggir utara halaman)
     ([(0, 190), (0, 205), (30, 226), (63, 234)], 7),  # Quba' (V2: berakhir di pinggir utara halaman)
 ]
 
@@ -259,7 +259,8 @@ import os as _os
 ASET = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../src/world/madinah/aset-data.json")
 ITEMS = _json.load(open(ASET))["items"]
 # Tempat pek RAWI-Madinah-V2 (tools/aset-v2/proses.mjs): model berputar (yaw) di sekeliling pos.
-V2SITES = _json.load(open(_os.path.join(_os.path.dirname(ASET), "tapak-v2.json")))["sites"]
+# Gunung latar (Uhud, Sila) di luar kawasan main tidak dilukis.
+V2SITES = [s for s in _json.load(open(_os.path.join(_os.path.dirname(ASET), "tapak-v2.json")))["sites"] if not s.get("backdrop")]
 
 
 def v2world(s, lx, lz):
@@ -337,6 +338,10 @@ if GAME:
     for s in V2SITES:
         f = s["foot"]
         poly = lambda pts: " ".join("%.1f,%.1f" % P(x, z) for x, z in pts)
+        if s.get("grid"):  # bukit
+            cx, cz = v2world(s, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2)
+            add(f'<ellipse cx="{P(cx, cz)[0]:.1f}" cy="{P(cx, cz)[1]:.1f}" rx="{(f[2] - f[0]) / 2 * S:.1f}" ry="{(f[3] - f[1]) / 2 * S:.1f}" fill="#9c6a4a" opacity=".85"/>')
+            continue
         add(f'<polygon points="{poly(v2corners(s, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, (f[2] - f[0]) / 2, (f[3] - f[1]) / 2))}" fill="#e0cba0" stroke="#8a6a45" stroke-width="1.5"/>')
         for b in s["boxes"]:
             role, cx, cy, cz, sx, sy, sz, yaw = b[:8]

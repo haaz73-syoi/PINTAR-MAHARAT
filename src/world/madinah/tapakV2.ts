@@ -56,7 +56,21 @@ export interface V2Door {
   door: Door | null
 }
 
+/** A hill's surface (Bukit Pemanah): heights on a grid of the place's own frame. */
+export interface V2Grid {
+  x0: number
+  z0: number
+  nx: number
+  nz: number
+  cell: number
+  /** Height in cm per cell (row by row along z), -1 off the hill. */
+  h: Int16Array
+}
+
 export interface V2Site {
+  /** Unique (a mosque and its washrooms share the area `id`). */
+  key: string
+  /** The area: its name on the minimap and in the HUD. */
   id: LandmarkId
   asset: string
   x: number
@@ -76,13 +90,26 @@ export interface V2Site {
   /** One door per clip (a pair of leaves); doors.ts makes the game's door (E opens it) for each. */
   doors: V2Door[]
   markers: Record<string, [number, number, number]>
+  /** The pack's sample way in (feet, own frame): from the spawn to the prayer hall. */
+  walk: [number, number, number][]
   /** Chandeliers inside (world): the lamp pool hangs lights there. */
   lamps: THREE.Vector3[]
   /** Where the model's modern street lamps stood (own frame x, z): old-style lamp posts go there. */
   posts: [number, number][]
+  /** The middle of the model in the world (distances for loading are measured to it). */
+  cx: number
+  cz: number
+  /** Loaded with this place (the key of its mosque): the context buildings, hills and mountains. */
+  parent: string | null
+  /** Far scenery (Uhud, Jabal Sila): no physics, shown once fetched and never let go. */
+  backdrop: boolean
+  /** One model used at several places (the washrooms): each place draws its own copy. */
+  shared: boolean
+  grid: V2Grid | null
 }
 
 interface Raw {
+  key: string
   asset: string
   id: string
   pos: number[]
@@ -93,8 +120,21 @@ interface Raw {
   boxes: (number | string)[][]
   doors: { node: string; clip: string; seconds: number; hinge: number[]; closedYaw: number; openDelta: number; center: number[]; size: number[] }[]
   markers: Record<string, number[]>
+  walk?: number[][]
   lamps: number[][]
   posts?: number[][]
+  parent?: string
+  backdrop?: boolean
+  shared?: boolean
+  grid?: { x0: number; z0: number; nx: number; nz: number; cell: number; h: string }
+}
+
+/** The hill's heights, from the base64 little-endian Int16 the processor wrote. */
+function unpackGrid(g: NonNullable<Raw['grid']>): V2Grid {
+  const bin = atob(g.h)
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return { x0: g.x0, z0: g.z0, nx: g.nx, nz: g.nz, cell: g.cell, h: new Int16Array(bytes.buffer) }
 }
 
 const BASE = '/models/madinah-v2/'
@@ -113,7 +153,11 @@ export function toWorld(site: V2Site, lx: number, lz: number): [number, number] 
 function build(r: Raw): V2Site {
   const c = Math.cos(r.yaw)
   const s = Math.sin(r.yaw)
+  const foot = r.foot as V2Site['foot']
+  const mx = (foot[0] + foot[2]) / 2
+  const mz = (foot[1] + foot[3]) / 2
   const site: V2Site = {
+    key: r.key,
     id: r.id as LandmarkId,
     asset: r.asset,
     x: r.pos[0],
@@ -130,8 +174,15 @@ function build(r: Raw): V2Site {
     floors: [],
     doors: [],
     markers: Object.fromEntries(Object.entries(r.markers).map(([k, v]) => [k, v as [number, number, number]])),
+    walk: (r.walk ?? []).map(([x, y, z]) => [x, y, z]),
     lamps: [],
     posts: (r.posts ?? []).map(([x, z]) => [x, z]),
+    cx: r.pos[0] + mx * c + mz * s,
+    cz: r.pos[2] - mx * s + mz * c,
+    parent: r.parent ?? null,
+    backdrop: !!r.backdrop,
+    shared: !!r.shared,
+    grid: r.grid ? unpackGrid(r.grid) : null,
   }
   for (const b of r.boxes) {
     const [role, cx, cy, cz, sx, sy, sz, yaw, rise, tag] = b as [0 | 1 | 2, number, number, number, number, number, number, number, number, string]
@@ -185,7 +236,7 @@ function rotate(x: number, z: number, a: number): [number, number] {
   return [x * c + z * s, -x * s + z * c]
 }
 
-export const V2_SITES: V2Site[] = (DATA.sites as Raw[]).map(build)
+export const V2_SITES: V2Site[] = (DATA.sites as unknown as Raw[]).map(build)
 
 /**
  * Would a door's leaves at progress t sweep into the traveller (feet at x, y, z)? A closing door
@@ -212,9 +263,12 @@ function inFoot(site: V2Site, lx: number, lz: number, margin: number) {
   return lx > f[0] - margin && lx < f[2] + margin && lz > f[1] - margin && lz < f[3] + margin
 }
 
+/** The places one can walk on (not the far mountains). */
+const WALKED = V2_SITES.filter((s) => !s.backdrop)
+
 /** The V2 place the point stands on (or within `margin` of), or null. */
 export function v2SiteAt(x: number, z: number, margin = 0): V2Site | null {
-  for (const site of V2_SITES) {
+  for (const site of WALKED) {
     const p = local(site, x, z)
     if (inFoot(site, p.x, p.z, margin)) return site
   }
@@ -240,6 +294,11 @@ export function v2Ground(x: number, z: number, feet?: number): number | null {
   const site = v2SiteAt(x, z)
   if (!site) return null
   const p = local(site, x, z)
+  // A hill: its surface wherever it is (walked up and down like the sand).
+  if (site.grid) {
+    const h = gridHeight(site.grid, p.x, p.z)
+    return h === null ? null : site.y + h
+  }
   const reach = feet === undefined ? Infinity : feet - site.y + STEP
   let best = -Infinity
   for (const b of site.floors) {
@@ -247,6 +306,42 @@ export function v2Ground(x: number, z: number, feet?: number): number | null {
     if (top !== null && top <= reach && top > best) best = top
   }
   return best === -Infinity ? null : site.y + best
+}
+
+/** A hill's height at a point of its frame (smoothed between the cells), or null off the hill. */
+function gridHeight(g: V2Grid, lx: number, lz: number): number | null {
+  const fx = (lx - g.x0) / g.cell - 0.5
+  const fz = (lz - g.z0) / g.cell - 0.5
+  const i = Math.floor(fx)
+  const j = Math.floor(fz)
+  const at = (a: number, b: number) => {
+    const q = Math.min(g.nx - 1, Math.max(0, a))
+    const r = Math.min(g.nz - 1, Math.max(0, b))
+    return g.h[r * g.nx + q]
+  }
+  if (at(Math.round(fx), Math.round(fz)) < 0) return null
+  const u = fx - i
+  const v = fz - j
+  let sum = 0
+  let w = 0
+  for (const [a, b, k] of [
+    [i, j, (1 - u) * (1 - v)],
+    [i + 1, j, u * (1 - v)],
+    [i, j + 1, (1 - u) * v],
+    [i + 1, j + 1, u * v],
+  ]) {
+    const h = at(a, b)
+    // The hill's rim: cells off it count as the ground (0).
+    sum += Math.max(h, 0) * k
+    w += k
+  }
+  return sum / w / 100
+}
+
+/** A raised floor of a building (stairs, terraces, halls) under the point: no animal goes there. */
+export function v2Raised(x: number, z: number) {
+  const site = v2SiteAt(x, z)
+  return !!site && !site.grid && (v2Ground(x, z) ?? 0) > 0.4
 }
 
 /** Would stepping here mean climbing more than a step (a platform's edge, a ramp's side)? */
@@ -329,7 +424,7 @@ function leafTouches(site: V2Site, leaf: V2Leaf, t: number, x: number, y: number
 
 /** Push a circle (feet at p.y) out of the walls, pillars and door leaves of the V2 places. */
 export function v2Collide(p: THREE.Vector3, radius: number) {
-  for (const site of V2_SITES) {
+  for (const site of WALKED) {
     const q = local(site, p.x, p.z)
     if (!inFoot(site, q.x, q.z, radius + 1)) continue
     let lx = q.x
@@ -365,14 +460,13 @@ const rd = new THREE.Vector3()
 /** Distance along a ray (world) to the first tall solid of a V2 place, or Infinity. */
 export function v2RayHit(origin: THREE.Vector3, dir: THREE.Vector3, max: number) {
   let best = Infinity
-  for (const site of V2_SITES) {
+  for (const site of WALKED) {
     const q = local(site, origin.x, origin.z)
     if (!inFoot(site, q.x, q.z, max)) continue
     const oy = origin.y - site.y
     const dlx = dir.x * site.c - dir.z * site.s
     const dlz = dir.x * site.s + dir.z * site.c
-    for (const b of site.solids) {
-      if (b.hy * 2 < 1.2) continue
+    const hit = (b: { cx: number; cy: number; cz: number; hx: number; hy: number; hz: number; c: number; s: number }) => {
       // Into the box's frame.
       const dx = q.x - b.cx
       const dz = q.z - b.cz
@@ -381,6 +475,9 @@ export function v2RayHit(origin: THREE.Vector3, dir: THREE.Vector3, max: number)
       const t = slab(ro, rd, b.hx, b.hy, b.hz)
       if (t < best) best = t
     }
+    for (const b of site.solids) if (b.hy * 2 >= 1.2) hit(b)
+    // Door leaves where they are now: a shut door stops the camera like the wall round it.
+    for (const d of site.doors) for (const leaf of d.leaves) hit(leafBox(leaf, d.door?.t ?? 0))
   }
   return best
 }

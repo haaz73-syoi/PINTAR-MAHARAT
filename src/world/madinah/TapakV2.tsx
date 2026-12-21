@@ -20,8 +20,13 @@ const NEAR_BACK = 175
 const FETCH = 230
 const RELEASE = 320
 
+const byKey = new Map(V2_SITES.map((s) => [s.key, s]))
+
+/** To the middle of the place, or of its mosque if that is nearer (the context loads with its zone). */
 function distance(site: V2Site) {
-  return Math.hypot(playerPosition.x - site.x, playerPosition.z - site.z)
+  const own = Math.hypot(playerPosition.x - site.cx, playerPosition.z - site.cz)
+  const parent = site.parent ? byKey.get(site.parent) : undefined
+  return parent ? Math.min(own, Math.hypot(playerPosition.x - parent.cx, playerPosition.z - parent.cz)) : own
 }
 
 /** Meshes repeated many times (the date palms) become one instanced mesh per part. */
@@ -67,7 +72,8 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
   // The model is changed in place (hidden parts, instancing); it is dropped from the loader's
   // cache when let go, so a later fetch starts from the file again.
   const { scene, mixer, actions } = useMemo(() => {
-    const scene = gltf.scene
+    // A model used at several places (the washrooms): each draws its own copy, with its own doors.
+    const scene = site.shared ? gltf.scene.clone(true) : gltf.scene
     const hidden: THREE.Object3D[] = []
     // The loader renames nodes for animation binding ("Lampu | Lampu" → "Lampu_|_Lampu").
     const hide = site.hide.map((h) => THREE.PropertyBinding.sanitizeNodeName(h))
@@ -79,9 +85,10 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
     const doorNodes = new Set(site.doors.flatMap((d) => d.leaves.map((l) => l.node)))
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
+      // Far mountains neither cast nor take shadows (the sun's shadow reaches only round the traveller).
       if (mesh.isMesh) {
-        mesh.castShadow = true
-        mesh.receiveShadow = true
+        mesh.castShadow = !site.backdrop
+        mesh.receiveShadow = !site.backdrop
       }
       if (!doorNodes.has(o.name)) {
         o.matrixAutoUpdate = false
@@ -107,10 +114,12 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
   useEffect(
     () => () => {
       mixer.stopAllAction()
+      // A shared model's parts are used by the other copies: it stays (it is small).
+      if (site.shared) return
       dispose(scene)
       useGLTF.clear(site.model)
     },
-    [mixer, scene, site.model],
+    [mixer, scene, site.model, site.shared],
   )
 
   useFrame(() => {
@@ -169,7 +178,14 @@ function Site({ site }: { site: V2Site }) {
     wait.current -= dt
     if (wait.current <= 0) {
       wait.current = 0.5
-      if (!fetchNear && d < FETCH && useWorldReady.getState().opened) setFetchNear(true)
+      const opened = useWorldReady.getState().opened
+      // Far mountains: fetched a little after the world opens, wherever the traveller is, and kept.
+      if (site.backdrop) {
+        if (!fetchNear && opened) setFetchNear(true)
+        nearShown.current = true
+        return
+      }
+      if (!fetchNear && d < FETCH && opened) setFetchNear(true)
       // Long gone: let the full model go.
       away.current = d > RELEASE ? away.current + 0.5 : 0
       if (fetchNear && away.current > 6) {
@@ -178,12 +194,14 @@ function Site({ site }: { site: V2Site }) {
         setFetchNear(false)
       }
     }
-    nearShown.current = fetchNear && (nearShown.current ? d < NEAR_BACK : d < NEAR)
+    // Without a silhouette (context buildings, hill, washrooms) the model shows as soon as it is there.
+    if (site.backdrop) return
+    nearShown.current = fetchNear && (!site.farModel || (nearShown.current ? d < NEAR_BACK : d < NEAR))
   })
   // The silhouette stands in until the full model is there and near.
   useFrame(() => {
     if (far.current) far.current.visible = !nearShown.current || !loaded.current
-    STATE[site.id] = { fetch: fetchNear, near: nearShown.current && loaded.current, loaded: loaded.current }
+    STATE[site.key] = { fetch: fetchNear, near: nearShown.current && loaded.current, loaded: loaded.current }
   })
   const loaded = useRef(false)
 
@@ -215,7 +233,7 @@ export function TapakV2() {
   return (
     <group>
       {V2_SITES.map((s) => (
-        <Site key={s.id} site={s} />
+        <Site key={s.key} site={s} />
       ))}
     </group>
   )

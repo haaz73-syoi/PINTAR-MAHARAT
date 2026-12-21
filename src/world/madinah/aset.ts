@@ -3,11 +3,9 @@ import type { Box } from './layout'
 import { v2SiteAt } from './tapakV2'
 
 /*
- * The owner's models of the other places of Madinah (RAWI-Aset-Madinah, 21 Dec 2026): Quba',
- * Qiblatain, the three masjids of al-Musalla, Sayyid al-Syuhada' with the Archers' Hill, al-Fath
- * with the Khandaq context, Bir Ali, and Uhud and Jabal Sila far away. tools/blender/aset-madinah/aset.py
- * scaled and turned them into place, and measured from each model where one can walk (the floor
- * height, on a 0.5 m grid) and what is solid (merged into boxes).
+ * The owner's first models of the places of Madinah (RAWI-Aset-Madinah, 21 Dec 2026). Every place now
+ * comes from the owner's V2 pack at full size (tapakV2.ts); what is left here is the cactus scattered
+ * on the sand, and the measured floor/solid grids for any place added this way again.
  *
  * Owner's decision: each place keeps its direction from Masjid Nabawi, but the distances are
  * shortened so that everything fits in one 800 x 800 m map. Modern buildings, as they stand today.

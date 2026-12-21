@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { DOORS } from '../src/world/madinah/doors'
 import { OLD_LAMPS } from '../src/world/madinah/pelita'
 import { forbidden } from '../src/world/madinah/mounts'
-import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2RayHit, type V2Site } from '../src/world/madinah/tapakV2'
+import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2RayHit, v2WorldBox, type V2Site } from '../src/world/madinah/tapakV2'
 
 /*
  * Masjid Quba' (RAWI-Madinah-V2) in the game's own physics: the same walks as the pack's
@@ -21,9 +21,9 @@ function local(site: V2Site, x: number, z: number) {
 }
 
 /** Walk in 8 cm steps as the game does each frame: move, push out of walls, refuse ledges, settle on the floor. */
-function walk(from: [number, number], to: [number, number], startY?: number) {
-  const [ax, az] = toWorld(quba, from[0], from[1])
-  const [bx, bz] = toWorld(quba, to[0], to[1])
+function walk(from: [number, number], to: [number, number], startY?: number, site: V2Site = quba) {
+  const [ax, az] = toWorld(site, from[0], from[1])
+  const [bx, bz] = toWorld(site, to[0], to[1])
   const p = new THREE.Vector3(ax, startY ?? v2Ground(ax, az) ?? 0, az)
   const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.08)
   for (let j = 1; j <= n; j++) {
@@ -44,7 +44,7 @@ function walk(from: [number, number], to: [number, number], startY?: number) {
     }
     p.y = v2Ground(p.x, p.z, p.y) ?? 0
   }
-  const [lx, lz] = local(quba, p.x, p.z)
+  const [lx, lz] = local(site, p.x, p.z)
   return { lx, lz, y: p.y, reached: Math.hypot(p.x - bx, p.z - bz) < 0.1 }
 }
 
@@ -175,5 +175,140 @@ describe("Masjid Quba' V2", () => {
     const t = v2RayHit(origin, dir, 30)
     expect(t).toBeGreaterThan(5)
     expect(t).toBeLessThan(8)
+  })
+})
+
+/*
+ * The other places of the pack (02 to 08, the Khandaq context, Bukit Pemanah, the washrooms), at full
+ * size in the shortened map: the pack's own walk (tools/test-walk.mjs) in the game's physics, the
+ * markers on their floors, nothing overlapping, and the hill one can climb.
+ */
+const MOSQUES = ['quba', 'qiblatain', 'ghamamah', 'abubakar', 'ali', 'syuhada', 'fath', 'birali'] as const
+const site = (key: string) => V2_SITES.find((s) => s.key === key)!
+
+function setAll(s: V2Site, t: number) {
+  for (const d of s.doors) d.door!.t = t
+}
+
+/** Walk the pack's sample way; returns the first leg not reached (or null). */
+function walkWay(s: V2Site) {
+  let y: number | undefined = undefined
+  for (let i = 1; i < s.walk.length; i++) {
+    const a = s.walk[i - 1]
+    const b = s.walk[i]
+    const r = walk([a[0], a[2]], [b[0], b[2]], y, s)
+    if (!r.reached) return { leg: i, ...r }
+    y = r.y
+  }
+  return null
+}
+
+describe('V2 places, 02 to 08 and their context', () => {
+  it('has every mosque, the context buildings, the hill, the mountains and four washrooms', () => {
+    for (const k of [...MOSQUES, 'salman', 'khandaq', 'pemanah', 'uhud', 'sila', 'quba-wc', 'qiblatain-wc', 'syuhada-wc', 'birali-wc']) expect(site(k), k).toBeTruthy()
+    expect(new Set(V2_SITES.map((s) => s.key)).size).toBe(V2_SITES.length)
+  })
+
+  it('keeps every place inside the map, off the town and off each other', () => {
+    const walked = V2_SITES.filter((s) => !s.backdrop)
+    const boxes = walked.map((s) => [s.key, v2WorldBox(s)] as const)
+    for (const [k, [x0, z0, x1, z1]] of boxes) {
+      // Inside the walls of the map (the harrah's rocks start at 372 m), and away from the houses.
+      expect(x0, k).toBeGreaterThan(-370)
+      expect(x1, k).toBeLessThan(370)
+      expect(z0, k).toBeGreaterThan(-396)
+      expect(z1, k).toBeLessThan(396)
+      expect(x1 < -180 || x0 > 180 || z1 < -170 || z0 > 205, k).toBe(true)
+    }
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const [a, A] = boxes[i]
+        const [b, B] = boxes[j]
+        // A mosque and its washrooms (same area) stand side by side, turned alike: checked below.
+        if (walked[i].id === walked[j].id) continue
+        const apart = A[2] < B[0] || B[2] < A[0] || A[3] < B[1] || B[3] < A[1]
+        expect(apart, `${a} / ${b}`).toBe(true)
+      }
+  })
+
+  it('stands each spawn on the ground outside and each prayer marker on its hall floor', () => {
+    for (const k of MOSQUES) {
+      const s = site(k)
+      const [sx, sy, sz] = v2Marker(s, 'spawn')!
+      expect(Math.abs((v2Ground(sx, sz, sy) ?? 0) - sy), `${k} spawn`).toBeLessThan(0.12)
+      const [px, py, pz] = v2Marker(s, 'prayer')!
+      expect(Math.abs((v2Ground(px, pz) ?? 0) - py), `${k} prayer`).toBeLessThan(0.12)
+    }
+  })
+
+  it("walks the pack's way in with the doors open, and a closed door stops it", () => {
+    for (const k of MOSQUES) {
+      const s = site(k)
+      setAll(s, 1)
+      expect(walkWay(s), `${k} open`).toBeNull()
+      setAll(s, 0)
+      if (s.doors.length) expect(walkWay(s), `${k} closed`).not.toBeNull()
+    }
+  })
+
+  it("opens every door of the mosques and the washrooms with the game's E", () => {
+    for (const s of V2_SITES) for (const d of s.doors) expect(DOORS, s.key).toContain(d.door)
+    // Al-Fath stands open (the pack): no doors.
+    expect(site('fath').doors.length).toBe(0)
+    expect(site('quba-wc').doors.length).toBe(3)
+  })
+
+  it('puts the washrooms on the ground, a walk from the plaza, with their wudu and toilet marks inside', () => {
+    for (const k of ['quba-wc', 'qiblatain-wc', 'syuhada-wc', 'birali-wc']) {
+      const s = site(k)
+      expect(Math.abs(s.y), k).toBeLessThan(0.1)
+      for (const m of ['wuduk', 'wc']) {
+        const [x, y, z] = v2Marker(s, m)!
+        expect(Math.abs((v2Ground(x, z, y) ?? 0) - y), `${k} ${m}`).toBeLessThan(0.12)
+      }
+      setAll(s, 1)
+      expect(walkWay(s), `${k} way`).toBeNull()
+      // In the mosque's own frame, the washrooms stand clear of its plaza (no overlap).
+      const host = site(s.id)
+      const [lx, lz] = local(host, s.x, s.z)
+      expect(lz + s.foot[3], k).toBeLessThanOrEqual(host.foot[1] + 0.05)
+      expect(Math.abs(lx), k).toBeLessThan(host.foot[2])
+    }
+  })
+
+  it('lets the traveller climb Bukit Pemanah and ride over it, as on the sand', () => {
+    const s = site('pemanah')
+    const [cx, cz] = [s.cx, s.cz]
+    let top = 0
+    for (let dx = -20; dx <= 20; dx += 2) for (let dz = -20; dz <= 20; dz += 2) top = Math.max(top, v2Ground(cx + dx, cz + dz) ?? 0)
+    expect(top).toBeGreaterThan(5)
+    expect(forbidden(cx, cz)).toBe(false)
+    // Off the hill's rim: plain ground.
+    const [x0, z0] = v2WorldBox(s)
+    expect(v2Ground(x0 + 0.5, z0 + 0.5) ?? 0).toBeLessThan(0.5)
+  })
+
+  it('stops the camera at a shut door, and lets it through an open one', () => {
+    for (const k of ['quba', 'ghamamah', 'qiblatain']) {
+      const s = site(k)
+      const d = s.doors[0]
+      // 3 m before the doorway, half a metre off its middle (between the two leaves is a crack), looking through it.
+      const o = new THREE.Vector3(0.5, 1.6, 0).applyMatrix4(d.frame)
+      const n = new THREE.Vector3(0, 0, 1).transformDirection(d.frame)
+      const shut = (t: number, side: number) => {
+        d.door!.t = t
+        const from = o.clone().addScaledVector(n, 3 * side)
+        return v2RayHit(from, n.clone().multiplyScalar(-side), 6)
+      }
+      const side = shut(0, 1) < 4 ? 1 : -1
+      expect(shut(0, side), `${k} shut`).toBeLessThan(3.4)
+      expect(shut(1, side), `${k} open`).toBeGreaterThan(3.4)
+      d.door!.t = 0
+    }
+  })
+
+  it('keeps the far mountains out of the physics', () => {
+    expect(v2Ground(site('uhud').cx, site('uhud').cz)).toBeNull()
+    expect(site('uhud').backdrop && site('sila').backdrop).toBe(true)
   })
 })

@@ -45,20 +45,9 @@ SYUHADA = (85.0, -345.0)
 #   bukit:    lantai ialah permukaan teratas (boleh didaki jika tidak terlalu curam)
 #   latar:    pemandangan jauh, tiada perlanggaran
 ASSETS = [
-    # Quba' kini daripada pek RAWI-Madinah-V2 (tools/aset-v2/proses.mjs), saiz sebenar dengan pintu.
-    ("qiblatain", "02-Qiblatain", (-330.0, -205.0), 0.0, 3.4, S, "bangunan"),
-    ("ghamamah", "03-Al-Ghamamah", (-245.0, 110.0), 0.0, 7.0, S, "bangunan"),
-    ("abubakar", "04-Abu-Bakar", (-306.0, 66.0), 0.0, 9.0, S, "bangunan"),
-    ("ali", "05-Ali-bin-Abi-Talib", (-307.0, -26.0), 0.0, -2.0, S, "bangunan"),
-    ("syuhada", "06-Sayyid-al-Syuhada", SYUHADA, 0.0, -1.0, S, "bangunan"),
-    ("pemanah", "Bukit-Pemanah", SYUHADA, 0.0, 0.0, S, "bukit"),
-    ("fath", "07-Al-Fath", FATH, 2.2, 0.0, S, "bukit"),
-    ("khandaq", "Masjid-Khandaq-konteks", FATH, 0.0, 0.0, S, "bangunan"),
-    ("salman", "Salman-al-Farisi-konteks", FATH, 0.0, 0.0, S, "bangunan"),
-    ("birali", "08-Bir-Ali", (-305.0, 280.0), 0.0, -1.7, S, "bangunan"),
-    # Latar: Uhud jauh di utara (pinggir selatannya ~650 m dari Nabawi), Sila di barat laut di belakang al-Fath.
-    ("uhud", "Jabal-Uhud", (SYUHADA[0] - 250.0, -560.0), 0.0, 0.0, 0.3, "latar"),
-    ("sila", "Jabal-Sila", (-790.0, -470.0), -2.0, 25.0, 0.4, "latar"),
+    # Semua tempat (Quba', Qiblatain, al-Musalla, Syuhada' dan Bukit Pemanah, al-Fath dan konteks
+    # Khandaq, Bir Ali, Uhud, Sila) kini daripada pek RAWI-Madinah-V2 pemilik (tools/aset-v2/proses.mjs),
+    # saiz sebenar dengan pintu. Skrip ini kini hanya menyediakan kaktus.
 ]
 
 
