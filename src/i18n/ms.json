@@ -275,14 +275,14 @@
     "day": "Hari {{n}}",
     "goalLabel": "Tugasan",
     "goal": {
-      "askCaravan": "Tanya penjaga kafilah arah ke rumah tetamu",
-      "meetHost": "Jumpa tuan rumah tetamu, barat pasar",
-      "takeContainer": "Ambil bekas air kosong di stor rumah tetamu",
-      "fill": "Isi bekas air di Telaga, Kebun Kurma",
-      "pour": "Tuang air ke palung kuda di kafilah",
-      "returnContainer": "Pulangkan bekas ke stor rumah tetamu",
+      "askCaravan": "Cari rumah sewa untuk bermalam: tanya penjaga kafilah",
+      "meetHost": "Pergi ke rumah tetamu (barat pasar) dan tanya bilik sewa",
+      "takeContainer": "Cari wang sewa: ambil bekas air di stor rumah tetamu",
+      "fill": "Cari wang sewa: isi bekas di Telaga, Kebun Kurma",
+      "pour": "Cari wang sewa: tuang air ke palung kuda di kafilah",
+      "returnContainer": "Cari wang sewa: pulangkan bekas ke stor rumah tetamu",
       "claim": "Ambil upah daripada tuan rumah",
-      "rent": "Sewa bilik daripada tuan rumah",
+      "rent": "Bayar sewa bilik kepada tuan rumah ({{price}} dinar)",
       "sleep": "Tidur di katil bilik sewa",
       "buyTools": "Beli alat tulis: beg, kitab kosong, pena",
       "hear": "Dengar petunjuk di pasar",
@@ -306,8 +306,8 @@
     "close": "Tutup",
     "cancel": "Batal",
     "step": {
-      "tiba": "Tiba",
-      "kerja": "Kerja pertama",
+      "tiba": "Cari rumah sewa",
+      "kerja": "Cari wang sewa",
       "sewa": "Sewa bilik",
       "alat": "Beli alat tulis",
       "catatan": "Catatan pertama"
@@ -361,18 +361,18 @@
     "say": {
       "penjaga": {
         "hello": "Selamat datang ke Madinah, wahai musafir. Perjalanan jauh, bukan? Kalau perlukan tempat bermalam, tanyalah aku.",
-        "ask": "Tanya arah rumah tetamu",
-        "hint": "Rumah tetamu di barat pasar: rumah bata dengan beranda berbangku. Tuan rumahnya selalu perlukan orang untuk memberi minum kuda kafilah.",
+        "ask": "Tanya tempat bermalam",
+        "hint": "Rumah tetamu di barat pasar: rumah bata dengan beranda berbangku. Biliknya disewa {{price}} dinar semalam. Tiada wang? Tuan rumahnya selalu perlukan orang untuk memberi minum kuda kafilah, dan upahnya cukup untuk sewa.",
         "sack": "Ada karung kurma di tepi khemah. Kalau mahu kerja kecil, hantarkan satu ke gerai kurma di pasar."
       },
       "tuan": {
         "hello": "Assalamualaikum, musafir. Masuklah ke beranda, tiada bayaran untuk duduk di sini.",
-        "offer": "Kuda kafilah dahaga. Ambil bekas tanah liat di stor belakang, isi di telaga Kebun Kurma, tuang ke palung di kafilah, kemudian pulangkan bekas. Upahnya {{n}} dinar.",
+        "offer": "Mahu menyewa? Biliknya {{price}} dinar semalam. Kalau belum ada wang, bekerjalah dahulu: kuda kafilah dahaga. Ambil bekas tanah liat di stor belakang, isi di telaga Kebun Kurma, tuang ke palung di kafilah, kemudian pulangkan bekas. Upahnya {{n}} dinar.",
         "accept": "Terima kerja",
         "working": "Teruskan kerja: {{goal}}",
         "claimLine": "Bekas sudah kembali. Ini upah kamu.",
         "claim": "Ambil upah ({{n}} dinar)",
-        "paid": "Terima kasih. Kalau perlukan bilik, ada satu di belakang.",
+        "paid": "Terima kasih. Sekarang kamu ada wang untuk menyewa bilik di belakang.",
         "rentOffer": "Bilik: {{price}} dinar untuk satu malam, sehingga kamu bangun tidur.",
         "rent": "Sewa bilik",
         "rentConfirm": "Sewa satu malam dengan {{price}} dinar? Wang anda: {{have}} dinar.",
@@ -503,6 +503,10 @@
         "title": "Catatan pertama",
         "text": "[Catatan pertama: menunggu teks pemilik]"
       }
+    },
+    "arrive": {
+      "container": "Bekas air sudah dikembalikan ke stor rumah tetamu. Ambil semula bila menyambung kerja.",
+      "sack": "Karung kurma sudah dikembalikan ke kafilah. Ambil semula bila mahu menghantarnya."
     }
   }
 }

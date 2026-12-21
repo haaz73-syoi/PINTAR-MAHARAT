@@ -23,7 +23,7 @@ import { collide, solids } from './collide'
 import { masjidRoofed } from './masjid'
 import { input } from './input'
 import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, ride, type Animal } from './mounts'
-import { makeRiderPose, type RiderPose } from './riderPose'
+import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
 import { afterRunning } from './bab1/state'
@@ -126,10 +126,10 @@ function stepTo(p: THREE.Vector3, y: number, dt: number) {
 const MOUNT_REACH = 1.5
 /** The camera stands farther back while riding (the rider sits high). */
 const RIDE_CAMERA = 1.3
-/** Getting on: a foot in the stirrup and up beside the saddle, then the other leg over (seconds). */
-const CLIMB_ON = { kuda: 1.6, unta: 1.25 }
-/** Getting off: the leg back over, then down beside the animal. */
-const CLIMB_OFF = 1.3
+/** Getting on, step by step (seconds): see MOUNT below. */
+const CLIMB_ON = { kuda: 2.6, unta: 1.9 }
+/** Getting off: the same steps backwards. */
+const CLIMB_OFF = { kuda: 2.2, unta: 1.7 }
 /** The traveller walks to the saddle's side first; past this many seconds (blocked) they climb from where they are. */
 const APPROACH_GIVE_UP = 4
 const UP = new THREE.Vector3(0, 1, 0)
@@ -189,17 +189,119 @@ function startRide(a: Animal, from: THREE.Vector3) {
   a.speed = 0
   // The camel kneels while the traveller walks round to its side.
   a.kneelTarget = kneels(a) ? 1 : 0
-  // The nearer side of the animal.
+  // Riders get on from the animal's left, as is the custom, unless the traveller is well round
+  // on its right (or the left is blocked).
   const lx = Math.cos(a.heading)
   const lz = -Math.sin(a.heading)
-  const near: 1 | -1 = (from.x - a.pos.x) * lx + (from.z - a.pos.z) * lz >= 0 ? 1 : -1
-  saddleSide(a, near, climb.to)
+  const across = (from.x - a.pos.x) * lx + (from.z - a.pos.z) * lz
+  climb.side = saddleSide(a, across < -0.6 ? -1 : 1, climb.to)
 }
 
 const easeInOut = (t: number) => t * t * (3 - 2 * t)
-const climb = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), to: new THREE.Vector3(), toQ: new THREE.Quaternion(), mid: new THREE.Vector3() }
+const climb = {
+  pos: new THREE.Vector3(),
+  q: new THREE.Quaternion(),
+  to: new THREE.Vector3(),
+  toQ: new THREE.Quaternion(),
+  /** +1: the animal's left (left foot in the stirrup); -1: its right (the poses mirrored). */
+  side: 1 as 1 | -1,
+}
 /** Standing in the stirrup: legs straight, so the hips are a little above the saddle. */
 const STIRRUP_LIFT = 0.15
+
+/*
+ * Getting on, as a rider does it. Each key gives where the feet stand, the pose, and how far the
+ * body has turned from facing the saddle to facing the animal's head:
+ *   ground: beside the animal, facing the saddle;  step: a little closer;
+ *   stirrup: standing up in the stirrup against its flank (the camel kneels: beside its saddle);
+ *   over: half way over its back;  seat: in the saddle.
+ * Getting off plays the same keys backwards.
+ */
+type Spot = 'ground' | 'step' | 'stirrup' | 'over' | 'seat'
+interface MountKey {
+  at: number
+  spot: Spot
+  pose: PoseName | null
+  turn: number
+}
+const MOUNT: Record<'kuda' | 'unta', MountKey[]> = {
+  kuda: [
+    { at: 0, spot: 'ground', pose: null, turn: 0 },
+    // The left foot up into the stirrup, hands on the saddle…
+    { at: 0.2, spot: 'step', pose: 'stirrup', turn: 0 },
+    { at: 0.3, spot: 'step', pose: 'stirrup', turn: 0 },
+    // …pushing up to stand in it…
+    { at: 0.55, spot: 'stirrup', pose: 'stand', turn: 0.08 },
+    // …the right leg swung over its back…
+    { at: 0.74, spot: 'over', pose: 'swing', turn: 0.5 },
+    // …and down into the saddle.
+    { at: 0.92, spot: 'seat', pose: 'sit', turn: 1 },
+    { at: 1, spot: 'seat', pose: 'sit', turn: 1 },
+  ],
+  // The kneeling camel's saddle is low: hands on it, a leg over, and sit.
+  unta: [
+    { at: 0, spot: 'ground', pose: null, turn: 0 },
+    { at: 0.25, spot: 'stirrup', pose: 'stand', turn: 0 },
+    { at: 0.58, spot: 'over', pose: 'swing', turn: 0.45 },
+    { at: 0.88, spot: 'seat', pose: 'sit', turn: 1 },
+    { at: 1, spot: 'seat', pose: 'sit', turn: 1 },
+  ],
+}
+
+/** Tests only: holds getting on/off at one moment (0..1) so each step can be looked at. */
+const hold = { t: null as number | null }
+
+/** The pose the rider takes this frame: a blend from one pose to the next. */
+const mix = { a: null as PoseName | null, b: null as PoseName | null, t: 0, mirror: false }
+const keyFrom = new THREE.Vector3()
+const keyTo = new THREE.Vector3()
+
+/** Where the feet stand at one of the spots (needs seatFrame first). */
+function spotAt(a: Animal, which: Spot, ground: THREE.Vector3, out: THREE.Vector3) {
+  const camel = a.kind === 'unta'
+  const stirrup = (o: THREE.Vector3) => {
+    o.lerpVectors(ground, seatPos, camel ? 0.3 : 0.5)
+    o.y = camel ? ground.y : seatPos.y + STIRRUP_LIFT
+    return o
+  }
+  switch (which) {
+    case 'ground':
+      return out.copy(ground)
+    case 'step':
+      return out.lerpVectors(ground, seatPos, 0.1).setY(ground.y)
+    case 'stirrup':
+      return stirrup(out)
+    case 'over': {
+      stirrup(out).lerp(seatPos, 0.5)
+      out.y = Math.max(out.y, seatPos.y) + 0.1
+      return out
+    }
+    case 'seat':
+      return out.copy(seatPos)
+  }
+}
+
+/**
+ * Places the rider at time t (0..1) of getting on (or, with back, of getting off) and sets the
+ * pose blend. ground and groundQ: where they stand beside the animal, facing its saddle.
+ */
+function mountAt(a: Animal, t: number, back: boolean, ground: THREE.Vector3, groundQ: THREE.Quaternion, g: THREE.Group) {
+  const keys = MOUNT[a.kind]
+  const at = back ? 1 - t : t
+  let i = 0
+  while (i < keys.length - 2 && keys[i + 1].at <= at) i++
+  const k0 = keys[i]
+  const k1 = keys[i + 1]
+  const f = easeInOut(Math.min(1, Math.max(0, (at - k0.at) / Math.max(1e-6, k1.at - k0.at))))
+  spotAt(a, k0.spot, ground, keyFrom)
+  spotAt(a, k1.spot, ground, keyTo)
+  g.position.lerpVectors(keyFrom, keyTo, f)
+  g.quaternion.slerpQuaternions(groundQ, seatQ, k0.turn + (k1.turn - k0.turn) * f)
+  mix.a = k0.pose
+  mix.b = k1.pose
+  mix.t = f
+  mix.mirror = climb.side < 0
+}
 const seatPos = new THREE.Vector3()
 const seatQ = new THREE.Quaternion()
 const hipsOffset = new THREE.Vector3()
@@ -271,12 +373,15 @@ function drive(a: Animal, dt: number) {
   a.pos.y = groundHeight(a.pos.x, a.pos.z)
 }
 
-/** One frame of getting on, riding or getting off. Returns how seated the rider is (0..1). */
-function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: number; speed: number }, g: THREE.Group, rider: RiderPose): number {
+/** One frame of getting on, riding or getting off. Returns the rider's pose blend. */
+function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: number; speed: number }, g: THREE.Group, rider: RiderPose) {
+  mix.a = null
+  mix.b = null
+  mix.t = 0
   const a = ride.animal
   if (!a) {
     ride.phase = 'none'
-    return 0
+    return mix
   }
   s.level = 0
   s.speed = 0
@@ -312,21 +417,13 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
         climb.pos.copy(s.pos)
         climb.q.setFromAxisAngle(UP, s.heading)
       }
-      return 0
+      return mix
     }
     case 'climbOn': {
-      ride.t = Math.min(1, ride.t + dt / CLIMB_ON[a.kind])
+      ride.t = hold.t ?? Math.min(1, ride.t + dt / CLIMB_ON[a.kind])
       poseAnimal(a, dt)
       seatFrame(a, rider.hips)
-      // A foot in the stirrup and up beside the saddle, leaning in…
-      const up = easeInOut(Math.min(1, ride.t / 0.5))
-      // …then the other leg over, settling into the seat.
-      const over = easeInOut(Math.max(0, (ride.t - 0.42) / 0.58))
-      climb.mid.lerpVectors(climb.pos, seatPos, 0.35)
-      climb.mid.y = seatPos.y + STIRRUP_LIFT
-      g.position.lerpVectors(climb.pos, climb.mid, up).lerp(seatPos, over)
-      g.position.y += Math.sin(Math.PI * over) * 0.12
-      g.quaternion.slerpQuaternions(climb.q, seatQ, over)
+      mountAt(a, ride.t, false, climb.pos, climb.q, g)
       s.pos.copy(g.position)
       if (ride.t >= 1) {
         ride.phase = 'rise'
@@ -334,8 +431,7 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
         if (kneels(a)) a.kneelTarget = 0
         else a.rear = 0
       }
-      // The legs stay straight while standing in the stirrup and bend as the rider sits.
-      return 0.12 * up + 0.88 * over
+      return mix
     }
     case 'rise':
     case 'riding':
@@ -364,7 +460,9 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
       g.quaternion.copy(seatQ)
       s.pos.copy(seatPos)
       s.heading = a.heading
-      return 1
+      mix.b = 'sit'
+      mix.t = 1
+      return mix
     }
     case 'kneelOff': {
       poseAnimal(a, dt)
@@ -375,29 +473,21 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
       if (a.kneel >= 1 || !kneels(a)) {
         ride.phase = 'climbOff'
         ride.t = 0
-        climb.pos.copy(seatPos)
-        climb.q.copy(seatQ)
         // Step off on the animal's left (+x of its model), or its right if that side is blocked,
         // ending beside the saddle and facing it.
-        saddleSide(a, 1, climb.to)
+        climb.side = saddleSide(a, 1, climb.to)
         climb.toQ.setFromAxisAngle(UP, faceSaddle(a, climb.to.x, climb.to.z))
       }
-      return 1
+      mix.b = 'sit'
+      mix.t = 1
+      return mix
     }
     case 'climbOff': {
-      ride.t = Math.min(1, ride.t + dt / CLIMB_OFF)
+      ride.t = hold.t ?? Math.min(1, ride.t + dt / CLIMB_OFF[a.kind])
       poseAnimal(a, dt)
-      // The leg back over to the side, standing in the stirrup…
-      const over = easeInOut(Math.min(1, ride.t / 0.55))
-      // …then down to the ground beside the animal.
-      const down = easeInOut(Math.max(0, (ride.t - 0.45) / 0.55))
-      climb.mid.lerpVectors(climb.to, climb.pos, 0.35)
-      climb.mid.y = climb.pos.y + STIRRUP_LIFT
-      g.position.lerpVectors(climb.pos, climb.mid, over).lerp(climb.to, down)
-      g.position.y += Math.sin(Math.PI * over) * 0.1
-      g.quaternion.slerpQuaternions(climb.q, climb.toQ, over)
+      seatFrame(a, rider.hips)
+      mountAt(a, ride.t, true, climb.to, climb.toQ, g)
       s.pos.copy(g.position)
-      const sit = 0.88 * (1 - over) + 0.12 * (1 - down)
       if (ride.t >= 1) {
         s.pos.copy(climb.to)
         s.heading = new THREE.Euler().setFromQuaternion(climb.toQ, 'YXZ').y
@@ -414,10 +504,10 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
         a.wander.timer = 5
         useWorld.getState().flashNotice(post ? 'tied' : 'loose', a.kind)
       }
-      return sit
+      return mix
     }
     default:
-      return 0
+      return mix
   }
 }
 
@@ -509,9 +599,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       ;(window as unknown as { __rawiPos?: () => number[] }).__rawiPos = () => [stateRef.current.pos.x, stateRef.current.pos.z, stateRef.current.pos.y, stateRef.current.level, stateRef.current.speed]
       ;(window as unknown as { __rawiRide?: () => object }).__rawiRide = () => ({
         phase: ride.phase,
+        t: ride.t,
         near: ride.near?.id ?? null,
         herd: HERD.map((a) => ({ id: a.id, x: a.pos.x, z: a.pos.z, heading: a.heading, speed: a.speed, kneel: a.kneel, tied: !!a.tiedTo, busy: a.busy })),
       })
+      ;(window as unknown as { __rawiRideHold?: (t: number | null) => void }).__rawiRideHold = (t) => {
+        hold.t = t
+      }
     }
     return () => {
       mixer.stopAllAction()
@@ -538,7 +632,9 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       input.yaw = teleport.to.heading + Math.PI
       teleport.to = null
     }
-    let sit = 0
+    let pose = mix
+    mix.a = null
+    mix.b = null
     if (ride.phase === 'none') {
       const inMosque = insideMosque(s.pos.x, s.pos.z)
       const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
@@ -617,7 +713,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         g.rotation.set(0, s.heading, 0)
       }
     } else if (g) {
-      sit = rideStep(dt, s, g, rider)
+      pose = rideStep(dt, s, g, rider)
     }
     setMount(
       ride.phase === 'riding' ? 'leave' : ride.phase === 'none' && ride.near && mountWins() ? 'board' : null,
@@ -642,8 +738,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         r.run.time = r.phase * r.run.getClip().duration
       }
       r.mixer.update(dt)
-      rider.apply(sit)
-      if (sit > 0) rider.hands(ride.hands)
+      rider.applyMix(pose.a, pose.b, pose.t, pose.mirror)
+      if (pose.a || pose.b) rider.hands(ride.hands)
     }
 
     // Camera: orbit behind, closer under roofs, pulled in front of walls.

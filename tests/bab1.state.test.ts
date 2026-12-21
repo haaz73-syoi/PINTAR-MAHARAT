@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   acceptWaterJob,
   afterRunning,
+  arrive,
   askCaravan,
   buy,
   claimWaterWage,
@@ -212,5 +213,34 @@ describe('saved data', () => {
   it('odd or missing fields fall back safely', () => {
     const s = fromSaved({ dinar: -5, energy: 400, items: ['beg', 'pedang'], water: 'curi', ink: 9 })
     expect(s).toMatchObject({ dinar: 0, energy: 100, items: ['beg'], water: 'none', ink: 5 })
+  })
+})
+
+describe('arriving in the world', () => {
+  it('starts with empty hands: a carried container goes back to the store, a sack to the caravan', () => {
+    const fresh = newState()
+    expect(arrive(fresh)).toBe(fresh)
+    const borrowed = must(takeContainer(must(acceptWaterJob(newState()))))
+    expect(arrive(borrowed).water).toBe('offered')
+    const full = must(fillAtWell(borrowed))
+    expect(arrive(full).water).toBe('offered')
+    // After pouring the work is done: only the wage is left to collect.
+    const poured = must(pourIntoTrough(full))
+    expect(arrive(poured).water).toBe('returned')
+    expect(must(claimWaterWage(arrive(poured))).dinar).toBe(12)
+    const sack = must(takeSack(newState()))
+    const back = arrive(sack)
+    expect(back.sack).toBe(false)
+    // Not delivered, so it can be taken again the same day.
+    expect(takeSack(back).ok).toBe(true)
+  })
+
+  it('the first goal is finding a room; the job is shown as earning the rent', () => {
+    let s = newState()
+    expect(objective(s)?.key).toBe('askCaravan')
+    s = must(askCaravan(s))
+    expect(objective(s)?.key).toBe('meetHost')
+    s = must(takeContainer(must(acceptWaterJob(s))))
+    expect(objective(s)?.key).toBe('fill')
   })
 })

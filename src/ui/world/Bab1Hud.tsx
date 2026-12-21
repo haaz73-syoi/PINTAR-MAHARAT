@@ -65,7 +65,7 @@ export function Bab1Card() {
       <p className="b1card__goal" aria-live="polite">
         <span className="b1card__diamond" aria-hidden="true" />
         <span>
-          {goal ? t(`bab1.goal.${goal.key}`) : t('bab1.goal.finished')}
+          {goal ? t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) : t('bab1.goal.finished')}
           {goal && (
             <span className="b1card__count">
               {' '}
@@ -153,7 +153,8 @@ export function Bab1Toast() {
   const [doneAt, setDoneAt] = useState(0)
   useEffect(() => {
     if (!toast) return
-    const id = window.setTimeout(() => setDoneAt(toast.at), toast.tone === 'bad' ? 3600 : 2800)
+    // Said on arriving (the loading screen is still fading): kept up longer.
+    const id = window.setTimeout(() => setDoneAt(toast.at), toast.key.startsWith('arrive.') ? 6000 : toast.tone === 'bad' ? 3600 : 2800)
     return () => window.clearTimeout(id)
   }, [toast])
   const show = toast !== null && toast.at !== doneAt
@@ -300,7 +301,7 @@ function Keeper() {
       <Line>{t('bab1.say.penjaga.hello')}</Line>
       {told ? (
         <>
-          <Line>{t('bab1.say.penjaga.hint')}</Line>
+          <Line>{t('bab1.say.penjaga.hint', { price: R.PRICE.sewa })}</Line>
           <Line>{t('bab1.say.penjaga.sack')}</Line>
         </>
       ) : (
@@ -345,12 +346,12 @@ function Host() {
       <Line>{t('bab1.say.tuan.hello')}</Line>
       {state.water === 'none' && (
         <>
-          <Line>{t('bab1.say.tuan.offer', { n: R.WAGE.air })}</Line>
+          <Line>{t('bab1.say.tuan.offer', { n: R.WAGE.air, price: R.PRICE.sewa })}</Line>
           <Action onClick={() => act(R.acceptWaterJob, 'accepted')}>{t('bab1.say.tuan.accept')}</Action>
         </>
       )}
       {['offered', 'borrowed', 'full', 'poured'].includes(state.water) && goal && (
-        <Line>{t('bab1.say.tuan.working', { goal: t(`bab1.goal.${goal.key}`) })}</Line>
+        <Line>{t('bab1.say.tuan.working', { goal: t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) })}</Line>
       )}
       {state.water === 'returned' && (
         <>

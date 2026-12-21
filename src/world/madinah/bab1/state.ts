@@ -141,6 +141,17 @@ export function restOnBench(s: BabState): Result {
   return ok({ ...s, energy: BENCH_ENERGY })
 }
 
+/**
+ * Coming into the world (after loading): the traveller starts with empty hands. A container
+ * still in hand goes back to the guesthouse store room (after pouring, the work counts as done
+ * and only the wage is left); a sack goes back to the caravan and can be taken again today.
+ */
+export function arrive(s: BabState): BabState {
+  const container = carryingContainer(s)
+  if (!container && !s.sack) return s
+  return { ...s, water: container ? (s.water === 'poured' ? 'returned' : 'offered') : s.water, sack: false }
+}
+
 /* ---------------------------------------------------------------- the water job */
 
 /** The host offers the job: no rent, no bag, no horse needed. */

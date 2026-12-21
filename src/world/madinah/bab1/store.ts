@@ -15,6 +15,7 @@ import { input, setPaused } from '../input'
 import { teleport } from '../playerState'
 import { live } from './live'
 import { LAYOUT } from '../layout'
+import { useWorldReady } from '../ready'
 import { GUESTHOUSE, PLACES, placeOf, wakeSpot } from './places'
 import { TARGET_ZONE, objective, type TargetId } from './plan'
 import * as R from './state'
@@ -75,6 +76,16 @@ function syncLive(s: R.BabState, active: boolean) {
   live.energy = s.energy
   live.heavy = R.heavy(s)
   questNear.handsFull = R.handsFull(s)
+}
+
+/** Run once the world is on screen (now, if it already is). */
+function whenWorldReady(fn: () => void) {
+  if (useWorldReady.getState().ready) return fn()
+  const stop = useWorldReady.subscribe((w) => {
+    if (!w.ready) return
+    stop()
+    fn()
+  })
 }
 
 export const useBab1 = create<Bab1Store>((set, get) => {
@@ -149,12 +160,21 @@ export const useBab1 = create<Bab1Store>((set, get) => {
         const saved = await m.loadBab(uid, hero)
         if (mine !== session) return
         // A character that has not reached Bab 1 starts it now; older saves are left as they are.
-        const state = saved?.state ?? R.newState()
+        const loaded = saved?.state ?? R.newState()
+        // Hands are empty on arrival: anything still carried goes back where it was taken.
+        const state = R.arrive(loaded)
         set({ status: 'ready', state, rev: saved?.rev ?? 0 })
         savedEnergy = state.energy
         syncLive(state, true)
         if (state.spawn === 'rumah') teleport.to = wakeSpot()
-        if (!saved) void flush()
+        if (!saved || state !== loaded) void flush()
+        if (state !== loaded) {
+          const key = loaded.sack ? 'arrive.sack' : 'arrive.container'
+          // Said once the loading screen is gone, so it is seen.
+          whenWorldReady(() => {
+            if (mine === session) get().say(key, 'good')
+          })
+        }
       } catch {
         if (mine !== session) return
         // Could not read the save: play on without writing, so nothing saved is overwritten.

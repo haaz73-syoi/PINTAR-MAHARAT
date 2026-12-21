@@ -275,14 +275,14 @@
     "day": "Day {{n}}",
     "goalLabel": "Task",
     "goal": {
-      "askCaravan": "Ask the caravan keeper the way to the guesthouse",
-      "meetHost": "Meet the guesthouse host, west of the market",
-      "takeContainer": "Take an empty water container from the guesthouse store room",
-      "fill": "Fill the container at the Well, Date Garden",
-      "pour": "Pour the water into the horses' trough at the caravan",
-      "returnContainer": "Return the container to the guesthouse store room",
+      "askCaravan": "Find a room to rent for the night: ask the caravan keeper",
+      "meetHost": "Go to the guesthouse (west of the market) and ask about a room",
+      "takeContainer": "Earn the rent: take a water container from the guesthouse store room",
+      "fill": "Earn the rent: fill the container at the Well, Date Garden",
+      "pour": "Earn the rent: pour the water into the horses' trough at the caravan",
+      "returnContainer": "Earn the rent: return the container to the guesthouse store room",
       "claim": "Collect your wage from the host",
-      "rent": "Rent a room from the host",
+      "rent": "Pay the host for a room ({{price}} dinar)",
       "sleep": "Sleep in the rented room's bed",
       "buyTools": "Buy writing things: bag, blank book, pen",
       "hear": "Listen for clues in the market",
@@ -306,8 +306,8 @@
     "close": "Close",
     "cancel": "Cancel",
     "step": {
-      "tiba": "Arrive",
-      "kerja": "First job",
+      "tiba": "Find a room",
+      "kerja": "Earn the rent",
       "sewa": "Rent a room",
       "alat": "Buy writing things",
       "catatan": "First note"
@@ -361,18 +361,18 @@
     "say": {
       "penjaga": {
         "hello": "Welcome to Madinah, traveller. A long road, was it not? If you need a place to stay, ask me.",
-        "ask": "Ask the way to the guesthouse",
-        "hint": "The guesthouse is west of the market: a brick house with a porch and a bench. Its host often needs someone to water the caravan's horses.",
+        "ask": "Ask where to stay",
+        "hint": "The guesthouse is west of the market: a brick house with a porch and a bench. A room costs {{price}} dinar a night. No money? Its host often needs someone to water the caravan's horses, and the wage covers the rent.",
         "sack": "There are sacks of dates by the tents. If you want a small job, carry one to the date stall in the market."
       },
       "tuan": {
         "hello": "Peace be upon you, traveller. Come onto the porch; sitting here costs nothing.",
-        "offer": "The caravan's horses are thirsty. Take a clay container from the store room at the back, fill it at the well in the Date Garden, pour it into the trough at the caravan, then bring the container back. The wage is {{n}} dinar.",
+        "offer": "Looking for a room? It is {{price}} dinar a night. If you have no money yet, work first: the caravan's horses are thirsty. Take a clay container from the store room at the back, fill it at the well in the Date Garden, pour it into the trough at the caravan, then bring the container back. The wage is {{n}} dinar.",
         "accept": "Take the job",
         "working": "Carry on: {{goal}}",
         "claimLine": "The container is back. Here is your wage.",
         "claim": "Collect the wage ({{n}} dinar)",
-        "paid": "Thank you. If you need a room, there is one at the back.",
+        "paid": "Thank you. Now you have enough to rent the room at the back.",
         "rentOffer": "Room: {{price}} dinar for one night, until you wake.",
         "rent": "Rent the room",
         "rentConfirm": "Rent one night for {{price}} dinar? You have {{have}} dinar.",
@@ -503,6 +503,10 @@
         "title": "First note",
         "text": "[First note: waiting for the owner's text]"
       }
+    },
+    "arrive": {
+      "container": "The water container is back in the guesthouse store room. Take it again when you carry on with the job.",
+      "sack": "The sack of dates is back at the caravan. Take it again when you want to deliver it."
     }
   }
 }
