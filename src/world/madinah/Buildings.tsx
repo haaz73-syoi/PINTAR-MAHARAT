@@ -82,19 +82,52 @@ function ribbon(points: [number, number][], width: number) {
   return g
 }
 
+/**
+ * Where the ground's grid lines fall along one axis, from -edge to edge: every `step` metres up to
+ * `inner` either side of the centre, then `outer` cells each side growing to reach the edge.
+ */
+function groundLine(inner: number, step: number, edge: number, outer: number) {
+  const n = Math.ceil(inner / step)
+  const near = Array.from({ length: n + 1 }, (_, i) => (i * inner) / n)
+  // Cells grow by the same factor each time; find it so the last one lands on the edge.
+  let lo = 1
+  let hi = 2
+  for (let k = 0; k < 60; k++) {
+    const r = (lo + hi) / 2
+    const span = (step * (r ** outer - 1)) / (r - 1)
+    if (span > edge - inner) hi = r
+    else lo = r
+  }
+  const far: number[] = []
+  let at = inner
+  let cell = step
+  for (let i = 0; i < outer; i++) {
+    at += cell
+    cell *= lo
+    far.push(i === outer - 1 ? edge : at)
+  }
+  const half = [...near, ...far]
+  return [...half.slice(1).reverse().map((v) => -v), ...half]
+}
+
 function Ground() {
   const m = madinahMaterials()
   const ground = useMemo(() => {
-    const size = 1400
-    const seg = 175
+    // Far enough for Uhud's foot (about a kilometre north). Cells of 8 m where people walk and
+    // the dunes begin, then wider and wider towards the horizon, where nobody sees them up close.
+    const size = 3600
+    const line = groundLine(HALF + 70, 8, size / 2, 30)
+    const seg = line.length - 1
     const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2)
     const pos = g.getAttribute('position') as THREE.BufferAttribute
     const uv = g.getAttribute('uv') as THREE.BufferAttribute
     const colors = new Float32Array(pos.count * 3)
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i)
-      const z = pos.getZ(i)
-      uv.setXY(i, uv.getX(i) * size, uv.getY(i) * size)
+      const x = line[i % (seg + 1)]
+      const z = line[Math.floor(i / (seg + 1))]
+      pos.setX(i, x)
+      pos.setZ(i, z)
+      uv.setXY(i, x + size / 2, size / 2 - z)
       // Large soft patches so the sand does not look like one repeated tile.
       const n = valueNoise(x / 38, z / 38) * 0.6 + valueNoise(x / 11 + 40, z / 11) * 0.4
       // Low dunes only outside the city, where nobody walks.
@@ -110,13 +143,16 @@ function Ground() {
     g.computeVertexNormals()
     return g
   }, [])
-  const roads = useMemo(() => mergeGeometries([ribbon(LAYOUT.road, 11), ribbon(LAYOUT.roadEast, 7)])!, [])
+  const roads = useMemo(
+    () => mergeGeometries([ribbon(LAYOUT.road, 11), ribbon(LAYOUT.roadEast, 7), ...LAYOUT.roadsOut.map(([pts, w]) => ribbon(pts, w))])!,
+    [],
+  )
   const rocks = useMemo(() => {
     const geos: THREE.BufferGeometry[] = []
     let s = 7
     const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 260; i++) {
+      for (let i = 0; i < 500; i++) {
         const x = side * (HALF - 28 + r() * 60)
         const z = -HALF - 20 + r() * (LAYOUT.size + 40)
         const size = 0.6 + r() * 2.4
@@ -162,15 +198,12 @@ function ridge(cx: number, cz: number, length: number, depth: number, height: nu
   return g
 }
 
-/** Uhud on the northern horizon, and low hills around: scenery only, out of reach. */
+/** Low hills round the horizon: scenery only, out of reach. */
 function DistantHills() {
   const geo = useMemo(
     () =>
       mergeGeometries([
-        // Uhud: a long reddish ridge to the north.
-        ridge(-60, -1600, 1900, 420, 230, 1),
-        ridge(-700, -1420, 700, 260, 90, 4),
-        // Low hills to the south and the sides.
+        // Uhud is the owner's model now (AsetMadinah). Low hills to the south and the sides.
         ridge(-200, 1450, 1500, 300, 70, 7),
         ridge(1250, -200, 300, 1400, 80, 11),
         ridge(-1250, -100, 300, 1400, 65, 13),

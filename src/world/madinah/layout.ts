@@ -1,6 +1,7 @@
 import raw from './layout.json'
 import { MASJID, MASJID_SOLIDS, insideMasjid, masjidFloor } from './masjid'
 import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
+import { landmarkAt, landmarkFloor, type LandmarkId } from './aset'
 
 /*
  * Madinah, Peringkat 1: the layout drawn in docs/peta/madinah-pandangan-atas.svg.
@@ -8,7 +9,9 @@ import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
  * 3D world never disagree. Metres; x runs east and z runs south (north is -z).
  */
 
-export type ZoneId = 'karavan' | 'pasar' | 'masjid' | 'rumah_ilmu' | 'kebun' | 'portal'
+/** The town's own areas (drawn as rectangles in layout.json). */
+export type TownZone = 'karavan' | 'pasar' | 'masjid' | 'rumah_ilmu' | 'kebun'
+export type ZoneId = TownZone | 'portal' | LandmarkId
 
 export interface Rect {
   x: number
@@ -19,9 +22,13 @@ export interface Rect {
 
 export const LAYOUT = raw as unknown as {
   size: number
-  zones: Record<Exclude<ZoneId, 'portal'>, Rect> & { portal: { x: number; z: number } }
+  zones: Record<TownZone, Rect> & { portal: { x: number; z: number } }
   road: [number, number][]
   roadEast: [number, number][]
+  /** Roads out of the town to the other masjids: [points, width]. */
+  roadsOut: [[number, number][], number][]
+  /** Cacti on the sand outside the town: x, z, turn, scale. */
+  cacti: [number, number, number, number][]
   houses: [number, number, number, number][]
   palms: [number, number][]
   tents: [number, number, string][]
@@ -484,7 +491,8 @@ export const HOUSE_FLOOR = 0.03
 export function groundHeight(x: number, z: number): number {
   if (insideMosque(x, z)) return masjidFloor(x, z)
   if (insidePasar(x, z)) return pasarFloor(x, z)
-  return insideHouse(x, z) ? HOUSE_FLOOR : 0
+  if (insideHouse(x, z)) return HOUSE_FLOOR
+  return landmarkFloor(x, z) ?? 0
 }
 
 export function insideHouse(x: number, z: number) {
@@ -549,5 +557,5 @@ export function zoneAt(x: number, z: number): ZoneId | null {
     const r = LAYOUT.zones[id]
     if (Math.abs(x - r.x) < r.w / 2 + 4 && Math.abs(z - r.z) < r.h / 2 + 4) return id
   }
-  return null
+  return landmarkAt(x, z)
 }

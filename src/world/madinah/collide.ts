@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { HALF, PORTAL, SOLIDS, UPPER_SOLIDS, type Box } from './layout'
 import { DOORS, ease } from './doors'
 import { FURNITURE, FURNITURE_UP } from './houses'
+import { landmarkSolids } from './aset'
 
 /**
  * Everything solid now on a floor (0 the ground, 1 upstairs in a two-storey house):
@@ -10,11 +11,16 @@ import { FURNITURE, FURNITURE_UP } from './houses'
 /** Solid things added by a chapter (Bab 1's trough, benches, porch), on the ground floor. */
 export const EXTRA_SOLIDS: Box[] = []
 
-export function* solids(level: number) {
+/**
+ * Everything solid on a floor. Given a point, the other masjids' solid parts are included when the
+ * point is at (or within `reach` of) their place; without one they are left out.
+ */
+export function* solids(level: number, x?: number, z?: number, reach = 2) {
   if (level === 0) {
     yield* SOLIDS
     yield* FURNITURE
     yield* EXTRA_SOLIDS
+    if (x !== undefined && z !== undefined) yield* landmarkSolids(x, z, reach)
   } else {
     yield* UPPER_SOLIDS
     yield* FURNITURE_UP
@@ -35,7 +41,7 @@ export const CIRCLES: { list: (Circle & { owner?: unknown })[] } = { list: [] }
 /** Push a circle of the given radius out of every box and round obstacle it overlaps (2D). */
 export function collide(p: THREE.Vector3, level: number, radius: number, ignore?: unknown) {
   for (let pass = 0; pass < 2; pass++) {
-    for (const b of solids(level)) pushOutOfBox(p, b, radius)
+    for (const b of solids(level, p.x, p.z, radius + 1)) pushOutOfBox(p, b, radius)
     if (level === 0) {
       for (const c of CIRCLES.list) {
         if (ignore !== undefined && c.owner === ignore) continue
@@ -50,7 +56,7 @@ export function collide(p: THREE.Vector3, level: number, radius: number, ignore?
     }
   }
   p.x = Math.max(-HALF + 6, Math.min(HALF - 6, p.x))
-  p.z = Math.max(PORTAL.z - 4, Math.min(HALF - 4, p.z))
+  p.z = Math.max(Math.max(PORTAL.z - 4, -HALF + 4), Math.min(HALF - 4, p.z))
 }
 
 function pushOutOfBox(p: THREE.Vector3, b: Box, radius: number) {

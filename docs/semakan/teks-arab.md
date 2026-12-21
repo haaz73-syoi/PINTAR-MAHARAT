@@ -160,6 +160,26 @@ Tandakan semakan dengan menukar status kepada `lulus` atau tulis pembetulan dala
 | `world.notice.tied` | {{animal}} diikat pada tiang. | <span dir="rtl">رُبط {{animal}} بالوتد.</span> | lulus (17 Dis) |  |
 | `world.notice.loose` | {{animal}} tidak diikat. Ia akan merayau berdekatan. | <span dir="rtl">{{animal}} غير مربوط، وسيتجوّل قريبًا.</span> | lulus (17 Dis) |  |
 
+## Tempat lain Madinah: aset pemilik (draf 21 Dis 2026)
+
+Nama yang muncul di peta besar dan sepanduk kawasan bila pemain tiba.
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `world.areas.quba` | Masjid Quba' | <span dir="rtl">مسجد قباء</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.qiblatain` | Masjid Qiblatain | <span dir="rtl">مسجد القبلتين</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.ghamamah` | Masjid al-Ghamamah | <span dir="rtl">مسجد الغمامة</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.abubakar` | Masjid Abu Bakar al-Siddiq | <span dir="rtl">مسجد أبي بكر الصديق</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.ali` | Masjid Ali bin Abi Talib | <span dir="rtl">مسجد علي بن أبي طالب</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.syuhada` | Masjid Sayyid al-Syuhada' | <span dir="rtl">مسجد سيد الشهداء</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.pemanah` | Bukit Pemanah (Jabal al-Rumat) | <span dir="rtl">جبل الرماة</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.fath` | Masjid al-Fath | <span dir="rtl">مسجد الفتح</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.khandaq` | Masjid al-Khandaq | <span dir="rtl">مسجد الخندق</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.salman` | Masjid Salman al-Farisi | <span dir="rtl">مسجد سلمان الفارسي</span> | draf Claude (menunggu semakan) | Tiada di peta; nama hanya pada sepanduk kawasan. |
+| `world.areas.birali` | Masjid Zul Hulaifah (Bir Ali) | <span dir="rtl">مسجد ذي الحليفة (أبيار علي)</span> | draf Claude (menunggu semakan) |  |
+| `world.areas.uhud` | Jabal Uhud | <span dir="rtl">جبل أحد</span> | draf Claude (menunggu semakan) || Gunung latar di luar kawasan main; belum dipaparkan dalam game. |
+| `world.areas.sila` | Jabal Sila' | <span dir="rtl">جبل سلع</span> | draf Claude (menunggu semakan) || Gunung latar di luar kawasan main; belum dipaparkan dalam game. |
+
 ## Bab 1: Hari Pertama Seorang Musafir (draf 17 Dis 2026)
 
 Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينار» ikut keputusan pemilik. Teks dalam [ ] ialah pengganti, bukan fakta.

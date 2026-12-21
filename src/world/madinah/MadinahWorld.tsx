@@ -13,6 +13,8 @@ import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
 import { LampPool } from './LampPool'
+import { AsetMadinah } from './AsetMadinah'
+import { Pelita } from './Pelita'
 import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { Pasar } from './Pasar'
@@ -265,7 +267,12 @@ export default function MadinahWorld() {
           <MasjidLamps phase={phase} />
           <Pasar />
           <Doors />
+          <Pelita phase={phase} />
           <Ready part="city" />
+        </Suspense>
+        <Suspense fallback={null}>
+          <AsetMadinah />
+          <Ready part="places" />
         </Suspense>
         <AssetBoundary>
           <Suspense fallback={null}>

@@ -757,7 +757,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     s.ray.set(Math.sin(input.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(input.yaw) * Math.cos(pitch))
     let dist = Math.max(CAMERA_MIN, s.camDist)
     const blockers = (function* () {
-      yield* solids(s.level)
+      yield* solids(s.level, s.pos.x, s.pos.z, 14)
       // From the lanes, the upper storeys stop the camera too.
       if (s.level === 0) yield* UPPER_SOLIDS
     })()

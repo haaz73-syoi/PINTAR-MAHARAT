@@ -9,10 +9,11 @@ import './Minimap.css'
 
 /*
  * The approved top-view map (tools/peta/madinah_peta.py --game), drawn without words so
- * that the names can follow the chosen language. 1024 px covers the whole 400 m world.
+ * that the names can follow the chosen language. 2048 px cover the whole 800 m world: the town
+ * in the middle, the other masjids round it.
  */
 const MAP_SRC = '/peta/madinah.webp'
-const MAP_PX = 1024
+const MAP_PX = 2048
 const SIZE = LAYOUT.size
 const PX_PER_M = MAP_PX / SIZE
 /** Metres from the centre to the rim of the minimap. */
@@ -166,14 +167,24 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
   )
 }
 
-/** Area names: id, x, z, and whether the name ends at that point (near the east edge). */
+/** Area names: id, x, z, and where the name sits against that point (it ends there near the east edge, starts there near the west). */
 const LABELS = [
-  ['karavan', 0, 134, false],
-  ['pasar', 26, 95, false],
-  ['masjid', 0, -66, false],
-  ['rumah_ilmu', -82, -40, false],
-  ['kebun', 178, -84, true],
-  ['portal', 0, -168, false],
+  ['karavan', 0, 134, 'mid'],
+  ['pasar', 26, 95, 'mid'],
+  ['masjid', 0, -66, 'mid'],
+  ['rumah_ilmu', -82, -40, 'mid'],
+  ['kebun', 178, -84, 'end'],
+  ['portal', 0, -374, 'mid'],
+  ['quba', 60, 252, 'mid'],
+  ['birali', -341, 234, 'start'],
+  ['ghamamah', -245, 92, 'mid'],
+  ['abubakar', -315, 50, 'start'],
+  ['ali', -324, -6, 'start'],
+  ['khandaq', -218, -78, 'mid'],
+  ['fath', -246, -172, 'mid'],
+  ['qiblatain', -357, -234, 'start'],
+  ['pemanah', 60, -228, 'mid'],
+  ['syuhada', 120, -345, 'start'],
 ] as const
 
 /** Bab 1's hint on the whole map: the area circled, or the target pinned. */
@@ -226,8 +237,8 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
         </header>
         <div className="bigmap__sheet">
           <img src={img.src} alt="" draggable={false} />
-          {LABELS.map(([id, x, z, end], i) => (
-            <span key={id} className="bigmap__label" data-end={end} style={{ left: `${((x + SIZE / 2) / SIZE) * 100}%`, top: `${((z + SIZE / 2) / SIZE) * 100}%` }}>
+          {LABELS.map(([id, x, z, align], i) => (
+            <span key={id} className="bigmap__label" data-align={align} style={{ left: `${((x + SIZE / 2) / SIZE) * 100}%`, top: `${((z + SIZE / 2) / SIZE) * 100}%` }}>
               <b>{i + 1}</b>
               {t(`world.areas.${id}`)}
             </span>

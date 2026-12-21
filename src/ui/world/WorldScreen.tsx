@@ -256,7 +256,10 @@ function Loading() {
   const [done, setDone] = useState(false)
   useEffect(() => {
     if (!finished) return
-    const id = window.setTimeout(() => setDone(true), 350)
+    const id = window.setTimeout(() => {
+      setDone(true)
+      useWorldReady.getState().setOpened()
+    }, 350)
     return () => window.clearTimeout(id)
   }, [finished])
   if (done) return null

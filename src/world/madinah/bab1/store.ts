@@ -14,7 +14,7 @@ import { questNear } from '../mounts'
 import { input, setPaused } from '../input'
 import { teleport } from '../playerState'
 import { live } from './live'
-import { LAYOUT } from '../layout'
+import { LAYOUT, type TownZone } from '../layout'
 import { useWorldReady } from '../ready'
 import { GUESTHOUSE, PLACES, placeOf, wakeSpot } from './places'
 import { TARGET_ZONE, objective, type TargetId } from './plan'
@@ -316,7 +316,7 @@ export function hintMark(s: Pick<Bab1Store, 'state' | 'hint' | 'hintFor'>): { x:
   if (level === 2) return { x: p.x, z: p.z, r: 0, pin: true }
   const zone = TARGET_ZONE[goal.target]
   if (zone === 'rumah') return { x: GUESTHOUSE.x, z: GUESTHOUSE.z, r: 14, pin: false }
-  const r = LAYOUT.zones[zone as Exclude<typeof zone, 'portal'>]
+  const r = LAYOUT.zones[zone as TownZone]
   return { x: r.x, z: r.z, r: Math.min(r.w, r.h) / 2, pin: false }
 }
 

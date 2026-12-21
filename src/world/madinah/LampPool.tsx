@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { GATES, MASJID_LIGHTS } from './masjid'
+import { OLD_LAMPS, type LampKind } from './pelita'
 import { playerPosition } from './playerState'
 import type { Phase } from './worldStore'
 
@@ -19,6 +20,13 @@ const LANTERN_POWER: Record<Phase, number> = { day: 16, dusk: 28, night: 42 }
  * a warm pool at the doors, not a floodlight.
  */
 const GATE_LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 28, night: 46 }
+/** Old-style lamps (pelita.ts): torches, hanging lamps, braziers; dark by day. */
+const OLD_POWER: Record<LampKind, Record<Phase, number>> = {
+  obor: { day: 0, dusk: 9, night: 16 },
+  tiang: { day: 0, dusk: 12, night: 22 },
+  api: { day: 0, dusk: 18, night: 30 },
+}
+const OLD_REACH: Record<LampKind, number> = { obor: 8, tiang: 10, api: 13 }
 /** Where a gate lamp's light falls from, in gate space (+z is outside): just before the doors. */
 const GATE_LIGHT = new THREE.Vector3(0, 4.6, 3)
 
@@ -42,6 +50,12 @@ export function LampPool({ phase, low }: { phase: Phase; low: boolean }) {
         power: GATE_LAMP_POWER[phase],
         distance: 16,
         decay: 1.8,
+      })),
+      ...OLD_LAMPS.map((l) => ({
+        pos: new THREE.Vector3(l.flame[0], l.flame[1] + 0.25, l.flame[2]),
+        power: OLD_POWER[l.kind][phase],
+        distance: OLD_REACH[l.kind],
+        decay: 1.7,
       })),
     ]
     return list.filter((l) => l.power > 0)

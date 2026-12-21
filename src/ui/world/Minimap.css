@@ -182,8 +182,12 @@
     0 0 6px #f4e6c8;
 }
 
-.bigmap__label[data-end='true'] {
+.bigmap__label[data-align='end'] {
   translate: -100% -50%;
+}
+
+.bigmap__label[data-align='start'] {
+  translate: 0 -50%;
 }
 
 .bigmap__label b {

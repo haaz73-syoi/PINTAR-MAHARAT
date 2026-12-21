@@ -182,7 +182,20 @@
       "masjid": "The Prophet's Mosque",
       "rumah_ilmu": "House of Learning",
       "kebun": "Date Grove & Well",
-      "portal": "Portal to the Next City"
+      "portal": "Portal to the Next City",
+      "quba": "Quba' Mosque",
+      "qiblatain": "Qiblatayn Mosque",
+      "ghamamah": "Al-Ghamamah Mosque",
+      "abubakar": "Abu Bakr al-Siddiq Mosque",
+      "ali": "Ali ibn Abi Talib Mosque",
+      "syuhada": "Sayyid al-Shuhada' Mosque",
+      "pemanah": "Archers' Hill (Jabal al-Rumat)",
+      "fath": "Al-Fath Mosque",
+      "khandaq": "Al-Khandaq Mosque",
+      "salman": "Salman al-Farisi Mosque",
+      "birali": "Dhul Hulayfah Mosque (Bir Ali)",
+      "uhud": "Mount Uhud",
+      "sila": "Mount Sila'"
     },
     "areaNote": {
       "masjid": "Walk calmly inside the mosque."
