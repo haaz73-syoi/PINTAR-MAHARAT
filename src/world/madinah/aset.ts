@@ -8,7 +8,7 @@ import { v2SiteAt } from './tapakV2'
  * on the sand, and the measured floor/solid grids for any place added this way again.
  *
  * Owner's decision: each place keeps its direction from Masjid Nabawi, but the distances are
- * shortened so that everything fits in one 800 x 800 m map. Modern buildings, as they stand today.
+ * shortened so that everything fits in one map (800 m north to south, 1240 m west to east). Modern buildings, as they stand today.
  */
 
 export type LandmarkId =
@@ -25,6 +25,7 @@ export type LandmarkId =
   | 'birali'
   | 'uhud'
   | 'sila'
+  | 'baqi'
 
 export interface Landmark {
   id: LandmarkId

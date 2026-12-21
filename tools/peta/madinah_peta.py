@@ -1,6 +1,6 @@
 """Lukis peta pandangan atas Madinah (Langkah 6) sebagai SVG.
 Koordinat dunia dalam meter: x ke timur, z ke selatan, (0,0) di tengah kota 400 x 400 m.
-Peta permainan 800 x 800 m (21 Dis 2026): kota di tengah, masjid-masjid lain dan Uhud di sekelilingnya
+Peta permainan 1240 x 800 m (21 Dis 2026; x -400 hingga +840, dibesarkan ke timur untuk Jannatul Baqi'): kota di tengah, masjid-masjid lain di sekelilingnya
 (kedudukan dan ukuran dari src/world/madinah/aset-data.json, hasil tools/blender/aset-madinah/aset.py).
 Fail ini juga menjadi sumber susun atur untuk rangka 3D nanti (ZONES)."""
 import math
@@ -8,7 +8,7 @@ import random
 import sys
 
 # --game: peta bersih untuk permainan (tiada tajuk, label, kompas atau petunjuk; label
-# dilukis oleh permainan dalam 3 bahasa), meliputi seluruh peta 800 x 800 m.
+# dilukis oleh permainan dalam 3 bahasa), meliputi seluruh peta 1240 x 800 m.
 GAME = "--game" in sys.argv
 ARGS = [a for a in sys.argv[1:] if a != "--game"]
 OUT = ARGS[0] if ARGS else "madinah-pandangan-atas.svg"
@@ -16,9 +16,11 @@ S = 2.0  # px per metre
 CX, CY = 500, 560  # pusat peta dalam px
 
 
-MAP = 800  # saiz peta permainan (m)
-H = MAP / 2 if GAME else 200  # separuh kawasan yang dilukis
-MX, MY, MW = CX - H * S, CY - H * S, 2 * H * S  # kawasan peta dalam px
+MAP = 800  # saiz peta permainan utara-selatan (m); barat dari x -400
+EAST = 840  # sempadan timur (m): dibesarkan dari +400 untuk Jannatul Baqi' saiz penuh (pemilik, 21 Dis 2026)
+H = MAP / 2 if GAME else 200  # separuh kawasan yang dilukis (utara-selatan)
+X1 = EAST if GAME else H  # sempadan timur yang dilukis
+MX, MY, MW, MH = CX - H * S, CY - H * S, (X1 + H) * S, 2 * H * S  # kawasan peta dalam px (lebar, tinggi)
 
 
 def P(x, z):
@@ -48,11 +50,23 @@ ROADS_OUT = [
     ([(-192, 200), (-230, 214), (-266, 218)], 7),  # Bir Ali (pinggir utara halaman)
     ([(0, 190), (0, 205), (30, 226), (63, 234)], 7),  # Quba' (V2: berakhir di pinggir utara halaman)
 ]
+# Lorong dari hujung jalan timur, melalui kebun kurma (di utara telaga), ke pintu barat Jannatul Baqi'.
+BAQI_ROAD = ([(110, 0), (126, -9), (158, -9), (186, 10), (201, 26)], 6)
+ROADS_OUT.append(BAQI_ROAD)
+
+
+def near_road(x, z, pts, gap):
+    for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+        dx, dz = bx - ax, bz - az
+        t = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)))
+        if math.hypot(x - ax - t * dx, z - az - t * dz) < gap:
+            return True
+    return False
 
 random.seed(7)
 o = []
 add = o.append
-add(f'''<svg xmlns="http://www.w3.org/2000/svg" {f'width="2048" height="2048" viewBox="{MX:g} {MY:g} {MW:g} {MW:g}"' if GAME else 'width="1000" height="1180" viewBox="0 0 1000 1180"'}>
+add(f'''<svg xmlns="http://www.w3.org/2000/svg" {f'width="{round(MW * 1.28)}" height="2048" viewBox="{MX:g} {MY:g} {MW:g} {MH:g}"' if GAME else 'width="1000" height="1180" viewBox="0 0 1000 1180"'}>
 <defs>
 <style>
 @font-face{{font-family:Kufi;src:url(../../node_modules/@fontsource/reem-kufi/files/reem-kufi-latin-600-normal.woff2)}}
@@ -68,16 +82,16 @@ add(f'''<svg xmlns="http://www.w3.org/2000/svg" {f'width="2048" height="2048" vi
 <filter id="soft"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#5a3a1e" flood-opacity="0.45"/></filter>
 <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset="1" stop-color="#f0c060" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4a2a10" stop-opacity=".35"/></radialGradient>
-<clipPath id="map"><rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}"/></clipPath>
+<clipPath id="map"><rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}"/></clipPath>
 <pattern id="cols" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.4" fill="#8a6a45"/></pattern>
 </defs>
-{f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}" fill="#ead6b0"/>' if GAME else '<rect width="1000" height="1180" fill="#ead6b0"/>'}
-<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}" fill="#dcc08e"/>
-<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}" filter="url(#sand)" clip-path="url(#map)"/>''')
+{f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" fill="#ead6b0"/>' if GAME else '<rect width="1000" height="1180" fill="#ead6b0"/>'}
+<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" fill="#dcc08e"/>
+<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" filter="url(#sand)" clip-path="url(#map)"/>''')
 
 # harrah (padang batu lava) di pinggir barat dan timur
 for x0 in (MX, MX + MW - 35 * S):
-    add(f'<rect x="{x0:g}" y="{MY:g}" width="{35 * S:g}" height="{MW:g}" filter="url(#lava)" opacity=".9" clip-path="url(#map)"/>')
+    add(f'<rect x="{x0:g}" y="{MY:g}" width="{35 * S:g}" height="{MH:g}" filter="url(#lava)" opacity=".9" clip-path="url(#map)"/>')
 
 # jalan
 def path(pts):
@@ -159,11 +173,14 @@ TENTS = []
 
 
 def palm(x, z, r=5):
-    PALMS.append((x, z))
     px, py = P(x, z)
     leaves = "".join(
         f'<path d="M{px:.1f},{py:.1f} q{math.cos(a)*r*1.2:.1f},{math.sin(a)*r*1.2:.1f} {math.cos(a+.25)*r*2.2:.1f},{math.sin(a+.25)*r*2.2:.1f}" stroke="#4f6b2c" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
         for a in [i * math.pi / 3.5 + random.uniform(0, .4) for i in range(7)])
+    # Tiada palma di atas lorong ke Baqi' (nombor rawak tetap diambil supaya susunan lain tidak berubah).
+    if near_road(x, z, BAQI_ROAD[0], 4.5):
+        return
+    PALMS.append((x, z))
     add(f'<g filter="url(#soft)">{leaves}<circle cx="{px:.1f}" cy="{py:.1f}" r="2.2" fill="#6b4a26"/></g>')
 
 
@@ -305,8 +322,8 @@ def free(x, z, pad):
     return math.hypot(x - ZONES["portal"]["x"], z - ZONES["portal"]["z"]) > 16
 
 
-while len(CACTI) < 150:
-    x, z = rc.uniform(-385, 385), rc.uniform(-385, 385)
+while len(CACTI) < 230:
+    x, z = rc.uniform(-385, EAST - 15), rc.uniform(-385, 385)
     if not free(x, z, 8):
         continue
     for _ in range(rc.choice((1, 1, 2, 3))):  # rumpun kecil
@@ -338,6 +355,16 @@ if GAME:
     for s in V2SITES:
         f = s["foot"]
         poly = lambda pts: " ".join("%.1f,%.1f" % P(x, z) for x, z in pts)
+        if s.get("quiet"):  # Jannatul Baqi': sempadan, petak kubur (tanpa nama) dan tembok
+            add(f'<polygon points="{poly([v2world(s, x, z) for x, z in s["boundary"]])}" fill="#d6c29a" stroke="#8a6a45" stroke-width="1.5"/>')
+            for b in s["boxes"]:
+                role, cx, cy, cz, sx, sy, sz, yaw = b[:8]
+                tag = b[9]
+                if tag == "quiet-plot":
+                    add(f'<polygon points="{poly(v2corners(s, cx, cz, sx / 2, sz / 2, yaw))}" fill="#b9a27a" opacity=".9"/>')
+                elif tag in ("wall", "jamb"):
+                    add(f'<polygon points="{poly(v2corners(s, cx, cz, sx / 2 + .6, sz / 2 + .6, yaw))}" fill="#7d5d3c"/>')
+            continue
         if s.get("grid"):  # bukit
             cx, cz = v2world(s, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2)
             add(f'<ellipse cx="{P(cx, cz)[0]:.1f}" cy="{P(cx, cz)[1]:.1f}" rx="{(f[2] - f[0]) / 2 * S:.1f}" ry="{(f[3] - f[1]) / 2 * S:.1f}" fill="#9c6a4a" opacity=".85"/>')
@@ -400,7 +427,7 @@ if not GAME:
             add(f'<circle cx="10" cy="{y-3}" r="7" fill="#d9c39a" stroke="#6b4a26" stroke-width="2"/>')
         add(f'<text x="30" y="{y+2}" class="b" style="font-size:14px">{txt}</text>')
     add('</g>')
-add(f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}" fill="url(#vig)" pointer-events="none"/><rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MW:g}" filter="url(#paper)" opacity=".8"/>' if GAME else
+add(f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" fill="url(#vig)" pointer-events="none"/><rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" filter="url(#paper)" opacity=".8"/>' if GAME else
     '<rect width="1000" height="1180" fill="url(#vig)" pointer-events="none"/><rect width="1000" height="1180" filter="url(#paper)" opacity=".8"/>')
 add("</svg>")
 open(OUT, "w").write("\n".join(o))
@@ -409,7 +436,7 @@ LAYOUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/wor
 os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)
 json.dump({
     "_nota": "Dijana oleh tools/peta/madinah_peta.py. Jangan sunting dengan tangan. Meter: x ke timur, z ke selatan.",
-    "size": MAP, "zones": ZONES, "road": ROAD, "roadEast": ROAD_EAST, "roadsOut": ROADS_OUT, "cacti": CACTI,
+    "size": MAP, "east": EAST, "zones": ZONES, "road": ROAD, "roadEast": ROAD_EAST, "roadsOut": ROADS_OUT, "cacti": CACTI,
     "houses": [[round(x, 2), round(z, 2), round(w, 2), round(h, 2)] for x, z, w, h in houses],
     "palms": [[round(x, 2), round(z, 2)] for x, z in PALMS],
     "tents": TENTS, "well": [ZONES["kebun"]["x"], ZONES["kebun"]["z"] + 6],

@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { DOORS } from '../src/world/madinah/doors'
 import { OLD_LAMPS } from '../src/world/madinah/pelita'
 import { forbidden } from '../src/world/madinah/mounts'
-import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2RayHit, v2WorldBox, type V2Site } from '../src/world/madinah/tapakV2'
+import { BOUNDS } from '../src/world/madinah/layout'
+import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2Quiet, v2RayHit, v2SiteAt, v2WorldBox, type V2Site } from '../src/world/madinah/tapakV2'
 
 /*
  * Masjid Quba' (RAWI-Madinah-V2) in the game's own physics: the same walks as the pack's
@@ -213,9 +214,9 @@ describe('V2 places, 02 to 08 and their context', () => {
     const walked = V2_SITES.filter((s) => !s.backdrop)
     const boxes = walked.map((s) => [s.key, v2WorldBox(s)] as const)
     for (const [k, [x0, z0, x1, z1]] of boxes) {
-      // Inside the walls of the map (the harrah's rocks start at 372 m), and away from the houses.
-      expect(x0, k).toBeGreaterThan(-370)
-      expect(x1, k).toBeLessThan(370)
+      // Inside the walls of the map (the harrah's rocks start 28 m in from each edge), and away from the houses.
+      expect(x0, k).toBeGreaterThan(BOUNDS.x0 + 30)
+      expect(x1, k).toBeLessThan(BOUNDS.x1 - 30)
       expect(z0, k).toBeGreaterThan(-396)
       expect(z1, k).toBeLessThan(396)
       expect(x1 < -180 || x0 > 180 || z1 < -170 || z0 > 205, k).toBe(true)
@@ -310,5 +311,67 @@ describe('V2 places, 02 to 08 and their context', () => {
   it('keeps the far mountains out of the physics', () => {
     expect(v2Ground(site('uhud').cx, site('uhud').cz)).toBeNull()
     expect(site('uhud').backdrop && site('sila').backdrop).toBe(true)
+  })
+})
+
+/*
+ * Jannatul Baqi' (17), full size east of the date garden: the map reaches 840 m east for it (owner,
+ * 21 Dec 2026). A calm place: walked on its lanes only, the plots fenced off, no riding inside.
+ */
+describe("Jannatul Baqi'", () => {
+  const baqi = site('baqi')
+
+  it('stands whole east of the town, inside the wider map, with its west gate on the lane from the town', () => {
+    expect(baqi.quiet).toBe(true)
+    expect(baqi.doors.length).toBe(0)
+    const [x0, , x1] = v2WorldBox(baqi)
+    expect(x0).toBeGreaterThan(185)
+    expect(x1).toBeLessThan(BOUNDS.x1 - 30)
+    expect(BOUNDS.x1).toBe(840)
+    const [gx, gz] = toWorld(baqi, 0, 0)
+    expect(Math.hypot(gx - 215, gz - 26)).toBeLessThan(0.01)
+  })
+
+  it("walks the pack's way in, from the plaza through the open west gate along the lane", () => {
+    expect(walkWay(baqi)).toBeNull()
+  })
+
+  it('keeps the traveller off the plots: their low walls stop the traveller', () => {
+    const plots = baqi.solids.filter((b) => b.tag === 'quiet-plot' && b.hx > 2 && b.hz > 1.5)
+    expect(plots.length).toBeGreaterThan(100)
+    for (const b of plots.slice(0, 40)) {
+      // From 3 m outside the plot's short side, straight through its middle.
+      const from: [number, number] = [b.cx + (b.hx + 3) * b.c, b.cz - (b.hx + 3) * b.s]
+      const r = walk(from, [b.cx, b.cz], undefined, baqi)
+      expect(r.reached, `plot at ${b.cx}, ${b.cz}`).toBe(false)
+    }
+  })
+
+  it('forbids riding inside its walls, but not on the plaza before the gate', () => {
+    const [vx, , vz] = v2Marker(baqi, 'vista')!
+    expect(v2Quiet(vx, vz)).toBe(true)
+    expect(forbidden(vx, vz)).toBe(true)
+    const [sx, , sz] = v2Marker(baqi, 'spawn')!
+    expect(v2Quiet(sx, sz)).toBe(false)
+    expect(forbidden(sx, sz)).toBe(false)
+  })
+
+  it('is its outline, not its whole rectangle: the sand outside the walls is no part of it', () => {
+    const [ix, iz] = toWorld(baqi, 200, 0)
+    expect(v2SiteAt(ix, iz)?.key).toBe('baqi')
+    // North of the west wall's slant, inside the rectangle but outside the walls.
+    const [ox, oz] = toWorld(baqi, 10, -140)
+    expect(v2SiteAt(ox, oz)).toBeNull()
+    expect(v2Quiet(ox, oz)).toBe(false)
+  })
+
+  it('puts old-style lamp posts in place of the two modern street lamps at the west gate, and no other light', () => {
+    expect(baqi.lamps.length).toBe(0)
+    expect(baqi.posts.length).toBe(2)
+    expect(baqi.cut.length).toBe(2)
+    const posts = OLD_LAMPS.filter((l) => l.kind === 'tiang' && v2SiteAt(l.x, l.z)?.key === 'baqi')
+    expect(posts.length).toBe(2)
+    // The modern lamps' collision boxes went with them (the old post has its own).
+    expect(baqi.solids.some((b) => b.tag === 'lamp')).toBe(false)
   })
 })

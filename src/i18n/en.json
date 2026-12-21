@@ -195,10 +195,12 @@
       "salman": "Salman al-Farisi Mosque",
       "birali": "Dhul Hulayfah Mosque (Bir Ali)",
       "uhud": "Mount Uhud",
-      "sila": "Mount Sila'"
+      "sila": "Mount Sila'",
+      "baqi": "Al-Baqi' Cemetery"
     },
     "areaNote": {
-      "masjid": "Walk calmly inside the mosque."
+      "masjid": "Walk calmly inside the mosque.",
+      "baqi": "A cemetery: walk calmly and respectfully."
     },
     "portalLocked": "The portal is locked. The next city opens after Madinah.",
     "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",

@@ -9,6 +9,7 @@ import { Builder, type Mat } from './kit'
 import { useMadinahPbr } from './pbr'
 import { useLowQuality } from './worldStore'
 import {
+  BOUNDS,
   HALF,
   HOUSE_OF_LEARNING,
   LAYOUT,
@@ -115,23 +116,26 @@ function Ground() {
   const ground = useMemo(() => {
     // Far enough for Uhud's foot (about a kilometre north). Cells of 8 m where people walk and
     // the dunes begin, then wider and wider towards the horizon, where nobody sees them up close.
+    // The world reaches further east than west (Jannatul Baqi'), so x has more fine cells than z.
     const size = 3600
-    const line = groundLine(HALF + 70, 8, size / 2, 30)
-    const seg = line.length - 1
-    const g = new THREE.PlaneGeometry(size, size, seg, seg).rotateX(-Math.PI / 2)
+    const lineX = groundLine(BOUNDS.x1 + 70, 8, size / 2, 30)
+    const lineZ = groundLine(HALF + 70, 8, size / 2, 30)
+    const segX = lineX.length - 1
+    const segZ = lineZ.length - 1
+    const g = new THREE.PlaneGeometry(size, size, segX, segZ).rotateX(-Math.PI / 2)
     const pos = g.getAttribute('position') as THREE.BufferAttribute
     const uv = g.getAttribute('uv') as THREE.BufferAttribute
     const colors = new Float32Array(pos.count * 3)
     for (let i = 0; i < pos.count; i++) {
-      const x = line[i % (seg + 1)]
-      const z = line[Math.floor(i / (seg + 1))]
+      const x = lineX[i % (segX + 1)]
+      const z = lineZ[Math.floor(i / (segX + 1))]
       pos.setX(i, x)
       pos.setZ(i, z)
       uv.setXY(i, x + size / 2, size / 2 - z)
       // Large soft patches so the sand does not look like one repeated tile.
       const n = valueNoise(x / 38, z / 38) * 0.6 + valueNoise(x / 11 + 40, z / 11) * 0.4
       // Low dunes only outside the city, where nobody walks.
-      const out = Math.max(Math.abs(x) - (HALF + 45), Math.abs(z) - (HALF + 25), 0)
+      const out = Math.max(BOUNDS.x0 - 45 - x, x - (BOUNDS.x1 + 45), Math.abs(z) - (HALF + 25), 0)
       const dune = Math.min(out / 60, 1) * (valueNoise(x / 70 + 9, z / 90) * 9 + valueNoise(x / 23, z / 23 + 5) * 2.5)
       pos.setY(i, dune)
       const k = 0.84 + n * 0.24 + Math.min(dune, 8) * 0.012
@@ -153,7 +157,7 @@ function Ground() {
     const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
     for (const side of [-1, 1]) {
       for (let i = 0; i < 500; i++) {
-        const x = side * (HALF - 28 + r() * 60)
+        const x = side < 0 ? BOUNDS.x0 + 28 - r() * 60 : BOUNDS.x1 - 28 + r() * 60
         const z = -HALF - 20 + r() * (LAYOUT.size + 40)
         const size = 0.6 + r() * 2.4
         const g = new THREE.DodecahedronGeometry(size, 0)
@@ -172,7 +176,7 @@ function Ground() {
       <mesh geometry={rocks} material={m.lava} castShadow receiveShadow />
       {/* Harrah: darker ground under the lava field. */}
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * (HALF + 2), 0.015, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+        <mesh key={side} position={[side < 0 ? BOUNDS.x0 - 2 : BOUNDS.x1 + 2, 0.015, 0]} rotation-x={-Math.PI / 2} receiveShadow>
           <planeGeometry args={[64, LAYOUT.size + 60]} />
           <meshStandardMaterial color="#6b5848" roughness={1} />
         </mesh>

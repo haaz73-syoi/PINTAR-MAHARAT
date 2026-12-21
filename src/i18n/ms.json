@@ -195,10 +195,12 @@
       "salman": "Masjid Salman al-Farisi",
       "birali": "Masjid Zul Hulaifah (Bir Ali)",
       "uhud": "Jabal Uhud",
-      "sila": "Jabal Sila'"
+      "sila": "Jabal Sila'",
+      "baqi": "Jannatul Baqi'"
     },
     "areaNote": {
-      "masjid": "Berjalan dengan tenang di dalam masjid."
+      "masjid": "Berjalan dengan tenang di dalam masjid.",
+      "baqi": "Tanah perkuburan: berjalan dengan tenang dan hormat."
     },
     "portalLocked": "Portal berkunci. Kota seterusnya akan dibuka selepas Madinah.",
     "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",

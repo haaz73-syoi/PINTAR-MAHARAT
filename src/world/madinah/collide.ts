@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { HALF, PORTAL, SOLIDS, UPPER_SOLIDS, type Box } from './layout'
+import { BOUNDS, PORTAL, SOLIDS, UPPER_SOLIDS, type Box } from './layout'
 import { DOORS, ease } from './doors'
 import { FURNITURE, FURNITURE_UP } from './houses'
 import { landmarkSolids } from './aset'
@@ -58,8 +58,8 @@ export function collide(p: THREE.Vector3, level: number, radius: number, ignore?
       }
     }
   }
-  p.x = Math.max(-HALF + 6, Math.min(HALF - 6, p.x))
-  p.z = Math.max(Math.max(PORTAL.z - 4, -HALF + 4), Math.min(HALF - 4, p.z))
+  p.x = Math.max(BOUNDS.x0 + 6, Math.min(BOUNDS.x1 - 6, p.x))
+  p.z = Math.max(Math.max(PORTAL.z - 4, BOUNDS.z0 + 4), Math.min(BOUNDS.z1 - 4, p.z))
 }
 
 function pushOutOfBox(p: THREE.Vector3, b: Box, radius: number) {

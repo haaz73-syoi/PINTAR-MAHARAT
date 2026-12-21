@@ -37,7 +37,7 @@ function AreaBanner() {
     <div key={zone} className="world__banner" aria-live="polite">
       <span className="world__banner-rule" aria-hidden="true" />
       <h2>{t(`world.areas.${zone}`)}</h2>
-      {zone === 'masjid' && <p>{t('world.areaNote.masjid')}</p>}
+      {(zone === 'masjid' || zone === 'baqi') && <p>{t(`world.areaNote.${zone}`)}</p>}
       <span className="world__banner-rule" aria-hidden="true" />
     </div>
   )

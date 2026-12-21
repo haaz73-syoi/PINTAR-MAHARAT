@@ -23,14 +23,21 @@ Model di sini dibina oleh **pemilik dalam Blender** dan dihantar sebagai pek `RA
 | `Jabal-Uhud.glb` | `models/` (6.7 MB) | latar: kedudukan sebenar dari Syuhada' (bermula ~340 m ke utaranya) | 1.8 MB |
 | `Jabal-Sila.glb` | `models/` (3.3 MB) | latar di barat, di luar sempadan peta | 1.2 MB |
 | `14-Wuduk-WC.glb` | `models/` (1.9 MB) | 4 tempat: offset `facilitiesLocal` pek dari Quba', Qiblatain, Syuhada', Bir Ali | 0.5 MB |
+| `17-Jannatul-Baqi.glb` | `models/` (10.8 MB) | pintu barat (titik asal model) di (215, 26), timur kebun kurma; meliputi hingga x ≈ 780 | 3.5 MB |
 
-Jarak dimuat dan dipapar (nilai permulaan pek, `TEKNIKAL.md`): masjid dimuat bila pemain dalam 230 m, model penuh dipapar dalam 140 m (kembali ke model jauh selepas 175 m) dan dilepaskan dari memori GPU selepas 320 m. Konteks (Salman, Khandaq, Pemanah) dimuat bersama zon induk (al-Fath / Syuhada') dan terus dipapar. Uhud dan Sila dimuat selepas dunia dibuka, tanpa bayang.
+Jarak dimuat dan dipapar (nilai permulaan pek, `TEKNIKAL.md`): masjid dimuat bila pemain dalam 230 m, model penuh dipapar dalam 140 m (kembali ke model jauh selepas 175 m) dan dilepaskan dari memori GPU selepas 320 m. Konteks (Salman, Khandaq, Pemanah) dimuat bersama zon induk (al-Fath / Syuhada') dan terus dipapar. Uhud dan Sila dimuat selepas dunia dibuka, tanpa bayang. Baqi' (tiada model jauh dalam pek) dimuat bila pemain dalam 230 m dari tepi tapaknya dan terus dipapar.
+
+**Jannatul Baqi'** (pemilik, 21 Dis 2026: saiz penuh, peta dibesarkan ke timur hingga x +840, jadi 1240 × 800 m):
+- suasana tenang: tiada misi, barang kutipan atau penanda Bab 1; tiada nama pada mana-mana kubur;
+- pemain berjalan di lorong sahaja; petak kubur dihalang oleh kotak `quiet-plot` pek; tidak boleh menunggang di dalam sempadan (`boundaryXZ` pek), hanya di plaza luar pintu barat;
+- dua tiang lampu jalan dua tanglung di pintu barat terbina dalam mesh pintu (bukan nod `Lampu |`): segi tiganya dibuang ketika dimuat (`cut` dalam `tapak-v2.json`), dan tiang pelita gaya lama berdiri di tempatnya. Pada waktu malam hanya pelita itu (dan unggun api di hujung lorong) menyala;
+- lorong baharu dari hujung jalan timur kota, melalui kebun kurma di utara telaga, ke pintu barat (2 pokok kurma di atas lorong itu dibuang).
 
 **Susun atur (keputusan kecil Claude, boleh ditukar pemilik):**
 - Masjid kekal di kedudukan peta yang dipersetujui sebelum ini; Qiblatain dianjak 8 m ke timur, Syuhada' 23 m ke selatan dan al-Fath 8 m ke barat supaya saiz penuh muat dalam sempadan peta tanpa bertindih.
 - Jarak konteks dari masjid induk dipendekkan (seperti masjid): Salman dan Masjid Khandaq di selatan al-Fath, Bukit Pemanah di selatan Syuhada'.
 - Jabal Sila diletak di barat (di luar peta); kedudukan sebenarnya (di antara al-Fath dan Nabawi) akan menutup kota dalam peta yang dipendekkan.
 
-**Tidak dipakai:** `Parit-Khandaq-ilustrasi` (ilustrasi pilihan; dalam peta dipendekkan ia memotong kawasan masjid al-Musalla), `15-Kejiranan` (kota sedia ada dikekalkan), `Pokok-Kurma`, `Kaktus`, `Lampu` (prop sedia ada dikekalkan), dan `17-Jannatul-Baqi` (menunggu keputusan pemilik: saiz penuh 588 × 421 m tidak muat dalam peta 800 × 800 m).
+**Tidak dipakai:** `Parit-Khandaq-ilustrasi` (ilustrasi pilihan; dalam peta dipendekkan ia memotong kawasan masjid al-Musalla), `15-Kejiranan` (kota sedia ada dikekalkan), `Pokok-Kurma`, `Kaktus`, dan `Lampu` (prop sedia ada dikekalkan).
 
 **Status:** model diilhamkan daripada tempat sebenar zaman kini; bukan replika tepat dan bukan peta berskala.

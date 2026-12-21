@@ -177,8 +177,10 @@ Nama yang muncul di peta besar dan sepanduk kawasan bila pemain tiba.
 | `world.areas.khandaq` | Masjid al-Khandaq | <span dir="rtl">مسجد الخندق</span> | draf Claude (menunggu semakan) |  |
 | `world.areas.salman` | Masjid Salman al-Farisi | <span dir="rtl">مسجد سلمان الفارسي</span> | draf Claude (menunggu semakan) | Tiada di peta; nama hanya pada sepanduk kawasan. |
 | `world.areas.birali` | Masjid Zul Hulaifah (Bir Ali) | <span dir="rtl">مسجد ذي الحليفة (أبيار علي)</span> | draf Claude (menunggu semakan) |  |
-| `world.areas.uhud` | Jabal Uhud | <span dir="rtl">جبل أحد</span> | draf Claude (menunggu semakan) || Gunung latar di luar kawasan main; belum dipaparkan dalam game. |
-| `world.areas.sila` | Jabal Sila' | <span dir="rtl">جبل سلع</span> | draf Claude (menunggu semakan) || Gunung latar di luar kawasan main; belum dipaparkan dalam game. |
+| `world.areas.uhud` | Jabal Uhud | <span dir="rtl">جبل أحد</span> | draf Claude (menunggu semakan) | Gunung latar di luar kawasan main (dipaparkan, tiada label peta). |
+| `world.areas.sila` | Jabal Sila' | <span dir="rtl">جبل سلع</span> | draf Claude (menunggu semakan) | Gunung latar di luar kawasan main (dipaparkan, tiada label peta). |
+| `world.areas.baqi` | Jannatul Baqi' | <span dir="rtl">البقيع</span> | draf Claude (menunggu semakan) | Pilihan lain: بقيع الغرقد atau جنة البقيع. |
+| `world.areaNote.baqi` | Tanah perkuburan: berjalan dengan tenang dan hormat. | <span dir="rtl">مقبرة: امشِ بسكينة ووقار.</span> | draf Claude (menunggu semakan) | Dipaparkan di bawah nama kawasan bila pemain masuk Baqi'. |
 
 ## Bab 1: Hari Pertama Seorang Musafir (draf 17 Dis 2026)
 

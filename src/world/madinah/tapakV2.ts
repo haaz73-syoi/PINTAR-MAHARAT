@@ -106,6 +106,17 @@ export interface V2Site {
   /** One model used at several places (the washrooms): each place draws its own copy. */
   shared: boolean
   grid: V2Grid | null
+  /**
+   * Jannatul Baqi': a calm place. Its outline (own frame, the pack's boundaryXZ) bounds the area;
+   * no riding inside it.
+   */
+  quiet: boolean
+  boundary: [number, number][] | null
+  /**
+   * Parts of a mesh taken out when the model loads (own frame, [minX, minY, minZ, maxX, maxY, maxZ]):
+   * Baqi's two modern street lamps, built into its gate's mesh; old-style posts stand there instead.
+   */
+  cut: [number, number, number, number, number, number][]
 }
 
 interface Raw {
@@ -127,6 +138,9 @@ interface Raw {
   backdrop?: boolean
   shared?: boolean
   grid?: { x0: number; z0: number; nx: number; nz: number; cell: number; h: string }
+  quiet?: boolean
+  boundary?: number[][]
+  cut?: number[][]
 }
 
 /** The hill's heights, from the base64 little-endian Int16 the processor wrote. */
@@ -183,6 +197,9 @@ function build(r: Raw): V2Site {
     backdrop: !!r.backdrop,
     shared: !!r.shared,
     grid: r.grid ? unpackGrid(r.grid) : null,
+    quiet: !!r.quiet,
+    boundary: r.boundary ? (r.boundary as [number, number][]) : null,
+    cut: (r.cut ?? []) as V2Site['cut'],
   }
   for (const b of r.boxes) {
     const [role, cx, cy, cz, sx, sy, sz, yaw, rise, tag] = b as [0 | 1 | 2, number, number, number, number, number, number, number, number, string]
@@ -266,13 +283,41 @@ function inFoot(site: V2Site, lx: number, lz: number, margin: number) {
 /** The places one can walk on (not the far mountains). */
 const WALKED = V2_SITES.filter((s) => !s.backdrop)
 
+/** Inside a polygon of the place's frame (even-odd rule)? */
+function inPoly(pts: [number, number][], x: number, z: number) {
+  let inside = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, zi] = pts[i]
+    const [xj, zj] = pts[j]
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside
+  }
+  return inside
+}
+
+/** Baqi' is no rectangle: its walls' outline, and the plaza before its west gate (x < 0). */
+function inOutline(site: V2Site, lx: number, lz: number) {
+  if (!site.boundary) return true
+  if (lx < 0.5) return true
+  return inPoly(site.boundary, lx, lz)
+}
+
 /** The V2 place the point stands on (or within `margin` of), or null. */
 export function v2SiteAt(x: number, z: number, margin = 0): V2Site | null {
   for (const site of WALKED) {
     const p = local(site, x, z)
-    if (inFoot(site, p.x, p.z, margin)) return site
+    if (inFoot(site, p.x, p.z, margin) && inOutline(site, p.x, p.z)) return site
   }
   return null
+}
+
+/** Inside the walls of a calm place (Jannatul Baqi'): no riding there. */
+export function v2Quiet(x: number, z: number) {
+  for (const site of WALKED) {
+    if (!site.quiet || !site.boundary) continue
+    const p = local(site, x, z)
+    if (inFoot(site, p.x, p.z, 0) && inPoly(site.boundary, p.x, p.z)) return true
+  }
+  return false
 }
 
 /** Height of a floor or ramp's top at a point of the place's frame, or null off it. */

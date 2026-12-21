@@ -49,6 +49,9 @@ const PLACES = [
   { asset: 'Bukit-Pemanah', id: 'pemanah', parent: 'syuhada', centre: [92, -224], terrain: true },
   { asset: 'Jabal-Uhud', id: 'uhud', parent: 'syuhada', real: true, backdrop: true },
   { asset: 'Jabal-Sila', id: 'sila', east: -440, centreZ: -150, backdrop: true },
+  // Pintu barat (titik asal model) di timur kebun kurma, arah tenggara Nabawi; peta dibesarkan ke timur
+  // hingga x +840 untuk saiz penuh (pemilik, 21 Dis 2026). Pek: 249 m dari Nabawi.
+  { asset: '17-Jannatul-Baqi', id: 'baqi', at: [215, 26], quiet: true },
 ]
 
 /** Modul wuduk dan tandas (14): satu di setiap masjid yang ada `facilitiesLocal` dalam manifest. */
@@ -212,7 +215,7 @@ function heightGrid(path, foot) {
 
 /** Satu tempat untuk tapak-v2.json. */
 function entry(a, key, id, pos, yaw, extra = {}) {
-  const posts = hiddenAt(join(PACK, a.visual))
+  const posts = extra.posts ?? hiddenAt(join(PACK, a.visual))
   const kept = a.boxes.filter((b) => !(b.role === 'solid' && posts.some(([x, z]) => Math.hypot(b.center[0] - x, b.center[2] - z) < 0.3)))
   const site = {
     key,
@@ -264,6 +267,19 @@ for (const place of PLACES) {
   if (place.parent) extra.parent = place.parent
   if (place.backdrop) extra.backdrop = true
   if (place.terrain) extra.grid = heightGrid(join(PACK, a.visual), foot)
+  // Baqi': sempadan setempat pek (tiada tunggangan di dalamnya) dan zon tenang.
+  // Tiang lampu jalan dua tanglung di pintu barat berada dalam mesh pintu (bukan nod `Lampu |`): segi tiganya
+  // dibuang ketika dimuat (`cut`, isipadu setempat) dan tiang pelita gaya lama berdiri di tempatnya (`posts`);
+  // pada waktu malam hanya pelita itu menyala di Baqi'.
+  if (place.quiet) {
+    const lamps = a.boxes.filter((b) => b.tag === 'lamp')
+    Object.assign(extra, {
+      quiet: true,
+      boundary: a.boundaryXZ.map((p) => p.map(r3)),
+      posts: lamps.map((b) => [b.center[0], b.center[2]].map(r3)),
+      cut: lamps.map((b) => [b.center[0] - 0.45, -0.05, b.center[2] - 1, b.center[0] + 0.45, 5, b.center[2] + 1].map(r3)),
+    })
+  }
   sites.push(entry(a, place.id, place.id, pos, a.yaw, extra))
 }
 

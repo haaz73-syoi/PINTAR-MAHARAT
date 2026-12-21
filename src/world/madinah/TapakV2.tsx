@@ -23,10 +23,52 @@ const RELEASE = 320
 const byKey = new Map(V2_SITES.map((s) => [s.key, s]))
 
 /** To the middle of the place, or of its mosque if that is nearer (the context loads with its zone). */
+/** Jannatul Baqi' is half a kilometre long: its distance is measured to its edge, not its middle. */
+function toEdge(site: V2Site) {
+  const dx = playerPosition.x - site.x
+  const dz = playerPosition.z - site.z
+  const lx = dx * site.c - dz * site.s
+  const lz = dx * site.s + dz * site.c
+  const [x0, z0, x1, z1] = site.foot
+  return Math.hypot(Math.max(x0 - lx, 0, lx - x1), Math.max(z0 - lz, 0, lz - z1))
+}
+
 function distance(site: V2Site) {
-  const own = Math.hypot(playerPosition.x - site.cx, playerPosition.z - site.cz)
+  const own = site.quiet ? toEdge(site) : Math.hypot(playerPosition.x - site.cx, playerPosition.z - site.cz)
   const parent = site.parent ? byKey.get(site.parent) : undefined
   return parent ? Math.min(own, Math.hypot(playerPosition.x - parent.cx, playerPosition.z - parent.cz)) : own
+}
+
+/** Takes out the triangles lying wholly inside the cut volumes (the place's own frame). */
+function cutVolumes(root: THREE.Object3D, cuts: V2Site['cut']) {
+  if (!cuts.length) return
+  root.updateMatrixWorld(true)
+  const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert()
+  const m = new THREE.Matrix4()
+  const v = new THREE.Vector3()
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    const g = mesh.geometry
+    if (!mesh.isMesh || !g.index) return
+    m.multiplyMatrices(inverse, mesh.matrixWorld)
+    const pos = g.getAttribute('position')
+    const inside = new Uint8Array(pos.count)
+    let any = false
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(m)
+      if (cuts.some(([x0, y0, z0, x1, y1, z1]) => v.x > x0 && v.x < x1 && v.y > y0 && v.y < y1 && v.z > z0 && v.z < z1)) {
+        inside[i] = 1
+        any = true
+      }
+    }
+    if (!any) return
+    const idx = g.index.array
+    const keep: number[] = []
+    for (let t = 0; t < idx.length; t += 3) {
+      if (!(inside[idx[t]] && inside[idx[t + 1]] && inside[idx[t + 2]])) keep.push(idx[t], idx[t + 1], idx[t + 2])
+    }
+    g.setIndex(keep)
+  })
 }
 
 /** Meshes repeated many times (the date palms) become one instanced mesh per part. */
@@ -81,6 +123,7 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
       if (hide.some((h) => o.name.startsWith(h))) hidden.push(o)
     })
     for (const o of hidden) o.removeFromParent()
+    cutVolumes(scene, site.cut)
     instanceRepeats(scene)
     const doorNodes = new Set(site.doors.flatMap((d) => d.leaves.map((l) => l.node)))
     scene.traverse((o) => {

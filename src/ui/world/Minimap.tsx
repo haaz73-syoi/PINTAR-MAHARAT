@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { input, setPaused } from '../../world/madinah/input'
-import { LAYOUT } from '../../world/madinah/layout'
+import { BOUNDS } from '../../world/madinah/layout'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
 import { CloseIcon, MapIcon } from '../icons'
@@ -9,17 +9,21 @@ import './Minimap.css'
 
 /*
  * The approved top-view map (tools/peta/madinah_peta.py --game), drawn without words so
- * that the names can follow the chosen language. 2048 px cover the whole 800 m world: the town
- * in the middle, the other masjids round it.
+ * that the names can follow the chosen language. It covers the whole world (BOUNDS, 1240 x 800 m):
+ * the town, the other masjids round it and Jannatul Baqi' to the east. Its scale comes from the
+ * picture itself, so a sharper or smaller copy needs no change here.
  */
 const MAP_SRC = '/peta/madinah.webp'
-const MAP_PX = 2048
-const SIZE = LAYOUT.size
-const PX_PER_M = MAP_PX / SIZE
+const W = BOUNDS.x1 - BOUNDS.x0
+const H = BOUNDS.z1 - BOUNDS.z0
 /** Metres from the centre to the rim of the minimap. */
 const MINI_RADIUS_M = 55
 
-const toMap = (x: number, z: number) => [(x + SIZE / 2) * PX_PER_M, (z + SIZE / 2) * PX_PER_M] as const
+/** Picture pixels per metre (set when the picture has loaded). */
+let pxPerM = 1
+const toMap = (x: number, z: number) => [(x - BOUNDS.x0) * pxPerM, (z - BOUNDS.z0) * pxPerM] as const
+/** Where a world point sits on the whole map, in percent of its width and height. */
+const pct = (x: number, z: number) => [((x - BOUNDS.x0) / W) * 100, ((z - BOUNDS.z0) / H) * 100] as const
 
 /** The traveller: a gold arrowhead pointing where the character faces. */
 function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number) {
@@ -51,7 +55,7 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
 function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
   const mark = hintMark(useBab1.getState())
   if (!mark) return
-  const k = PX_PER_M * scale
+  const k = pxPerM * scale
   const dx = (mark.x - playerPosition.x) * k
   const dy = (mark.z - playerPosition.z) * k
   const c = Math.cos(turn)
@@ -105,7 +109,10 @@ function useMapImage() {
   useEffect(() => {
     const i = new Image()
     i.decoding = 'async'
-    i.onload = () => setImg(i)
+    i.onload = () => {
+      pxPerM = i.naturalHeight / H
+      setImg(i)
+    }
     i.src = MAP_SRC
   }, [])
   return img
@@ -128,7 +135,7 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
       if (c.width !== Math.round(css * dpr)) c.width = c.height = Math.round(css * dpr)
       const ctx = c.getContext('2d')!
       const w = c.width
-      const scale = w / 2 / (MINI_RADIUS_M * PX_PER_M)
+      const scale = w / 2 / (MINI_RADIUS_M * pxPerM)
       // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up.
       const turn = input.yaw
       const [px, py] = toMap(playerPosition.x, playerPosition.z)
@@ -180,24 +187,26 @@ const LABELS = [
   ['ghamamah', -245, 88, 'mid'],
   ['abubakar', -322, 46, 'start'],
   ['ali', -334, -56, 'start'],
-  ['khandaq', -226, -58, 'mid'],
+  ['khandaq', -200, -100, 'start'],
   ['salman', -232, -160, 'start'],
   ['fath', -250, -226, 'mid'],
   ['qiblatain', -362, -260, 'start'],
   ['pemanah', 92, -224, 'mid'],
   ['syuhada', 140, -322, 'start'],
+  ['baqi', 480, 60, 'mid'],
 ] as const
 
 /** Bab 1's hint on the whole map: the area circled, or the target pinned. */
 function HintOnMap() {
   const mark = useBab1((s) => hintMark(s))
   if (!mark) return null
-  const size = mark.pin ? undefined : `${((mark.r * 2) / SIZE) * 100}%`
+  const size = mark.pin ? undefined : `${((mark.r * 2) / W) * 100}%`
+  const [left, top] = pct(mark.x, mark.z)
   return (
     <span
       className="bigmap__hint"
       data-pin={mark.pin}
-      style={{ left: `${((mark.x + SIZE / 2) / SIZE) * 100}%`, top: `${((mark.z + SIZE / 2) / SIZE) * 100}%`, width: size, height: size }}
+      style={{ left: `${left}%`, top: `${top}%`, width: size, height: size }}
       aria-hidden="true"
     />
   )
@@ -216,8 +225,7 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!me.current) return
-      const x = ((playerPosition.x + SIZE / 2) / SIZE) * 100
-      const y = ((playerPosition.z + SIZE / 2) / SIZE) * 100
+      const [x, y] = pct(playerPosition.x, playerPosition.z)
       me.current.style.left = `${x}%`
       me.current.style.top = `${y}%`
       me.current.style.setProperty('--turn', `${arrowAngle(playerHeading.value)}rad`)
@@ -239,7 +247,7 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
         <div className="bigmap__sheet">
           <img src={img.src} alt="" draggable={false} />
           {LABELS.map(([id, x, z, align], i) => (
-            <span key={id} className="bigmap__label" data-align={align} style={{ left: `${((x + SIZE / 2) / SIZE) * 100}%`, top: `${((z + SIZE / 2) / SIZE) * 100}%` }}>
+            <span key={id} className="bigmap__label" data-align={align} style={{ left: `${pct(x, z)[0]}%`, top: `${pct(x, z)[1]}%` }}>
               <b>{i + 1}</b>
               {t(`world.areas.${id}`)}
             </span>

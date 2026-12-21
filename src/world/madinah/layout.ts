@@ -22,7 +22,10 @@ export interface Rect {
 }
 
 export const LAYOUT = raw as unknown as {
+  /** North to south (m); the west edge is at -size / 2. */
   size: number
+  /** The east edge (m): further than size / 2, for Jannatul Baqi' at full size. */
+  east: number
   zones: Record<TownZone, Rect> & { portal: { x: number; z: number } }
   road: [number, number][]
   roadEast: [number, number][]
@@ -37,6 +40,8 @@ export const LAYOUT = raw as unknown as {
 }
 
 export const HALF = LAYOUT.size / 2
+/** The world's edges (m): x from west to east, z from north to south. */
+export const BOUNDS = { x0: -HALF, x1: LAYOUT.east, z0: -HALF, z1: HALF }
 export const SPAWN = { x: 0, z: 178, heading: Math.PI } // facing north (-z), up the road
 
 /** An obstacle the player cannot walk through: an axis-aligned box. */
