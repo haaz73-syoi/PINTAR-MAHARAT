@@ -27,6 +27,7 @@ import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
 import { afterRunning } from './bab1/state'
+import { v2Ledge, v2RayHit } from './tapakV2'
 import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition, playerHand, teleport } from './playerState'
 
 /*
@@ -586,7 +587,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         level = 0,
       ) => {
         stateRef.current.level = level
-        stateRef.current.pos.set(x, level ? (houseAt(x, z)?.H ?? 0) : 0, z)
+        stateRef.current.pos.set(x, level ? (houseAt(x, z)?.H ?? 0) : groundHeight(x, z), z)
         stateRef.current.heading = heading ?? yaw + Math.PI
         // While riding, the animal goes along (the rider follows its saddle).
         if (ride.animal && ride.phase !== 'none') {
@@ -626,7 +627,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     }
     const g = root.current
     if (teleport.to && ride.phase === 'none') {
-      s.pos.set(teleport.to.x, 0, teleport.to.z)
+      s.pos.set(teleport.to.x, groundHeight(teleport.to.x, teleport.to.z), teleport.to.z)
       s.level = 0
       s.heading = teleport.to.heading
       input.yaw = teleport.to.heading + Math.PI
@@ -639,6 +640,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const inMosque = insideMosque(s.pos.x, s.pos.z)
       const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
 
+      const prevX = s.pos.x
+      const prevZ = s.pos.z
       // Move relative to where the camera looks.
       const fx = -Math.sin(input.yaw)
       const fz = -Math.cos(input.yaw)
@@ -674,6 +677,12 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         s.pos.z += Math.cos(s.heading) * s.speed * dt
       }
       collide(s.pos, s.level, RADIUS)
+      // A V2 place's raised floor is reached by its stairs; its edge is a wall (more than a step).
+      if (s.level === 0 && v2Ledge(s.pos.x, s.pos.z, s.pos.y)) {
+        if (!v2Ledge(s.pos.x, prevZ, s.pos.y)) s.pos.z = prevZ
+        else if (!v2Ledge(prevX, s.pos.z, s.pos.y)) s.pos.x = prevX
+        else s.pos.set(prevX, s.pos.y, prevZ)
+      }
       // Up and down: on a stair the floor follows the steps; past its middle the player is upstairs.
       const home = houseAt(s.pos.x, s.pos.z)
       if (home?.stair) {
@@ -683,10 +692,10 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
           s.pos.y = sy
           s.level = sy > home.H / 2 ? 1 : 0
         } else if (s.level) s.pos.y = home.H
-        else stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
+        else stepTo(s.pos, groundHeight(s.pos.x, s.pos.z, s.pos.y), dt)
       } else {
         s.level = 0
-        stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
+        stepTo(s.pos, groundHeight(s.pos.x, s.pos.z, s.pos.y), dt)
       }
 
       // A rideable animal within reach: E (or Naik) gets on, unless a door is nearer.
@@ -764,6 +773,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     for (const b of blockers) {
       if (b.seeThrough || b.height - (b.base ?? 0) < 1.2) continue
       const t = rayBox(s.target, s.ray, b)
+      if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
+    }
+    // The walls and pillars of the V2 places (turned boxes).
+    if (s.level === 0) {
+      const t = v2RayHit(s.target, s.ray, dist)
       if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
     }
     // Indoors, keep the camera under the ceiling (and above the upper floor).

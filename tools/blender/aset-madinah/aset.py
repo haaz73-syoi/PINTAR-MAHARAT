@@ -45,7 +45,7 @@ SYUHADA = (85.0, -345.0)
 #   bukit:    lantai ialah permukaan teratas (boleh didaki jika tidak terlalu curam)
 #   latar:    pemandangan jauh, tiada perlanggaran
 ASSETS = [
-    ("quba", "01-Quba", (60.0, 300.0), 0.0, -3.7, S, "bangunan"),
+    # Quba' kini daripada pek RAWI-Madinah-V2 (tools/aset-v2/proses.mjs), saiz sebenar dengan pintu.
     ("qiblatain", "02-Qiblatain", (-330.0, -205.0), 0.0, 3.4, S, "bangunan"),
     ("ghamamah", "03-Al-Ghamamah", (-245.0, 110.0), 0.0, 7.0, S, "bangunan"),
     ("abubakar", "04-Abu-Bakar", (-306.0, 66.0), 0.0, 9.0, S, "bangunan"),

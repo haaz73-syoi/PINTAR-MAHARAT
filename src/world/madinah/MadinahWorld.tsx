@@ -14,6 +14,7 @@ import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
 import { LampPool } from './LampPool'
 import { AsetMadinah } from './AsetMadinah'
+import { TapakV2 } from './TapakV2'
 import { Pelita } from './Pelita'
 import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
@@ -272,6 +273,7 @@ export default function MadinahWorld() {
         </Suspense>
         <Suspense fallback={null}>
           <AsetMadinah />
+          <TapakV2 />
           <Ready part="places" />
         </Suspense>
         <AssetBoundary>

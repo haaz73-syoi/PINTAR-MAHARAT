@@ -2,6 +2,7 @@ import raw from './layout.json'
 import { MASJID, MASJID_SOLIDS, insideMasjid, masjidFloor } from './masjid'
 import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
 import { landmarkAt, landmarkFloor, type LandmarkId } from './aset'
+import { v2Ground } from './tapakV2'
 
 /*
  * Madinah, Peringkat 1: the layout drawn in docs/peta/madinah-pandangan-atas.svg.
@@ -488,11 +489,12 @@ export const HOUSE_FLOOR = 0.03
  * Height of the floor underfoot at ground level, so feet rest on the raised paving, paths,
  * porticoes, hall floor and carpets instead of sinking into them (the mosque's floor is measured from its model).
  */
-export function groundHeight(x: number, z: number): number {
+export function groundHeight(x: number, z: number, feet?: number): number {
   if (insideMosque(x, z)) return masjidFloor(x, z)
   if (insidePasar(x, z)) return pasarFloor(x, z)
   if (insideHouse(x, z)) return HOUSE_FLOOR
-  return landmarkFloor(x, z) ?? 0
+  // A V2 place (Quba'): the floor the feet can reach from where they are (see tapakV2.ts).
+  return v2Ground(x, z, feet) ?? landmarkFloor(x, z) ?? 0
 }
 
 export function insideHouse(x: number, z: number) {

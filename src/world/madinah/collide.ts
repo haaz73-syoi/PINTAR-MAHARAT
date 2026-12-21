@@ -3,6 +3,7 @@ import { HALF, PORTAL, SOLIDS, UPPER_SOLIDS, type Box } from './layout'
 import { DOORS, ease } from './doors'
 import { FURNITURE, FURNITURE_UP } from './houses'
 import { landmarkSolids } from './aset'
+import { v2Collide } from './tapakV2'
 
 /**
  * Everything solid now on a floor (0 the ground, 1 upstairs in a two-storey house):
@@ -25,7 +26,7 @@ export function* solids(level: number, x?: number, z?: number, reach = 2) {
     yield* UPPER_SOLIDS
     yield* FURNITURE_UP
   }
-  for (const d of DOORS) if (d.level === level && ease(d.t) < 0.55) yield d.box
+  for (const d of DOORS) if (d.level === level && !d.dynamic && ease(d.t) < 0.55) yield d.box
 }
 
 /** A round obstacle that can move (an animal, a hitching post). */
@@ -43,6 +44,8 @@ export function collide(p: THREE.Vector3, level: number, radius: number, ignore?
   for (let pass = 0; pass < 2; pass++) {
     for (const b of solids(level, p.x, p.z, radius + 1)) pushOutOfBox(p, b, radius)
     if (level === 0) {
+      // The V2 places (Quba'): turned walls and pillars, and door leaves where they are now.
+      v2Collide(p, radius)
       for (const c of CIRCLES.list) {
         if (ignore !== undefined && c.owner === ignore) continue
         const dx = p.x - c.x

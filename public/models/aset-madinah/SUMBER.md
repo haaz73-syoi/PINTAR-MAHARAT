@@ -7,7 +7,6 @@ Semua model di sini dibina oleh **pemilik dalam Blender** (folder `RAWI-Aset-Mad
 
 | Fail | Fail asal pemilik | Kedudukan game (x, z) |
 |---|---|---|
-| `quba.glb`, `quba-jauh.glb` | `01-Quba` | (60, 300), selatan |
 | `qiblatain.glb`, `-jauh` | `02-Qiblatain` | (-330, -205), barat laut |
 | `ghamamah.glb`, `-jauh` | `03-Al-Ghamamah` | (-245, 110) |
 | `abubakar.glb`, `-jauh` | `04-Abu-Bakar` | (-306, 66) |
@@ -21,6 +20,8 @@ Semua model di sini dibina oleh **pemilik dalam Blender** (folder `RAWI-Aset-Mad
 | `uhud.glb` | `Jabal-Uhud` | latar di utara (luar kawasan main) |
 | `sila.glb` | `Jabal-Sila` | latar di barat laut (luar kawasan main) |
 | `kaktus.glb` | `Kaktus` | 150 pokok di atas pasir luar kota |
+
+**Masjid Quba'** kini datang daripada pek V2 pemilik (`public/models/madinah-v2/SUMBER.md`), bukan dari folder ini.
 
 **Tidak dipakai:**
 - Lampu jalan dalam koleksi pemilik: pemilik mahu lampu gaya lama, bukan lampu jalan moden. Obor dinding, tiang pelita gantung dan unggun api dibina dalam three.js (`src/world/madinah/Pelita.tsx`).

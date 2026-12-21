@@ -1,5 +1,6 @@
 import DATA from './aset-data.json'
 import type { Box } from './layout'
+import { v2SiteAt } from './tapakV2'
 
 /*
  * The owner's models of the other places of Madinah (RAWI-Aset-Madinah, 21 Dec 2026): Quba',
@@ -113,5 +114,5 @@ export function* landmarkSolids(x: number, z: number, margin: number) {
 /** The landmark whose ground the point is on (for the area name), or null. */
 export function landmarkAt(x: number, z: number): LandmarkId | null {
   for (const l of SITES) if (within(l, x, z, 4)) return l.id
-  return null
+  return v2SiteAt(x, z, 4)?.id ?? null
 }

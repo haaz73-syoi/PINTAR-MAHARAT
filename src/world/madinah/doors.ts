@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { Builder, type Mat } from './kit'
 import { HOUSES, HOUSE_DOOR, HOUSE_OF_LEARNING, HOUSE_WALL, UPPER_DOOR, YARD, houseRandom, type Box } from './layout'
 import { GATES, GATE_LEAVES, type GateId } from './masjid'
+import { playerPosition } from './playerState'
+import { V2_SITES, v2DoorBlocked } from './tapakV2'
 
 /*
  * Every door in Madinah starts closed. Walk up to one and press E (or the Buka
@@ -45,9 +47,16 @@ export interface Door {
   target: 0 | 1
   /** A mosque gate: which one (its name in world.gate.*). */
   gate?: GateId
+  /**
+   * A door of a V2 place (tapakV2.ts): its leaves are part of the place's model, and their solid
+   * shape turns with them (tapakV2's v2Collide), so `box` is not used.
+   */
+  dynamic?: boolean
+  /** Would the leaves at this progress sweep into someone? A closing door then waits. */
+  blocked?: (t: number) => boolean
 }
 
-function makeDoor(
+export function makeDoor(
   frame: THREE.Matrix4,
   style: DoorStyle,
   width: number,
@@ -135,6 +144,16 @@ function buildDoors(): Door[] {
       // +z points to the stair, so the door swings into the bedroom.
       const m = house.clone().multiply(at(p.upper.wallX, p.upper.doorZ, (p.stair.side * Math.PI) / 2, p.H))
       out.push(makeDoor(m, 'plank', UPPER_DOOR, 2.02, { y0: 0.03, leaves: 1, hinge, level: 1, autoClose: 5 }))
+    }
+  }
+  // The doors of the V2 places (Masjid Quba' first): their leaves swing in the model's own clip.
+  for (const site of V2_SITES) {
+    for (const v of site.doors) {
+      const d = makeDoor(v.frame, 'bab', v.width, v.height, { seconds: v.seconds, autoClose: 10 })
+      d.dynamic = true
+      d.blocked = (t) => v2DoorBlocked(site, v, t, playerPosition.x, playerPosition.y, playerPosition.z, 0.32)
+      v.door = d
+      out.push(d)
     }
   }
   return out

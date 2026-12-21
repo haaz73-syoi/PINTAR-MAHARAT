@@ -46,7 +46,7 @@ ROADS_OUT = [
     ([(-194, 104), (-229, 108)], 7),  # al-Ghamamah
     ([(-193, 30), (-250, 30), (-298, 30)], 7),  # Abu Bakar dan Ali
     ([(-192, 200), (-230, 225), (-266, 246)], 7),  # Bir Ali
-    ([(0, 190), (0, 205), (30, 232), (52, 258)], 7),  # Quba'
+    ([(0, 190), (0, 205), (30, 226), (63, 234)], 7),  # Quba' (V2: berakhir di pinggir utara halaman)
 ]
 
 random.seed(7)
@@ -258,6 +258,26 @@ import json as _json
 import os as _os
 ASET = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../src/world/madinah/aset-data.json")
 ITEMS = _json.load(open(ASET))["items"]
+# Tempat pek RAWI-Madinah-V2 (tools/aset-v2/proses.mjs): model berputar (yaw) di sekeliling pos.
+V2SITES = _json.load(open(_os.path.join(_os.path.dirname(ASET), "tapak-v2.json")))["sites"]
+
+
+def v2world(s, lx, lz):
+    c, sn = math.cos(s["yaw"]), math.sin(s["yaw"])
+    return s["pos"][0] + lx * c + lz * sn, s["pos"][2] - lx * sn + lz * c
+
+
+def v2corners(s, cx, cz, hx, hz, yaw=0.0):
+    c, sn = math.cos(yaw), math.sin(yaw)
+    return [v2world(s, cx + u * c + v * sn, cz - u * sn + v * c) for u, v in ((-hx, -hz), (hx, -hz), (hx, hz), (-hx, hz))]
+
+
+def v2box(s):
+    f = s["foot"]
+    pts = v2corners(s, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, (f[2] - f[0]) / 2, (f[3] - f[1]) / 2)
+    return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+
+
 CACTI = []
 rc = random.Random(11)  # rawak berasingan: susunan rumah dan palma di atas tidak berubah
 
@@ -269,6 +289,10 @@ def free(x, z, pad):
         if it["kind"] == "latar":
             continue
         x0, z0, x1, z1 = it["box"][:4]
+        if x0 - pad < x < x1 + pad and z0 - pad < z < z1 + pad:
+            return False
+    for s in V2SITES:
+        x0, z0, x1, z1 = v2box(s)
         if x0 - pad < x < x1 + pad and z0 - pad < z < z1 + pad:
             return False
     for pts, w in ROADS_OUT:
@@ -310,6 +334,14 @@ if GAME:
                 add(f'<rect x="{a:.1f}" y="{b_:.1f}" width="{c-a:.1f}" height="{d-b_:.1f}" fill="#7a4a33"/>')
             elif h > 4:
                 add(f'<rect x="{a:.1f}" y="{b_:.1f}" width="{c-a:.1f}" height="{d-b_:.1f}" fill="#f7eedb" stroke="#6b4a26" stroke-width=".6"/>')
+    for s in V2SITES:
+        f = s["foot"]
+        poly = lambda pts: " ".join("%.1f,%.1f" % P(x, z) for x, z in pts)
+        add(f'<polygon points="{poly(v2corners(s, (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, (f[2] - f[0]) / 2, (f[3] - f[1]) / 2))}" fill="#e0cba0" stroke="#8a6a45" stroke-width="1.5"/>')
+        for b in s["boxes"]:
+            role, cx, cy, cz, sx, sy, sz, yaw = b[:8]
+            if role == 0 and cy + sy / 2 > 4 and min(sx, sz) > 0.5:
+                add(f'<polygon points="{poly(v2corners(s, cx, cz, sx / 2, sz / 2, yaw))}" fill="#f7eedb" stroke="#6b4a26" stroke-width=".6"/>')
     add('</g>')
     for x, z, _r, sc in CACTI:
         px, py = P(x, z)

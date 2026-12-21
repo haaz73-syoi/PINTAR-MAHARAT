@@ -83,7 +83,7 @@ export function Doors() {
     // Test builds only: where each door is, which way it faces, how far open.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
       ;(window as unknown as { __rawiDoors?: () => object[] }).__rawiDoors = () =>
-        DOORS.map((d) => ({ style: d.style, gate: d.gate, x: d.centre.x, z: d.centre.z, ox: d.frame.elements[8], oz: d.frame.elements[10], w: d.width, t: d.t, level: d.level, leaves: d.leaves }))
+        DOORS.map((d) => ({ style: d.style, gate: d.gate, x: d.centre.x, z: d.centre.z, ox: d.frame.elements[8], oz: d.frame.elements[10], w: d.width, t: d.t, target: d.target, level: d.level, leaves: d.leaves, dynamic: !!d.dynamic }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -109,8 +109,12 @@ export function Doors() {
       if (d.target === 1 && Math.hypot(d.centre.x - px, d.centre.z - pz) > d.autoClose + d.width / 2) d.target = 0
       if (d.t !== d.target) {
         const step = dt / d.seconds
-        d.t = d.target > d.t ? Math.min(1, d.t + step) : Math.max(0, d.t - step)
-        place(i)
+        const next = d.target > d.t ? Math.min(1, d.t + step) : Math.max(0, d.t - step)
+        // Closing onto someone standing in the swing: the door waits (V2 doors).
+        if (!(next < d.t && d.blocked?.(next))) {
+          d.t = next
+          place(i)
+        }
       }
     })
     doorNear.dist = best ? bestD : Infinity

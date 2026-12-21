@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { HOUSE_OF_LEARNING, groundHeight, insideHouse, insideMosque } from './layout'
+import { v2Ground } from './tapakV2'
 import { CIRCLES, collide } from './collide'
 
 /*
@@ -159,7 +160,9 @@ export function questWins() {
 /** Places no animal may enter: the mosque, every house, the house of learning. */
 export function forbidden(x: number, z: number) {
   const L = HOUSE_OF_LEARNING
-  return insideMosque(x, z) || insideHouse(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)
+  if (insideMosque(x, z) || insideHouse(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)) return true
+  // A V2 place (Quba'): its plaza is open ground, but not the stairs and floors raised above it.
+  return (v2Ground(x, z) ?? 0) > 0.4
 }
 
 /** The animal's body (front and back circles) would stand somewhere forbidden. */

@@ -1,5 +1,6 @@
 import { HOUSES, LAYOUT, SOLIDS, box, houseToWorld, type Box } from './layout'
 import { SITES } from './aset'
+import { V2_SITES, toWorld, v2WorldBox } from './tapakV2'
 import { MASJID } from './masjid'
 import { BAB1_SOLIDS } from './bab1/places'
 
@@ -56,6 +57,7 @@ function blocked(x: number, z: number, pad: number) {
   const hit = (b: Box) => x + pad > b.minX && x - pad < b.maxX && z + pad > b.minZ && z - pad < b.maxZ
   if (SOLIDS.some(hit) || BAB1_SOLIDS.some(hit)) return true
   if (SITES.some((s) => x > s.box[0] - 3 && x < s.box[2] + 3 && z > s.box[1] - 3 && z < s.box[3] + 3)) return true
+  if (V2_SITES.map(v2WorldBox).some((b) => x > b[0] - 3 && x < b[2] + 3 && z > b[1] - 3 && z < b[3] + 3)) return true
   if (LAYOUT.palms.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.4)) return true
   if (LAYOUT.cacti.some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 2.4)) return true
   return out.some((l) => l.kind !== 'obor' && Math.hypot(l.x - x, l.z - z) < 12)
@@ -90,6 +92,18 @@ function along(points: [number, number][], width: number, every: number) {
 along(LAYOUT.road, 11, 26)
 along(LAYOUT.roadEast, 7, 26)
 for (const [pts, w] of LAYOUT.roadsOut) along(pts, w, 30)
+
+/* ---- the V2 places: a post where each modern street lamp of the model stood (those are hidden) ---- */
+for (const site of V2_SITES) {
+  for (const [lx, lz] of site.posts) {
+    const [x, z] = toWorld(site, lx, lz)
+    // The arm reaches toward the nearer axis of the place: over the path to its door.
+    const [ax, az] = Math.abs(lx) < Math.abs(lz) ? [-Math.sign(lx), 0] : [0, -Math.sign(lz)]
+    const [wx, wz] = [ax * site.c + az * site.s, -ax * site.s + az * site.c]
+    const rot = Math.atan2(-wz, wx)
+    out.push({ kind: 'tiang', x, z, rot, flame: [x + wx * TIANG.arm, TIANG.height - TIANG.drop - 0.18, z + wz * TIANG.arm] })
+  }
+}
 
 /* ---- braziers: a pair where each road out ends at a place, and at the portal ---- */
 function pair(x: number, z: number, dx: number, dz: number, gap: number) {

@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { GATES, MASJID_LIGHTS } from './masjid'
 import { OLD_LAMPS, type LampKind } from './pelita'
 import { playerPosition } from './playerState'
+import { V2_SITES } from './tapakV2'
 import type { Phase } from './worldStore'
 
 /*
@@ -51,6 +52,8 @@ export function LampPool({ phase, low }: { phase: Phase; low: boolean }) {
         distance: 16,
         decay: 1.8,
       })),
+      // The chandeliers of the V2 places (Quba's prayer hall): lit like the masjid's lanterns.
+      ...V2_SITES.flatMap((s) => s.lamps.map((pos) => ({ pos, power: LANTERN_POWER[phase], distance: 16, decay: 1.6 }))),
       ...OLD_LAMPS.map((l) => ({
         pos: new THREE.Vector3(l.flame[0], l.flame[1] + 0.25, l.flame[2]),
         power: OLD_POWER[l.kind][phase],

@@ -1,0 +1,224 @@
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import * as THREE from 'three'
+import { playerPosition } from './playerState'
+import { useWorldReady } from './ready'
+import { V2_SITES, type V2Site } from './tapakV2'
+
+/*
+ * The V2 places (tapakV2.ts), drawn: the pack's light silhouette from afar, the full model near
+ * (fetched only once the world has opened and the traveller comes within reach), and the doors
+ * swinging in the model's own clips, driven by the game's door state (Doors.tsx).
+ *
+ * Distances to the place's centre (the pack's starting values, TEKNIKAL.md): the full model
+ * shows within 140 m and gives way to the silhouette past 175 m. Far beyond, the full model is
+ * let go (its GPU memory freed) and fetched again on return.
+ */
+const NEAR = 140
+const NEAR_BACK = 175
+const FETCH = 230
+const RELEASE = 320
+
+function distance(site: V2Site) {
+  return Math.hypot(playerPosition.x - site.x, playerPosition.z - site.z)
+}
+
+/** Meshes repeated many times (the date palms) become one instanced mesh per part. */
+function instanceRepeats(root: THREE.Object3D) {
+  root.updateMatrixWorld(true)
+  const groups = new Map<string, THREE.Mesh[]>()
+  root.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh || Array.isArray(m.material)) return
+    const key = `${m.geometry.uuid}|${(m.material as THREE.Material).uuid}`
+    groups.set(key, [...(groups.get(key) ?? []), m])
+  })
+  const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert()
+  const tmp = new THREE.Matrix4()
+  for (const list of groups.values()) {
+    if (list.length < 4) continue
+    const inst = new THREE.InstancedMesh(list[0].geometry, list[0].material, list.length)
+    list.forEach((m, i) => inst.setMatrixAt(i, tmp.multiplyMatrices(inverse, m.matrixWorld)))
+    inst.instanceMatrix.needsUpdate = true
+    inst.computeBoundingSphere()
+    inst.name = `${list[0].name} x${list.length}`
+    for (const m of list) m.removeFromParent()
+    root.add(inst)
+  }
+}
+
+/** Free a model's GPU memory once it is no longer drawn. */
+function dispose(root: THREE.Object3D) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (!m.isMesh) return
+    m.geometry.dispose()
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose()
+      mat.dispose()
+    }
+  })
+}
+
+function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) {
+  const gltf = useGLTF(site.model)
+  const group = useRef<THREE.Group>(null)
+  // The model is changed in place (hidden parts, instancing); it is dropped from the loader's
+  // cache when let go, so a later fetch starts from the file again.
+  const { scene, mixer, actions } = useMemo(() => {
+    const scene = gltf.scene
+    const hidden: THREE.Object3D[] = []
+    // The loader renames nodes for animation binding ("Lampu | Lampu" → "Lampu_|_Lampu").
+    const hide = site.hide.map((h) => THREE.PropertyBinding.sanitizeNodeName(h))
+    scene.traverse((o) => {
+      if (hide.some((h) => o.name.startsWith(h))) hidden.push(o)
+    })
+    for (const o of hidden) o.removeFromParent()
+    instanceRepeats(scene)
+    const doorNodes = new Set(site.doors.flatMap((d) => d.leaves.map((l) => l.node)))
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (mesh.isMesh) {
+        mesh.castShadow = true
+        mesh.receiveShadow = true
+      }
+      if (!doorNodes.has(o.name)) {
+        o.matrixAutoUpdate = false
+        o.updateMatrix()
+      }
+    })
+    const mixer = new THREE.AnimationMixer(scene)
+    const actions = new Map<string, THREE.AnimationAction>()
+    for (const clip of gltf.animations) {
+      const a = mixer.clipAction(clip)
+      a.setLoop(THREE.LoopOnce, 1)
+      a.clampWhenFinished = true
+      a.play()
+      a.paused = true
+      a.time = 0
+      actions.set(clip.name, a)
+    }
+    mixer.update(0)
+    return { scene, mixer, actions }
+  }, [gltf, site])
+  const shown = useRef<number[]>(site.doors.map(() => -1))
+
+  useEffect(
+    () => () => {
+      mixer.stopAllAction()
+      dispose(scene)
+      useGLTF.clear(site.model)
+    },
+    [mixer, scene, site.model],
+  )
+
+  useFrame(() => {
+    if (group.current) group.current.visible = visible.current
+    if (!visible.current) return
+    // Each door's leaves follow its progress through the clip (linear time, as the pack says).
+    let changed = false
+    site.doors.forEach((d, i) => {
+      const t = d.door?.t ?? 0
+      if (t === shown.current[i]) return
+      shown.current[i] = t
+      const a = actions.get(d.clip)
+      if (!a) return
+      a.time = t * a.getClip().duration
+      changed = true
+    })
+    if (changed) mixer.update(0)
+  })
+
+  return (
+    <group ref={group}>
+      <primitive object={scene} />
+    </group>
+  )
+}
+
+function Far({ url, show }: { url: string; show: RefObject<THREE.Group | null> }) {
+  const { scene } = useGLTF(url)
+  useLayoutEffect(() => {
+    scene.traverse((o) => {
+      o.matrixAutoUpdate = false
+      o.updateMatrix()
+    })
+    scene.updateMatrixWorld(true)
+  }, [scene])
+  return (
+    <group ref={show} matrixAutoUpdate={false}>
+      <primitive object={scene} />
+    </group>
+  )
+}
+
+/** Test builds only: what each place is showing (window.__rawiV2). */
+const STATE: Record<string, { fetch: boolean; near: boolean; loaded: boolean }> = {}
+if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiV2?: () => object }).__rawiV2 = () => STATE
+
+function Site({ site }: { site: V2Site }) {
+  const [fetchNear, setFetchNear] = useState(false)
+  const nearShown = useRef(false)
+  const far = useRef<THREE.Group>(null)
+  const wait = useRef(0)
+  const away = useRef(0)
+
+  useFrame((_, dt) => {
+    const d = distance(site)
+    wait.current -= dt
+    if (wait.current <= 0) {
+      wait.current = 0.5
+      if (!fetchNear && d < FETCH && useWorldReady.getState().opened) setFetchNear(true)
+      // Long gone: let the full model go.
+      away.current = d > RELEASE ? away.current + 0.5 : 0
+      if (fetchNear && away.current > 6) {
+        away.current = 0
+        nearShown.current = false
+        setFetchNear(false)
+      }
+    }
+    nearShown.current = fetchNear && (nearShown.current ? d < NEAR_BACK : d < NEAR)
+  })
+  // The silhouette stands in until the full model is there and near.
+  useFrame(() => {
+    if (far.current) far.current.visible = !nearShown.current || !loaded.current
+    STATE[site.id] = { fetch: fetchNear, near: nearShown.current && loaded.current, loaded: loaded.current }
+  })
+  const loaded = useRef(false)
+
+  return (
+    <group position={[site.x, site.y, site.z]} rotation={[0, site.yaw, 0]}>
+      {site.farModel && <Far url={site.farModel} show={far} />}
+      {fetchNear && (
+        <Suspense fallback={null}>
+          <Loaded loadedRef={loaded} />
+          <Near site={site} visible={nearShown} />
+        </Suspense>
+      )}
+    </group>
+  )
+}
+
+/** Marks the full model as there (it renders only once everything in its Suspense has loaded). */
+function Loaded({ loadedRef }: { loadedRef: RefObject<boolean> }) {
+  useEffect(() => {
+    loadedRef.current = true
+    return () => {
+      loadedRef.current = false
+    }
+  }, [loadedRef])
+  return null
+}
+
+export function TapakV2() {
+  return (
+    <group>
+      {V2_SITES.map((s) => (
+        <Site key={s.id} site={s} />
+      ))}
+    </group>
+  )
+}
+
+for (const s of V2_SITES) if (s.farModel) useGLTF.preload(s.farModel)
