@@ -2,7 +2,7 @@
 
 Semua model di sini dibina oleh **pemilik dalam Blender** (folder `RAWI-Aset-Madinah`, dihantar 21 Dis 2026 sebagai `RAWI-Aset-Madinah-ringan.zip` bersama `lokasi.csv` dan `panduan.txt`). Ia disediakan untuk game oleh Claude dengan skrip `tools/blender/aset-madinah/aset.py`:
 - diputar, diskala (0.6, latar 0.3–0.4) dan diletak ikut arah sebenar dari Masjid Nabawi, dengan jarak dipendekkan supaya semuanya muat dalam peta 800 × 800 m (keputusan pemilik: "just make sure those things are there, close together within this one Madinah map");
-- diringankan (permukaan rata digabung; model dekat dan model jauh `-jauh.glb`);
+- model dekat: bentuk dan corak sama dengan fail asal (hanya bucu lebihan pada permukaan rata dibuang, dan segi tiga berluas 0 yang tidak kelihatan dibuang semasa import); model jauh `-jauh.glb` lebih ringan dan hanya dipapar dari jauh (lebih 190 m);
 - data lantai dan perlanggaran diukur dari model (`src/world/madinah/aset-data.json`).
 
 | Fail | Fail asal pemilik | Kedudukan game (x, z) |

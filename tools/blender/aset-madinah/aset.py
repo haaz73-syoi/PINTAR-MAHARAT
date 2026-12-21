@@ -259,12 +259,10 @@ for aid, name, (gx, gz), y0, rot, scale, kind in ASSETS:
         item["grid"] = grid
         item["boxes"] = boxes
         print("  grid", grid["nx"], "x", grid["nz"], "tersekat", nblock, "kotak", len(boxes))
-    # Dekat: buang bucu pada permukaan rata, kemudian ringankan sedikit bentuk bulat (kubah, pokok)
-    # hanya jika luas permukaannya hampir tidak berubah.
+    # Dekat: hanya buang bucu lebihan pada permukaan rata; bentuk tidak berubah. (Ringankan
+    # bentuk bulat seperti kubah menghilangkan corak dan rusuk kubah pemilik, jadi tidak dibuat.)
     for o in objs:
         decimate(o, "rata", 0.5, 0.01)
-        if kind == "bangunan":
-            decimate(o, "collapse", 0.45, 0.03)
     t1 = tris(objs)
     if kind == "latar":
         # Latar: tidak diringankan lagi. Setiap segi tiga gunung berwarna sendiri (tidak bersambung),
@@ -289,7 +287,6 @@ objs = load("Kaktus")
 place(objs, 0.0, 1.0)
 for o in objs:
     apply_mods(o)
-    decimate(o, "collapse", 0.35, 0.1)
 print("== kaktus tris", tris(objs), "bytes", export(objs, os.path.join(OUT, "kaktus.glb")))
 lo, hi = bounds(objs)
 out["kaktus"] = {"r": round(max(hi.x - lo.x, hi.y - lo.y) / 2, 2), "h": round(hi.z, 2)}
