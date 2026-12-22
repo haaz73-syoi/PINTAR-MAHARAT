@@ -27,7 +27,7 @@ import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
 import { afterResting, afterRunning } from './bab1/state'
-import { v2Ledge, v2RayHit } from './tapakV2'
+import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
 import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition, playerHand, teleport } from './playerState'
 
 /*
@@ -49,8 +49,8 @@ const RUN_GAIT = 4.4
 const WALK_LOOP_M = 1.5 * MODEL_SCALE
 const RUN_LOOP_M = 3.2 * MODEL_SCALE
 /*
- * The mosque is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
- * never a run; the houses are small rooms with stairs, so they stay slow.
+ * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
+ * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
  */
 const MOSQUE_WALK = 2.2
 const MOSQUE_BRISK = 3.0
@@ -637,7 +637,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     mix.a = null
     mix.b = null
     if (ride.phase === 'none') {
-      const inMosque = insideMosque(s.pos.x, s.pos.z)
+      const inNabawi = insideMosque(s.pos.x, s.pos.z)
+      const inMosque = inNabawi || v2Mosque(s.pos.x, s.pos.z)
       const inHouse = !inMosque && insideHouse(s.pos.x, s.pos.z)
 
       const prevX = s.pos.x
@@ -651,9 +652,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const top = inHouse
         ? HOUSE_WALK
         : inMosque
-          ? input.run
-            ? MOSQUE_BRISK
-            : MOSQUE_WALK
+          ? inNabawi
+            ? input.run
+              ? MOSQUE_BRISK
+              : MOSQUE_WALK
+            : input.run
+              ? MOSQUE_WALK
+              : WALK
           : input.run && (!live.active || live.energy > 0)
             ? RUN * (live.heavy ? HEAVY_RUN : 1)
             : WALK
@@ -666,7 +671,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       // Bab 1: running outdoors uses energy; at zero the traveller still walks. Walking or
       // standing slowly wins it back, up to the bench's level.
       if (live.active) {
-        if (top > WALK && s.speed > WALK + 0.3) live.energy = afterRunning(live.energy, dt)
+        if (!inMosque && !inHouse && top > WALK && s.speed > WALK + 0.3) live.energy = afterRunning(live.energy, dt)
         else live.energy = afterResting(live.energy, dt)
       }
       if (amount > 0.05) {

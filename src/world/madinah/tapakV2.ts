@@ -320,6 +320,24 @@ export function v2Quiet(x: number, z: number) {
   return false
 }
 
+/**
+ * Inside a mosque of the V2 pack: on its raised floor (halls, arcades and inner courtyard), not on
+ * the yard or the stairs outside. No running there (owner, 22 Dec 2026), as in Masjid Nabawi.
+ */
+export function v2Mosque(x: number, z: number) {
+  for (const site of WALKED) {
+    // The washrooms, the hill and the cemetery are no mosques.
+    if (site.shared || site.grid || site.quiet) continue
+    const p = local(site, x, z)
+    if (!inFoot(site, p.x, p.z, 0)) continue
+    // In the pack's frames a mosque's own floor is at about 0; Masjid Ali's forecourt lies lower.
+    for (const b of site.floors) {
+      if (b.tag === 'floor' && b.cy + b.hy > -0.2 && floorTop(b, p.x, p.z) !== null) return true
+    }
+  }
+  return false
+}
+
 /** Height of a floor or ramp's top at a point of the place's frame, or null off it. */
 function floorTop(b: V2Box, lx: number, lz: number): number | null {
   const dx = lx - b.cx

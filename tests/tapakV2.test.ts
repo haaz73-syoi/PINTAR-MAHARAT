@@ -4,7 +4,7 @@ import { DOORS } from '../src/world/madinah/doors'
 import { OLD_LAMPS } from '../src/world/madinah/pelita'
 import { forbidden } from '../src/world/madinah/mounts'
 import { BOUNDS } from '../src/world/madinah/layout'
-import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2Quiet, v2RayHit, v2SiteAt, v2WorldBox, type V2Site } from '../src/world/madinah/tapakV2'
+import { STEP, V2_SITES, toWorld, v2Collide, v2DoorBlocked, v2Ground, v2Ledge, v2Marker, v2Mosque, v2Quiet, v2RayHit, v2SiteAt, v2WorldBox, type V2Site } from '../src/world/madinah/tapakV2'
 
 /*
  * Masjid Quba' (RAWI-Madinah-V2) in the game's own physics: the same walks as the pack's
@@ -373,5 +373,32 @@ describe("Jannatul Baqi'", () => {
     expect(posts.length).toBe(2)
     // The modern lamps' collision boxes went with them (the old post has its own).
     expect(baqi.solids.some((b) => b.tag === 'lamp')).toBe(false)
+  })
+})
+
+describe('no running in the mosques', () => {
+  const site = (key: string) => V2_SITES.find((s) => s.key === key)!
+  const mosques = ['quba', 'qiblatain', 'ghamamah', 'abubakar', 'ali', 'syuhada', 'fath', 'birali']
+
+  it.each(mosques)('%s: walking only at the prayer place, the mihrab and the books; running outside', (key) => {
+    const s = site(key)
+    for (const name of ['prayer', 'mihrab', 'books']) {
+      const [x, , z] = v2Marker(s, name)!
+      expect(v2Mosque(x, z), name).toBe(true)
+    }
+    const [x, , z] = v2Marker(s, 'spawn')!
+    expect(v2Mosque(x, z)).toBe(false)
+  })
+
+  it('covers the smaller mosques near al-Khandaq', () => {
+    expect(v2Mosque(...toWorld(site('salman'), -3.19, 43.21))).toBe(true)
+    expect(v2Mosque(...toWorld(site('khandaq'), 38.85, 128.15))).toBe(true)
+  })
+
+  it('leaves the washrooms, the hill, the cemetery and the town as they were', () => {
+    expect(v2Mosque(...toWorld(site('quba-wc'), 0, 0))).toBe(false)
+    expect(v2Mosque(site('pemanah').cx, site('pemanah').cz)).toBe(false)
+    expect(v2Mosque(...toWorld(site('baqi'), 62, 0))).toBe(false)
+    expect(v2Mosque(0, 182)).toBe(false)
   })
 })
