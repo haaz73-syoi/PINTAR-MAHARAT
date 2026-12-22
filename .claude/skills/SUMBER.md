@@ -29,3 +29,13 @@ Pemilik menemui sumber ini melalui tutorial Meng To "I Built a 3D Smart Home App
 | rawi-game-dev | Ditulis oleh pemilik untuk RAWI (fail `rawi-game-dev.zip`, satu `SKILL.md`) | Milik pemilik |
 
 Dipanggil secara manual sahaja (`/rawi-game-dev rancang|bina|semak|istilah …`), kerana `disable-model-invocation: true`. Semakan keselamatan: satu fail teks, tiada skrip, tiada pautan luar. Bahagian "Bab 1 Madinah" ialah reka bentuk sasaran, bukan ciri yang sudah wujud; angka harga dan upah ialah imbangan permainan, bukan fakta sejarah.
+
+## Skill Meng To dan alat watak 3D (ditambah 22 Disember 2026, atas permintaan pemilik)
+
+| Skill | Sumber | Lesen |
+|---|---|---|
+| 25 skill Meng To yang belum ada (antaranya character-rig, simulate-character-cloth, video-to-animations, aaa-realism-persistence, game-vfx), disalin penuh | github.com/mengto/skills (commit e822e1e) | MIT |
+| humanoit dan 12 skill humanoit-* | github.com/azakhary/humanoit (commit c00e220) | MIT (kod dan dokumen); model watak ada syarat sendiri, lihat LICENSES.md dalam repo itu |
+| charbaby-director | github.com/directed-games/charbaby (commit cc93f62) | MIT |
+
+Semakan keselamatan: tiada arahan tersembunyi, muat turun automatik atau akses kelayakan dalam fail skill. Skill humanoit perlukan editor Humanoit yang dibuka; charbaby-director perlukan charbaby. Alat penuh (Handcraft, Mesh2Hair, Humanoit, charbaby) dipasang oleh `tools/alat-luar.sh` ke `alat-luar/`, yang tidak masuk repo kerana saiznya. Semak lesen aset sebelum apa-apa daripada alat ini masuk ke dalam game.

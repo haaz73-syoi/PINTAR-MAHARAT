@@ -26,3 +26,6 @@ dist-ssr
 # Firebase
 .firebase/
 *-debug.log
+
+# Alat watak 3D luar (dimuat turun oleh tools/alat-luar.sh, terlalu besar untuk repo)
+alat-luar/
