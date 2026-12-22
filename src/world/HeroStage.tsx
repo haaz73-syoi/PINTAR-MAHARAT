@@ -1,37 +1,21 @@
-import { useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Environment, Sparkles, Stars } from '@react-three/drei'
+import { Environment, Sparkles, Stars, useGLTF } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { DuskSky } from './DuskSky'
 import { HORIZON_COLOR, SUN_DIRECTION } from './atmosphere'
 import { GreatMosque } from './architecture/GreatMosque'
 import { Palm } from './Palm'
 import type { HeroId } from '../firebase/heroes'
+import { CHARACTERS } from './madinah/characters'
 
 /*
- * The mosque courtyard at dusk, where the four travellers wait.
- * The figures are stand-ins (a robe, a head, a headdress) until the real
- * characters are modelled; they carry each character's colours and height.
+ * The mosque courtyard at dusk, where the four travellers wait: the same models that
+ * walk in Madinah, each standing and breathing at its own height.
  */
 
-interface Look {
-  height: number
-  robe: string
-  sash: string
-  head: 'imamah' | 'kufiyyah' | 'taqiyah' | 'hijab'
-  headColor: string
-}
-
-// Colours and headwear follow the owner's sketches in docs/cerita/lakaran.
-const LOOKS: Record<HeroId, Look> = {
-  hamzah: { height: 1.6, robe: '#dcc59b', sash: '#a35a2a', head: 'taqiyah', headColor: '#efe6d6' },
-  idris: { height: 1.38, robe: '#7a5233', sash: '#6a462b', head: 'taqiyah', headColor: '#8a6a4e' },
-  umar: { height: 1.76, robe: '#a8916c', sash: '#d3c29c', head: 'imamah', headColor: '#e8dcc4' },
-  asiah: { height: 1.5, robe: '#2c3350', sash: '#2c3350', head: 'hijab', headColor: '#6b7484' },
-}
-
-const SKIN = '#c99a74'
 const SPACING = 1.55
 const STEP = 1.1
 
@@ -40,79 +24,33 @@ function slotX(index: number, count: number, rtl: boolean) {
   return rtl ? -x : x
 }
 
-/** A robe turned on a lathe: wide at the hem, narrow at the shoulders. */
-function robeGeometry(h: number) {
-  const pts = [
-    [0, 0],
-    [0.3, 0],
-    [0.3, 0.04],
-    [0.24, h * 0.3],
-    [0.2, h * 0.5],
-    [0.21, h * 0.66],
-    [0.215, h * 0.76],
-    [0.17, h * 0.81],
-    [0.07, h * 0.835],
-    [0, h * 0.835],
-  ].map(([x, y]) => new THREE.Vector2(x, y))
-  return new THREE.LatheGeometry(pts, 28)
-}
-
-function Headwear({ look, top }: { look: Look; top: number }) {
-  const r = 0.115
-  const mat = <meshStandardMaterial color={look.headColor} roughness={0.85} />
-  switch (look.head) {
-    case 'imamah':
-      return (
-        <group position={[0, top + r * 0.8, 0]}>
-          <mesh castShadow scale={[1, 0.55, 1]}>
-            <sphereGeometry args={[r * 1.18, 24, 16]} />
-            {mat}
-          </mesh>
-          <mesh castShadow rotation-x={Math.PI / 2} position-y={-0.02}>
-            <torusGeometry args={[r * 1.02, 0.045, 10, 28]} />
-            {mat}
-          </mesh>
-        </group>
-      )
-    case 'taqiyah':
-      return (
-        <mesh castShadow position={[0, top + r * 0.95, 0]}>
-          <sphereGeometry args={[r * 1.04, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2.4]} />
-          {mat}
-        </mesh>
-      )
-    case 'kufiyyah':
-      return (
-        <group position={[0, top + r * 0.75, 0]}>
-          <mesh castShadow>
-            <sphereGeometry args={[r * 1.12, 24, 16, 0, Math.PI * 2, 0, Math.PI / 1.7]} />
-            {mat}
-          </mesh>
-          {/* the cloth falls over the shoulders */}
-          <mesh castShadow position={[0, -0.2, -0.02]}>
-            <cylinderGeometry args={[r * 1.1, 0.2, 0.3, 24, 1, true]} />
-            <meshStandardMaterial color={look.headColor} roughness={0.85} side={THREE.DoubleSide} />
-          </mesh>
-          <mesh rotation-x={Math.PI / 2} position-y={0.05}>
-            <torusGeometry args={[r * 1.1, 0.02, 8, 28]} />
-            <meshStandardMaterial color="#1c1a1a" roughness={0.7} />
-          </mesh>
-        </group>
-      )
-    case 'hijab':
-      return (
-        <group position={[0, top + r * 0.7, 0]}>
-          <mesh castShadow>
-            <sphereGeometry args={[r * 1.16, 24, 16]} />
-            {mat}
-          </mesh>
-          <mesh castShadow position={[0, -0.27, 0]}>
-            <cylinderGeometry args={[r * 1.12, 0.3, 0.46, 24]} />
-            {mat}
-          </mesh>
-        </group>
-      )
-  }
+/** A character's own model, standing in its Idle clip. */
+function Character({ id, phase }: { id: HeroId; phase: number }) {
+  const { url, scale } = CHARACTERS[id]
+  const gltf = useGLTF(url)
+  const model = useMemo(() => {
+    const scene = cloneSkinned(gltf.scene)
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      mesh.castShadow = true
+      mesh.frustumCulled = false
+    })
+    return scene
+  }, [gltf])
+  const mixer = useMemo(() => new THREE.AnimationMixer(model), [model])
+  useEffect(() => {
+    const idle = THREE.AnimationClip.findByName(gltf.animations, 'Idle')
+    if (!idle) return
+    const action = mixer.clipAction(idle)
+    action.play()
+    mixer.setTime(phase) // so the four do not breathe in step
+    return () => {
+      mixer.stopAllAction()
+    }
+  }, [gltf, mixer, phase])
+  useFrame((_, dt) => mixer.update(dt))
+  return <primitive object={model} scale={scale} />
 }
 
 function Figure({
@@ -134,24 +72,18 @@ function Figure({
   onPick: (id: HeroId) => void
   onHover: (id: HeroId | null) => void
 }) {
-  const look = LOOKS[id]
+  const height = CHARACTERS[id].scale * 2
   const group = useRef<THREE.Group>(null)
   const ring = useRef<THREE.MeshBasicMaterial>(null)
-  const robe = useMemo(() => robeGeometry(look.height), [look.height])
-  const neck = look.height * 0.83
-  const headY = neck + 0.12
-  const phase = index * 1.3
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const g = group.current
     if (!g) return
     const ease = 1 - Math.exp(-delta * 5)
     const x = slotX(index, count, rtl)
     g.position.x += (x - g.position.x) * ease
     g.position.z += ((selected ? STEP : 0) - g.position.z) * ease
-    // A slow breath, and the chosen one turns a little towards the viewer.
-    const t = state.clock.elapsedTime
-    g.scale.y = 1 + Math.sin(t * 1.4 + phase) * 0.006
+    // The chosen one turns to the viewer.
     g.rotation.y += ((selected ? 0 : -x * 0.06) - g.rotation.y) * ease
     if (ring.current) {
       const target = selected ? 0.9 : hovered ? 0.45 : 0.12
@@ -179,27 +111,17 @@ function Figure({
         document.body.style.cursor = ''
       }}
     >
-      <mesh geometry={robe} castShadow receiveShadow>
-        <meshStandardMaterial color={look.robe} roughness={0.9} />
-      </mesh>
-      {/* a sash at the waist */}
-      <mesh position-y={look.height * 0.46} rotation-x={Math.PI / 2}>
-        <torusGeometry args={[0.205, 0.022, 8, 28]} />
-        <meshStandardMaterial color={look.sash} roughness={0.8} />
-      </mesh>
-      <mesh castShadow position-y={headY}>
-        <sphereGeometry args={[0.115, 24, 16]} />
-        <meshStandardMaterial color={SKIN} roughness={0.75} />
-      </mesh>
-      <Headwear look={look} top={headY} />
+      <Suspense fallback={null}>
+        <Character id={id} phase={index * 1.3} />
+      </Suspense>
       {/* the light pooled at their feet */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.012}>
         <ringGeometry args={[0.42, 0.52, 48]} />
         <meshBasicMaterial ref={ring} color="#f0d48c" transparent opacity={0.12} toneMapped={false} />
       </mesh>
       {/* an easy target for a finger on a small screen */}
-      <mesh visible={false} position-y={look.height / 2}>
-        <cylinderGeometry args={[0.55, 0.55, look.height + 0.3, 8]} />
+      <mesh visible={false} position-y={height / 2}>
+        <cylinderGeometry args={[0.55, 0.55, height + 0.3, 8]} />
       </mesh>
     </group>
   )
@@ -269,12 +191,14 @@ function CameraRig({ focus, count, rtl }: { focus: number; count: number; rtl: b
     const goal = goalRef.current
     const fx = focus < 0 ? 0 : slotX(focus, count, rtl)
     const ease = reduced ? 1 : 1 - Math.exp(-delta * 2.2)
-    // Desktop: the panel takes one side, so the view leans the other way.
-    const lean = portrait ? 0 : (rtl ? -1 : 1) * -1.5
-    goal.set(fx * 0.25 + lean, portrait ? 2.6 : 1.9, focus < 0 ? 12.5 : 10.8)
+    // The panel takes one side, so the camera follows the chosen one from the other side:
+    // whoever is chosen always stands in the open, close enough to see the face.
+    const lean = portrait ? 0 : (rtl ? -1 : 1) * -1.3
+    const follow = portrait ? 0.25 : 1
+    goal.set(fx * follow + lean, portrait ? 2.6 : 1.6, focus < 0 ? 12.5 : portrait ? 10.8 : 7.6)
     if (portrait) goal.z += 2.5
     camera.position.lerp(goal, ease)
-    goal.set(fx * 0.3 + lean, portrait ? -2.6 : 1.35, 0)
+    goal.set(fx * (portrait ? 0.3 : 1) + lean, portrait ? -2.6 : 1.15, 0)
     look.current.lerp(goal, ease)
     camera.lookAt(look.current)
   })

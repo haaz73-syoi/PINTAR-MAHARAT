@@ -167,7 +167,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - ✅ 5B data: `users/{uid}/heroes/{heroId}` dengan kemajuan dan cubaan di bawah setiap watak. Peraturan Firestore 27 ujian
   - ✅ 5C skrin pilih watak (halaman masjid senja, model sementara ikut lakaran) dan pemain prolog teks 3 bahasa. E2E BM/EN/AR lulus. Teks Arab menunggu semakan pemilik
   - ✅ Lakaran watak pemilik (ChatGPT) dalam `docs/cerita/lakaran/`
-  - ⏳ 5D model 3D sebenar: **Laluan B dipilih (14 Dis 2026):** bentuk dari Hunyuan3D (Hugging Face, percuma, ~1 jana/hari), tekstur dan rangka dibuat di Blender (`tools/blender/watak/`). Hamzah v0 siap (Idle + Walk dalam three.js). Menunggu gambar pelbagai sisi daripada pemilik untuk keempat-empat watak.
+  - ⏳ 5D model 3D sebenar: **Laluan B dipilih (14 Dis 2026):** bentuk dari Hunyuan3D (Hugging Face, percuma, ~1 jana/hari), tekstur dan rangka dibuat di Blender (`tools/blender/watak/`). Hamzah v0 siap (Idle + Walk dalam three.js). Menunggu gambar pelbagai sisi daripada pemilik untuk keempat-empat watak. **22 Dis 2026:** Idris, Umar dan Asiah v1 siap dengan cara yang sama (rangka, jalan, lari dan tunggangan Hamzah); skrin pilih watak dan dunia guna model sebenar. Menunggu kelulusan pemilik.
 - 🔄 Langkah 6, dunia Madinah:
   - ✅ Peta pandangan atas diluluskan (`docs/peta/`)
   - ✅ Rangka kasar seluruh peta (14 Dis 2026, diluluskan "OKAY PUSH"): karavan, pasar, Masjid Nabawi (zaman Imam Nafi', tanpa kubah), rumah ilmu, kebun kurma & telaga, portal berkunci di utara. Berjalan/berlari, perlanggaran, kamera, joystick sentuh, siang/senja/malam (ikut jam peranti atau pilihan pemain), kualiti Auto/Tinggi/Rendah, mesej "Sila pusingkan peranti". Hamzah v0 dipakai sementara. Diuji 6 saiz landscape + potret

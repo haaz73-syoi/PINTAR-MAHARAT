@@ -112,7 +112,6 @@ export function HeroSelect() {
           {state === 'working' ? t('heroSelect.working') : t(save ? 'heroSelect.continue' : 'heroSelect.start', { name })}
         </button>
         {state === 'error' && <p className="heroes__error" role="alert">{t('heroSelect.error')}</p>}
-        <p className="heroes__note">{t('heroSelect.placeholder')}</p>
       </section>
     </div>
   )

@@ -50,6 +50,14 @@ Semua skrip dijalankan dengan `bpy` (pip) dalam venv. Gunakan Cycles CPU, kerana
 
 Skrip lama `texture_bake.py` (depan/belakang sahaja) disimpan sebagai rujukan.
 
+## Idris, Umar dan Asiah (22 Dis 2026)
+
+Paip yang sama, tanpa ubah Hamzah. Yang berbeza hanya `muka.json` dan `sendi.json`:
+- `lebar_bahu.py` 1.0 dan `kecil_tangan.py` 1.0 (tiada perubahan; bahu dan tangan ikut lukisan).
+- Kunci pilihan dalam `muka.json`, dibaca oleh `texture_multiview.py` (Hamzah tiada kunci ini, jadi hasilnya sama):
+  - `kain` = kotak kain bersih pada gambar depan. Sisi badan yang dilihat serong diisi dengan tenunan ini, supaya tiada jalur kabur. `kain_atas`, `kain_bawah`, `kain_lebar`, `lengan_bawah` = had kawasannya (piksel).
+  - `tudung` = kotak kain tudung (Asiah). Gambar sisi hanya memberi warna kain, supaya warna kulit tidak terkena tudung.
+
 ## Isu yang diketahui (Hamzah v1)
 
 - Jubah mengikut tulang kaki ketika berlari (tiada tulang kain).

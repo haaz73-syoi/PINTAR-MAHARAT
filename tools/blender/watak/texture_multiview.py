@@ -436,6 +436,18 @@ for name, sign in (("kanan", -1), ("kiri", 1)):
         hy = int(cz - s * mx.z)
         rows = slice(hy + int((head_y1 - head_y0) * s * 0.35), hy + int((head_y1 - head_y0) * s * 0.95))
         gain = np.clip(f_skin / skin_mean(img, mask, rows), 0.6, 1.6)
+        if FACE.get("tudung"):
+            # A headscarf: the sides of the head are cloth only. Paint the face out of the
+            # side picture with the scarf's own colour, and match cloth to cloth, so no skin
+            # spills onto the scarf's rim and its colour does not follow the skin.
+            sat = img.max(2) - img.min(2)
+            face = ndimage.binary_dilation(mask & (img[:, :, 0] - img[:, :, 2] > 0.16) & (sat > 0.16), iterations=2)
+            face = ndimage.binary_fill_holes(ndimage.binary_closing(face, iterations=9))
+            face = ndimage.binary_dilation(face, iterations=5)
+            _, (fy, fx) = ndimage.distance_transform_edt(face | ~mask, return_indices=True)
+            img = np.where(face[:, :, None], ndimage.gaussian_filter(img[fy, fx], (4, 4, 0)), img[fy, fx])
+            x0c, y0c, x1c, y1c = FACE["tudung"]
+            gain = front[y0c:y1c, x0c:x1c].mean((0, 1)) / img[rows][mask[rows]].mean(0)
         print("%s skin gain %s" % (name, np.round(gain, 3)))
         img = np.clip(img * gain, 0, 1)
         add(img, inner, spx, spy, depth, Nv[:, 0] * sign, s, extra=side_fade * front_wins * 1.4)
@@ -463,6 +475,27 @@ fallback = np.where(fb[:, None] == 0, sample(front, fpx, fpy), sample(back, bpx,
 eps = 0.03  # a texel only a sliver of a view can see takes the plain front/back colour
 col = (acc + fallback * eps) / (wsum + eps)[:, None]
 print("texels with no clear view", int((wsum < 1e-3).sum()))
+if FACE and "kain" in FACE:
+    # Cloth on the sides of the body is seen edge-on by both pictures, which stretches single
+    # pixels into bands. There, keep only the soft shading and lay the cloth's own weave on it
+    # (a patch of the front picture, "kain" = box), running round the side of the body.
+    x0c, y0c, x1c, y1c = FACE["kain"]
+    patch = front[y0c:y1c, x0c:x1c].mean(2)
+    weave = patch / ndimage.gaussian_filter(patch, 10)
+    weave = np.pad(weave, ((0, weave.shape[0]), (0, weave.shape[1])), mode="symmetric")
+    ppu = (f_box[3] - f_box[1]) / height
+    soft_f, soft_b = (ndimage.gaussian_filter(v, (14, 9, 0)) for v in (front, back))
+    ny = Nv[:, 1]
+    k = np.clip(0.5 + ny / 0.9, 0, 1)[:, None]
+    soft = sample(soft_f, fpx, fpy) * (1 - k) + sample(soft_b, bpx, bpy_) * k
+    u, v = (X * 0.35 + Y) * ppu % weave.shape[1], Z * ppu % weave.shape[0]
+    soft = soft * ndimage.map_coordinates(weave, [v, u], order=1, mode="wrap")[:, None]
+    row, off = fpy, np.abs(fpx - FACE["tengah_x"])
+    side = np.clip((0.62 - np.abs(ny)) / 0.27, 0, 1)
+    side *= np.clip((row - FACE["kain_atas"]) / 12, 0, 1) * np.clip((FACE["kain_bawah"] - row) / 6, 0, 1)
+    wide = np.where(row < FACE.get("lengan_bawah", 0), 1e3, FACE["kain_lebar"])  # rolled sleeves: bare arm below
+    side *= np.clip((wide - off) / 12, 0, 1)
+    col = col * (1 - side[:, None]) + np.clip(soft, 0, 1) * side[:, None]
 if os.environ.get("DEBUG_DARK"):
     dark = (col.sum(1) < 0.25) & (Z > head_z)
     print("dark head texels", int(dark.sum()), "wsum", np.percentile(wsum[dark], [5, 50, 95]) if dark.any() else "-")

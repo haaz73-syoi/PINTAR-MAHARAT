@@ -1,0 +1,38 @@
+{
+ "nota": "Titik muka pada gambar depan Idris (depan-hd.png, 1024x1536), piksel. Mata memandang ke bawah.",
+ "tengah_x": 505.7,
+ "mata": [
+  [
+   474.4,
+   177
+  ],
+  [
+   534,
+   177
+  ]
+ ],
+ "sudut_mata_luar": [
+  459,
+  550
+ ],
+ "kening_y": 156,
+ "rambut_y": 146,
+ "hidung": [
+  505.7,
+  205
+ ],
+ "mulut": [
+  505.5,
+  228.5
+ ],
+ "dagu_y": 258,
+ "kain": [
+  430,
+  500,
+  560,
+  700
+ ],
+ "kain_atas": 300,
+ "kain_bawah": 1318,
+ "kain_lebar": 275
+}

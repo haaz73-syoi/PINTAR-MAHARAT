@@ -227,12 +227,6 @@
   color: #ffb4a0;
 }
 
-.heroes__note {
-  font-size: var(--step--1);
-  color: var(--vellum-dim);
-  opacity: 0.8;
-}
-
 @keyframes heroes-in {
   from {
     opacity: 0;
@@ -279,8 +273,7 @@
     margin-block: 0.2rem;
   }
 
-  .heroes__subtitle,
-  .heroes__note {
+  .heroes__subtitle {
     display: none;
   }
 
@@ -299,6 +292,10 @@
  * inside it, so the start button can always be reached.
  */
 @media (max-height: 520px) and (orientation: landscape) {
+  .heroes::before {
+    background: linear-gradient(to var(--toward, right), rgb(13 20 40 / 0.8) 0%, rgb(13 20 40 / 0.5) 26%, transparent 46%);
+  }
+
   .heroes {
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--space-1);
@@ -314,25 +311,11 @@
     gap: 0.5rem;
     padding-block-end: var(--space-1);
     scrollbar-width: thin;
-    /* Title and tabs share one row so the card (with its tagline) fits above the start button. */
-    width: min(34rem, 100%);
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-  }
-
-  .heroes__panel > * {
-    grid-column: 1 / -1;
-  }
-
-  .heroes__panel > .heroes__title {
-    grid-column: 1;
-    align-self: center;
+    /* Just over half the screen, so the chosen traveller stands in the open beside the card. */
+    width: min(26rem, 56%);
   }
 
   .heroes__panel > .heroes__tabs {
-    grid-column: 2;
-    justify-content: flex-end;
-    align-self: center;
     flex-wrap: nowrap;
     gap: 0.3rem;
   }
@@ -346,8 +329,7 @@
     font-size: var(--step-1);
   }
 
-  .heroes__subtitle,
-  .heroes__note {
+  .heroes__subtitle {
     display: none;
   }
 

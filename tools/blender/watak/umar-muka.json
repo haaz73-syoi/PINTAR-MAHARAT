@@ -1,0 +1,39 @@
+{
+ "nota": "Titik muka pada gambar depan Umar (depan-hd.png, 1024x1536), piksel.",
+ "tengah_x": 508.6,
+ "mata": [
+  [
+   484,
+   123.5
+  ],
+  [
+   533,
+   123.5
+  ]
+ ],
+ "sudut_mata_luar": [
+  470,
+  546
+ ],
+ "kening_y": 110.7,
+ "rambut_y": 88,
+ "hidung": [
+  508.6,
+  153
+ ],
+ "mulut": [
+  508,
+  175
+ ],
+ "dagu_y": 212,
+ "kain": [
+  430,
+  650,
+  540,
+  850
+ ],
+ "kain_atas": 262,
+ "kain_bawah": 1358,
+ "kain_lebar": 205,
+ "lengan_bawah": 490
+}

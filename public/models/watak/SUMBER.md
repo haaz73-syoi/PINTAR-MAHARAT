@@ -23,6 +23,13 @@
   - Animasi: `animate_v2.py` (jalan dan lari daripada laluan kaki dengan IK).
 - **Ini badan sahaja.** Beg dan barang lain akan dimodel berasingan.
 
+## idris-v1.glb, umar-v1.glb, asiah-v1.glb (22 Dis 2026)
+- **Gambar rujukan:** dijana oleh pemilik dengan ChatGPT (set 360°: depan, belakang, `3-sisi-kanan`, `7-sisi-kiri`).
+- **Bentuk 3D:** Hunyuan3D-2mv (model yang sama dengan Hamzah, lesen yang sama seperti di atas), dijalankan sendiri dalam komputer Claude. Tiada muat naik ke laman luar untuk model akhir.
+- **Simetri, muka, tekstur, rangka, animasi:** langkah yang sama dengan Hamzah (`tools/blender/watak/`), dengan ukuran dalam `<watak>-muka.json` dan `<watak>-sendi.json`. Bahu dan tapak tangan tidak diubah.
+- Rangka dan gerak (Idle, Walk, Run) sama dengan Hamzah. Tinggi sebenar ditetapkan dalam `src/world/madinah/characters.ts`.
+- **Badan sahaja:** tongkat Idris, beg, buku dan kantung air tidak termasuk.
+
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.

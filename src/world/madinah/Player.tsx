@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
@@ -28,14 +28,24 @@ import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
 import { afterResting, afterRunning } from './bab1/state'
 import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
-import { PLAYER_MODEL, cameraOverride, playerHeading, playerLevel, playerPosition, playerHand, teleport } from './playerState'
+import { useSession } from '../../app/session'
+import type { HeroId } from '../../firebase/heroes'
+import { CHARACTERS } from './characters'
+import {
+  cameraOverride,
+  playerHand,
+  playerHeading,
+  playerLevel,
+  playerPosition,
+  playerScale,
+  teleport,
+} from './playerState'
 
 /*
- * The traveller (Hamzah v1 for every character until the other three models exist),
+ * The traveller (the character being played, see characters.ts),
  * walking through Madinah with a third-person camera that orbits on drag.
  */
 
-const MODEL_SCALE = 0.82 // the model is 2.0 m tall; Hamzah is about 1.64 m
 const RADIUS = 0.35
 const WALK = 1.7
 const RUN = 7.0
@@ -43,11 +53,11 @@ const RUN = 7.0
 const RUN_GAIT = 4.4
 /*
  * Ground covered by one loop of each clip (two steps): the "SYNC" line animate_v2.py
- * prints, in model units, x MODEL_SCALE. The legs advance by distance walked, so the
+ * prints, in model units, x the character's scale. The legs advance by distance walked, so the
  * standing foot stays put on the ground.
  */
-const WALK_LOOP_M = 1.5 * MODEL_SCALE
-const RUN_LOOP_M = 3.2 * MODEL_SCALE
+const WALK_LOOP = 1.5
+const RUN_LOOP = 3.2
 /*
  * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
  * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
@@ -58,7 +68,7 @@ const HOUSE_WALK = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
 const EYE = 1.35
-/** Closest the camera comes (face close-up), and the height it then looks at. */
+/** Closest the camera comes (face close-up), and the height it then looks at (on Hamzah). */
 const CAMERA_MIN = 0.85
 const FACE = 1.45
 
@@ -320,7 +330,7 @@ function seatFrame(a: Animal, hips: THREE.Vector3) {
     seatPos.copy(a.pos).setY(a.pos.y + 2.2)
     seatQ.setFromAxisAngle(UP, a.heading)
   }
-  hipsOffset.copy(hips).multiplyScalar(MODEL_SCALE).applyQuaternion(seatQ)
+  hipsOffset.copy(hips).multiplyScalar(playerScale.value).applyQuaternion(seatQ)
   seatPos.sub(hipsOffset)
 }
 
@@ -513,7 +523,12 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
 }
 
 export function Player({ fill = 0.3 }: { fill?: number }) {
-  const gltf = useGLTF(PLAYER_MODEL)
+  const hero = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
+  const { url, scale } = CHARACTERS[hero]
+  const gltf = useGLTF(url)
+  useLayoutEffect(() => {
+    playerScale.value = scale
+  }, [scale])
   const root = useRef<THREE.Group>(null)
   // Our own copy of the model, so shadows and animation never touch the cached original.
   const model = useMemo(() => {
@@ -744,7 +759,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const speed = ride.phase === 'none' || ride.phase === 'approach' ? s.speed : 0
       const moving = smooth(0.08, 0.7, speed)
       const running = smooth(WALK + 0.1, RUN_GAIT, speed) * s.gait
-      const loop = WALK_LOOP_M + (RUN_LOOP_M - WALK_LOOP_M) * running
+      const loop = (WALK_LOOP + (RUN_LOOP - WALK_LOOP) * running) * playerScale.value
       r.phase = (r.phase + (speed * dt) / loop) % 1
       r.idle?.setEffectiveWeight(1 - moving)
       if (r.walk) {
@@ -771,7 +786,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     const tilt = roofed ? Math.min(input.pitch, 0.28) : input.pitch
     const pitch = up > 0 ? -up * 0.35 : tilt * (0.3 + 0.7 * close)
     const ceiling = roomLimits(s.pos.x, s.pos.z, s.level)[1]
-    s.target.set(s.pos.x, Math.min(s.pos.y + FACE + (EYE - FACE) * close, ceiling - 0.3), s.pos.z)
+    s.target.set(s.pos.x, Math.min(s.pos.y + (FACE + (EYE - FACE) * close) * (playerScale.value / CHARACTERS.hamzah.scale), ceiling - 0.3), s.pos.z)
     s.ray.set(Math.sin(input.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(input.yaw) * Math.cos(pitch))
     let dist = Math.max(CAMERA_MIN, s.camDist)
     const blockers = (function* () {
@@ -816,10 +831,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
 
   return (
     <group ref={root}>
-      <primitive object={model} scale={MODEL_SCALE} />
+      <primitive object={model} scale={scale} />
     </group>
   )
 }
 
 // Fetched as soon as the world opens, alongside the city.
-useGLTF.preload(PLAYER_MODEL)
+const currentHero: HeroId = useSession.getState().heroes?.[0]?.id ?? 'hamzah'
+useGLTF.preload(CHARACTERS[currentHero].url)

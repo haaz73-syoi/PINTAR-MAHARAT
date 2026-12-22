@@ -95,7 +95,6 @@
     "back": "Back to menu",
     "age": "{{age}} years old",
     "from": "From {{place}}",
-    "placeholder": "Temporary model. The real character is being made.",
     "working": "One moment…",
     "error": "Could not save. Check your internet connection and try again.",
     "pick": "Choose {{name}}"

@@ -1,0 +1,44 @@
+{
+ "nota": "Titik muka pada gambar depan Asiah (depan-hd.png, 1024x1536), piksel. rambut_y ialah tepi tudung.",
+ "tengah_x": 511.4,
+ "mata": [
+  [
+   484,
+   137
+  ],
+  [
+   537.5,
+   137
+  ]
+ ],
+ "sudut_mata_luar": [
+  469.5,
+  554
+ ],
+ "kening_y": 118,
+ "rambut_y": 74,
+ "hidung": [
+  511.4,
+  172
+ ],
+ "mulut": [
+  511,
+  192
+ ],
+ "dagu_y": 227,
+ "tudung": [
+  450,
+  300,
+  570,
+  420
+ ],
+ "kain": [
+  440,
+  700,
+  580,
+  900
+ ],
+ "kain_atas": 262,
+ "kain_bawah": 1500,
+ "kain_lebar": 275
+}
