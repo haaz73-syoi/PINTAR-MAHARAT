@@ -14,7 +14,10 @@ import {
   insideHouse,
   insideMosque,
   stairHeight,
+  gradeAhead,
   groundHeight,
+  onSlope,
+  slopePace,
   worldToHouse,
   zoneAt,
   type Box,
@@ -370,8 +373,9 @@ function drive(a: Animal, dt: number) {
     const turning = Math.min(1, Math.abs(diff) / 1.6)
     a.speed += (amount * top * (1 - 0.7 * turning) - a.speed) * (1 - Math.exp(-dt * 2.2))
   } else a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 2.6))
-  a.pos.x += Math.sin(a.heading) * a.speed * dt
-  a.pos.z += Math.cos(a.heading) * a.speed * dt
+  const pace = slopePace(gradeAhead(a.pos.x, a.pos.z, a.heading)) * dt
+  a.pos.x += Math.sin(a.heading) * a.speed * pace
+  a.pos.z += Math.cos(a.heading) * a.speed * pace
   bodyCollide(a)
   if (bodyForbidden(a, a.pos.x, a.pos.z)) {
     // Slide along the doorway instead of entering; the rider is told to get off first.
@@ -570,6 +574,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     level: 0,
     heading: SPAWN.heading,
     speed: 0,
+    lean: 0,
     gait: 1, // 1 = may run, 0 = walking legs only (eased)
     camDist: CAMERA_FAR,
     target: new THREE.Vector3(),
@@ -636,6 +641,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         near: ride.near?.id ?? null,
         herd: HERD.map((a) => ({ id: a.id, x: a.pos.x, z: a.pos.z, heading: a.heading, speed: a.speed, kneel: a.kneel, tied: !!a.tiedTo, busy: a.busy })),
       })
+      ;(window as unknown as { __rawiHerd?: typeof HERD }).__rawiHerd = HERD
       ;(window as unknown as { __rawiRideHold?: (t: number | null) => void }).__rawiRideHold = (t) => {
         hold.t = t
       }
@@ -712,11 +718,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         let diff = goal - s.heading
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
         s.heading += diff * (1 - Math.exp(-dt * 10))
-        s.pos.x += (dirX / amount) * s.speed * dt
-        s.pos.z += (dirZ / amount) * s.speed * dt
+        const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, goal)) * dt
+        s.pos.x += (dirX / amount) * pace
+        s.pos.z += (dirZ / amount) * pace
       } else if (s.speed > 0.02) {
-        s.pos.x += Math.sin(s.heading) * s.speed * dt
-        s.pos.z += Math.cos(s.heading) * s.speed * dt
+        const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, s.heading)) * dt
+        s.pos.x += Math.sin(s.heading) * pace
+        s.pos.z += Math.cos(s.heading) * pace
       }
       collide(s.pos, s.level, RADIUS)
       const shoes = useShoes.getState()
@@ -808,8 +816,12 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         if (change.t >= 1) change.rack = null
       }
       if (g) {
+        // Leaning into the slope on the way up, back a little on the way down.
+        const grade = gradeAhead(s.pos.x, s.pos.z, s.heading)
+        const lean = Math.max(-0.12, Math.min(0.34, grade * 0.3)) * smooth(0.1, 1, s.speed)
+        s.lean += (lean - s.lean) * (1 - Math.exp(-dt * 7))
         g.position.copy(s.pos)
-        g.rotation.set(0, s.heading, 0)
+        g.rotation.set(s.lean, s.heading, 0, 'YXZ')
       }
     } else if (g) {
       pose = rideStep(dt, s, g, rider)
@@ -874,6 +886,24 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     if (s.level === 0) {
       const t = Math.min(v2RayHit(s.target, s.ray, dist), tentRayHit(s.target, s.ray))
       if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
+    }
+    // A hill or a dune behind the traveller: look over it from higher up; only then come closer.
+    if (onSlope(s.pos.x, s.pos.z)) {
+      const flat = Math.hypot(s.ray.x, s.ray.z)
+      const tilt = Math.atan2(s.ray.y, flat)
+      const [rx, rz] = flat > 1e-3 ? [s.ray.x / flat, s.ray.z / flat] : [0, 0]
+      let clear = 0
+      for (let up = tilt; clear < dist && up < 1.35; up += 0.12) {
+        const [c, h] = [Math.cos(up), Math.sin(up)]
+        let k = 1
+        while (k <= 8 && groundHeight(s.target.x + rx * c * ((dist * k) / 8), s.target.z + rz * c * ((dist * k) / 8)) + 0.3 < s.target.y + (h * dist * k) / 8) k++
+        const reach = (dist * (k - 1)) / 8
+        if (reach > clear) {
+          clear = reach
+          s.ray.set(rx * c, h, rz * c)
+        }
+      }
+      dist = Math.max(CAMERA_MIN, clear)
     }
     // Indoors, keep the camera under the ceiling (and above the upper floor).
     if (ceiling < Infinity) {

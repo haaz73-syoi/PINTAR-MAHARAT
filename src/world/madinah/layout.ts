@@ -2,8 +2,9 @@ import raw from './layout.json'
 import { MASJID, MASJID_SOLIDS, insideMasjid, masjidFloor } from './masjid'
 import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
 import { landmarkAt, landmarkFloor, type LandmarkId } from './aset'
-import { v2Ground } from './tapakV2'
+import { v2Ground, v2Hill } from './tapakV2'
 import { tentFloor } from './khemah'
+import { countryHeight, inCountry, mountainAt } from './medan'
 
 /*
  * Madinah, Peringkat 1: the layout drawn in docs/peta/madinah-pandangan-atas.svg.
@@ -497,11 +498,29 @@ export const HOUSE_FLOOR = 0.03
  * porticoes, hall floor and carpets instead of sinking into them (the mosque's floor is measured from its model).
  */
 export function groundHeight(x: number, z: number, feet?: number): number {
+  const country = countryHeight(x, z)
+  if (country !== null) return country
   if (insideMosque(x, z)) return masjidFloor(x, z)
   if (insidePasar(x, z)) return pasarFloor(x, z)
   if (insideHouse(x, z)) return HOUSE_FLOOR
   // A V2 place (Quba'): the floor the feet can reach from where they are (see tapakV2.ts).
   return v2Ground(x, z, feet) ?? landmarkFloor(x, z) ?? tentFloor(x, z)
+}
+
+/** Sloping ground: a hill, a mountain or the dunes. */
+export const onSlope = (x: number, z: number) => inCountry(x, z) || v2Hill(x, z)
+
+/** How steeply the ground climbs in a direction (rise over run, below zero downhill); 0 in the town. */
+export function gradeAhead(x: number, z: number, heading: number, reach = 0.7) {
+  if (!onSlope(x, z)) return 0
+  const dx = Math.sin(heading) * reach
+  const dz = Math.cos(heading) * reach
+  return (groundHeight(x + dx, z + dz) - groundHeight(x - dx, z - dz)) / (reach * 2)
+}
+
+/** Ground covered (seen from above) for each metre walked on such a slope: less when steep, less still uphill. */
+export function slopePace(grade: number) {
+  return 1 / (Math.hypot(1, grade) * (1 + 0.35 * Math.max(0, grade)))
 }
 
 export function insideHouse(x: number, z: number) {
@@ -559,6 +578,7 @@ export const SOLIDS: Box[] = [
 
 /** Which area the player is standing in, for the name banner. */
 export function zoneAt(x: number, z: number): ZoneId | null {
+  if (inCountry(x, z)) return mountainAt(x, z)
   if (Math.hypot(x - PORTAL.x, z - PORTAL.z) < 14) return 'portal'
   if (insideMosque(x, z)) return 'masjid'
   for (const id of ['rumah_ilmu', 'pasar', 'kebun', 'karavan'] as const) {

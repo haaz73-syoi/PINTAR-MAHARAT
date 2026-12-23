@@ -7,6 +7,7 @@ import { buildHouses, type RoomChunk } from './houses'
 import { playerPosition } from './playerState'
 import { Builder, type Mat } from './kit'
 import { useMadinahPbr } from './pbr'
+import { GROUND_EDGE, LINE_X, LINE_Z, dune, valueNoise } from './medan'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
 import {
@@ -24,27 +25,7 @@ import { madinahMaterials } from './materials'
  * simple; each area gets its detail pass after the owner approves the layout.
  */
 
-/* ---------- ground, roads, harrah, distant hills ---------- */
-
-function hash(x: number, z: number) {
-  const k = Math.sin(x * 127.1 + z * 311.7) * 43758.5453
-  return k - Math.floor(k)
-}
-
-/** Smooth 0..1 noise for ground colour and dunes. */
-function valueNoise(x: number, z: number) {
-  const xi = Math.floor(x)
-  const zi = Math.floor(z)
-  const fx = x - xi
-  const fz = z - zi
-  const u = fx * fx * (3 - 2 * fx)
-  const v = fz * fz * (3 - 2 * fz)
-  const a = hash(xi, zi)
-  const b = hash(xi + 1, zi)
-  const c = hash(xi, zi + 1)
-  const d = hash(xi + 1, zi + 1)
-  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
-}
+/* ---------- ground, roads, harrah ---------- */
 
 function ribbon(points: [number, number][], width: number) {
   const pos: number[] = []
@@ -88,46 +69,16 @@ function ribbon(points: [number, number][], width: number) {
   return g
 }
 
-/**
- * Where the ground's grid lines fall along one axis, from -edge to edge: every `step` metres up to
- * `inner` either side of the centre, then `outer` cells each side growing to reach the edge.
- */
-function groundLine(inner: number, step: number, edge: number, outer: number) {
-  const n = Math.ceil(inner / step)
-  const near = Array.from({ length: n + 1 }, (_, i) => (i * inner) / n)
-  // Cells grow by the same factor each time; find it so the last one lands on the edge.
-  let lo = 1
-  let hi = 2
-  for (let k = 0; k < 60; k++) {
-    const r = (lo + hi) / 2
-    const span = (step * (r ** outer - 1)) / (r - 1)
-    if (span > edge - inner) hi = r
-    else lo = r
-  }
-  const far: number[] = []
-  let at = inner
-  let cell = step
-  for (let i = 0; i < outer; i++) {
-    at += cell
-    cell *= lo
-    far.push(i === outer - 1 ? edge : at)
-  }
-  const half = [...near, ...far]
-  return [...half.slice(1).reverse().map((v) => -v), ...half]
-}
-
 function Ground() {
   const m = madinahMaterials()
   const low = useLowQuality()
   const tex = useTexture(SAND_TEX) as SandTex
   const sand = useMemo(() => sandMaterials(tex, low), [tex, low])
   const ground = useMemo(() => {
-    // Far enough for Uhud's foot (about a kilometre north). Cells of 8 m where people walk and
-    // the dunes begin, then wider and wider towards the horizon, where nobody sees them up close.
-    // The world reaches further east than west (Jannatul Baqi'), so x has more fine cells than z.
-    const size = 3600
-    const lineX = groundLine(BOUNDS.x1 + 70, 8, size / 2, 30)
-    const lineZ = groundLine(HALF + 70, 8, size / 2, 30)
+    // Past the end of Uhud, with its dunes as medan.ts has them (they are walked on).
+    const size = GROUND_EDGE * 2
+    const lineX = LINE_X
+    const lineZ = LINE_Z
     const segX = lineX.length - 1
     const segZ = lineZ.length - 1
     const g = new THREE.PlaneGeometry(size, size, segX, segZ).rotateX(-Math.PI / 2)
@@ -144,14 +95,12 @@ function Ground() {
       uv.setXY(i, x + size / 2, size / 2 - z)
       // Large soft patches so the sand does not look like one repeated tile.
       const n = valueNoise(x / 38, z / 38) * 0.6 + valueNoise(x / 11 + 40, z / 11) * 0.4
-      // Low dunes only outside the city, where nobody walks.
-      const out = Math.max(BOUNDS.x0 - 45 - x, x - (BOUNDS.x1 + 45), Math.abs(z) - (HALF + 25), 0)
-      const dune = Math.min(out / 60, 1) * (valueNoise(x / 70 + 9, z / 90) * 9 + valueNoise(x / 23, z / 23 + 5) * 2.5)
-      pos.setY(i, dune)
+      const high = dune(x, z)
+      pos.setY(i, high)
       const past = Math.max(BOUNDS.x0 - x, x - BOUNDS.x1, Math.abs(z) - HALF)
       const g0 = Math.hypot(Math.max(Math.abs(x - LAYOUT.zones.kebun.x) - 34, 0), Math.max(Math.abs(z - LAYOUT.zones.kebun.z) - 65, 0))
       wind[i] = Math.max(0.5 * (1 - Math.min(g0 / 26, 1)), 0.12 + Math.min(Math.max(past + 60, 0) / 90, 1) * 0.88 * (past > -60 ? 1 : 0))
-      const k = 0.84 + n * 0.24 + Math.min(dune, 8) * 0.012
+      const k = 0.84 + n * 0.24 + Math.min(high, 8) * 0.012
       colors[i * 3] = k
       colors[i * 3 + 1] = k * 0.985
       colors[i * 3 + 2] = k * 0.96
@@ -210,42 +159,6 @@ function Ground() {
         <mesh key={side} position={[side < 0 ? BOUNDS.x0 - 2 : BOUNDS.x1 + 2, 0.015, 0]} rotation-x={-Math.PI / 2} geometry={harrah} material={sand.harrah} receiveShadow />
       ))}
     </group>
-  )
-}
-
-/** A smooth mountain ridge as one height field (no saw-tooth cones). */
-function ridge(cx: number, cz: number, length: number, depth: number, height: number, seed: number) {
-  const g = new THREE.PlaneGeometry(length, depth, 96, 18).rotateX(-Math.PI / 2)
-  const p = g.getAttribute('position') as THREE.BufferAttribute
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i)
-    const z = p.getZ(i)
-    const along = 1 - Math.pow(Math.abs(x) / (length / 2), 2.2)
-    const across = Math.max(0, 1 - Math.pow(Math.abs(z) / (depth / 2), 1.6))
-    const rough = 0.62 + valueNoise(x / 90 + seed, z / 70) * 0.3 + valueNoise(x / 26 + seed, z / 24) * 0.12
-    p.setY(i, Math.max(0, along) * across * rough * height - 4)
-  }
-  g.computeVertexNormals()
-  g.translate(cx, 0, cz)
-  return g
-}
-
-/** Low hills round the horizon: scenery only, out of reach. */
-function DistantHills() {
-  const geo = useMemo(
-    () =>
-      mergeGeometries([
-        // Uhud is the owner's model now (AsetMadinah). Low hills to the south and the sides.
-        ridge(-200, 1450, 1500, 300, 70, 7),
-        ridge(1250, -200, 300, 1400, 80, 11),
-        ridge(-1250, -100, 300, 1400, 65, 13),
-      ])!,
-    [],
-  )
-  return (
-    <mesh geometry={geo}>
-      <meshStandardMaterial color="#7d4f3c" roughness={1} />
-    </mesh>
   )
 }
 
@@ -540,7 +453,6 @@ export function Buildings() {
   return (
     <group>
       <Ground />
-      <DistantHills />
       <Houses />
       <HouseOfLearning />
       <Palms />

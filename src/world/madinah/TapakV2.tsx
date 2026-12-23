@@ -128,10 +128,9 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
     const doorNodes = new Set(site.doors.flatMap((d) => d.leaves.map((l) => l.node)))
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
-      // Far mountains neither cast nor take shadows (the sun's shadow reaches only round the traveller).
       if (mesh.isMesh) {
-        mesh.castShadow = !site.backdrop
-        mesh.receiveShadow = !site.backdrop
+        mesh.castShadow = true
+        mesh.receiveShadow = true
       }
       if (!doorNodes.has(o.name)) {
         o.matrixAutoUpdate = false
@@ -222,12 +221,6 @@ function Site({ site }: { site: V2Site }) {
     if (wait.current <= 0) {
       wait.current = 0.5
       const opened = useWorldReady.getState().opened
-      // Far mountains: fetched a little after the world opens, wherever the traveller is, and kept.
-      if (site.backdrop) {
-        if (!fetchNear && opened) setFetchNear(true)
-        nearShown.current = true
-        return
-      }
       if (!fetchNear && d < FETCH && opened) setFetchNear(true)
       // Long gone: let the full model go.
       away.current = d > RELEASE ? away.current + 0.5 : 0
@@ -238,7 +231,6 @@ function Site({ site }: { site: V2Site }) {
       }
     }
     // Without a silhouette (context buildings, hill, washrooms) the model shows as soon as it is there.
-    if (site.backdrop) return
     nearShown.current = fetchNear && (!site.farModel || (nearShown.current ? d < NEAR_BACK : d < NEAR))
   })
   // The silhouette stands in until the full model is there and near.
@@ -275,7 +267,8 @@ function Loaded({ loadedRef }: { loadedRef: RefObject<boolean> }) {
 export function TapakV2() {
   return (
     <group>
-      {V2_SITES.map((s) => (
+      {/* Uhud and Jabal Sila' are ground one climbs: Gunung.tsx. */}
+      {V2_SITES.filter((s) => !s.backdrop).map((s) => (
         <Site key={s.key} site={s} />
       ))}
     </group>

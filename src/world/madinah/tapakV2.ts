@@ -371,6 +371,11 @@ export function v2Ground(x: number, z: number, feet?: number): number | null {
   return best === -Infinity ? null : site.y + best
 }
 
+/** On a hill of a V2 place (Bukit Pemanah). */
+export function v2Hill(x: number, z: number) {
+  return !!v2SiteAt(x, z)?.grid && v2Ground(x, z) !== null
+}
+
 /** A hill's height at a point of its frame (smoothed between the cells), or null off the hill. */
 function gridHeight(g: V2Grid, lx: number, lz: number): number | null {
   const fx = (lx - g.x0) / g.cell - 0.5

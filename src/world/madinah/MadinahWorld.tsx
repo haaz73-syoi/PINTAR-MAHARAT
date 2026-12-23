@@ -13,6 +13,8 @@ import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
+import { Gunung } from './Gunung'
+import { inCountry } from './medan'
 import { Khemah } from './KhemahBadwi'
 import { LampPool } from './LampPool'
 import { AsetMadinah } from './AsetMadinah'
@@ -269,6 +271,16 @@ function useSharpness(low: boolean) {
   return { dpr: reduced ? 1 : top, effects, decline, incline: () => setReduced(false) }
 }
 
+/** The sky goes with the traveller, however far out of the town. */
+function Overhead({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(({ camera }) => {
+    if (inCountry(camera.position.x, camera.position.z)) ref.current?.position.copy(camera.position)
+    else ref.current?.position.set(0, 0, 0)
+  })
+  return <group ref={ref}>{children}</group>
+}
+
 export default function MadinahWorld() {
   const phase = usePhase()
   const low = useLowQuality()
@@ -293,8 +305,10 @@ export default function MadinahWorld() {
         <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
-        <DuskSky palette={light.sky} />
-        {light.stars && <Stars radius={700} depth={80} count={phase === 'night' ? 3000 : 900} factor={6} fade speed={0} />}
+        <Overhead>
+          <DuskSky palette={light.sky} />
+          {light.stars && <Stars radius={700} depth={80} count={phase === 'night' ? 3000 : 900} factor={6} fade speed={0} />}
+        </Overhead>
         <hemisphereLight args={[light.hemiSky, light.hemiGround, light.hemiIntensity]} />
         <SunLight light={light} shadowSize={low ? 0 : 2048} />
         <GlInfo />
@@ -303,6 +317,7 @@ export default function MadinahWorld() {
         <HouseLight phase={phase} />
         <Suspense fallback={null}>
           <Buildings />
+          <Gunung />
           <MasjidModel />
           <Gates phase={phase} />
           <MasjidLamps phase={phase} />

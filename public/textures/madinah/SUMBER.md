@@ -51,3 +51,12 @@ Fail `_nrm`: R, G = arah permukaan (OpenGL), B = tinggi dan oklusi.
 ## Kain khemah (dilukis dengan kod)
 
 `khemah_kain_nrm` (arah permukaan tenunan) dilukis benang demi benang oleh `tools/blender/khemah/kain.py`. Tiada gambar luar. Dipakai dalam `src/world/madinah/KhemahBadwi.tsx`.
+
+## Batu gunung (Poly Haven)
+
+Dari [Poly Haven](https://polyhaven.com), lesen **CC0** (domain awam). Dimuat turun 23 Dis 2026 (1K JPG), ditukar kepada WebP. Dipakai dalam `src/world/madinah/gunungMaterial.ts` untuk Jabal Uhud, Jabal Sila' dan bukit rendah. Warna gunung kekal daripada model pemilik.
+
+| Fail | Asal | Dipakai untuk |
+|---|---|---|
+| `batu_diff`, `batu_nrm` | rock_face | butiran batu dari dekat |
+| `batu_besar_nrm` | aerial_rocks_02 | bongkah dan rekahan besar |

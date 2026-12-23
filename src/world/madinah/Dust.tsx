@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { inCountry } from './medan'
 import { groundHeight } from './layout'
 import { HERD, ride, SPECS, type Animal } from './mounts'
 import { playerHeading, playerLevel, playerPosition } from './playerState'
@@ -78,7 +79,7 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
 /** Sand underfoot: not paving, carpet, a house's floor or the market's. */
 function onSand(x: number, z: number) {
-  return groundHeight(x, z) < 0.005
+  return inCountry(x, z) || groundHeight(x, z) < 0.005
 }
 
 /** The puffs and what raises them; `few` for the light version. */
@@ -113,7 +114,7 @@ function makeDust(few: boolean) {
   mesh.renderOrder = 5
   let next = 0
   const puff = (x: number, z: number, vx: number, vy: number, vz: number, size: number, strength: number, life: number) => {
-    birth.setXYZW(next, x, 0, z, mat.uniforms.uTime.value)
+    birth.setXYZW(next, x, groundHeight(x, z), z, mat.uniforms.uTime.value)
     drift.setXYZW(next, vx, vy, vz, life)
     look.setXYZ(next, size, strength, Math.random())
     for (const a of [birth, drift, look]) {

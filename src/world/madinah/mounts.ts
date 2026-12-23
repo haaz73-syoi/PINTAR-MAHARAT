@@ -1,6 +1,6 @@
 import { insideTent } from './khemah'
 import * as THREE from 'three'
-import { HOUSE_OF_LEARNING, groundHeight, insideHouse, insideMosque } from './layout'
+import { HOUSE_OF_LEARNING, gradeAhead, groundHeight, insideHouse, insideMosque } from './layout'
 import { v2Quiet, v2Raised } from './tapakV2'
 import { CIRCLES, collide } from './collide'
 
@@ -91,6 +91,8 @@ export interface Animal {
   home: THREE.Vector3
   wander: { mode: 'rest' | 'walk'; timer: number; target: THREE.Vector3 }
   phase: number
+  /** How far its body tips with the slope (radians, nose up above zero). */
+  tip: number
   /** Carries the rider now (or is kneeling for them). */
   busy: boolean
   view?: AnimalView
@@ -113,6 +115,7 @@ function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle:
     home: pos.clone(),
     wander: { mode: 'rest', timer: 3, target: pos.clone() },
     phase: 0,
+    tip: 0,
     busy: false,
   }
 }
@@ -129,6 +132,7 @@ export const HERD: Animal[] = [
 export type RidePhase = 'none' | 'approach' | 'climbOn' | 'rise' | 'riding' | 'stopping' | 'kneelOff' | 'climbOff'
 export const ride = {
   phase: 'none' as RidePhase,
+  tip: 0,
   animal: null as Animal | null,
   /** 0..1 through climbOn / climbOff. */
   t: 0,
@@ -230,7 +234,10 @@ export function poseAnimal(a: Animal, dt: number) {
   }
   if (!v) return
   v.root.position.copy(a.pos)
-  v.root.rotation.y = a.heading
+  // On a hill the body lies along the slope, fore feet and hind feet on the ground.
+  const tip = Math.atan(gradeAhead(a.pos.x, a.pos.z, a.heading, 0.75))
+  a.tip += (tip - a.tip) * (1 - Math.exp(-dt * 7))
+  v.root.rotation.set(-a.tip, a.heading, 0, 'YXZ')
   if (a.rear >= 0 && v.rear) {
     // The Rear clip starts and ends in the standing pose, so it cuts in and out cleanly.
     v.rear.setEffectiveWeight(1)

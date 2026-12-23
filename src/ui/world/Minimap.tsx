@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { input, setPaused } from '../../world/madinah/input'
 import { BOUNDS } from '../../world/madinah/layout'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
+import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
 import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
 import { CloseIcon, MapIcon } from '../icons'
 import './Minimap.css'
@@ -18,6 +19,8 @@ const W = BOUNDS.x1 - BOUNDS.x0
 const H = BOUNDS.z1 - BOUNDS.z0
 /** Metres from the centre to the rim of the minimap. */
 const MINI_RADIUS_M = 55
+/** Out in the dunes and on the mountains it shows more, or it would be all sand. */
+const COUNTRY_RADIUS_M = 420
 
 /** Picture pixels per metre (set when the picture has loaded). */
 let pxPerM = 1
@@ -101,6 +104,62 @@ function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn:
   ctx.restore()
 }
 
+/*
+ * The country round the town is on no picture: a small patch of it is drawn from the ground's own
+ * heights, lit from the north-west, and drawn again when the traveller has gone some way.
+ */
+const PATCH = 72
+const PATCH_M = 1400
+let patch: { canvas: HTMLCanvasElement; x: number; z: number; known: number } | null = null
+function countryPatch() {
+  const known = Object.keys(SURFACES).length
+  const [x, z] = [playerPosition.x, playerPosition.z]
+  if (patch && patch.known === known && Math.hypot(x - patch.x, z - patch.z) < 120) return patch
+  const canvas = patch?.canvas ?? document.createElement('canvas')
+  canvas.width = canvas.height = PATCH
+  const ctx = canvas.getContext('2d')!
+  const out = ctx.createImageData(PATCH, PATCH)
+  const step = PATCH_M / PATCH
+  const high = new Float32Array((PATCH + 1) ** 2)
+  for (let j = 0; j <= PATCH; j++)
+    for (let i = 0; i <= PATCH; i++) high[j * (PATCH + 1) + i] = countryHeight(x + (i - 0.5) * step - PATCH_M / 2, z + (j - 0.5) * step - PATCH_M / 2) ?? 0
+  for (let j = 0; j < PATCH; j++)
+    for (let i = 0; i < PATCH; i++) {
+      const h = high[(j + 1) * (PATCH + 1) + i + 1]
+      const rise = (h - high[j * (PATCH + 1) + i]) / (step * 1.41)
+      const light = Math.max(0.5, Math.min(1.25, 0.95 + rise * 0.7))
+      const rock = Math.max(0, Math.min(1, (h - 9) / 14))
+      const k = (j * PATCH + i) * 4
+      out.data[k] = (205 + (168 - 205) * rock) * light
+      out.data[k + 1] = (176 + (122 - 176) * rock) * light
+      out.data[k + 2] = (126 + (92 - 126) * rock) * light
+      out.data[k + 3] = 255
+    }
+  ctx.putImageData(out, 0, 0)
+  patch = { canvas, x, z, known }
+  return patch
+}
+
+/** Off the minimap: a cream mark on the rim points back to the town. */
+function drawHome(ctx: CanvasRenderingContext2D, w: number, turn: number) {
+  const a = Math.atan2(-playerPosition.z, -playerPosition.x) + turn
+  const rim = w / 2 - w * 0.06
+  ctx.save()
+  ctx.translate(w / 2 + Math.cos(a) * rim, w / 2 + Math.sin(a) * rim)
+  ctx.rotate(a + Math.PI / 2)
+  ctx.beginPath()
+  ctx.moveTo(0, -w * 0.045)
+  ctx.lineTo(w * 0.035, w * 0.02)
+  ctx.lineTo(-w * 0.035, w * 0.02)
+  ctx.closePath()
+  ctx.fillStyle = '#fbf3df'
+  ctx.strokeStyle = '#3b2414'
+  ctx.lineWidth = w * 0.01
+  ctx.stroke()
+  ctx.fill()
+  ctx.restore()
+}
+
 /** Heading on the map: the character moves along (sin h, cos h) in x/z, and +z is down. */
 const arrowAngle = (h: number) => Math.PI - h
 
@@ -126,6 +185,7 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
 
   useEffect(() => {
     let raf = 0
+    let radius = MINI_RADIUS_M
     const draw = () => {
       raf = requestAnimationFrame(draw)
       const c = canvas.current
@@ -135,7 +195,9 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
       if (c.width !== Math.round(css * dpr)) c.width = c.height = Math.round(css * dpr)
       const ctx = c.getContext('2d')!
       const w = c.width
-      const scale = w / 2 / (MINI_RADIUS_M * pxPerM)
+      const out = inCountry(playerPosition.x, playerPosition.z)
+      radius += ((out ? COUNTRY_RADIUS_M : MINI_RADIUS_M) - radius) * 0.06
+      const scale = w / 2 / (radius * pxPerM)
       // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up.
       const turn = input.yaw
       const [px, py] = toMap(playerPosition.x, playerPosition.z)
@@ -145,8 +207,14 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
       ctx.translate(w / 2, w / 2)
       ctx.rotate(turn)
       ctx.scale(scale, scale)
+      if (out || radius > MINI_RADIUS_M + 5) {
+        const p = countryPatch()
+        const size = PATCH_M * pxPerM
+        ctx.drawImage(p.canvas, (p.x - playerPosition.x) * pxPerM - size / 2, (p.z - playerPosition.z) * pxPerM - size / 2, size, size)
+      }
       ctx.drawImage(img, -px, -py)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
+      if (out) drawHome(ctx, w, turn)
       drawHint(ctx, w, scale, turn)
       drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.075)
       // The north letter rides the rim.
@@ -225,7 +293,8 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!me.current) return
-      const [x, y] = pct(playerPosition.x, playerPosition.z)
+      // Out in the country the mark waits at the edge of the picture.
+      const [x, y] = pct(playerPosition.x, playerPosition.z).map((v) => Math.max(1, Math.min(99, v)))
       me.current.style.left = `${x}%`
       me.current.style.top = `${y}%`
       me.current.style.setProperty('--turn', `${arrowAngle(playerHeading.value)}rad`)

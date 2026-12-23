@@ -19,7 +19,8 @@ import random
 import sys
 
 import bpy
-from mathutils import Vector
+import bmesh
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 SRC, OUT = sys.argv[-2:]
@@ -159,6 +160,55 @@ def hearth(level):
     return out
 
 
+def dallah(level):
+    """The long-spouted coffee pot (dallah): a polished one on the tray, a sooty one by the fire."""
+    prof = [(0.062, 0), (0.078, 0.02), (0.080, 0.05), (0.066, 0.095), (0.044, 0.125), (0.040, 0.14), (0.055, 0.165), (0.057, 0.170), (0.044, 0.185), (0.020, 0.215), (0.009, 0.232), (0.013, 0.243), (0.004, 0.255)]
+    spout = [(-0.062, 0.075), (-0.095, 0.115), (-0.135, 0.165), (-0.172, 0.176)]
+    handle = [(0.050, 0.155), (0.100, 0.160), (0.115, 0.125), (0.100, 0.075), (0.074, 0.045)]
+    sides = 10 if level else 20
+    out = []
+    for name, at, turn, k, col in (
+        ('Tembaga dallah', (-1.31, 0.94, 0.30), 0.7, 1.15, (0.62, 0.36, 0.12)),
+        ('Tembaga dallah jelaga', (FIRE[0] + 0.33, FIRE[1] + 0.62, 0.0), 2.3, 1.05, (0.10, 0.065, 0.04)),
+    ):
+        bm = bmesh.new()
+
+        def skin(rings, wrap=True):
+            vs = [[bm.verts.new(p) for p in r] for r in rings]
+            for a, b in zip(vs, vs[1:]):
+                for j in range(len(a)):
+                    bm.faces.new((a[j], a[(j + 1) % len(a)], b[(j + 1) % len(a)], b[j]))
+            bm.faces.new(vs[0][::-1])
+            bm.faces.new(vs[-1])
+
+        def tube(line, radius, n):
+            rings = []
+            for i, (x, z) in enumerate(line):
+                p, q = line[max(0, i - 1)], line[min(len(line) - 1, i + 1)]
+                dx, dz = q[0] - p[0], q[1] - p[1]
+                d = math.hypot(dx, dz)
+                nx, nz = -dz / d, dx / d
+                r = radius(i / (len(line) - 1))
+                rings.append([Vector((x + nx * r * math.cos(a), r * math.sin(a), z + nz * r * math.cos(a))) for a in (2 * math.pi * j / n for j in range(n))])
+            skin(rings)
+
+        skin([[Vector((r * math.cos(a), r * math.sin(a), z)) for a in (2 * math.pi * j / sides for j in range(sides))] for r, z in prof])
+        tube(spout, lambda t: 0.021 - 0.012 * t, 5 if level else 9)
+        tube(handle, lambda t: 0.0075, 4 if level else 7)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        me.transform(Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Scale(k, 4))
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*col, 1)
+        me.materials.append(m)
+        me.shade_smooth()
+        out.append((me, 'Dallah'))
+    return out
+
+
 def join(parts, name):
     obs = []
     for me in parts:
@@ -253,6 +303,7 @@ for level in (0, 1, 2):
     got = [(m, kind(o)) for o in SOURCE for m in [fetch(o, level)] if m]
     if level < 2:
         got += hearth(level)
+        got += dallah(level)
     kain, barang = [], []
     for me, k in got:
         if not me.materials:
