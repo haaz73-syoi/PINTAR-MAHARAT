@@ -2,7 +2,8 @@ import { insideTent } from './khemah'
 import * as THREE from 'three'
 import { HOUSE_OF_LEARNING, gradeAhead, groundHeight, insideHouse, insideMosque } from './layout'
 import { v2Quiet, v2Raised } from './tapakV2'
-import { CIRCLES, ROUNDS } from './collide'
+import { CIRCLES, PEOPLE, ROUNDS } from './collide'
+import { playerPosition } from './playerState'
 import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
 
 /*
@@ -278,6 +279,7 @@ export function refreshCircles() {
     list.push({ x: a.pos.x + fx, z: a.pos.z + fz, r: s.radius, owner: a })
     list.push({ x: a.pos.x - fx, z: a.pos.z - fz, r: s.radius, owner: a })
   }
+  for (const p of PEOPLE.list) if (Math.abs(p.x - playerPosition.x) < 40 && Math.abs(p.z - playerPosition.z) < 40) list.push(p)
   CIRCLES.list = list
 }
 refreshCircles()

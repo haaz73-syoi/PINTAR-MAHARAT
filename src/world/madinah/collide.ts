@@ -93,6 +93,8 @@ export interface Circle {
 
 /** Moving round obstacles, filled in by the herd every frame (see mounts.ts). */
 export const CIRCLES: { list: (Circle & { owner?: unknown })[] } = { list: [] }
+/** The townspeople, each a circle that moves with them (ramai.ts); part of CIRCLES when they are near the traveller. */
+export const PEOPLE: typeof CIRCLES = { list: [] }
 
 /**
  * Push a circle of the given radius out of every box and round obstacle it overlaps (2D).

@@ -53,7 +53,7 @@ const [url = 'http://127.0.0.1:4176', out] = process.argv.slice(2)
     }
     const skipped = {}
     const walk = (o) => {
-      if (herd.has(o)) return
+      if (herd.has(o) || o.name === 'orang-ramai') return
       if (o.isMesh && o.geometry?.attributes.position && !o.isSkinnedMesh) {
         const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox()
         const who = nameOf(o), P = g.attributes.position, I = g.index, n = I ? I.count : P.count

@@ -17,6 +17,7 @@ import { playerHand, playerLevel, playerPosition } from '../playerState'
 import { BAB1_SOLIDS, BENCH, GUESTHOUSE, PLACES, PORCH, SACKS, TROUGH, placeOf, porchPosts, type Place } from './places'
 import { pool, sheet, waterMaterial, waterTime } from '../air'
 import { inHand, type TargetId } from './plan'
+import { useWorldReady } from '../ready'
 import { activeHint, useBab1 } from './store'
 
 /* ---------------------------------------------------------------- people */
@@ -584,6 +585,8 @@ function Reach() {
 }
 
 export function Bab1World() {
+  // The townspeople's models stand here (ramai.ts); these plain figures only if those could not be fetched.
+  const plain = useWorldReady((s) => s.people === 'failed')
   useEffect(() => {
     const added = [...BAB1_SOLIDS, ...PEOPLE_SOLIDS]
     EXTRA_SOLIDS.push(...added)
@@ -601,7 +604,7 @@ export function Bab1World() {
       {PLACES.filter((p) => p.person).map((p) => {
         if (p.id === 'kurma') return <Salim key={p.id} place={p} />
         const look = LOOKS[p.id]
-        return look ? <Person key={p.id} place={p} look={look} /> : null
+        return look && plain ? <Person key={p.id} place={p} look={look} /> : null
       })}
       <Porch />
       <Trough />

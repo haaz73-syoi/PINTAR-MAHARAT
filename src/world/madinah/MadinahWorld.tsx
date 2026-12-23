@@ -23,6 +23,7 @@ import { Pelita } from './Pelita'
 import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { ShoeRacks } from './ShoeRacks'
+import { Ramai } from './Ramai'
 import { Pasar } from './Pasar'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
@@ -348,6 +349,7 @@ export default function MadinahWorld() {
             <Ready part="animals" />
           </Suspense>
         </AssetBoundary>
+        <Ramai fill={light.fill} />
         {!low && (
           <Suspense fallback={null}>
             <Effects full={sharp.effects} />

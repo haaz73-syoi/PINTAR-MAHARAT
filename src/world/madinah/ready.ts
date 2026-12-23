@@ -15,9 +15,12 @@ interface ReadyState {
   ready: boolean
   /** The loading screen has gone: files fetched later (full models of far places) wait for this. */
   opened: boolean
+  /** The townspeople (Ramai.tsx), fetched last: until they are here nobody stands at the Bab 1 places. */
+  people: 'waiting' | 'shown' | 'failed'
   mark: (part: WorldPart) => void
   setReady: () => void
   setOpened: () => void
+  setPeople: (people: ReadyState['people']) => void
   reset: () => void
 }
 
@@ -25,8 +28,10 @@ export const useWorldReady = create<ReadyState>((set) => ({
   parts: [],
   ready: false,
   opened: false,
+  people: 'waiting',
   mark: (part) => set((s) => (s.parts.includes(part) ? s : { parts: [...s.parts, part] })),
   setReady: () => set({ ready: true }),
   setOpened: () => set({ opened: true }),
-  reset: () => set({ parts: [], ready: false, opened: false }),
+  setPeople: (people) => set({ people }),
+  reset: () => set({ parts: [], ready: false, opened: false, people: 'waiting' }),
 }))
