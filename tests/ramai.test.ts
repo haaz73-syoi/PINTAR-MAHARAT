@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import { moveOnFoot } from '../src/world/madinah/badan'
 import { BAB1_SOLIDS, PLACES } from '../src/world/madinah/bab1/places'
 import { CIRCLES, collide, EXTRA_SOLIDS } from '../src/world/madinah/collide'
 import { buildHouses } from '../src/world/madinah/houses'
@@ -77,5 +78,36 @@ describe('orang ramai', () => {
     expect(deepest).toBeLessThan(0.03)
     expect(jump).toBeLessThan(0.2)
     expect(least[0][0]).toBeGreaterThan(200)
+  })
+
+  it('nobody holds up a traveller who walks straight along the streets', () => {
+    const at = new THREE.Vector3()
+    const ways: [number, number][][] = [
+      [[0, 178], [0, 62]],
+      [[1.6, 62], [1.6, 178]],
+      [[-6, 40], [60, 35], [100, 20], [110, 0]],
+    ]
+    const dt = 1 / 30
+    let longest = 0
+    for (const way of ways) {
+      at.set(way[0][0], 0, way[0][1])
+      for (const [x, z] of way.slice(1)) {
+        let held = 0
+        for (let i = 0; i < 90 / dt; i++) {
+          const d = Math.hypot(x - at.x, z - at.z)
+          if (d < 0.6) break
+          const [x0, z0] = [at.x, at.z]
+          playerPosition.copy(at)
+          refreshCircles()
+          at.y = groundHeight(at.x, at.z)
+          moveOnFoot(at, 0, 0.3, ((x - at.x) / d) * 1.9 * dt, ((z - at.z) / d) * 1.9 * dt)
+          moveCrowd(dt, { x: at.x, z: at.z, vx: ((x - x0) / d) * 1.9, vz: ((z - z0) / d) * 1.9, room: 0.95 })
+          held = Math.hypot(at.x - x0, at.z - z0) < 0.3 * dt ? held + dt : 0
+          longest = Math.max(longest, held)
+        }
+        expect(Math.hypot(x - at.x, z - at.z)).toBeLessThan(0.7)
+      }
+    }
+    expect(longest).toBeLessThan(1)
   })
 })
