@@ -37,7 +37,7 @@ export const LAYOUT = raw as unknown as {
   houses: [number, number, number, number][]
   palms: [number, number][]
   /** Tents of the caravan ground: x, z, turn (degrees; the open front faces that way), size, cloth. */
-  tents: [number, number, number, 'besar' | 'kecil', 'bulu' | 'cerah'][]
+  tents: [number, number, number][]
   well: [number, number]
 }
 

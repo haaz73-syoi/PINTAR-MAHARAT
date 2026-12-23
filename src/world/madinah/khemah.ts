@@ -1,14 +1,12 @@
 import * as THREE from 'three'
 import raw from './layout.json'
-import sizes from './khemah.json'
+import model from './khemah.json'
 
 /*
- * The Bedouin tents (bayt al-sha'r) of the caravan ground: where each stands and what is solid in it.
- * The models come from tools/blender/khemah/khemah.py, which also writes khemah.json (the solid
- * parts, in the tent's own frame: x along the tent, +z out of its open front). Drawn by Khemah.tsx.
+ * The tents of the caravan ground: where each stands and what is solid in it. The model is the owner's
+ * (RAWI-Khemah-Karavan.blend); tools/blender/khemah/karavan.py writes khemah.json from it (the solid
+ * parts, in the tent's own frame: x along the tent, +z out of its open front). Drawn by KhemahBadwi.tsx.
  */
-export type TentSize = 'besar' | 'kecil'
-export type TentCloth = 'bulu' | 'cerah'
 
 /** A solid part in the tent's frame: centre, half sizes, height. */
 interface Part {
@@ -26,39 +24,26 @@ export interface Tent {
   rot: number
   c: number
   s: number
-  size: TentSize
-  cloth: TentCloth
-  parts: Part[]
-  /** Half the length, and how far the open front and the back wall are from the middle. */
-  half: [number, number, number]
   /** The hearth (world). */
   fire: [number, number]
 }
 
-export const TENTS: Tent[] = (raw.tents as [number, number, number, TentSize, TentCloth][]).map(([x, z, deg, size, cloth]) => {
+const PARTS: Part[] = model.solids.map(([x, z, w, d, top]) => ({ x, z, hx: w / 2, hz: d / 2, top }))
+/** Half the length, and how far the open front and the back wall are from the middle. */
+export const TENT_HALF = model.half as [number, number, number]
+const [HX, FRONT, REAR] = TENT_HALF
+const [RX0, RZ0, RX1, RZ1, RUG] = model.rug
+
+export const TENTS: Tent[] = (raw.tents as [number, number, number][]).map(([x, z, deg]) => {
   const rot = THREE.MathUtils.degToRad(deg)
   const c = Math.cos(rot)
   const s = Math.sin(rot)
-  const of = sizes[size]
-  const [fx, fz] = of.fire
-  return {
-    x,
-    z,
-    rot,
-    c,
-    s,
-    size,
-    cloth,
-    parts: of.solids.map(([px, pz, w, d, top]) => ({ x: px, z: pz, hx: w / 2, hz: d / 2, top })),
-    half: of.half as [number, number, number],
-    fire: [x + fx * c + fz * s, z - fx * s + fz * c],
-  }
+  const [fx, fz] = model.fire
+  return { x, z, rot, c, s, fire: [x + fx * c + fz * s, z - fx * s + fz * c] }
 })
 
 /** Ropes and hearth reach this far from a tent's middle. */
 const REACH = 8.2
-/** Rugs lie this high on the sand. */
-const RUG = 0.025
 /** Anything wider than a person (an animal, a rider) stays out: ropes and a low roof. */
 const TOO_WIDE = 0.5
 
@@ -68,26 +53,27 @@ const toLocal = (t: Tent, x: number, z: number) => {
   return { x: dx * t.c - dz * t.s, z: dx * t.s + dz * t.c }
 }
 
-const under = (t: Tent, x: number, z: number, more = 0) =>
-  Math.abs(x) < t.half[0] + more && z < t.half[1] + more && z > -t.half[2] - more
+const under = (x: number, z: number, more = 0) => Math.abs(x) < HX + more && z < FRONT + more && z > -REAR - more
 
 export function nearTent(x: number, z: number, pad: number) {
-  return TENTS.some((t) => Math.hypot(x - t.x, z - t.z) < REACH && under(t, toLocal(t, x, z).x, toLocal(t, x, z).z, 2 + pad))
+  return TENTS.some((t) => {
+    const p = toLocal(t, x, z)
+    return under(p.x, p.z, 2 + pad)
+  })
 }
+
+const within = (x: number, z: number, test: (x: number, z: number) => boolean) =>
+  TENTS.some((t) => {
+    if (Math.abs(x - t.x) > REACH || Math.abs(z - t.z) > REACH) return false
+    const p = toLocal(t, x, z)
+    return test(p.x, p.z)
+  })
 
 /** Under a tent's roof. */
-export function insideTent(x: number, z: number) {
-  for (const t of TENTS) {
-    if (Math.abs(x - t.x) > REACH || Math.abs(z - t.z) > REACH) continue
-    const p = toLocal(t, x, z)
-    if (under(t, p.x, p.z)) return true
-  }
-  return false
-}
+export const insideTent = (x: number, z: number) => within(x, z, under)
 
-export function tentFloor(x: number, z: number) {
-  return insideTent(x, z) ? RUG : 0
-}
+/** The top of the rug inside, the sand everywhere else. */
+export const tentFloor = (x: number, z: number) => (within(x, z, (u, v) => u > RX0 && u < RX1 && v > RZ0 && v < RZ1) ? RUG : 0)
 
 /** Push a circle out of the walls, poles and goods of the tents. */
 export function tentCollide(p: THREE.Vector3, radius: number) {
@@ -112,8 +98,8 @@ export function tentCollide(p: THREE.Vector3, radius: number) {
       if (gx < gz) q.x += Math.sign(q.x - b.x || 1) * gx
       else q.z += Math.sign(q.z - b.z || 1) * gz
     }
-    if (radius > TOO_WIDE) push({ x: 0, z: (t.half[1] - t.half[2]) / 2, hx: t.half[0], hz: (t.half[1] + t.half[2]) / 2, top: 3 })
-    for (const b of t.parts) push(b)
+    if (radius > TOO_WIDE) push({ x: 0, z: (FRONT - REAR) / 2, hx: HX, hz: (FRONT + REAR) / 2, top: 3 })
+    for (const b of PARTS) push(b)
     p.x = t.x + q.x * t.c + q.z * t.s
     p.z = t.z - q.x * t.s + q.z * t.c
   }
@@ -142,10 +128,12 @@ export function tentRayHit(o: THREE.Vector3, d: THREE.Vector3) {
       }
       if (a <= b && a < best) best = a
     }
-    for (const w of t.parts) if (w.top >= 2) hit(w.x - w.hx, w.x + w.hx, 0, w.top, w.z - w.hz, w.z + w.hz)
-    // The roof: lower over the back half than over the front.
-    hit(-t.half[0], t.half[0], 2.0, 2.7, 0, t.half[1] + 0.3)
-    hit(-t.half[0], t.half[0], 1.75, 2.6, -t.half[2], 0)
+    for (const w of PARTS) if (w.top >= 2) hit(w.x - w.hx, w.x + w.hx, 0, w.top, w.z - w.hz, w.z + w.hz)
+    // The roof, in steps from the ridge down to the eaves.
+    for (const [z0, z1, y0, y1] of [[0, 0.8, 2.8, 3.3], [0.8, 1.6, 2.5, 3.0], [1.6, 2.4, 2.2, 2.7]]) {
+      hit(-HX, HX, y0, y1, z0, z1)
+      hit(-HX, HX, y0, y1, -z1, -z0)
+    }
   }
   return best
 }

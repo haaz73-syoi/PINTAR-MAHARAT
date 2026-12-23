@@ -13,6 +13,7 @@ import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { cameraOverride, playerPosition } from './playerState'
 import { attachKeyboard, attachLook } from './input'
+import { Khemah } from './KhemahBadwi'
 import { LampPool } from './LampPool'
 import { AsetMadinah } from './AsetMadinah'
 import { TapakV2 } from './TapakV2'
@@ -308,6 +309,7 @@ export default function MadinahWorld() {
           <ShoeRacks />
           <Pasar />
           <Doors />
+          <Khemah phase={phase} />
           <Pelita phase={phase} />
           <Ready part="city" />
         </Suspense>

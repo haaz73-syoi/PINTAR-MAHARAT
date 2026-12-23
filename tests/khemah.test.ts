@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { insideTent, tentCollide, tentFloor, tentRayHit, TENTS } from '../src/world/madinah/khemah'
+import { insideTent, tentCollide, tentFloor, tentRayHit, TENT_HALF, TENTS } from '../src/world/madinah/khemah'
 import { LAYOUT, SOLIDS, SPAWN } from '../src/world/madinah/layout'
 import { SITES } from '../src/world/madinah/aset'
 import { V2_SITES, v2WorldBox } from '../src/world/madinah/tapakV2'
@@ -20,7 +20,7 @@ function walk(t: (typeof TENTS)[number], from: [number, number], to: [number, nu
   return p.distanceTo(goal)
 }
 
-describe('khemah Badwi', () => {
+describe('khemah karavan', () => {
   it('ada 12 khemah, dalam kawasan kafilah', () => {
     expect(TENTS).toHaveLength(12)
     for (const t of TENTS) expect(Math.abs(t.x) < 75 && t.z > 138 && t.z < 190).toBe(true)
@@ -29,7 +29,7 @@ describe('khemah Badwi', () => {
     const boxes = [...SOLIDS, ...BAB1_SOLIDS].map((b) => [b.minX, b.minZ, b.maxX, b.maxZ])
     const sites = [...SITES.map((s) => s.box), ...V2_SITES.map(v2WorldBox)]
     for (const t of TENTS) {
-      const [w, f, b] = t.half
+      const [w, f, b] = TENT_HALF
       for (let x = -w - 1.8; x <= w + 1.8; x += 0.4)
         for (let z = -b - 1.5; z <= f + 2.2; z += 0.4) {
           const p = at(t, x, z)
@@ -44,8 +44,8 @@ describe('khemah Badwi', () => {
   })
   it('boleh masuk dari depan; dinding belakang dan sisi menahan', () => {
     for (const t of TENTS) {
-      const x = t.size === 'besar' ? -3 : 1.2
-      expect(walk(t, [x, 5], [x, 0.4])).toBeLessThan(0.15)
+      const x = 1.3
+      expect(walk(t, [x, 5], [x, -0.6])).toBeLessThan(0.15)
       expect(walk(t, [x, -5], [x, 0])).toBeGreaterThan(1.5)
       expect(walk(t, [-7, 0], [x, 0.3])).toBeGreaterThan(1.5)
     }
@@ -62,10 +62,10 @@ describe('khemah Badwi', () => {
   })
   it('kamera berhenti di dinding dan bumbung', () => {
     const t = TENTS[0]
-    const o = at(t, -3, 0.5).setY(1.4)
+    const o = at(t, -1, 0.5).setY(1.4)
     const back = at(t, 0, -1).sub(at(t, 0, 0)).setY(0).normalize()
     expect(tentRayHit(o, back)).toBeLessThan(3)
-    expect(tentRayHit(o, new THREE.Vector3(0, 1, 0))).toBeLessThan(0.8)
+    expect(tentRayHit(o, new THREE.Vector3(0, 1, 0))).toBeLessThan(1.5)
     expect(tentRayHit(o, back.clone().negate())).toBe(Infinity)
   })
 })

@@ -18,7 +18,6 @@ import {
   PORTAL,
 } from './layout'
 import { madinahMaterials } from './materials'
-import { Khemah } from './KhemahBadwi'
 
 /*
  * Madinah blockout: everything is built from code. Shapes are deliberately
@@ -544,7 +543,6 @@ export function Buildings() {
       <DistantHills />
       <Houses />
       <HouseOfLearning />
-      <Khemah />
       <Palms />
       <Well />
       <Portal />
