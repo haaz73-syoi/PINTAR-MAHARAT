@@ -3,18 +3,20 @@ import { SITES } from './aset'
 import { V2_SITES, toWorld, v2WorldBox } from './tapakV2'
 import { MASJID } from './masjid'
 import { BAB1_SOLIDS } from './bab1/places'
+import { nearTent, TENTS } from './khemah'
 
 /*
  * Old-style lights (owner, 21 Dec 2026: no modern street lamps; small flames, hanging oil lamps,
  * fire on the walls as in the old days, and something along the roads):
  *   obor   a torch in an iron bracket beside every house door, on the wall;
  *   tiang  a wooden post along the roads with an oil lamp hanging from its arm;
+ *   unggun the hearth in front of each tent (its stones and wood are part of the tent's model);
  *   api    a stone brazier with a wood fire, where each road reaches a place (and at the portal).
  * Built in three.js (Pelita.tsx). They burn from dusk to dawn; LampPool hangs the few real lights
  * at the ones nearest the player.
  */
 
-export type LampKind = 'obor' | 'tiang' | 'api'
+export type LampKind = 'obor' | 'tiang' | 'api' | 'unggun'
 
 export interface OldLamp {
   kind: LampKind
@@ -58,6 +60,7 @@ function blocked(x: number, z: number, pad: number) {
   if (SOLIDS.some(hit) || BAB1_SOLIDS.some(hit)) return true
   if (SITES.some((s) => x > s.box[0] - 3 && x < s.box[2] + 3 && z > s.box[1] - 3 && z < s.box[3] + 3)) return true
   if (V2_SITES.map(v2WorldBox).some((b) => x > b[0] - 3 && x < b[2] + 3 && z > b[1] - 3 && z < b[3] + 3)) return true
+  if (nearTent(x, z, 2)) return true
   if (LAYOUT.palms.some(([px, pz]) => Math.hypot(px - x, pz - z) < 2.4)) return true
   if (LAYOUT.cacti.some(([cx, cz]) => Math.hypot(cx - x, cz - z) < 2.4)) return true
   return out.some((l) => l.kind !== 'obor' && Math.hypot(l.x - x, l.z - z) < 12)
@@ -139,6 +142,9 @@ for (const [pts, w] of LAYOUT.roadsOut) {
   pair(x, z, x - px, z - pz, w / 2 + 1.2)
 }
 pair(LAYOUT.zones.portal.x, LAYOUT.zones.portal.z + 3, 0, 1, 7.5)
+
+/* ---- the hearths of the tents ---- */
+for (const t of TENTS) out.push({ kind: 'unggun', x: t.fire[0], z: t.fire[1], rot: 0, flame: [t.fire[0], 0.32, t.fire[1]] })
 
 export const OLD_LAMPS: OldLamp[] = out
 

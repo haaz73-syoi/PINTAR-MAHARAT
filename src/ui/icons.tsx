@@ -35,6 +35,16 @@ export function ArrowIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+/** A turning arrow (anticlockwise; mirrored for the other way). */
+export function TurnIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 9.5C6 6.4 9 4.6 12.2 4.6c4.300 0 7.800 3.300 7.800 7.400s-3.500 7.400-7.800 7.400c-2.600 0-4.900-1.200-6.300-3.100" />
+      <path d="M4.200 4.600v5.200h5.200" />
+    </Icon>
+  )
+}
+
 export function BookIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

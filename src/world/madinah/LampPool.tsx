@@ -26,8 +26,9 @@ const OLD_POWER: Record<LampKind, Record<Phase, number>> = {
   obor: { day: 0, dusk: 9, night: 16 },
   tiang: { day: 0, dusk: 12, night: 22 },
   api: { day: 0, dusk: 18, night: 30 },
+  unggun: { day: 0, dusk: 20, night: 34 },
 }
-const OLD_REACH: Record<LampKind, number> = { obor: 8, tiang: 10, api: 13 }
+const OLD_REACH: Record<LampKind, number> = { obor: 8, tiang: 10, api: 13, unggun: 12 }
 /** Where a gate lamp's light falls from, in gate space (+z is outside): just before the doors. */
 const GATE_LIGHT = new THREE.Vector3(0, 4.6, 3)
 

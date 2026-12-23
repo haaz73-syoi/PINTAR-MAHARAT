@@ -97,7 +97,10 @@
     "from": "Dari {{place}}",
     "working": "Sebentar…",
     "error": "Tidak dapat menyimpan. Semak sambungan internet dan cuba lagi.",
-    "pick": "Pilih {{name}}"
+    "pick": "Pilih {{name}}",
+    "turnHint": "Seret untuk pusing 360°",
+    "turnLeft": "Pusing ke kiri",
+    "turnRight": "Pusing ke kanan"
   },
   "prologue": {
     "skip": "Langkau",

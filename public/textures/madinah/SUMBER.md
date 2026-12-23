@@ -47,3 +47,7 @@ Dari [ambientCG](https://ambientcg.com), lesen **CC0** (domain awam). Dimuat tur
 Fail `_nrm`: R, G = arah permukaan (OpenGL), B = tinggi dan oklusi.
 
 `plaster_halus_nrm` dibuat daripada `clay_plaster` (Poly Haven, di atas): butiran halus pada dinding Masjid Nabawi, gerbang dan pasar (`src/world/madinah/plaster.ts`).
+
+## Kain khemah Badwi (dilukis dengan kod)
+
+`khemah_bulu_diff` (bulu kambing), `khemah_cerah_diff` (kain cerah), `khemah_kain_nrm` (arah permukaan tenunan) dan `khemah_sadu_diff` (tenunan sadu, corak geometri sahaja) dilukis benang demi benang oleh `tools/blender/khemah/kain.py`. Tiada gambar luar. Dipakai dalam `src/world/madinah/KhemahBadwi.tsx`.

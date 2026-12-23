@@ -97,7 +97,10 @@
     "from": "From {{place}}",
     "working": "One moment…",
     "error": "Could not save. Check your internet connection and try again.",
-    "pick": "Choose {{name}}"
+    "pick": "Choose {{name}}",
+    "turnHint": "Drag to turn 360°",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right"
   },
   "prologue": {
     "skip": "Skip",

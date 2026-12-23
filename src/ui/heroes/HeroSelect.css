@@ -18,6 +18,16 @@
   inset: 0;
   z-index: -1;
   pointer-events: auto;
+  background: linear-gradient(180deg, #16183a, #4a3557 60%, #8a5a4a);
+}
+
+.heroes__stage > * {
+  opacity: 0;
+}
+
+.heroes__stage--ready > * {
+  opacity: 1;
+  transition: opacity 0.9s var(--ease-out);
 }
 
 /* Night gathers behind the panel, the courtyard stays lit. */
@@ -227,6 +237,63 @@
   color: #ffb4a0;
 }
 
+/* Turning the chosen one: under the figures, on the side the panel leaves open. */
+.heroes__turn {
+  position: fixed;
+  inset-block-end: clamp(0.8rem, 3vh, 2rem);
+  inset-inline-end: 31%;
+  transform: translateX(50%);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem;
+  border: 1px solid rgb(240 212 140 / 0.35);
+  border-radius: 999px;
+  background: rgb(13 20 40 / 0.6);
+  backdrop-filter: blur(6px);
+  color: var(--vellum);
+  white-space: nowrap;
+}
+
+:root[dir='rtl'] .heroes__turn {
+  transform: translateX(-50%);
+}
+
+.heroes__turn-hint {
+  font-size: var(--step--1);
+}
+
+/* The arrows keep their sides in every language: they turn a figure, not a page. */
+:root[dir='rtl'] .heroes__turn {
+  flex-direction: row-reverse;
+}
+
+.heroes__turn-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(240 212 140 / 0.14);
+  color: var(--mihrab-bright);
+}
+
+.heroes__turn-button:hover,
+.heroes__turn-button:focus-visible {
+  background: var(--mihrab);
+  color: var(--lazuardi-deep);
+}
+
+.heroes__turn-button svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.heroes__turn-button--right svg {
+  transform: scaleX(-1);
+}
+
 @keyframes heroes-in {
   from {
     opacity: 0;
@@ -281,6 +348,12 @@
     padding: var(--space-2);
   }
 
+  /* Upright screens: the figures are above the panel, so the buttons sit under the top bar. */
+  .heroes__turn {
+    inset-block: 4.2rem auto;
+    inset-inline-end: 50%;
+  }
+
   .heroes__cta {
     justify-self: stretch;
     justify-content: center;
@@ -292,6 +365,12 @@
  * inside it, so the start button can always be reached.
  */
 @media (max-height: 520px) and (orientation: landscape) {
+  .heroes__turn {
+    inset-block: auto 0.4rem;
+    inset-inline-end: 33%;
+    padding: 0.15rem;
+  }
+
   .heroes::before {
     background: linear-gradient(to var(--toward, right), rgb(13 20 40 / 0.8) 0%, rgb(13 20 40 / 0.5) 26%, transparent 46%);
   }

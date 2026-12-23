@@ -4,6 +4,7 @@ import { DOORS, ease } from './doors'
 import { FURNITURE, FURNITURE_UP } from './houses'
 import { landmarkSolids } from './aset'
 import { v2Collide } from './tapakV2'
+import { tentCollide } from './khemah'
 
 /**
  * Everything solid now on a floor (0 the ground, 1 upstairs in a two-storey house):
@@ -46,6 +47,7 @@ export function collide(p: THREE.Vector3, level: number, radius: number, ignore?
     if (level === 0) {
       // The V2 places (Quba'): turned walls and pillars, and door leaves where they are now.
       v2Collide(p, radius)
+      tentCollide(p, radius)
       for (const c of CIRCLES.list) {
         if (ignore !== undefined && c.owner === ignore) continue
         const dx = p.x - c.x

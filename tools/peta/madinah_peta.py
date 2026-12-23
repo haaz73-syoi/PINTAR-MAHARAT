@@ -221,10 +221,26 @@ add('</g>')
 kv = ZONES["karavan"]
 x0, y0 = P(kv["x"] - kv["w"] / 2, kv["z"] - kv["h"] / 2)
 add(f'<rect x="{x0}" y="{y0}" width="{kv["w"]*S}" height="{kv["h"]*S}" rx="14" fill="#d8bd88" stroke="#9a7a48" stroke-width="2" stroke-dasharray="6 4"/>')
-for i, (x, z) in enumerate([(-55, 155), (-40, 172), (-25, 158), (30, 160), (48, 174), (62, 156)]):
-    TENTS.append([x, z, ["#f0e4c8","#b65a34","#e9d8b4"][i%3]])
+# Khemah Badwi: x, z, arah depan (darjah), saiz, kain. Dua kem mengelilingi kawasan lapang.
+TENTS += [
+    [-33.82, 178.07, -151, 'besar', 'bulu'],
+    [-48.07, 179.36, 161, 'kecil', 'cerah'],
+    [-59.09, 169.76, 104, 'besar', 'bulu'],
+    [-57.26, 156.03, 72, 'besar', 'bulu'],
+    [-47.4, 146.71, 14, 'kecil', 'cerah'],
+    [-32.31, 146.54, -31, 'besar', 'bulu'],
+    [33.09, 179.42, 151, 'besar', 'cerah'],
+    [48.31, 180.0, -166, 'kecil', 'bulu'],
+    [59.11, 169.77, -105, 'besar', 'bulu'],
+    [58.46, 155.48, -61, 'besar', 'cerah'],
+    [47.73, 145.71, -26, 'kecil', 'bulu'],
+    [32.61, 147.07, 32, 'besar', 'bulu'],
+]
+for x, z, deg, size, cloth in TENTS:
     px, py = P(x, z)
-    add(f'<path d="M{px-11},{py+8} L{px},{py-9} L{px+11},{py+8} Z" fill="{["#f0e4c8","#b65a34","#e9d8b4"][i%3]}" stroke="#6b4a26" stroke-width="1.5" filter="url(#soft)"/>')
+    ux, uy = (11, 6) if size == 'besar' else (8, 5.5)
+    fill, line = ('#4a382c', '#2b1f17') if cloth == 'bulu' else ('#e6d3ad', '#6b4a26')
+    add(f'<g transform="translate({px:.1f},{py:.1f}) rotate({-deg})"><rect x="{-ux}" y="{-uy}" width="{2*ux}" height="{2*uy}" rx="1.5" fill="{fill}" stroke="{line}" stroke-width="1.5" filter="url(#soft)"/><path d="M{-ux},0 H{ux}" stroke="{line}" stroke-width="1" opacity=".6"/></g>')
 for x, z in [(-60, 182), (-48, 186), (55, 186), (68, 182)]:  # unta (ikon ringkas)
     px, py = P(x, z)
     add(f'<g fill="#9b6b3c" filter="url(#soft)"><ellipse cx="{px}" cy="{py}" rx="7" ry="3.5"/><circle cx="{px+8}" cy="{py-3}" r="2.4"/></g>')

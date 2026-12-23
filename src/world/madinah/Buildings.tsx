@@ -18,6 +18,7 @@ import {
   PORTAL,
 } from './layout'
 import { madinahMaterials } from './materials'
+import { Khemah } from './KhemahBadwi'
 
 /*
  * Madinah blockout: everything is built from code. Shapes are deliberately
@@ -332,19 +333,6 @@ function HouseOfLearning() {
 
 /* ---------- pasar, karavan, kebun ---------- */
 
-function Tents() {
-  return (
-    <group>
-      {LAYOUT.tents.map(([x, z, colour], i) => (
-        <mesh key={i} position={[x, 1.5, z]} rotation-y={i * 0.7} castShadow receiveShadow>
-          <coneGeometry args={[2.6, 3, 4]} />
-          <meshStandardMaterial color={colour} roughness={0.95} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 /*
  * Date palms: one model built in Blender from the owner's sketch (tools/blender/kurma/kurma.py),
  * drawn as instanced meshes. Every palm has a trunk and crown; some also carry date bunches.
@@ -556,7 +544,7 @@ export function Buildings() {
       <DistantHills />
       <Houses />
       <HouseOfLearning />
-      <Tents />
+      <Khemah />
       <Palms />
       <Well />
       <Portal />

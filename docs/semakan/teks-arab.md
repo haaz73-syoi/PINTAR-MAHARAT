@@ -86,6 +86,9 @@ Tandakan semakan dengan menukar status kepada `lulus` atau tulis pembetulan dala
 | `heroSelect.working` | Sebentar… | <span dir="rtl">لحظة…</span> | lulus (17 Dis) |  |
 | `heroSelect.error` | Tidak dapat menyimpan. Semak sambungan internet dan cuba lagi. | <span dir="rtl">تعذّر الحفظ. تحقق من اتصالك بالإنترنت وحاول مجددًا.</span> | lulus (17 Dis) |  |
 | `heroSelect.pick` | Pilih {{name}} | <span dir="rtl">اختر {{name}}</span> | lulus (17 Dis) |  |
+| `heroSelect.turnHint` | Seret untuk pusing 360° | <span dir="rtl">اسحب لتدوير الشخصية ⁦360°⁩</span> | draf Claude (menunggu semakan) | Butang pusing watak. |
+| `heroSelect.turnLeft` | Pusing ke kiri | <span dir="rtl">أدر إلى اليسار</span> | draf Claude (menunggu semakan) | Butang pusing watak. |
+| `heroSelect.turnRight` | Pusing ke kanan | <span dir="rtl">أدر إلى اليمين</span> | draf Claude (menunggu semakan) | Butang pusing watak. |
 | `prologue.skip` | Langkau | <span dir="rtl">تخطَّ</span> | lulus (17 Dis) |  |
 | `prologue.next` | Seterusnya | <span dir="rtl">التالي</span> | lulus (17 Dis) |  |
 | `prologue.begin` | Mulakan pengembaraan | <span dir="rtl">ابدأ الرحلة</span> | lulus (17 Dis) |  |

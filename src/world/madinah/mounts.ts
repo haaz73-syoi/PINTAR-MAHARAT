@@ -1,3 +1,4 @@
+import { insideTent } from './khemah'
 import * as THREE from 'three'
 import { HOUSE_OF_LEARNING, groundHeight, insideHouse, insideMosque } from './layout'
 import { v2Quiet, v2Raised } from './tapakV2'
@@ -169,6 +170,7 @@ export function rackWins() {
 export function forbidden(x: number, z: number) {
   const L = HOUSE_OF_LEARNING
   if (insideMosque(x, z) || insideHouse(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)) return true
+  if (insideTent(x, z)) return true
   // A V2 place: its plaza is open ground, but not the stairs and floors raised above it (a hill is ground),
   // nor inside the walls of Jannatul Baqi' (a calm place).
   return v2Raised(x, z) || v2Quiet(x, z)

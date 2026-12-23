@@ -174,6 +174,7 @@ const FLAME: Record<LampKind, { w: number; h: number; glow: number }> = {
   obor: { w: 0.2, h: 0.42, glow: 1.5 },
   tiang: { w: 0.06, h: 0.13, glow: 1.1 },
   api: { w: 0.55, h: 0.85, glow: 2.6 },
+  unggun: { w: 0.62, h: 0.8, glow: 3 },
 }
 
 const GLASS_GLOW: Record<Phase, number> = { day: 0, dusk: 1.6, night: 2.4 }

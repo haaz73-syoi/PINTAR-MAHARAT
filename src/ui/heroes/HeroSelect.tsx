@@ -1,10 +1,10 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../app/store'
 import { heroesModule, useSession } from '../../app/session'
 import { HERO_IDS, MADINAH_RECORDS, type HeroId } from '../../firebase/heroes'
 import { LanguageSwitcher } from '../LanguageSwitcher'
-import { ArrowIcon, PlayIcon } from '../icons'
+import { ArrowIcon, PlayIcon, TurnIcon } from '../icons'
 import './HeroSelect.css'
 
 const HeroStage = lazy(() => import('../../world/HeroStage'))
@@ -18,6 +18,23 @@ export function HeroSelect() {
   const { showMenu, showPrologue } = useAppStore()
   const [selected, setSelected] = useState<HeroId>(() => heroes?.[0]?.id ?? 'hamzah')
   const [state, setState] = useState<'idle' | 'working' | 'error'>('idle')
+
+  /** The chosen one's turn on the platform (radians), changed by the stage's drag and the buttons. */
+  const spin = useRef({ goal: 0 })
+  const turnBy = useCallback((radians: number) => {
+    spin.current.goal += radians
+  }, [])
+  /** The stage fades in when its masjid is loaded, or after a while on a slow line. */
+  const [ready, setReady] = useState(false)
+  const onReady = useCallback(() => setReady(true), [])
+  useEffect(() => {
+    const id = window.setTimeout(onReady, 6_000)
+    return () => window.clearTimeout(id)
+  }, [onReady])
+  // Whoever is chosen next starts facing the player.
+  useEffect(() => {
+    spin.current.goal = 0
+  }, [selected])
 
   const save = heroes?.find((h) => h.id === selected) ?? null
   const name = t(`hero.${selected}.name`)
@@ -62,9 +79,9 @@ export function HeroSelect() {
 
   return (
     <div className="heroes">
-      <div className="heroes__stage" aria-hidden="true">
+      <div className={'heroes__stage' + (ready ? ' heroes__stage--ready' : '')} aria-hidden="true">
         <Suspense fallback={null}>
-          <HeroStage heroes={HERO_IDS} selected={selected} rtl={rtl} onPick={(id) => { setSelected(id); setState('idle') }} />
+          <HeroStage heroes={HERO_IDS} selected={selected} rtl={rtl} spin={spin} onTurn={turnBy} onReady={onReady} onPick={(id) => { setSelected(id); setState('idle') }} />
         </Suspense>
       </div>
 
@@ -75,6 +92,16 @@ export function HeroSelect() {
         </button>
         <LanguageSwitcher />
       </header>
+
+      <div className="heroes__turn" role="group" aria-label={t('heroSelect.turnHint')}>
+        <button className="heroes__turn-button" onClick={() => turnBy(-Math.PI / 4)} aria-label={t('heroSelect.turnLeft')}>
+          <TurnIcon />
+        </button>
+        <span className="heroes__turn-hint">{t('heroSelect.turnHint')}</span>
+        <button className="heroes__turn-button heroes__turn-button--right" onClick={() => turnBy(Math.PI / 4)} aria-label={t('heroSelect.turnRight')}>
+          <TurnIcon />
+        </button>
+      </div>
 
       <section className="heroes__panel" aria-labelledby="heroes-title">
         <h1 id="heroes-title" className="heroes__title">{t('heroSelect.title')}</h1>

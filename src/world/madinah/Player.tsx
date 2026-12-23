@@ -19,6 +19,7 @@ import {
   zoneAt,
   type Box,
 } from './layout'
+import { insideTent, tentRayHit } from './khemah'
 import { collide, solids } from './collide'
 import { insideMasjid, masjidRoofed } from './masjid'
 import { input } from './input'
@@ -100,6 +101,7 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
 
 function underRoof(x: number, z: number) {
   if (insideMosque(x, z)) return masjidRoofed(x, z)
+  if (insideTent(x, z)) return true
   return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
 }
 
@@ -870,7 +872,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     }
     // The walls and pillars of the V2 places (turned boxes).
     if (s.level === 0) {
-      const t = v2RayHit(s.target, s.ray, dist)
+      const t = Math.min(v2RayHit(s.target, s.ray, dist), tentRayHit(s.target, s.ray))
       if (t < dist) dist = Math.max(CAMERA_MIN, t - 0.3)
     }
     // Indoors, keep the camera under the ceiling (and above the upper floor).
