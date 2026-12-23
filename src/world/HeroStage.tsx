@@ -1,21 +1,23 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Environment, Sparkles, Stars, useGLTF, useTexture } from '@react-three/drei'
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
+import { Environment, PerformanceMonitor, useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { DuskSky } from './DuskSky'
-import { HORIZON_COLOR, SUN_DIRECTION } from './atmosphere'
 import type { HeroId } from '../firebase/heroes'
 import { CHARACTERS } from './madinah/characters'
-import { GATES, GATE_FAR_MODEL, MASJID, MASJID_MODEL } from './madinah/masjid'
-import { useGrain } from './madinah/plaster'
+import { NABAWI, STAGE_LIGHT, STAGE_SKY, STAGE_SUN } from './pentasLight'
 import { Platform, PLATFORM_HEIGHT } from './Platform'
 
 /*
- * The open court before Masjid Nabawi at dusk, where the four travellers wait: the same models that
- * walk in Madinah, and the same masjid (built in Blender). Each stands on a turning platform; the
- * chosen one steps forward and can be turned all the way round by dragging (or with the buttons).
+ * The open court before Masjid Nabawi on a clear morning, where the four travellers wait: the same
+ * models that walk in Madinah. Each stands on a turning platform; the chosen one steps forward and
+ * can be turned all the way round by dragging (or with the buttons).
+ *
+ * The masjid stands 158 m away and never moves, so it is a picture taken of the Blender model
+ * (tools/pentas) and not the 330,000-triangle model itself: this screen has to open fast and run
+ * smoothly on a phone. Keep it so, with no full-screen effects (bloom and the like) either.
  */
 
 /** How far the chosen one has been turned (radians), shared by the page's buttons and the drag. */
@@ -45,7 +47,6 @@ function Character({ id, phase }: { id: HeroId; phase: number }) {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       mesh.castShadow = true
-      mesh.frustumCulled = false
     })
     return scene
   }, [gltf])
@@ -148,11 +149,11 @@ function Figure({
 const FLOOR = { map: '/textures/madinah/star_tiles_diff.webp', normalMap: '/textures/madinah/star_tiles_nor_gl.webp' }
 const COURT = 420
 
-/** Paved court. The paving is dry stone, so the low sun does not mirror in it. */
+/** Paved court. Pale dry stone. */
 function Courtyard() {
   const maps = useTexture(FLOOR)
   const material = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ ...maps, color: '#e2d3bf', roughness: 1, metalness: 0 })
+    const m = new THREE.MeshStandardMaterial({ ...maps, color: '#e3d8c6', roughness: 1, metalness: 0 })
     for (const t of Object.values(maps)) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping
       t.repeat.set(COURT / 1.6, COURT / 1.6)
@@ -166,7 +167,7 @@ function Courtyard() {
         '#include <map_fragment>',
         `#include <map_fragment>
         float grey = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.52, 0.40) * (0.45 + 0.9 * grey), 0.62);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.85, 0.82) * (0.45 + 0.9 * grey), 0.72);`,
       )
     }
     return m
@@ -178,63 +179,57 @@ function Courtyard() {
   )
 }
 
-/** Masjid Nabawi, the model of the world outside, seen from its court. Only its outside is drawn. */
+const NABAWI_PICTURE = '/textures/pentas/nabawi-pagi.webp'
+/** The plane the picture was taken on (printed by tools/pentas/ambil.cjs). */
+const PICTURE = { x0: -37, x1: 79, y0: 0, y1: 59, z: -150 }
+
+/** Masjid Nabawi seen from its court. */
 function Nabawi({ rtl }: { rtl: boolean }) {
-  const masjid = useGLTF(MASJID_MODEL)
-  const gate = useGLTF(GATE_FAR_MODEL)
-  useGrain(masjid.scene, gate.scene)
-  const outside = useMemo(() => {
-    const model = masjid.scene.clone(true)
-    for (const o of model.children) if (o.name.startsWith('Dalam')) o.visible = false
-    return model
-  }, [masjid])
-  const gates = useMemo(() => GATES.map(() => gate.scene.clone(true)), [gate])
+  const picture = useTexture(NABAWI_PICTURE)
+  const material = useMemo(() => {
+    const map = picture.clone()
+    map.colorSpace = THREE.SRGBColorSpace
+    map.anisotropy = 4
+    map.needsUpdate = true
+    // Its light and colours are already in the picture.
+    return new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false })
+  }, [picture])
+  const x = (PICTURE.x0 + PICTURE.x1) / 2 - (rtl ? NABAWI.side * 2 : 0)
   return (
-    <group position={[rtl ? -NABAWI.side : NABAWI.side, 0, NABAWI.back]} rotation-y={NABAWI.turn}>
-      <primitive object={outside} dispose={null} />
-      {GATES.map((g, i) => (
-        <primitive key={g.id} object={gates[i]} position={[g.x, 0, g.z - MASJID.centreZ]} rotation-y={g.rotY} dispose={null} />
-      ))}
-    </group>
+    <mesh material={material} position={[x, (PICTURE.y0 + PICTURE.y1) / 2, PICTURE.z]}>
+      <planeGeometry args={[PICTURE.x1 - PICTURE.x0, PICTURE.y1 - PICTURE.y0]} />
+    </mesh>
   )
 }
-/** Far enough for the minarets to stand whole in the picture, on the side the panel leaves open. */
-const NABAWI = { side: 22, back: -158, turn: 0.72 }
 
-/** Brass lanterns on stone feet along the court, glowing warm. */
+/** Brass lanterns on stone feet along the court, unlit by day. */
 const LANTERN = (() => {
   const v = (x: number, y: number) => new THREE.Vector2(x, y)
+  const brass = [
+    new THREE.CylinderGeometry(0.022, 0.032, 1.5, 12).translate(0, 1.05, 0),
+    new THREE.LatheGeometry([v(0.03, 1.74), v(0.06, 1.77), v(0.045, 1.8), v(0.13, 1.84), v(0.14, 1.87), v(0.12, 1.88), v(0.0, 1.88)], 8),
+    new THREE.LatheGeometry([v(0.145, 2.24), v(0.15, 2.26), v(0.12, 2.3), v(0.11, 2.36), v(0.06, 2.43), v(0.02, 2.47), v(0.03, 2.5), v(0.012, 2.54), v(0, 2.6)], 8),
+    ...Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).map((a) => new THREE.CylinderGeometry(0.007, 0.007, 0.38, 6).translate(Math.sin(a) * 0.137, 2.06, Math.cos(a) * 0.137)),
+  ]
   return {
     foot: new THREE.LatheGeometry([v(0.2, 0), v(0.2, 0.12), v(0.17, 0.15), v(0.11, 0.2), v(0.09, 0.3), v(0.05, 0.34)], 8),
-    post: new THREE.CylinderGeometry(0.022, 0.032, 1.5, 12).translate(0, 1.05, 0),
-    brass: new THREE.LatheGeometry([v(0.03, 1.74), v(0.06, 1.77), v(0.045, 1.8), v(0.13, 1.84), v(0.14, 1.87), v(0.12, 1.88), v(0.0, 1.88)], 8),
+    brass: mergeGeometries(brass),
     glass: new THREE.LatheGeometry([v(0.105, 1.88), v(0.135, 2.0), v(0.13, 2.14), v(0.1, 2.24)], 8),
-    cap: new THREE.LatheGeometry([v(0.145, 2.24), v(0.15, 2.26), v(0.12, 2.3), v(0.11, 2.36), v(0.06, 2.43), v(0.02, 2.47), v(0.03, 2.5), v(0.012, 2.54), v(0, 2.6)], 8),
-    bar: new THREE.CylinderGeometry(0.007, 0.007, 0.38, 6),
   }
 })()
 
 function Lantern({ x, z }: { x: number; z: number }) {
-  const brass = <meshStandardMaterial color="#a8742c" metalness={0.85} roughness={0.38} />
   return (
     <group position={[x, 0, z]}>
       <mesh geometry={LANTERN.foot} castShadow>
-        <meshStandardMaterial color="#cbb795" roughness={0.8} />
+        <meshStandardMaterial color="#e4dccd" roughness={0.8} />
       </mesh>
-      {(['post', 'brass', 'cap'] as const).map((k) => (
-        <mesh key={k} geometry={LANTERN[k]} castShadow>
-          {brass}
-        </mesh>
-      ))}
+      <mesh geometry={LANTERN.brass} castShadow>
+        <meshStandardMaterial color="#b98a3c" metalness={0.85} roughness={0.38} />
+      </mesh>
       <mesh geometry={LANTERN.glass}>
-        <meshStandardMaterial color="#ffd9a0" emissive="#ff9d3c" emissiveIntensity={1.7} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#f3ead6" roughness={0.25} side={THREE.DoubleSide} />
       </mesh>
-      {Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).map((a) => (
-        <mesh key={a} geometry={LANTERN.bar} position={[Math.sin(a) * 0.137, 2.06, Math.cos(a) * 0.137]}>
-          {brass}
-        </mesh>
-      ))}
-      <pointLight position-y={2.05} color="#ffb766" intensity={6} distance={7} decay={2} />
     </group>
   )
 }
@@ -290,24 +285,34 @@ function CourtPalms() {
     }
     return [
       { geometry: (nodes.batang as THREE.Mesh).geometry, material: new THREE.MeshStandardMaterial({ map: colour(tex.bark), color: new THREE.Color(1.3, 1.22, 1.12), roughness: 0.95 }) },
-      { geometry: (nodes.pelepah as THREE.Mesh).geometry, material: new THREE.MeshStandardMaterial({ map: colour(tex.frond), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 }) },
+      { geometry: (nodes.pelepah as THREE.Mesh).geometry, material: new THREE.MeshStandardMaterial({ map: colour(tex.frond), color: '#aeb893', alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8 }) },
     ]
   }, [nodes, tex])
+  const place = useCallback((mesh: THREE.InstancedMesh | null) => {
+    if (!mesh) return
+    const at = new THREE.Object3D()
+    COURT_PALMS.forEach(([x, z, turn, scale], i) => {
+      at.position.set(x, 0, z)
+      at.rotation.y = turn
+      at.scale.setScalar(scale)
+      at.updateMatrix()
+      mesh.setMatrixAt(i, at.matrix)
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [])
   return (
     <group>
-      {COURT_PALMS.map(([x, z, turn, scale]) => (
-        <group key={x} position={[x, 0, z]} rotation-y={turn} scale={scale}>
-          {parts.map((p, i) => (
-            <mesh key={i} geometry={p.geometry} material={p.material} />
-          ))}
-        </group>
+      {parts.map((p, i) => (
+        <instancedMesh key={i} ref={place} args={[p.geometry, p.material, COURT_PALMS.length]} />
       ))}
     </group>
   )
 }
 
-/** The masjid and its court are loaded: tell the page after they have been drawn. */
-function Ready({ onReady }: { onReady: () => void }) {
+/** The court and the chosen one are loaded: tell the page after they have been drawn. */
+function Ready({ first, onReady }: { first: HeroId; onReady: () => void }) {
+  useGLTF(CHARACTERS[first].url)
   const frames = useRef(0)
   useFrame(() => {
     if (++frames.current === 3) onReady()
@@ -368,29 +373,33 @@ export default function HeroStage({
   onReady: () => void
 }) {
   const [hovered, setHovered] = useState<HeroId | null>(null)
-  const sun = SUN_DIRECTION.clone().multiplyScalar(160)
   const focus = heroes.indexOf(selected)
+  const [first] = useState(selected)
+  // As sharp as the machine can draw smoothly.
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio, 1.75))
+  // Leaving while the mouse is on someone would keep the hand cursor on the next screen.
+  useEffect(() => () => void (document.body.style.cursor = ''), [])
 
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={dpr}
       style={{ touchAction: 'none' }}
       camera={{ fov: 34, near: 0.1, far: 900, position: [0, 1.8, 9] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, powerPreference: 'high-performance', toneMappingExposure: STAGE_LIGHT.exposure }}
     >
-      <fogExp2 attach="fog" args={[HORIZON_COLOR, 0.0032]} />
-      <Environment frames={1} resolution={128}>
-        <DuskSky />
+      <PerformanceMonitor flipflops={2} onDecline={() => setDpr((d) => Math.max(1, d - 0.375))} />
+      <fogExp2 attach="fog" args={[STAGE_LIGHT.fog, STAGE_LIGHT.fogDensity]} />
+      <Environment frames={1} resolution={128} environmentIntensity={0.55}>
+        <DuskSky palette={STAGE_SKY} />
       </Environment>
-      <DuskSky />
-      <Stars radius={500} depth={60} count={1200} factor={6} saturation={0} fade speed={0.3} />
+      <DuskSky palette={STAGE_SKY} />
 
-      <hemisphereLight args={['#7d6f9e', '#8a5532', 0.7]} />
+      <hemisphereLight args={[STAGE_LIGHT.hemiSky, STAGE_LIGHT.hemiGround, STAGE_LIGHT.hemiIntensity]} />
       <directionalLight
-        position={[6, 9, 7]}
-        color="#ffbf7a"
-        intensity={2.4}
+        position={STAGE_SUN}
+        color={STAGE_LIGHT.sun}
+        intensity={STAGE_LIGHT.sunIntensity}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
@@ -399,13 +408,12 @@ export default function HeroStage({
         shadow-camera-top={8}
         shadow-camera-bottom={-8}
       />
-      <directionalLight position={[sun.x, sun.y + 12, sun.z]} color="#ff9a5c" intensity={1.2} />
 
       <Suspense fallback={null}>
         <Courtyard />
         <Nabawi rtl={rtl} />
         <CourtPalms />
-        <Ready onReady={onReady} />
+        <Ready first={first} onReady={onReady} />
       </Suspense>
       <Lantern x={-3.9} z={-1.2} />
       <Lantern x={3.9} z={-1.2} />
@@ -425,17 +433,11 @@ export default function HeroStage({
         />
       ))}
 
-      <Sparkles count={70} scale={[12, 4, 8]} position={[0, 2, -1]} size={2} speed={0.2} color="#ffd9a0" opacity={0.5} />
       <DragToTurn turned={onTurn} />
       <CameraRig focus={focus} count={heroes.length} rtl={rtl} />
-
-      <EffectComposer multisampling={0}>
-        <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.8} />
-        <Vignette offset={0.3} darkness={0.55} />
-      </EffectComposer>
     </Canvas>
   )
 }
 
-useGLTF.preload([MASJID_MODEL, GATE_FAR_MODEL, PALM_MODEL, ...Object.values(CHARACTERS).map((c) => c.url)])
-useTexture.preload(Object.values(FLOOR))
+useGLTF.preload([PALM_MODEL, ...Object.values(CHARACTERS).map((c) => c.url)])
+useTexture.preload([NABAWI_PICTURE, ...Object.values(FLOOR), ...Object.values(PALM_TEX)])

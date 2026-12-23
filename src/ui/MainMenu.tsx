@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
 import { useSession } from '../app/session'
@@ -12,6 +13,17 @@ export function MainMenu() {
   const openDialog = useAppStore((s) => s.openDialog)
   const showHeroes = useAppStore((s) => s.showHeroes)
   const canChoose = useSession((s) => (s.status === 'guest' || s.status === 'ready') && !!s.heroes?.length)
+
+  // The next screen is always the choice of traveller: its court and figures load while the menu is read.
+  useEffect(() => {
+    const load = () => void import('../world/HeroStage')
+    if (!('requestIdleCallback' in window)) {
+      const id = setTimeout(load, 2500)
+      return () => clearTimeout(id)
+    }
+    const id = requestIdleCallback(load, { timeout: 4000 })
+    return () => cancelIdleCallback(id)
+  }, [])
 
   return (
     <main className="menu">

@@ -4,6 +4,7 @@ import { useAppStore } from '../../app/store'
 import { heroesModule, useSession } from '../../app/session'
 import { HERO_IDS, MADINAH_RECORDS, type HeroId } from '../../firebase/heroes'
 import { LanguageSwitcher } from '../LanguageSwitcher'
+import { GATE_FAR_MODEL, MASJID_MODEL } from '../../world/madinah/masjid'
 import { ArrowIcon, PlayIcon, TurnIcon } from '../icons'
 import './HeroSelect.css'
 
@@ -31,6 +32,14 @@ export function HeroSelect() {
     const id = window.setTimeout(onReady, 6_000)
     return () => window.clearTimeout(id)
   }, [onReady])
+  // The world's largest models come in quietly once this screen is up, so the way into Madinah stays short.
+  useEffect(() => {
+    if (!ready) return
+    for (const href of [MASJID_MODEL, GATE_FAR_MODEL]) {
+      if (document.head.querySelector(`link[href="${href}"]`)) continue
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', as: 'fetch', crossOrigin: 'anonymous', href }))
+    }
+  }, [ready])
   // Whoever is chosen next starts facing the player.
   useEffect(() => {
     spin.current.goal = 0

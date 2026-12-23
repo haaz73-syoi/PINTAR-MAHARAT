@@ -52,7 +52,8 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture) {
   m.needsUpdate = true
 }
 
-function lay(tex: THREE.Texture, roots: THREE.Object3D[]) {
+/** Exported for the picture of the masjid (tools/pentas). */
+export function lay(tex: THREE.Texture, roots: THREE.Object3D[]) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping
   tex.anisotropy = 8
   tex.needsUpdate = true

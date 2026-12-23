@@ -18,7 +18,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: auto;
-  background: linear-gradient(180deg, #16183a, #4a3557 60%, #8a5a4a);
+  background: linear-gradient(180deg, #4f8fd0, #a9cfee 45%, #e3edf3 62%, #d9d4c9);
 }
 
 .heroes__stage > * {
@@ -30,14 +30,14 @@
   transition: opacity 0.9s var(--ease-out);
 }
 
-/* Night gathers behind the panel, the courtyard stays lit. */
+/* Shade behind the words only; the court stays in daylight. */
 .heroes::before {
   content: '';
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(to var(--toward, right), rgb(13 20 40 / 0.8) 0%, rgb(13 20 40 / 0.5) 26%, transparent 46%);
+  background: linear-gradient(to var(--toward, right), rgb(16 34 66 / 0.72) 0%, rgb(16 34 66 / 0.52) 27%, transparent 44%);
 }
 
 :root[dir='rtl'] .heroes::before {
@@ -52,6 +52,12 @@
   gap: var(--space-1);
 }
 
+/* No blurred glass over the 3D court: the browser would blur the moving picture again every frame. */
+.heroes .lang {
+  background: rgb(13 20 40 / 0.72);
+  backdrop-filter: none;
+}
+
 .heroes__back {
   display: inline-flex;
   white-space: nowrap;
@@ -60,9 +66,8 @@
   padding: 0.45rem 1rem;
   border: 1px solid rgb(240 212 140 / 0.35);
   border-radius: 999px;
-  background: rgb(13 20 40 / 0.55);
+  background: rgb(13 20 40 / 0.72);
   color: var(--vellum);
-  backdrop-filter: blur(6px);
 }
 
 .heroes__back:hover,
@@ -97,7 +102,8 @@
 }
 
 .heroes__subtitle {
-  color: var(--vellum-dim);
+  color: var(--vellum);
+  text-shadow: 0 1px 6px rgb(13 20 40 / 0.7);
   margin-block-start: -0.5rem;
 }
 
@@ -112,7 +118,7 @@
   padding: 0.4rem 0.95rem;
   border: 1px solid rgb(240 212 140 / 0.3);
   border-radius: 999px;
-  background: rgb(13 20 40 / 0.5);
+  background: rgb(13 20 40 / 0.72);
   color: var(--vellum);
   font-family: var(--font-display);
 }
@@ -141,9 +147,8 @@
 .heroes__card {
   padding: var(--space-3);
   border-radius: 6px;
-  background: rgb(13 20 40 / 0.62);
-  border: 1px solid rgb(240 212 140 / 0.22);
-  backdrop-filter: blur(8px);
+  background: rgb(13 20 40 / 0.8);
+  border: 1px solid rgb(240 212 140 / 0.3);
   display: grid;
   gap: 0.35rem;
 }
@@ -250,8 +255,7 @@
   padding: 0.3rem;
   border: 1px solid rgb(240 212 140 / 0.35);
   border-radius: 999px;
-  background: rgb(13 20 40 / 0.6);
-  backdrop-filter: blur(6px);
+  background: rgb(13 20 40 / 0.74);
   color: var(--vellum);
   white-space: nowrap;
 }
@@ -372,7 +376,7 @@
   }
 
   .heroes::before {
-    background: linear-gradient(to var(--toward, right), rgb(13 20 40 / 0.8) 0%, rgb(13 20 40 / 0.5) 26%, transparent 46%);
+    background: linear-gradient(to var(--toward, right), rgb(16 34 66 / 0.78) 0%, rgb(16 34 66 / 0.5) 24%, transparent 42%);
   }
 
   .heroes {

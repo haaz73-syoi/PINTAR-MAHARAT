@@ -1,0 +1,15 @@
+// npx vite --port 4190, then: node tools/pentas/ambil.cjs <out.png>; then to WebP (quality 86) in public/textures/pentas
+const { chromium } = require('playwright')
+const fs = require('fs')
+;(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+  const p = await b.newPage()
+  p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 300)))
+  p.on('pageerror', (e) => console.log('PAGE', e.message.slice(0, 300)))
+  await p.goto('http://127.0.0.1:4190/tools/pentas/latar.html')
+  await p.waitForFunction(() => window.ambil, null, { timeout: 40000 })
+  const r = await p.evaluate(() => window.ambil())
+  fs.writeFileSync(process.argv[2], Buffer.from(r.png.split(',')[1], 'base64'))
+  console.log(JSON.stringify(r.rect), r.height)
+  await b.close()
+})().catch((e) => { console.error('FAIL', e.message.slice(0, 400)); process.exit(1) })
