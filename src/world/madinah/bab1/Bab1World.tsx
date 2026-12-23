@@ -8,12 +8,14 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { EXTRA_SOLIDS } from '../collide'
 import { input } from '../input'
 import { HOUSE_OF_LEARNING, houseAt, insideHouse, type Box } from '../layout'
 import { questNear, questWins, ride } from '../mounts'
 import { playerHand, playerLevel, playerPosition } from '../playerState'
 import { BAB1_SOLIDS, BENCH, GUESTHOUSE, PLACES, PORCH, SACKS, TROUGH, placeOf, porchPosts, type Place } from './places'
+import { pool, sheet, waterMaterial, waterTime } from '../air'
 import { inHand, type TargetId } from './plan'
 import { activeHint, useBab1 } from './store'
 
@@ -253,6 +255,8 @@ function Shade({ x, z, w, d, h, r = 0 }: { x: number; z: number; w: number; d: n
 }
 
 /** The horses' trough: a hollow stone basin; water shows once it has been filled. */
+const TROUGH_WATER = sheet(TROUGH.width - 0.2, TROUGH.length - 0.2, 0.6, 0.45, 0.12)
+
 function Trough() {
   const filled = useBab1((s) => ['poured', 'returned', 'paid'].includes(s.state.water))
   const L = TROUGH.length
@@ -280,10 +284,14 @@ function Trough() {
             {stone}
           </mesh>
         ))}
-        <mesh position-y={filled ? h - 0.1 : 0.125} rotation-x={-Math.PI / 2}>
-          <planeGeometry args={[Wd - 2 * t, L - 2 * t]} />
-          <meshStandardMaterial color={filled ? '#3f7d93' : '#6b5843'} roughness={filled ? 0.12 : 1} metalness={filled ? 0.15 : 0} />
-        </mesh>
+        {filled ? (
+          <mesh position-y={h - 0.1} geometry={TROUGH_WATER} material={waterMaterial()} />
+        ) : (
+          <mesh position-y={0.125} rotation-x={-Math.PI / 2}>
+            <planeGeometry args={[Wd - 2 * t, L - 2 * t]} />
+            <meshStandardMaterial color="#6b5843" roughness={1} />
+          </mesh>
+        )}
       </group>
     </group>
   )
@@ -370,6 +378,116 @@ function Desk() {
 const tmp = new THREE.Vector3()
 
 /** The clay container (empty or full) or a sack, held in the right hand. */
+/** The water carrier's jar: wide at the mouth, so the water in it is seen. */
+const OPEN_JAR = new THREE.LatheGeometry(
+  [
+    [0, 0],
+    [0.1, 0],
+    [0.16, 0.07],
+    [0.19, 0.18],
+    [0.182, 0.28],
+    [0.142, 0.35],
+    [0.136, 0.38],
+    [0.158, 0.412],
+    [0.15, 0.42],
+    [0.138, 0.414],
+    [0.122, 0.38],
+    [0.128, 0.34],
+    [0.16, 0.26],
+    [0.09, 0.05],
+    [0, 0.04],
+  ].map(([x, y]) => new THREE.Vector2(x, y)),
+  24,
+)
+/** The jar hangs this far below the hand, by a loop of rope tied round its neck. */
+const HANG = 0.56
+const ROPE = (() => {
+  const loop = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([[-0.145, 0.365], [-0.135, 0.44], [-0.05, 0.54], [0, 0.56], [0.05, 0.54], [0.135, 0.44], [0.145, 0.365]].map(([x, y]) => new THREE.Vector3(0, y, x))),
+    18,
+    0.009,
+    6,
+  )
+  const neck = new THREE.TorusGeometry(0.146, 0.011, 6, 22).rotateX(Math.PI / 2).translate(0, 0.362, 0)
+  return mergeGeometries([loop, neck])!
+})()
+const JAR_WATER = pool(0.124, 0.55, -0.4, 5, 24)
+const LEVEL = 0.385
+const DROPS = 12
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** How the water in the (one) carried jar moves, and its drops in the air. */
+const slosh = {
+  tilt: new THREE.Vector2(),
+  swing: new THREE.Vector2(),
+  was: new THREE.Vector2(NaN, 0),
+  pace: new THREE.Vector2(),
+  next: 0,
+  fly: Array.from({ length: DROPS }, () => ({ p: new THREE.Vector3(0, -9, 0), v: new THREE.Vector3(), life: 0 })),
+}
+
+/** The water leans back as the carrier sets off, swings to and fro, and splashes over at a run. */
+function WaterJar({ full }: { full: boolean }) {
+  const water = useRef<THREE.Mesh>(null)
+  const drops = useRef<THREE.InstancedMesh>(null)
+  useFrame((_, step) => {
+    if (!full || !water.current || !drops.current || calm) return
+    const dt = Math.min(step, 0.05)
+    const { x, z } = playerPosition
+    if (Number.isNaN(slosh.was.x)) slosh.was.set(x, z)
+    const vx = THREE.MathUtils.clamp((x - slosh.was.x) / Math.max(step, 1e-3), -12, 12)
+    const vz = THREE.MathUtils.clamp((z - slosh.was.y) / Math.max(step, 1e-3), -12, 12)
+    slosh.was.set(x, z)
+    const pace = Math.hypot(vx, vz)
+    // A sprung surface: pushed by every change of speed and by the carrier's steps.
+    const t = waterTime.value
+    const shake = Math.min(pace, 6) * 0.9
+    const push = [vx - slosh.pace.x, vz - slosh.pace.y]
+    slosh.pace.set(vx, vz)
+    slosh.swing.x += (-slosh.tilt.x * 95 - slosh.swing.x * 2.6 + Math.sin(t * 9.4) * shake) * dt - push[0] * 0.11
+    slosh.swing.y += (-slosh.tilt.y * 95 - slosh.swing.y * 2.6 + Math.cos(t * 8.1) * shake) * dt - push[1] * 0.11
+    slosh.tilt.addScaledVector(slosh.swing, dt).clampLength(0, 0.3)
+    // The surface rises on the side the water is thrown to.
+    water.current.rotation.set(-slosh.tilt.y, 0, slosh.tilt.x)
+    slosh.next -= dt * Math.max(pace - 2.4, 0)
+    slosh.fly.forEach((d, i) => {
+      if (d.life <= 0 && slosh.next <= 0) {
+        const a = Math.random() * Math.PI * 2
+        d.p.set(Math.cos(a) * 0.12, LEVEL + 0.03, Math.sin(a) * 0.12)
+        d.v.set(Math.cos(a) * 0.5 - vx * 0.25, 1 + Math.random() * 0.7, Math.sin(a) * 0.5 - vz * 0.25)
+        d.life = 0.7
+        slosh.next = 0.45
+      }
+      d.life -= dt
+      d.v.y -= 9.8 * dt
+      d.p.addScaledVector(d.v, dt)
+      const size = d.life > 0 ? 0.011 : 0
+      drops.current!.setMatrixAt(i, dropAt.makeScale(size, size * 1.5, size).setPosition(d.p))
+    })
+    drops.current.instanceMatrix.needsUpdate = true
+  })
+  return (
+    <group>
+      <mesh geometry={OPEN_JAR} castShadow receiveShadow>
+        <meshStandardMaterial color={CLAY} roughness={0.9} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={ROPE} castShadow>
+        <meshStandardMaterial color="#a98a5c" roughness={1} />
+      </mesh>
+      {full && (
+        <>
+          <mesh ref={water} position-y={LEVEL} geometry={JAR_WATER} material={waterMaterial()} />
+          <instancedMesh ref={drops} args={[undefined, undefined, DROPS]} frustumCulled={false}>
+            <sphereGeometry args={[1, 6, 5]} />
+            <meshStandardMaterial color="#a9cbd6" roughness={0.1} />
+          </instancedMesh>
+        </>
+      )}
+    </group>
+  )
+}
+const dropAt = new THREE.Matrix4()
+
 function HandProp() {
   const held = useBab1((s) => inHand(s.state))
   const ref = useRef<THREE.Group>(null)
@@ -379,7 +497,7 @@ function HandProp() {
     if (!g || !bone) return
     bone.updateWorldMatrix(true, false)
     bone.getWorldPosition(tmp)
-    g.position.set(tmp.x, tmp.y - (held === 'sack' ? 0.42 : 0.36), tmp.z)
+    g.position.set(tmp.x, tmp.y - (held === 'sack' ? 0.42 : HANG), tmp.z)
   })
   if (!held) return null
   return (
@@ -387,15 +505,7 @@ function HandProp() {
       {held === 'sack' ? (
         <Sack p={[0, 0, 0]} s={0.7} />
       ) : (
-        <group>
-          <Jar p={[0, 0, 0]} s={0.85} />
-          {held === 'full' && (
-            <mesh position-y={0.36} rotation-x={-Math.PI / 2}>
-              <circleGeometry args={[0.06, 12]} />
-              <meshStandardMaterial color="#3d6f82" roughness={0.15} />
-            </mesh>
-          )}
-        </group>
+        <WaterJar full={held === 'full'} />
       )}
     </group>
   )

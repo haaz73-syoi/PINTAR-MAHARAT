@@ -4,6 +4,7 @@ import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
 import { landmarkAt, landmarkFloor, type LandmarkId } from './aset'
 import { v2Ground, v2Hill } from './tapakV2'
 import { tentFloor } from './khemah'
+import { GARDEN_SOLIDS, gardenFloor } from './kebun'
 import { countryHeight, inCountry, mountainAt } from './medan'
 
 /*
@@ -504,7 +505,7 @@ export function groundHeight(x: number, z: number, feet?: number): number {
   if (insidePasar(x, z)) return pasarFloor(x, z)
   if (insideHouse(x, z)) return HOUSE_FLOOR
   // A V2 place (Quba'): the floor the feet can reach from where they are (see tapakV2.ts).
-  return v2Ground(x, z, feet) ?? landmarkFloor(x, z) ?? tentFloor(x, z)
+  return v2Ground(x, z, feet) ?? landmarkFloor(x, z) ?? gardenFloor(x, z) ?? tentFloor(x, z)
 }
 
 /** Sloping ground: a hill, a mountain or the dunes. */
@@ -570,6 +571,7 @@ export const SOLIDS: Box[] = [
   ...PASAR_SOLIDS,
   ...LAYOUT.palms.map(([x, z]) => box(x, z, 0.8, 0.8, 6)),
   box(LAYOUT.well[0], LAYOUT.well[1], 3.4, 3.4, 1),
+  ...GARDEN_SOLIDS,
   box(PORTAL.x - PORTAL.width / 2 - 0.8, PORTAL.z, 1.6, 1.6, PORTAL.height),
   box(PORTAL.x + PORTAL.width / 2 + 0.8, PORTAL.z, 1.6, 1.6, PORTAL.height),
   // The portal is locked: its veil blocks the way until the next city opens.

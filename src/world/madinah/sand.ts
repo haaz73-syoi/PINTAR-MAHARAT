@@ -71,7 +71,15 @@ const NORMAL = /* glsl */ `
   }
 `
 
-function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'harrah') {
+/** Damp earth lies over the ground, so it is drawn twice there: three looks at the pictures, no more. */
+const DAMP = /* glsl */ `
+  float patchy = texture2D(tSoft, turned(vGround, 0.9) / 47.0).b;
+  vec3 townN = unturn(texture2D(tTown, vGround / 2.6).rgb, 0.0);
+  sandDetail = townN;
+  diffuseColor.rgb *= texture2D(tTownColor, vGround / 2.6).rgb * vec3(1.16, 1.06, 0.94) * mix(0.8, 1.08, townN.b);
+`
+
+function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'harrah' | 'wet') {
   for (const t of Object.values(tex)) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = low ? 4 : 16
@@ -86,6 +94,15 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
     m.depthWrite = false
     m.polygonOffset = true
     m.polygonOffsetFactor = -2
+  }
+  if (kind === 'wet') {
+    // Earth darkened by the water of the garden's channels.
+    m.color.set('#6a5847')
+    m.roughness = 0.82
+    m.transparent = true
+    m.depthWrite = false
+    m.polygonOffset = true
+    m.polygonOffsetFactor = -1
   }
   if (kind === 'harrah') {
     // Dark ground under the lava field, thinning out into the sand around it.
@@ -113,7 +130,7 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
       .replace('#include <common>', `#include <common>\n${HEAD}\n${strip ? 'varying vec2 vRoad;' : ''}`)
       .replace(
         '#include <map_fragment>',
-        COLOR +
+        (kind === 'wet' ? DAMP : COLOR) +
           (road
             ? `float edge = min(vRoad.x, vRoad.y - vRoad.x);
                diffuseColor.a *= smoothstep(0.0, 1.5, edge - patchy * 0.9 - townN.b * 0.35);
@@ -128,7 +145,7 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
                diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.12, 0.0, abs(lane - 0.17));`
             : strip
               ? `float edge = min(vRoad.x, vRoad.y - vRoad.x);
-                 diffuseColor.a *= 0.85 * smoothstep(0.0, 14.0, edge - patchy * 9.0 - townN.b * 1.5);`
+                 diffuseColor.a *= ${kind === 'wet' ? '0.94 * smoothstep(0.0, 0.85, edge - patchy * 0.9 - townN.b * 0.3);\n                 // Low green growth holds to the damp, in patches, thickest by the water.\n                 float green = smoothstep(0.4, 1.5, edge) * smoothstep(0.15, 0.5, patchy + townN.b * 0.35);\n                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.15, 0.035) * (0.55 + townN.b * 0.9), green * 0.8)' : '0.85 * smoothstep(0.0, 14.0, edge - patchy * 9.0 - townN.b * 1.5)'};`
               : ''),
       )
       .replace('#include <normal_fragment_maps>', NORMAL)
@@ -137,13 +154,13 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
   return m
 }
 
-const cache = new Map<string, Record<'ground' | 'road' | 'harrah', THREE.MeshStandardMaterial>>()
+const cache = new Map<string, Record<'ground' | 'road' | 'harrah' | 'wet', THREE.MeshStandardMaterial>>()
 
 export function sandMaterials(tex: SandTex, low: boolean) {
   const key = `${tex.town.uuid}${low}`
   let known = cache.get(key)
   if (!known) {
-    known = { ground: sandMaterial(tex, low, 'ground'), road: sandMaterial(tex, low, 'road'), harrah: sandMaterial(tex, low, 'harrah') }
+    known = { ground: sandMaterial(tex, low, 'ground'), road: sandMaterial(tex, low, 'road'), harrah: sandMaterial(tex, low, 'harrah'), wet: sandMaterial(tex, low, 'wet') }
     cache.set(key, known)
   }
   return known

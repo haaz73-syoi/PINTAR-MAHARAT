@@ -187,7 +187,17 @@ def palm(x, z, r=5):
 # ---- kebun kurma + telaga ----
 k = ZONES["kebun"]
 kx, ky = P(k["x"] - k["w"] / 2, k["z"] - k["h"] / 2)
-add(f'<rect x="{kx}" y="{ky}" width="{k["w"]*S}" height="{k["h"]*S}" rx="10" fill="#cdb27a" stroke="#9a7a48" stroke-width="2" stroke-dasharray="6 4"/>')
+add(f'<rect x="{kx}" y="{ky}" width="{k["w"]*S}" height="{k["h"]*S}" rx="10" fill="#cdb27a" stroke="#8d6239" stroke-width="3"/>')
+# parit, dua pintu terbuka dan jalan yang melaluinya (ukuran sama dengan src/world/madinah/kebun.ts)
+for (ax, az), (bx, bz) in ([((144.2, -16.5), (144.2, 14.5))] + [((120, z), (168, z)) for z in (-16.5, 14.5)]
+                           + [((x, z), (x, e)) for x in (120, 136, 152, 168) for z, e in ((-16.5, -69), (14.5, 69))]):
+    (px, py), (qx, qy) = P(ax, az), P(bx, bz)
+    add(f'<path d="M{px:g},{py:g} L{qx:g},{qy:g}" stroke="#7f9a55" stroke-width="5" opacity=".7"/><path d="M{px:g},{py:g} L{qx:g},{qy:g}" stroke="#4f8793" stroke-width="2"/>')
+for gx, z0, z1 in ((k["x"] - k["w"] / 2, 7.5, 18.5), (k["x"] + k["w"] / 2, -1, 10)):
+    (px, py), (_, qy) = P(gx, z0), P(gx, z1)
+    add(f'<path d="M{px:g},{py:g} L{px:g},{qy:g}" stroke="#e3cb9b" stroke-width="5"/>')
+pts = " ".join("%g,%g" % P(x, z) for x, z in [(97, 21), (100, 20), (110, 0), (126, -9), (158, -9), (186, 10)])
+add(f'<polyline points="{pts}" fill="none" stroke="#e8d2a2" stroke-width="9" stroke-linejoin="round" opacity=".9"/>')
 for i in range(5):
     for j in range(10):
         x = k["x"] - 32 + i * 16 + random.uniform(-2, 2)
@@ -201,6 +211,20 @@ for _ in range(40):
     x, z = random.uniform(-150, 110), random.uniform(-150, 140)
     if not inside_zone(x, z, 4):
         palm(x, z, 4)
+
+# Kebun lebih rimbun (pemilik, 23 Dis 2026): lajur baharu di antara lajur lama, mengapit parit air
+# (parit di tengah setiap pasangan lajur, lihat src/world/madinah/kebun.ts). Rawak berasingan dan di
+# hujung senarai, supaya rumah dan pokok lama tidak berubah tempat.
+rk = random.Random(29)
+_state = random.getstate()
+for i in range(4):
+    for j in range(19):
+        x = k["x"] - 24 + i * 16 + rk.uniform(-0.9, 0.9)
+        z = k["z"] - 68 + j * 7.5 + rk.uniform(-1.2, 1.2)
+        # kosong: sekitar telaga, parit utama (z 14.5 dan -16.5) dan lorong
+        if math.hypot(x - k["x"], z - (k["z"] + 6)) > 14 and min(abs(z - 14.5), abs(z + 16.5)) > 3:
+            palm(x, z)
+random.setstate(_state)
 
 # ---- pasar: satu lorong tujuh kedai (model Blender pemilik), membujur di sepanjang jalan ----
 add('<g filter="url(#soft)">')

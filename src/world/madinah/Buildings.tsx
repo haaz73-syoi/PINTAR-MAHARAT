@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -10,6 +10,7 @@ import { useMadinahPbr } from './pbr'
 import { GROUND_EDGE, LINE_X, LINE_Z, dune, valueNoise } from './medan'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
+import { Kebun } from './Kebun'
 import {
   BOUNDS,
   HALF,
@@ -251,11 +252,14 @@ function HouseOfLearning() {
  * drawn as instanced meshes. Every palm has a trunk and crown; some also carry date bunches.
  */
 const PALM_MODEL = '/models/alam/kurma-rendah.glb'
+/** The same palm with a third of the triangles, for those too far off to tell. */
+const PALM_FAR = '/models/alam/kurma-jauh.glb'
+const PALM_NEAR = { high: 36, low: 22 }
 const TEX = '/textures/madinah/'
 /** Palms that carry dates: about three in five, picked by position in the list. */
 const bearsFruit = (i: number) => (i * 7) % 5 < 3
 /** Date bunches are small: drawn only on palms this near the player (rechecked twice a second). */
-const FRUIT_SHOWN = 45
+const FRUIT_SHOWN = { high: 34, low: 22 }
 /** Trunks and crowns are grouped by 60 m cells, so cells out of view (and out of the shadow) are skipped. */
 const PALM_CELL = 60
 const PALM_CELLS = (() => {
@@ -274,12 +278,13 @@ const PALM_TEX = {
   frond: TEX + 'kurma_pelepah_diff.webp',
 }
 // Fetched with everything else when the world opens, not after the palms' turn comes.
-useGLTF.preload(PALM_MODEL)
+useGLTF.preload([PALM_MODEL, PALM_FAR])
 useTexture.preload(Object.values(PALM_TEX))
 useTexture.preload(Object.values(SAND_TEX))
 
 function Palms() {
-  const gltf = useGLTF(PALM_MODEL)
+  const low = useLowQuality()
+  const [gltf, distant] = useGLTF([PALM_MODEL, PALM_FAR])
   const tex = useTexture(PALM_TEX)
   const parts = useMemo(() => {
     const geo = (name: string) => (gltf.scene.getObjectByName(name) as THREE.Mesh).geometry
@@ -321,6 +326,7 @@ function Palms() {
       { geo: geo('buah'), mat: dates, fruit: true },
     ]
   }, [gltf, tex])
+  const farGeo = useMemo(() => parts.map((_, k) => (k < 2 ? (distant.scene.getObjectByName(k ? 'pelepah' : 'batang') as THREE.Mesh).geometry : null)), [distant, parts])
   const matrices = useMemo(() => {
     const o = new THREE.Object3D()
     return LAYOUT.palms.map(([x, z], i) => {
@@ -346,28 +352,25 @@ function Palms() {
     mesh.computeBoundingSphere()
   }
   const cellRefs = useRef<(THREE.InstancedMesh | null)[]>([])
-  useLayoutEffect(() => {
-    // Trunks and crowns: fixed, one instanced mesh per part and cell.
-    PALM_CELLS.forEach((list, c) => {
-      parts.forEach((part, k) => {
-        const mesh = cellRefs.current[c * parts.length + k]
-        if (!mesh || part.fruit) return
-        list.forEach((i, n) => mesh.setMatrixAt(n, matrices[i]))
-        mesh.instanceMatrix.needsUpdate = true
-        mesh.computeBoundingSphere()
-      })
-    })
-  }, [parts, matrices])
   const nextCheck = useRef(0)
   useFrame(({ clock }) => {
     if (clock.elapsedTime < nextCheck.current) return
     nextCheck.current = clock.elapsedTime + 0.5
-    const near = (i: number) => {
-      const [x, z] = LAYOUT.palms[i]
-      return bearsFruit(i) && Math.hypot(x - playerPosition.x, z - playerPosition.z) < FRUIT_SHOWN
-    }
+    const level = low ? 'low' : 'high'
+    const away = LAYOUT.palms.map(([x, z]) => Math.hypot(x - playerPosition.x, z - playerPosition.z))
     parts.forEach((part, k) => {
-      if (part.fruit) fill(k, near)
+      if (part.fruit) return fill(k, (i) => bearsFruit(i) && away[i] < FRUIT_SHOWN[level])
+      // Near palms in full; the rest, cell by cell, as the lighter model.
+      fill(k, (i) => away[i] < PALM_NEAR[level])
+      PALM_CELLS.forEach((list, c) => {
+        const mesh = cellRefs.current[c * parts.length + k]
+        if (!mesh) return
+        let n = 0
+        for (const i of list) if (away[i] >= PALM_NEAR[level]) mesh.setMatrixAt(n++, matrices[i])
+        mesh.count = n
+        mesh.instanceMatrix.needsUpdate = true
+        mesh.computeBoundingSphere()
+      })
     })
   })
   return (
@@ -380,48 +383,24 @@ function Palms() {
               ref={(m) => {
                 cellRefs.current[c * parts.length + k] = m
               }}
-              args={[part.geo, part.mat, list.length]}
+              args={[farGeo[k]!, part.mat, list.length]}
               castShadow
               receiveShadow
             />
           ),
         ),
       )}
-      {parts.map((part, k) =>
-        part.fruit ? (
-          <instancedMesh
-            key={k}
-            ref={(m) => {
-              refs.current[k] = m
-            }}
-            args={[part.geo, part.mat, LAYOUT.palms.length]}
-            receiveShadow
-          />
-        ) : null,
-      )}
-    </group>
-  )
-}
-
-function Well() {
-  const m = madinahMaterials()
-  const [x, z] = LAYOUT.well
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position-y={0.5} castShadow receiveShadow material={m.limewash}>
-        <cylinderGeometry args={[1.7, 1.8, 1, 20, 1, true]} />
-      </mesh>
-      <mesh position-y={0.55} rotation-x={-Math.PI / 2} material={m.water}>
-        <circleGeometry args={[1.6, 20]} />
-      </mesh>
-      {[-1.5, 1.5].map((dx) => (
-        <mesh key={dx} position={[dx, 1.6, 0]} material={m.wood} castShadow>
-          <boxGeometry args={[0.2, 2.2, 0.2]} />
-        </mesh>
+      {parts.map((part, k) => (
+        <instancedMesh
+          key={k}
+          ref={(m) => {
+            refs.current[k] = m
+          }}
+          args={[part.geo, part.mat, LAYOUT.palms.length]}
+          castShadow={!part.fruit}
+          receiveShadow
+        />
       ))}
-      <mesh position-y={2.7} rotation-z={Math.PI / 2} material={m.wood}>
-        <cylinderGeometry args={[0.1, 0.1, 3.4, 8]} />
-      </mesh>
     </group>
   )
 }
@@ -457,7 +436,7 @@ export function Buildings() {
       <Houses />
       <HouseOfLearning />
       <Palms />
-      <Well />
+      <Kebun />
       <Portal />
     </group>
   )
