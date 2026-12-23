@@ -43,3 +43,11 @@ Bahagian dalam fail:
 - `Kuda_Pelana` (pelana, alas, kekang dan sanggurdi)
 
 Tiada AI penjana model digunakan.
+
+### Rupa (`rupa.py`, `kuda_rupa.py`, `unta_rupa.py`, `src/world/madinah/bulu.ts`)
+- bentuk badan, rangka dan animasi pemilik dikekalkan; kaki unta ditirus dan tapaknya diratakan;
+- warna kulit dan bulu dicat ikut tempat (muncung, mata, sendi, bonggol, tengkuk) bersama bayang otot;
+- mata baharu berkelopak, lubang hidung, surai, jambul, ekor dan janggut leher daripada helaian rambut;
+- panjang bulu disimpan dalam alfa warna bucu; bulu dilukis oleh three.js.
+- tekstur `public/textures/haiwan/*.webp` dijana dari kod: `python tools/haiwan/tekstur.py public/textures/haiwan`.
+- lihat cepat tanpa membuka permainan: `tools/haiwan/lihat.cjs`.

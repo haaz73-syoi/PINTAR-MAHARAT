@@ -174,7 +174,7 @@ for o in objs:
     n = len(o.data.polygons)
     nm = base(o.name)
     ratio = 0.2 if nm.startswith(("Ekor", "Surai", "Jambul")) else (0.3 if nm.startswith(HORSE_ONLY) else 0.12)
-    target = 10000 if o == BODY else max(24, min(300, int(n * ratio)))
+    target = 18000 if o == BODY else max(24, min(300, int(n * ratio)))
     CNT[base(o.name).split(" ")[0]] = CNT.get(base(o.name).split(" ")[0], 0) + min(n, target)
     if n > target:
         d = o.modifiers.new("ringan", "DECIMATE")
@@ -542,6 +542,12 @@ for o in [x for x in scene.objects if x.type == "MESH"]:
     mod.object = rig
 
 
+# ---------------------------------------------------------------- rupa (mata, kulit, bulu, surai, ekor)
+import os
+exec(open(__file__.replace("kuda.py", "rupa.py")).read())
+exec(open(__file__.replace("kuda.py", "kuda_rupa.py")).read())
+
+
 # ---------------------------------------------------------------- gabung
 def join(group, name):
     bpy.ops.object.select_all(action="DESELECT")
@@ -574,7 +580,6 @@ rein.parent_type = "BONE"
 rein.parent_bone = "head"
 rein.matrix_world = Matrix.Translation(BIT)
 print("REST_OK")
-import os
 _anim = __file__.replace("kuda.py", "kuda_anim.py")
 if os.path.exists(_anim) and "--noanim" not in argv:
     exec(open(_anim).read())

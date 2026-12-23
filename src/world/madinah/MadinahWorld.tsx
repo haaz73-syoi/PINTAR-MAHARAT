@@ -341,7 +341,7 @@ export default function MadinahWorld() {
             <Ready part="traveller" />
           </Suspense>
           <Suspense fallback={null}>
-            <Mounts />
+            <Mounts fur={!low} />
             {/* After the animals and the traveller have moved. */}
             <Dust low={low} color={dust} />
             <Ready part="animals" />

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { Builder } from './kit'
+import { dress, type CoatTextures } from './bulu'
 import { useMadinahPbr } from './pbr'
 import { HERD, POSTS, SPECS, poseAnimal, refreshCircles, ride, wander, type Animal } from './mounts'
 import { playerPosition } from './playerState'
@@ -17,6 +18,12 @@ import { playerPosition } from './playerState'
 
 /** Animals farther than this are not animated (they hold their last pose). */
 const ANIMATE_WITHIN = 70
+/**
+ * On High, the hair stands off the body of animals this near (metres from the camera). The longest
+ * hairs go first as one walks away, so nothing pops; from the saddle's camera there is little left to draw.
+ */
+const FUR_WITHIN = 7.5
+const FUR_FULL = 4
 /** Animals farther than this are not drawn at all (too small to see). */
 const DRAW_WITHIN = 120
 /**
@@ -88,7 +95,31 @@ function Posts() {
   )
 }
 
-export function Mounts() {
+const COAT = {
+  hair: '/textures/haiwan/bulu.webp',
+  dots: '/textures/haiwan/titik.webp',
+  strands: '/textures/haiwan/rambut.webp',
+}
+
+function useCoat(): CoatTextures {
+  const tex = useTexture(COAT)
+  return useMemo(() => {
+    const out = {} as CoatTextures
+    for (const k of ['hair', 'dots', 'strands'] as const) {
+      const t = (out[k] = tex[k].clone())
+      t.anisotropy = 8
+      if (k === 'strands') {
+        t.colorSpace = THREE.SRGBColorSpace
+        t.flipY = false
+      } else t.wrapS = t.wrapT = THREE.RepeatWrapping
+      t.needsUpdate = true
+    }
+    return out
+  }, [tex])
+}
+
+export function Mounts({ fur }: { fur: boolean }) {
+  const coat = useCoat()
   const unta = useGLTF(SPECS.unta.model)
   const kuda = useGLTF(SPECS.kuda.model)
   const group = useRef<THREE.Group>(null)
@@ -101,7 +132,8 @@ export function Mounts() {
       root.traverse((o) => {
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) return
-        mesh.castShadow = mesh.name.startsWith('Unta_Badan') || mesh.name.startsWith('Kuda_Badan')
+        // Thin locks of hair would only speckle each other with shadow.
+        mesh.castShadow = /^(Unta|Kuda)_Badan/.test(mesh.name) && !(mesh.material as THREE.Material).name.endsWith('_Rambut')
         mesh.receiveShadow = true
         const skinned = mesh as THREE.SkinnedMesh
         if (skinned.isSkinnedMesh) skinned.boundingSphere = POSE_BOUNDS.clone()
@@ -110,6 +142,7 @@ export function Mounts() {
         if (mesh.name.startsWith('Unta_Pelana')) mesh.visible = a.role === 'ride'
         if (mesh.name.startsWith('Unta_Muatan')) mesh.visible = a.role === 'cargo'
       })
+      const { shells, hair } = dress(root, coat)
       const mixer = new THREE.AnimationMixer(root)
       const act = (name: string) => {
         const clip = gltf.animations.find((c) => c.name === name)
@@ -129,6 +162,8 @@ export function Mounts() {
       if (idle) idle.time = (HERD.indexOf(a) * 1.7) % idle.getClip().duration
       return {
         root,
+        shells,
+        hair,
         mixer,
         idle,
         walk,
@@ -139,7 +174,7 @@ export function Mounts() {
         rein: root.getObjectByName('Tali_Kekang') ?? undefined,
       }
     })
-  }, [unta, kuda])
+  }, [unta, kuda, coat])
 
   const ropes = useMemo(() => HERD.map(() => new Rope(ropeMat)), [ropeMat])
   const reins = useMemo(() => new Rope(ropeMat, 0.011), [ropeMat])
@@ -158,9 +193,18 @@ export function Mounts() {
   }, [views])
 
   const head = useMemo(() => new THREE.Vector3(), [])
-  useFrame((_, rawDt) => {
+  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  useFrame(({ camera }, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
     HERD.forEach((a: Animal, i) => {
+      // Mane and tail: they stream back as it gathers speed and settle slowly when it stops.
+      const { hair, shells } = views[i]
+      const pace = Math.min(1, Math.abs(a.speed) / SPECS[a.kind].run) * (calm ? 0.35 : 1)
+      hair.uFlow.value += (pace - hair.uFlow.value) * (1 - Math.exp(-dt * (pace > hair.uFlow.value ? 3 : 1.6)))
+      hair.uTime.value += dt
+      hair.uBeat.value += (dt * a.speed * Math.PI * 2) / SPECS[a.kind].runLoop
+      const away = fur ? Math.hypot(a.pos.x - camera.position.x, a.pos.z - camera.position.z) : Infinity
+      shells.forEach((s, k) => (s.visible = away < THREE.MathUtils.lerp(FUR_WITHIN, FUR_FULL, k / (shells.length - 1))))
       const ridden = ride.animal === a && ride.phase !== 'none'
       if (!ridden) {
         if (a.role === 'ride' && !a.tiedTo && !a.busy && a.kneel === 0) wander(a, dt)
@@ -200,3 +244,4 @@ export function Mounts() {
 
 useGLTF.preload(SPECS.unta.model)
 useGLTF.preload(SPECS.kuda.model)
+useTexture.preload(Object.values(COAT))

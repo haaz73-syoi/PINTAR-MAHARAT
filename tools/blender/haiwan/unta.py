@@ -21,6 +21,7 @@ import sys
 
 import bpy
 import bmesh
+from mathutils.bvhtree import BVHTree
 from mathutils import Matrix, Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -160,42 +161,45 @@ saddle = []
 
 
 def blanket():
-    """Kain pelana: salinan kulit bonggol, ditolak keluar, berjalur seperti kain muatan."""
-    bm = bmesh.new()
-    bm.from_mesh(BODY.data)
-    bm.normal_update()
-    keep = set()
-    for f in bm.faces:
-        c = f.calc_center_median()
-        dy = c.y - HUMP.y
-        top = HUMP.z - 0.62 - 0.9 * dy * dy  # garis bawah kain melengkung
-        if -0.55 < dy < 0.55 and c.z > top:
-            keep.add(f)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f not in keep], context="FACES")
-    for v in bm.verts:
-        v.co += v.normal * 0.03
-    # jalur ikut y (melintang badan), sama susunan kain muatan pemilik
+    """Kain pelana: jaring kemas yang disauk ke bonggol dari luar, berjalur seperti kain muatan."""
     order = ["Sulaman madu", "Sulam delima"] + ["Kain nila"] * 7 + ["Sulam delima", "Sulaman madu"]
+    mats = list(dict.fromkeys(order))
+    tree = BVHTree.FromPolygons([v.co.copy() for v in BODY.data.vertices], [list(p.vertices) for p in BODY.data.polygons])
+    NY, NA = len(order) * 3, 48
+    grid, vs = {}, []
+    for i in range(NY + 1):
+        dy = -0.55 + 1.1 * i / NY
+        c = Vector((0, HUMP.y + dy, HUMP.z - 0.62 - 0.9 * dy * dy))      # garis bawah kain melengkung
+        for j in range(NA + 1):
+            a = math.pi * (j / NA - 0.5)
+            d = Vector((math.sin(a), 0, math.cos(a)))
+            hit = tree.ray_cast(c + d * 1.6, -d, 1.6)
+            if hit[0] is not None:
+                grid[i, j] = len(vs)
+                vs.append(hit[0] + hit[1] * 0.03)
+    fs, ms = [], []
+    for i in range(NY):
+        for j in range(NA):
+            q = [grid.get(k) for k in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))]
+            if None in q:
+                continue
+            fs.append(q)
+            edge = min(j, NA - 1 - j)
+            n = "Sulaman madu" if edge == 0 or edge == 3 else "Sulam delima" if edge < 3 else order[i // 3]
+            ms.append(mats.index(n))
     me = bpy.data.meshes.new("kain_pelana")
-    bm.to_mesh(me)
-    bm.free()
+    me.from_pydata(vs, [], fs)
+    for n in mats:
+        me.materials.append(mat(n))
+    for p, m in zip(me.polygons, ms):
+        p.material_index = m
+        p.use_smooth = True
     ob = bpy.data.objects.new("kain_pelana", me)
     scene.collection.objects.link(ob)
-    for n in dict.fromkeys(order + ["Sulam delima"]):
-        me.materials.append(mat(n))
-    names = [m.name for m in me.materials]
-    for p in me.polygons:
-        c = p.center
-        dy = c.y - HUMP.y
-        i = int((dy + 0.55) / 1.1 * len(order))
-        i = max(0, min(len(order) - 1, i))
-        n = order[i]
-        bottom = HUMP.z - 0.62 - 0.9 * dy * dy
-        if c.z < bottom + 0.06:
-            n = "Sulam delima"  # tepi bawah bersulam
-        p.material_index = names.index(n)
+    if sum(p.normal.z for p in me.polygons) < 0:
+        me.flip_normals()
     sol = ob.modifiers.new("tebal", "SOLIDIFY")
-    sol.thickness = 0.012
+    sol.thickness = 0.014
     sol.offset = 1
     return ob
 
@@ -261,7 +265,7 @@ parts["saddle"] = saddle
 # ---------------------------------------------------------------- ringankan
 for o in parts["body"] + parts["cargo"] + parts["saddle"]:
     n = len(o.data.polygons)
-    target = 9000 if o == BODY else (60 if n <= 200 else (120 if o in parts["cargo"] else 400))
+    target = 18000 if o == BODY else (60 if n <= 200 else (120 if o in parts["cargo"] else 7000 if o.name.startswith("kain_pelana") else 400))
     if n > target:
         d = o.modifiers.new("ringan", "DECIMATE")
         d.ratio = target / n
@@ -413,10 +417,6 @@ def join(objs, name):
     return o
 
 
-BODY.name = "Unta_Badan"
-body = join([BODY] + [o for o in parts["body"] if o != BODY], "Unta_Badan")
-cargo = join(parts["cargo"], "Unta_Muatan")
-sad = join(parts["saddle"], "Unta_Pelana")
 def base_colour(m):
     if m is None or not m.node_tree:
         return (0.8, 0.8, 0.8)
@@ -426,17 +426,15 @@ def base_colour(m):
     return (0.8, 0.8, 0.8)
 
 
-# Satu bahan sahaja bagi setiap bahagian (satu 'draw call'): warna setiap bahan asal
-# dipindah ke warna bucu. Bulu sudah ada gradien dalam warna bucu.
-ONE = bpy.data.materials.new("Unta")
-ONE.use_nodes = True
-_bs = [n for n in ONE.node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]
-_bs.inputs["Roughness"].default_value = 0.78
-_vc = ONE.node_tree.nodes.new("ShaderNodeVertexColor")
-_vc.layer_name = "Col"
-ONE.node_tree.links.new(_vc.outputs["Color"], _bs.inputs["Base Color"])
+# rupa: mata, kulit, bulu, bentuk kaki
+exec(open(__file__.replace("unta.py", "rupa.py")).read())
+exec(open(__file__.replace("unta.py", "unta_rupa.py")).read())
 
-
+BODY.name = "Unta_Badan"
+body = join([BODY] + [o for o in parts["body"] if o != BODY], "Unta_Badan")
+cargo = join(parts["cargo"], "Unta_Muatan")
+sad = join(parts["saddle"], "Unta_Pelana")
+# Satu bahan sahaja bagi muatan dan pelana: warna setiap bahan asal dipindah ke warna bucu.
 def flatten(o):
     me = o.data
     att = me.color_attributes["Col"]
@@ -448,13 +446,14 @@ def flatten(o):
         for li in p.loop_indices:
             att.data[li].color = (c[0], c[1], c[2], 1.0)
     me.materials.clear()
-    me.materials.append(ONE)
+    me.materials.append(KIT)
     for p in me.polygons:
         p.material_index = 0
 
 
 for o in (body, cargo, sad):
-    flatten(o)
+    if o != body:
+        flatten(o)
     print(o.name, "muka", len(o.data.polygons), "bahan", len(o.data.materials))
 
 # nod untuk permainan
