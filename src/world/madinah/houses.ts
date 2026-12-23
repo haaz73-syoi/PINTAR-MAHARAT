@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { Builder, Frame, type Mat } from './kit'
 import { HOUSES, HOUSE_DOOR, HOUSE_WALL, LAYOUT, UPPER_H, YARD, houseRandom, wallRuns, type HousePlan } from './layout'
-import { FURNITURE, FURNITURE_UP, courtyard, furnishA, furnishB, furnishC, jar, latticeOver, stair, upstairs, type Room } from './interiors'
+import { FURNITURE, FURNITURE_UP, HOUSE_PROPS, courtyard, furnishA, furnishB, furnishC, jar, latticeOver, outside, stair, upstairs, type Room } from './interiors'
 
-export { FURNITURE, FURNITURE_UP }
+export { FURNITURE, FURNITURE_UP, HOUSE_PROPS }
 
 /*
  * The houses of Madinah, built from code: hand-plastered mud walls, flat roofs
@@ -205,6 +205,7 @@ function awning(c: Ctx, x: number, zFace: number, width: number, depth: number, 
   b.add('thatch', g, f)
   for (const s of [-1, 1]) {
     b.cylinder('bark', 0.07, 0.08, y - 0.05, 6, (p) => p.translate(x + s * (width / 2 - 0.15), (y - 0.05) / 2, zFace + depth - 0.12), f)
+    outside(FURNITURE, f, x + s * (width / 2 - 0.15), zFace + depth - 0.12, 0.16, 0.16, y)
   }
   b.box('wood', width, 0.1, 0.1, x, y - 0.12, zFace + depth - 0.12, f)
 }
@@ -222,6 +223,7 @@ function ladder(c: Ctx, f: Frame, x: number, h: number) {
     g.translate(x + s * 0.24, 0, 0.06 + foot)
     b.add('wood', g, f)
   }
+  outside(FURNITURE, f, x, 0.06 + foot * 0.6, 0.56, foot * 0.8 + 0.1, 2)
   const rungs = Math.floor(h / 0.38)
   for (let i = 1; i <= rungs; i++) {
     const y = i * 0.38
@@ -292,19 +294,24 @@ function frontProps(c: Ctx, W: number, zFace: number, doorX: number, salt: numbe
     const len = Math.min(room - 0.2, 2.2 + rnd(salt + 2) * 1.5)
     p.setTint(1)
     p.soft(c.wall, len, 0.45, 0.6, x0 + (side * len) / 2, 0, zFace + 0.3, f, 0.08)
+    outside(HOUSE_PROPS.boxes, f, x0 + (side * len) / 2, zFace + 0.3, len, 0.6, 0.45)
   }
   const jars = 1 + Math.floor(rnd(salt + 3) * 3)
   p.setTint(new THREE.Color(1.08, 0.78, 0.58))
   for (let k = 0; k < jars; k++) {
     const x = x0 + side * (room - 0.35 - k * 0.62)
-    jar(p, f, x, zFace + 0.35 + (k % 2) * 0.12, 0.85 + rnd(salt + 4 + k) * 0.4)
+    const s = 0.85 + rnd(salt + 4 + k) * 0.4
+    jar(p, f, x, zFace + 0.35 + (k % 2) * 0.12, s)
+    outside(HOUSE_PROPS.boxes, f, x, zFace + 0.35 + (k % 2) * 0.12, 0.5 * s, 0.5 * s, 0.82 * s)
   }
   if (rnd(salt + 8) > 0.5) {
     p.setTint(new THREE.Color(0.92, 0.82, 0.68))
     sack(p, f, x0 + side * (room - 0.35 - jars * 0.62), zFace + 0.4, rnd(salt + 9) * 3)
+    outside(HOUSE_PROPS.boxes, f, x0 + side * (room - 0.35 - jars * 0.62), zFace + 0.4, 0.56, 0.5, 0.6)
   }
   if (rnd(salt + 10) > 0.6) {
     // A rolled mat leaning on the wall.
+    outside(HOUSE_PROPS.boxes, f, doorX - side * 1.1, zFace + 0.2, 0.26, 0.4, 1.5)
     p.setTint(0.9)
     p.cylinder(
       'fabric',
@@ -437,6 +444,7 @@ export function buildHouses() {
   const cells = new Map<string, { x: number; z: number; q: Builder }>()
   FURNITURE.length = 0
   FURNITURE_UP.length = 0
+  HOUSE_PROPS.boxes.length = 0
   for (let i = 0; i < LAYOUT.houses.length; i++) {
     const [x, z] = LAYOUT.houses[i]
     const cx = Math.floor(x / ROOM_CELL)

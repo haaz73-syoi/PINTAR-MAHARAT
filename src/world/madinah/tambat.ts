@@ -1,7 +1,7 @@
 import { BAB1_SOLIDS } from './bab1/places'
 import { nearTent } from './khemah'
 import { HOUSES, LAYOUT, SOLIDS, groundHeight, houseToWorld, insideHouse, type Box } from './layout'
-import { addPosts, forbidden, POSTS, type Post } from './mounts'
+import { addPosts, bodyFits, forbidden, HERD, POSTS, type Post } from './mounts'
 import { OLD_LAMPS } from './pelita'
 import { V2_SITES, toWorld, v2SiteAt } from './tapakV2'
 
@@ -17,6 +17,7 @@ const BODY = 0.75
 const STAND = [2.3, 1.8, 2.8]
 /** Two posts closer than this are in each other's way. */
 const APART = 2
+const CAMEL = HERD[0]
 
 const solids: Box[] = [...SOLIDS, ...BAB1_SOLIDS]
 const doorways = HOUSES.map((p) => houseToWorld(p, p.gateX ?? p.doorX, (p.gateX !== null ? p.D / 2 : p.bz1) + 0.9))
@@ -51,6 +52,8 @@ function free(x: number, z: number, near: Box[], taken: Post[]) {
       const [u, v] = [x + Math.sin(a) * r, z + Math.cos(a) * r]
       if (near.some((b) => gap(b, u, v) < BODY) || forbidden(u, v) || Math.abs(groundHeight(u, v) - y) > 0.4) continue
       if (taken.some((p) => Math.hypot(p.x - u, p.z - v) < BODY + 0.2)) continue
+      // The camel, the longest of them, fits here whole, nose to tail, facing the post.
+      if (!bodyFits(CAMEL, u, v, a + Math.PI)) continue
       return true
     }
   return false

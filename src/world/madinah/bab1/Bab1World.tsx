@@ -168,7 +168,7 @@ function Salim({ place }: { place: Place }) {
 useGLTF.preload(SALIM_MODEL)
 
 /** People stand where they are: a small solid post so the traveller does not walk through them. */
-const PEOPLE_SOLIDS: Box[] = PLACES.filter((p) => p.person && (p.id === 'penjaga' || p.id === 'tuan' || p.id === 'guru')).map((p) => ({
+const PEOPLE_SOLIDS: Box[] = PLACES.filter((p) => p.person).map((p) => ({
   minX: p.x - 0.28,
   maxX: p.x + 0.28,
   minZ: p.z - 0.28,

@@ -23,10 +23,11 @@ import {
   type Box,
 } from './layout'
 import { insideTent, tentRayHit } from './khemah'
+import { moveOnFoot } from './badan'
 import { collide, solids } from './collide'
 import { insideMasjid, masjidRoofed } from './masjid'
 import { input } from './input'
-import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
+import { HERD, SPECS, bodyForbidden, kneels, mountWins, moveAnimal, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
@@ -323,9 +324,6 @@ function mountAt(a: Animal, t: number, back: boolean, ground: THREE.Vector3, gro
 const seatPos = new THREE.Vector3()
 const seatQ = new THREE.Quaternion()
 const hipsOffset = new THREE.Vector3()
-const front = new THREE.Vector3()
-const back = new THREE.Vector3()
-const before = new THREE.Vector3()
 
 /** Where the rider's feet origin goes so that the hips sit on the saddle, and how it is turned. */
 function seatFrame(a: Animal, hips: THREE.Vector3) {
@@ -341,19 +339,6 @@ function seatFrame(a: Animal, hips: THREE.Vector3) {
   seatPos.sub(hipsOffset)
 }
 
-/** Keep the animal's body (front and back circles) out of walls, posts and other animals. */
-function bodyCollide(a: Animal) {
-  const s = SPECS[a.kind]
-  const fx = Math.sin(a.heading) * s.reach
-  const fz = Math.cos(a.heading) * s.reach
-  front.set(a.pos.x + fx, 0, a.pos.z + fz)
-  back.set(a.pos.x - fx, 0, a.pos.z - fz)
-  collide(front, 0, s.radius, a)
-  collide(back, 0, s.radius, a)
-  a.pos.x = (front.x + back.x) / 2
-  a.pos.z = (front.z + back.z) / 2
-}
-
 /** Riding: the stick and Shift drive the animal; it turns gently and never enters a building. */
 function drive(a: Animal, dt: number) {
   const spec = SPECS[a.kind]
@@ -363,33 +348,22 @@ function drive(a: Animal, dt: number) {
   const dirZ = fz * input.moveY + fx * input.moveX
   const amount = Math.min(1, Math.hypot(dirX, dirZ))
   const top = input.run ? spec.run : spec.walk
-  const headingBefore = a.heading
-  before.copy(a.pos)
+  let heading = a.heading
   if (amount > 0.05) {
     let diff = Math.atan2(dirX, dirZ) - a.heading
     diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-    a.heading += diff * (1 - Math.exp(-dt * 2.6))
+    heading += diff * (1 - Math.exp(-dt * 2.6))
     // A heavy animal slows down to turn round.
     const turning = Math.min(1, Math.abs(diff) / 1.6)
     a.speed += (amount * top * (1 - 0.7 * turning) - a.speed) * (1 - Math.exp(-dt * 2.2))
   } else a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 2.6))
   const pace = slopePace(gradeAhead(a.pos.x, a.pos.z, a.heading)) * dt
-  a.pos.x += Math.sin(a.heading) * a.speed * pace
-  a.pos.z += Math.cos(a.heading) * a.speed * pace
-  bodyCollide(a)
-  if (bodyForbidden(a, a.pos.x, a.pos.z)) {
-    // Slide along the doorway instead of entering; the rider is told to get off first.
-    if (!bodyForbidden(a, a.pos.x, before.z)) a.pos.z = before.z
-    else if (!bodyForbidden(a, before.x, a.pos.z)) a.pos.x = before.x
-    else {
-      a.pos.copy(before)
-      if (bodyForbidden(a, a.pos.x, a.pos.z)) a.heading = headingBefore
-    }
-    // Its legs only go as fast as it really moves (standing still against the gate).
-    a.speed = Math.min(a.speed, 1.2, Math.hypot(a.pos.x - before.x, a.pos.z - before.z) / Math.max(dt, 1e-3))
-    useWorld.getState().flashNotice('mustDismount', a.kind)
-  }
-  a.pos.y = groundHeight(a.pos.x, a.pos.z)
+  const step = a.speed * pace
+  const { went, entered } = moveAnimal(a, heading, step)
+  // Held back by a wall: its legs only go as fast as it really moves.
+  if (went < step * 0.95) a.speed += (Math.min(a.speed, a.speed * (went / Math.max(step, 1e-4)) + 0.05) - a.speed) * (1 - Math.exp(-dt * 12))
+  // At a door or gate no animal goes through: the rider is told to get off first.
+  if (entered) useWorld.getState().flashNotice('mustDismount', a.kind)
 }
 
 /** One frame of getting on, riding or getting off. Returns the rider's pose blend. */
@@ -420,9 +394,7 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
         goal = Math.atan2(dx, dz)
         s.speed = Math.min(WALK, d * 3 + 0.4)
         const step = Math.min(d, s.speed * dt)
-        s.pos.x += (dx / d) * step
-        s.pos.z += (dz / d) * step
-        collide(s.pos, 0, RADIUS)
+        moveOnFoot(s.pos, 0, RADIUS, (dx / d) * step, (dz / d) * step)
         stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
       } else goal = faceSaddle(a, s.pos.x, s.pos.z)
       let diff = goal - s.heading
@@ -463,9 +435,7 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
       }
       if (ride.phase === 'stopping') {
         a.speed += (0 - a.speed) * (1 - Math.exp(-dt * 3.5))
-        a.pos.x += Math.sin(a.heading) * a.speed * dt
-        a.pos.z += Math.cos(a.heading) * a.speed * dt
-        bodyCollide(a)
+        moveAnimal(a, a.heading, a.speed * dt)
         if (a.speed < 0.1) {
           a.speed = 0
           a.kneelTarget = kneels(a) ? 1 : 0
@@ -630,6 +600,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         if (ride.animal && ride.phase !== 'none') {
           ride.animal.pos.set(x, 0, z)
           ride.animal.heading = heading ?? yaw + Math.PI
+          // Never left standing in a wall.
+          moveAnimal(ride.animal, ride.animal.heading, 0)
         }
         input.yaw = yaw
         input.pitch = pitch
@@ -642,6 +614,15 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         herd: HERD.map((a) => ({ id: a.id, x: a.pos.x, z: a.pos.z, heading: a.heading, speed: a.speed, kneel: a.kneel, tied: !!a.tiedTo, busy: a.busy })),
       })
       ;(window as unknown as { __rawiHerd?: typeof HERD }).__rawiHerd = HERD
+      // For tools/uji/imbas-pepejal.cjs: how far a circle at a point is pushed by the solid things, and the floor there.
+      ;(window as unknown as { __rawiSolid?: object }).__rawiSolid = {
+        push: (x: number, z: number, level: number, r: number) => {
+          const p = new THREE.Vector3(x, groundHeight(x, z), z)
+          collide(p, level, r)
+          return Math.hypot(p.x - x, p.z - z)
+        },
+        floor: (x: number, z: number) => groundHeight(x, z),
+      }
       ;(window as unknown as { __rawiRideHold?: (t: number | null) => void }).__rawiRideHold = (t) => {
         hold.t = t
       }
@@ -719,14 +700,14 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         diff = Math.atan2(Math.sin(diff), Math.cos(diff))
         s.heading += diff * (1 - Math.exp(-dt * 10))
         const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, goal)) * dt
-        s.pos.x += (dirX / amount) * pace
-        s.pos.z += (dirZ / amount) * pace
+        moveOnFoot(s.pos, s.level, RADIUS, (dirX / amount) * pace, (dirZ / amount) * pace)
       } else if (s.speed > 0.02) {
         const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, s.heading)) * dt
-        s.pos.x += Math.sin(s.heading) * pace
-        s.pos.z += Math.cos(s.heading) * pace
-      }
-      collide(s.pos, s.level, RADIUS)
+        moveOnFoot(s.pos, s.level, RADIUS, Math.sin(s.heading) * pace, Math.cos(s.heading) * pace)
+      } else collide(s.pos, s.level, RADIUS)
+      // Held by a wall: the legs go only as fast as the feet really move.
+      const went = Math.hypot(s.pos.x - prevX, s.pos.z - prevZ)
+      if (went < s.speed * dt * 0.5 && !onSlope(s.pos.x, s.pos.z)) s.speed += (went / Math.max(dt, 1e-3) - s.speed) * (1 - Math.exp(-dt * 14))
       const shoes = useShoes.getState()
       // Nobody walks into Masjid Nabawi with shoes on (someone already inside is not held there).
       if (shoes.storedIn === null && shoesForbidden(s.pos.x, s.pos.z) && !shoesForbidden(prevX, prevZ)) {

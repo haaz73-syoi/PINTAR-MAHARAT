@@ -44,6 +44,16 @@ export interface Room {
   rnd: (salt: number) => number
 }
 
+/** Things outside the houses' doors (benches, jars, sacks), which the low setting leaves out: solid only when shown. */
+export const HOUSE_PROPS: { boxes: Box[]; shown: boolean } = { boxes: [], shown: true }
+
+/** A solid box on the ground outside, in a house's frame. */
+export function outside(list: Box[], f: Frame, x: number, z: number, w: number, d: number, height: number) {
+  const a = new THREE.Vector3(x - w / 2, 0, z - d / 2).applyMatrix4(f.m)
+  const b = new THREE.Vector3(x + w / 2, 0, z + d / 2).applyMatrix4(f.m)
+  list.push({ minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minZ: Math.min(a.z, b.z), maxZ: Math.max(a.z, b.z), height })
+}
+
 /** Record a solid box (local to frame g, standing on the room's floor). */
 function solid(r: Room, g: Frame, x: number, z: number, w: number, d: number, h: number) {
   const a = new THREE.Vector3(x - w / 2, 0, z - d / 2).applyMatrix4(g.m)
@@ -270,6 +280,7 @@ function shelves(r: Room, g: Frame, x: number, w: number, levels: number[], load
       }
     }
   }
+  solid(r, g, x, 0.15, w, 0.3, Math.max(...levels) + 0.3)
   // Brackets under the lowest shelf.
   q.setTint(0.9)
   for (const s of [-1, 1]) q.box('wood', 0.05, 0.18, 0.22, x + s * (w / 2 - 0.12), y + levels[0] - 0.18, 0.11, g)
@@ -388,7 +399,11 @@ export function furnishA(r: Room, p: HousePlan) {
   jar(q, f, x1 - 0.42, zb + 1.1, 0.85)
   solid(r, f, x1 - 0.4, zb + 0.75, 0.6, 1.2, 0.9)
   basket(q, f, xc + 0.45, 0, zb + 0.45, 1.2)
-  if (bd > 2.4) basket(q, f, xc + 0.4, 0, zb + 1.0, 0.9)
+  solid(r, f, xc + 0.45, zb + 0.45, 0.5, 0.5, 0.35)
+  if (bd > 2.4) {
+    basket(q, f, xc + 0.4, 0, zb + 1.0, 0.9)
+    solid(r, f, xc + 0.4, zb + 1.0, 0.4, 0.4, 0.3)
+  }
   q.setTint(1)
 }
 

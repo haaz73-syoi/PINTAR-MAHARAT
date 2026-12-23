@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { buildHouses, type RoomChunk } from './houses'
+import { buildHouses, HOUSE_PROPS, type RoomChunk } from './houses'
+import { ROCKS } from './batu'
 import { playerPosition } from './playerState'
 import { Builder, type Mat } from './kit'
 import { useMadinahPbr } from './pbr'
@@ -16,6 +17,7 @@ import {
   HALF,
   HOUSE_OF_LEARNING,
   LAYOUT,
+  LEARNING_BENCHES,
   LEARNING_WALLS,
   PORTAL,
 } from './layout'
@@ -126,28 +128,20 @@ function Ground() {
   }, [])
   const rocks = useMemo(() => {
     const geos: THREE.BufferGeometry[] = []
-    let s = 7
-    const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 500; i++) {
-        const x = side < 0 ? BOUNDS.x0 + 28 - r() * 60 : BOUNDS.x1 - 28 + r() * 60
-        const z = -HALF - 20 + r() * (LAYOUT.size + 40)
-        const size = 0.6 + r() * 2.4
-        // A rounded lump, dented all over: worn basalt, not a cut gem.
-        const g = new THREE.IcosahedronGeometry(size, 1)
-        const p = g.getAttribute('position') as THREE.BufferAttribute
-        const seed = r() * 90
-        for (let k = 0; k < p.count; k++) {
-          const [a, b, c] = [p.getX(k) / size, p.getY(k) / size, p.getZ(k) / size]
-          const dent = 0.72 + valueNoise(a * 1.7 + seed, c * 1.7 + b * 1.3) * 0.42 + valueNoise(a * 4 + seed, b * 4 - c * 3) * 0.12
-          p.setXYZ(k, p.getX(k) * dent, p.getY(k) * dent, p.getZ(k) * dent)
-        }
-        g.scale(1, 0.45 + r() * 0.4, 1)
-        g.rotateY(r() * 6)
-        g.translate(x, size * 0.15, z)
-        g.computeVertexNormals()
-        geos.push(g)
+    for (const { x, z, size, seed, flat, turn } of ROCKS) {
+      // A rounded lump, dented all over: worn basalt, not a cut gem.
+      const g = new THREE.IcosahedronGeometry(size, 1)
+      const p = g.getAttribute('position') as THREE.BufferAttribute
+      for (let k = 0; k < p.count; k++) {
+        const [a, b, c] = [p.getX(k) / size, p.getY(k) / size, p.getZ(k) / size]
+        const dent = 0.72 + valueNoise(a * 1.7 + seed, c * 1.7 + b * 1.3) * 0.42 + valueNoise(a * 4 + seed, b * 4 - c * 3) * 0.12
+        p.setXYZ(k, p.getX(k) * dent, p.getY(k) * dent, p.getZ(k) * dent)
       }
+      g.scale(1, flat, 1)
+      g.rotateY(turn)
+      g.translate(x, size * 0.15, z)
+      g.computeVertexNormals()
+      geos.push(g)
     }
     return mergeGeometries(geos)!
   }, [])
@@ -175,7 +169,7 @@ function Merged({ parts, shadows = true }: { parts: Map<Mat, THREE.BufferGeometr
   return (
     <group>
       {[...parts].map(([mat, g]) => (
-        <mesh key={mat} geometry={g} material={m[mat]} castShadow={shadows && !NO_SHADOW.has(mat)} receiveShadow />
+        <mesh key={mat} name={mat} geometry={g} material={m[mat]} castShadow={shadows && !NO_SHADOW.has(mat)} receiveShadow />
       ))}
     </group>
   )
@@ -212,6 +206,7 @@ function Rooms({ chunks }: { chunks: RoomChunk[] }) {
 function Houses() {
   const { chunks, rooms } = useMemo(() => buildHouses(), [])
   const low = useLowQuality()
+  useLayoutEffect(() => void (HOUSE_PROPS.shown = !low), [low])
   return (
     <group>
       {chunks.map((c, i) => (
@@ -238,7 +233,7 @@ function HouseOfLearning() {
     b.soft('plaster', h.wall, h.height - 2.85, h.doorWidth + 0.2, h.maxX - h.wall / 2, 2.85, h.doorZ, undefined, 0.08)
     b.box('bark', h.wall + 0.3, 0.25, h.doorWidth + 0.8, h.maxX - h.wall / 2, 2.8, h.doorZ)
     // Shaded reading benches along the inner walls.
-    for (const z of [h.minZ + 3, h.maxZ - 3]) b.box('planks', h.maxX - h.minX - 4, 0.5, 2, (h.minX + h.maxX) / 2, 0, z)
+    for (const s of LEARNING_BENCHES) b.box('planks', s.maxX - s.minX, s.height, s.maxZ - s.minZ, (s.minX + s.maxX) / 2, 0, (s.minZ + s.maxZ) / 2)
     b.box('clay', h.maxX - h.minX - 1, 0.06, h.maxZ - h.minZ - 1, (h.minX + h.maxX) / 2, 0, (h.minZ + h.maxZ) / 2)
     return b.merged()
   }, [])

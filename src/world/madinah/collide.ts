@@ -1,7 +1,9 @@
 import * as THREE from 'three'
-import { SOLIDS, UPPER_SOLIDS, type Box } from './layout'
+import { LAYOUT, SOLIDS, UPPER_SOLIDS, type Box } from './layout'
 import { DOORS, ease } from './doors'
-import { FURNITURE, FURNITURE_UP } from './houses'
+import { FURNITURE, FURNITURE_UP, HOUSE_PROPS } from './houses'
+import { ROCKS } from './batu'
+import MORE from './pepejal-tambahan.json'
 import { landmarkSolids } from './aset'
 import { v2Collide } from './tapakV2'
 import { tentCollide } from './khemah'
@@ -31,6 +33,57 @@ export function* solids(level: number, x?: number, z?: number, reach = 2) {
   for (const d of DOORS) if (d.level === level && !d.dynamic && ease(d.t) < 0.55) yield d.box
 }
 
+/* ---------- the map in squares: only what stands near a point is looked at ---------- */
+
+const CELL = 8
+/** A box is listed in every square it comes this near to (wider than any body). */
+const MARGIN = 1.6
+const NOTHING: Entry[] = []
+type Entry = { box: Box; door?: (typeof DOORS)[number]; round?: number; prop?: boolean }
+
+/** Round things that never move: cacti, the rocks of the lava fields, hitching posts (added by mounts.ts). */
+export const ROUNDS: { x: number; z: number; r: number; height: number }[] = [
+  ...LAYOUT.cacti.map(([x, z, , scale]) => ({ x, z, r: 1.12 * scale, height: 2 * scale })),
+  ...ROCKS.map((k) => ({ x: k.x, z: k.z, r: k.size * 0.88, height: k.size * (0.15 + k.flat) })),
+]
+
+function squares(boxes: Box[], level: number) {
+  const map = new Map<number, Entry[]>()
+  const put = (e: Entry) => {
+    const b = e.box
+    for (let i = Math.floor((b.minX - MARGIN) / CELL); i <= Math.floor((b.maxX + MARGIN) / CELL); i++)
+      for (let j = Math.floor((b.minZ - MARGIN) / CELL); j <= Math.floor((b.maxZ + MARGIN) / CELL); j++) {
+        const k = i * 4096 + j
+        const list = map.get(k)
+        if (list) list.push(e)
+        else map.set(k, [e])
+      }
+  }
+  for (const box of boxes) put({ box })
+  if (level === 0) {
+    for (const box of HOUSE_PROPS.boxes) put({ box, prop: true })
+    for (const { x, z, r, height } of ROUNDS) put({ box: { minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, height }, round: r })
+  }
+  for (const door of DOORS) if (door.level === level && !door.dynamic) put({ box: door.box, door })
+  return map
+}
+
+/** Parts of the owner's models that had no solid of their own (planters, plinths, posts, the foot of Baqi's wall): measured in the game. */
+export const MORE_SOLIDS: Box[] = MORE.boxes.map(([a, b, c, d]) => ({ minX: a / 100, minZ: b / 100, maxX: c / 100, maxZ: d / 100, height: 1.6 }))
+
+let maps: Map<number, Entry[]>[] = []
+let counted = -1
+
+/** The walls, furniture and doors in the square of a point (made once; again if something was added). */
+function nearby(level: number, x: number, z: number): Entry[] {
+  const n = SOLIDS.length + UPPER_SOLIDS.length + FURNITURE.length + FURNITURE_UP.length + DOORS.length + HOUSE_PROPS.boxes.length + ROUNDS.length
+  if (n !== counted) {
+    counted = n
+    maps = [squares([...SOLIDS, ...FURNITURE, ...MORE_SOLIDS], 0), squares([...UPPER_SOLIDS, ...FURNITURE_UP], 1)]
+  }
+  return maps[level ? 1 : 0].get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) ?? NOTHING
+}
+
 /** A round obstacle that can move (an animal, a hitching post). */
 export interface Circle {
   x: number
@@ -41,27 +94,45 @@ export interface Circle {
 /** Moving round obstacles, filled in by the herd every frame (see mounts.ts). */
 export const CIRCLES: { list: (Circle & { owner?: unknown })[] } = { list: [] }
 
-/** Push a circle of the given radius out of every box and round obstacle it overlaps (2D). */
-export function collide(p: THREE.Vector3, level: number, radius: number, ignore?: unknown) {
+/**
+ * Push a circle of the given radius out of every box and round obstacle it overlaps (2D).
+ * `above`: the thing is held this high (a horse's head), so lower things and other animals pass under it.
+ */
+export function collide(p: THREE.Vector3, level: number, radius: number, ignore?: unknown, above = 0) {
   for (let pass = 0; pass < 2; pass++) {
-    for (const b of solids(level, p.x, p.z, radius + 1)) pushOutOfBox(p, b, radius)
+    const { x, z } = p
+    for (const e of nearby(level, p.x, p.z)) {
+      if (e.box.height <= above || (e.prop && !HOUSE_PROPS.shown) || (e.door && ease(e.door.t) >= 0.55)) continue
+      if (e.round) pushOutOfRound(p, (e.box.minX + e.box.maxX) / 2, (e.box.minZ + e.box.maxZ) / 2, radius + e.round)
+      else pushOutOfBox(p, e.box, radius)
+    }
     if (level === 0) {
+      for (const b of EXTRA_SOLIDS) if (b.height > above) pushOutOfBox(p, b, radius)
+      for (const b of landmarkSolids(p.x, p.z, radius + 1)) pushOutOfBox(p, b, radius)
       // The V2 places (Quba'): turned walls and pillars, and door leaves where they are now.
+      p.y += above
       v2Collide(p, radius)
+      p.y -= above
       tentCollide(p, radius)
-      for (const c of CIRCLES.list) {
+      // Another animal's body is low: a head passes over it.
+      if (!above) for (const c of CIRCLES.list) {
         if (ignore !== undefined && c.owner === ignore) continue
-        const dx = p.x - c.x
-        const dz = p.z - c.z
-        const d = Math.hypot(dx, dz)
-        const min = radius + c.r
-        if (d >= min || d < 1e-6) continue
-        p.x = c.x + (dx / d) * min
-        p.z = c.z + (dz / d) * min
+        pushOutOfRound(p, c.x, c.z, radius + c.r)
       }
     }
+    // Nothing in the way: no need to look again.
+    if (p.x === x && p.z === z) break
   }
   keepInCountry(p)
+}
+
+function pushOutOfRound(p: THREE.Vector3, x: number, z: number, min: number) {
+  const dx = p.x - x
+  const dz = p.z - z
+  const d = Math.hypot(dx, dz)
+  if (d >= min) return
+  p.x = d < 1e-6 ? x + min : x + (dx / d) * min
+  p.z = d < 1e-6 ? z : z + (dz / d) * min
 }
 
 function pushOutOfBox(p: THREE.Vector3, b: Box, radius: number) {

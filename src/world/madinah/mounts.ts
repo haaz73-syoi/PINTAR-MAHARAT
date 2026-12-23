@@ -2,7 +2,8 @@ import { insideTent } from './khemah'
 import * as THREE from 'three'
 import { HOUSE_OF_LEARNING, gradeAhead, groundHeight, insideHouse, insideMosque } from './layout'
 import { v2Quiet, v2Raised } from './tapakV2'
-import { CIRCLES, collide } from './collide'
+import { CIRCLES, ROUNDS } from './collide'
+import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
 
 /*
  * Animals the traveller can ride (the riding camel and the horse), the caravan's pack
@@ -29,13 +30,18 @@ export interface AnimalSpec {
   /** Body seen from above, for collisions: a circle this far in front of and behind the middle. */
   radius: number
   reach: number
+  /** The whole body from tail to nose (measured on the models), for walls. */
+  parts: BodyPart[]
   /** Seconds to kneel all the way down (and to stand up again); 0: it never kneels. */
   kneelSeconds: number
 }
 
+/** Heads are carried over troughs, mats and hitching posts. */
+const HEAD = 1.1
+
 export const SPECS: Record<AnimalKind, AnimalSpec> = {
-  unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 2.267, runLoop: 4.667, radius: 0.62, reach: 0.7, kneelSeconds: 2.1 },
-  kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, kneelSeconds: 0 },
+  unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 2.267, runLoop: 4.667, radius: 0.62, reach: 0.7, parts: [{ at: 0.7, r: 0.62 }, { at: 0, r: 0.62 }, { at: -0.7, r: 0.62 }, { at: 1.2, r: 0.36, above: HEAD }], kneelSeconds: 2.1 },
+  kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
 }
 
 /** Barq, the owner's bay horse (tools/blender/haiwan/barq.py). */
@@ -200,12 +206,45 @@ export function forbidden(x: number, z: number) {
   return v2Raised(x, z) || v2Quiet(x, z)
 }
 
-/** The animal's body (front and back circles) would stand somewhere forbidden. */
+/** Some part of the animal's body, nose to tail, would be somewhere forbidden. */
 export function bodyForbidden(a: Animal, x: number, z: number, heading = a.heading) {
-  const r = SPECS[a.kind].reach
-  const fx = Math.sin(heading) * r
-  const fz = Math.cos(heading) * r
-  return forbidden(x, z) || forbidden(x + fx * 1.9, z + fz * 1.9) || forbidden(x - fx * 1.4, z - fz * 1.4)
+  const s = Math.sin(heading)
+  const c = Math.cos(heading)
+  return SPECS[a.kind].parts.some((b) => {
+    const tip = b.at + Math.sign(b.at) * b.r * 0.6
+    return forbidden(x + s * tip, z + c * tip)
+  })
+}
+
+/** Would the whole animal fit here, clear of everything solid? */
+export const bodyFits = (a: Animal, x: number, z: number, heading: number) =>
+  !bodyForbidden(a, x, z, heading) && bodyDepth(SPECS[a.kind].parts, x, z, heading, a) < TOUCH
+
+const pose: Pose = { x: 0, z: 0, heading: 0 }
+const stands = { entered: false }
+
+/**
+ * Turn an animal to `heading` and move it `dist` forward (m) with its whole body, nose to tail:
+ * it slides along walls, stalls and other animals and never goes through them.
+ * Returns how far it really went, and whether it was kept out of a place no animal enters.
+ */
+export function moveAnimal(a: Animal, heading: number, dist: number) {
+  pose.x = a.pos.x
+  pose.z = a.pos.z
+  pose.heading = a.heading
+  stands.entered = false
+  const wasIn = bodyForbidden(a, pose.x, pose.z)
+  moveBody(SPECS[a.kind].parts, pose, heading, dist, a, (q) => {
+    if (wasIn || !bodyForbidden(a, q.x, q.z, q.heading)) return true
+    stands.entered = true
+    return false
+  })
+  const went = Math.hypot(pose.x - a.pos.x, pose.z - a.pos.z)
+  a.pos.x = pose.x
+  a.pos.z = pose.z
+  a.pos.y = groundHeight(pose.x, pose.z)
+  a.heading = pose.heading
+  return { went, entered: stands.entered }
 }
 
 export function nearestPost(x: number, z: number, max = POST_REACH): Post | null {
@@ -221,19 +260,17 @@ export function nearestPost(x: number, z: number, max = POST_REACH): Post | null
   return best
 }
 
-/** The posts never move: their round obstacles are made once. */
-let postCircles: (typeof CIRCLES.list)[number][] = []
+const post = (p: Post) => ({ x: p.x, z: p.z, r: POST_RADIUS, height: 1 })
+ROUNDS.push(...POSTS.map(post))
 
 export function addPosts(more: Post[]) {
   POSTS.push(...more)
-  postCircles = []
-  refreshCircles()
+  ROUNDS.push(...more.map(post))
 }
 
-/** Rebuild the round obstacles: every post, and two circles (front, back) per animal. */
+/** Rebuild the moving round obstacles: two circles (front, back) per animal. */
 export function refreshCircles() {
-  if (postCircles.length !== POSTS.length) postCircles = POSTS.map((p) => ({ x: p.x, z: p.z, r: POST_RADIUS }))
-  const list = [...postCircles]
+  const list: (typeof CIRCLES.list)[number][] = []
   for (const a of HERD) {
     const s = SPECS[a.kind]
     const fx = Math.sin(a.heading) * s.reach
@@ -329,7 +366,7 @@ export function wander(a: Animal, dt: number) {
         const ang = Math.random() * Math.PI * 2
         const r = 3 + Math.random() * (WANDER_RADIUS - 3)
         tmp.set(a.home.x + Math.sin(ang) * r, 0, a.home.z + Math.cos(ang) * r)
-        if (!bodyForbidden(a, tmp.x, tmp.z)) {
+        if (bodyFits(a, tmp.x, tmp.z, ang)) {
           w.target.copy(tmp)
           w.mode = 'walk'
           w.timer = 25
@@ -352,20 +389,14 @@ export function wander(a: Animal, dt: number) {
   const goal = Math.atan2(dx, dz)
   let diff = goal - a.heading
   diff = Math.atan2(Math.sin(diff), Math.cos(diff))
-  a.heading += diff * (1 - Math.exp(-dt * 1.6))
   // Turn first, then walk on.
   const want = Math.abs(diff) > 0.9 ? 0.25 : WANDER_SPEED
   a.speed += (want - a.speed) * (1 - Math.exp(-dt * 2))
-  const before = a.pos.clone()
-  a.pos.x += Math.sin(a.heading) * a.speed * dt
-  a.pos.z += Math.cos(a.heading) * a.speed * dt
-  collide(a.pos, 0, SPECS[a.kind].radius + 0.15, a)
-  if (bodyForbidden(a, a.pos.x, a.pos.z)) a.pos.copy(before)
-  // Blocked (pushed back by something): give up this spot and rest.
-  const moved = a.pos.distanceTo(before)
-  if (moved < a.speed * dt * 0.3 && a.speed > 0.3) {
+  const step = a.speed * dt
+  const { went } = moveAnimal(a, a.heading + diff * (1 - Math.exp(-dt * 1.6)), step)
+  // Blocked by something: give up this spot and rest.
+  if (went < step * 0.3 && a.speed > 0.2) {
     w.mode = 'rest'
     w.timer = 2 + Math.random() * 3
   }
-  a.pos.y = groundHeight(a.pos.x, a.pos.z)
 }

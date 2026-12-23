@@ -139,6 +139,11 @@ export const LEARNING_WALLS = wallBoxes(
   [{ side: 'e', at: HOUSE_OF_LEARNING.doorZ, width: HOUSE_OF_LEARNING.doorWidth }],
 )
 
+/** Its shaded reading benches, along the inner walls. */
+export const LEARNING_BENCHES: Box[] = [HOUSE_OF_LEARNING.minZ + 3, HOUSE_OF_LEARNING.maxZ - 3].map((z) =>
+  box((HOUSE_OF_LEARNING.minX + HOUSE_OF_LEARNING.maxX) / 2, z, HOUSE_OF_LEARNING.maxX - HOUSE_OF_LEARNING.minX - 4, 2, 0.5),
+)
+
 /** Repeatable 0..1 number for house i (and a salt), so every visit builds the same city. */
 export function houseRandom(i: number, salt = 0) {
   const k = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453
@@ -568,6 +573,7 @@ export const SOLIDS: Box[] = [
   ...HOUSES.flatMap(houseWalls),
   ...MASJID_SOLIDS,
   ...LEARNING_WALLS,
+  ...LEARNING_BENCHES,
   ...PASAR_SOLIDS,
   ...LAYOUT.palms.map(([x, z]) => box(x, z, 0.8, 0.8, 6)),
   box(LAYOUT.well[0], LAYOUT.well[1], 3.4, 3.4, 1),
