@@ -179,6 +179,17 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function ShoeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M2.8 17.2c0-1 .7-1.7 1.7-1.7h14.2c1.6 0 2.7.8 2.7 2 0 .8-.6 1.3-1.4 1.3H4.4c-.9 0-1.6-.7-1.6-1.6z" />
+      <path d="M12 15.5c.7-3 2.1-4.6 4-4.6 1.6 0 2.8 1.5 3.3 4.6" />
+      <path d="M4.3 15.5C4 11.5 4.6 8 6.2 5.800" />
+      <path d="M5 10.5c2.7.3 5.100 1.800 7 5" />
+    </Icon>
+  )
+}
+
 export function CamelIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

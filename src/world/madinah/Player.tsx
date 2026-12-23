@@ -20,9 +20,9 @@ import {
   type Box,
 } from './layout'
 import { collide, solids } from './collide'
-import { masjidRoofed } from './masjid'
+import { insideMasjid, masjidRoofed } from './masjid'
 import { input } from './input'
-import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, ride, type Animal } from './mounts'
+import { HERD, SPECS, bodyForbidden, kneels, mountWins, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
@@ -31,6 +31,8 @@ import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
 import { useSession } from '../../app/session'
 import type { HeroId } from '../../firebase/heroes'
 import { CHARACTERS } from './characters'
+import { addBareFeet } from './bareFeet'
+import { CHANGE_SECONDS, change, rackAt, shoesForbidden, useShoes } from './shoes'
 import {
   cameraOverride,
   playerHand,
@@ -524,15 +526,18 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
 
 export function Player({ fill = 0.3 }: { fill?: number }) {
   const hero = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
-  const { url, scale } = CHARACTERS[hero]
+  const { url, scale, feet } = CHARACTERS[hero]
   const gltf = useGLTF(url)
+  // Without bare feet of its own (Asiah), the body's file stands in and nothing is swapped.
+  const feetGltf = useGLTF(feet?.url ?? url)
   useLayoutEffect(() => {
     playerScale.value = scale
   }, [scale])
   const root = useRef<THREE.Group>(null)
   // Our own copy of the model, so shadows and animation never touch the cached original.
-  const model = useMemo(() => {
+  const { model, setBare } = useMemo(() => {
     const scene = cloneSkinned(gltf.scene)
+    const setBare = feet ? addBareFeet(scene, feetGltf.scene, feet.cut) : null
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
@@ -544,8 +549,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       m.emissiveMap = m.map
       mesh.material = m
     })
-    return scene
-  }, [gltf])
+    return { model: scene, setBare }
+  }, [gltf, feetGltf, feet])
   const rig = useRef<{
     mixer: THREE.AnimationMixer
     idle?: THREE.AnimationAction
@@ -569,7 +574,17 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     camPos: new THREE.Vector3(),
     ray: new THREE.Vector3(),
     fill: -1,
+    leftBarefoot: false,
   })
+
+  // Every visit starts at the city gate, with shoes on.
+  useEffect(() => {
+    useShoes.setState({ storedIn: null, prompt: null, notice: null })
+    change.rack = null
+    return () => {
+      rackNear.dist = Infinity
+    }
+  }, [])
 
   useEffect(() => {
     // The loader drops the dot from bone names (hand.R → handR).
@@ -663,7 +678,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const fz = -Math.cos(input.yaw)
       const dirX = fx * input.moveY - fz * input.moveX
       const dirZ = fz * input.moveY + fx * input.moveX
-      const amount = Math.min(1, Math.hypot(dirX, dirZ))
+      // Standing still while the shoes come off or go on.
+      const amount = change.rack ? 0 : Math.min(1, Math.hypot(dirX, dirZ))
       const top = inHouse
         ? HOUSE_WALK
         : inMosque
@@ -701,6 +717,20 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         s.pos.z += Math.cos(s.heading) * s.speed * dt
       }
       collide(s.pos, s.level, RADIUS)
+      const shoes = useShoes.getState()
+      // Nobody walks into Masjid Nabawi with shoes on (someone already inside is not held there).
+      if (shoes.storedIn === null && shoesForbidden(s.pos.x, s.pos.z) && !shoesForbidden(prevX, prevZ)) {
+        s.pos.x = prevX
+        s.pos.z = prevZ
+        s.speed = 0
+        shoes.flash('takeOff')
+      }
+      // Walking off barefoot: a reminder of where the shoes are, once each time.
+      if (shoes.storedIn === null || insideMasjid(s.pos.x, s.pos.z, 3)) s.leftBarefoot = false
+      else if (!s.leftBarefoot && !insideMasjid(s.pos.x, s.pos.z, 9)) {
+        s.leftBarefoot = true
+        shoes.flash('left')
+      }
       // A V2 place's raised floor is reached by its stairs; its edge is a wall (more than a step).
       if (s.level === 0 && v2Ledge(s.pos.x, s.pos.z, s.pos.y)) {
         if (!v2Ledge(s.pos.x, prevZ, s.pos.y)) s.pos.z = prevZ
@@ -741,6 +771,40 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         startRide(ride.near, s.pos)
         s.speed = 0
       }
+      // A shoe rack within reach: E takes the shoes off, or puts them on again from the same rack.
+      const at = s.level === 0 && !change.rack ? rackAt(s.pos.x, s.pos.z) : null
+      rackNear.dist = at?.dist ?? Infinity
+      const own = at !== null && (shoes.storedIn === null || shoes.storedIn === at.rack.no)
+      const wins = at !== null && rackWins()
+      shoes.setPrompt(!wins ? null : !own ? 'other' : shoes.storedIn === null ? 'off' : 'on', at?.rack.no)
+      if (wins && own && input.interact) {
+        change.rack = at.rack
+        change.t = 0
+        change.done = false
+        s.speed = 0
+      }
+      if (wins || change.rack) input.interact = false
+      if (change.rack) {
+        const r = change.rack
+        change.t = Math.min(1, change.t + dt / CHANGE_SECONDS)
+        const turn = r.rotY + Math.PI - s.heading
+        s.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-dt * 9))
+        // Down, a moment at the feet, and up again.
+        const down = smooth(0, 0.32, change.t) * (1 - smooth(0.66, 1, change.t))
+        if (down > 0.001) {
+          mix.b = 'bend'
+          mix.t = down
+          mix.mirror = false
+          pose = mix
+        }
+        if (change.t >= 0.5 && !change.done) {
+          change.done = true
+          const off = shoes.storedIn === null
+          useShoes.setState({ storedIn: off ? r.no : null })
+          useShoes.getState().flash(off ? 'stored' : 'worn')
+        }
+        if (change.t >= 1) change.rack = null
+      }
       if (g) {
         g.position.copy(s.pos)
         g.rotation.set(0, s.heading, 0)
@@ -748,6 +812,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     } else if (g) {
       pose = rideStep(dt, s, g, rider)
     }
+    if (ride.phase !== 'none') {
+      rackNear.dist = Infinity
+      useShoes.getState().setPrompt(null)
+    }
+    setBare?.(useShoes.getState().storedIn !== null)
     setMount(
       ride.phase === 'riding' ? 'leave' : ride.phase === 'none' && ride.near && mountWins() ? 'board' : null,
       (ride.phase === 'none' ? ride.near : ride.animal)?.kind,
@@ -839,3 +908,4 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
 // Fetched as soon as the world opens, alongside the city.
 const currentHero: HeroId = useSession.getState().heroes?.[0]?.id ?? 'hamzah'
 useGLTF.preload(CHARACTERS[currentHero].url)
+if (CHARACTERS[currentHero].feet) useGLTF.preload(CHARACTERS[currentHero].feet.url)

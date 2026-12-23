@@ -147,14 +147,22 @@ export const doorNear = { dist: Infinity }
  */
 export const questNear = { dist: Infinity, handsFull: false }
 
+/** The nearest shoe rack within reach (Player.tsx). */
+export const rackNear = { dist: Infinity }
+
 /** The mount, the door and Bab 1 all want E: only the nearest one gets it. */
 export function mountWins() {
-  return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist && ride.nearDist <= questNear.dist)
+  return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist && ride.nearDist <= questNear.dist && ride.nearDist <= rackNear.dist)
 }
 
 /** Bab 1's target is nearer than any door and any animal (and the traveller is on foot). */
 export function questWins() {
-  return ride.phase === 'none' && questNear.dist < Infinity && questNear.dist < doorNear.dist && !(ride.near !== null && ride.nearDist <= questNear.dist)
+  return ride.phase === 'none' && questNear.dist < Infinity && questNear.dist < doorNear.dist && questNear.dist < rackNear.dist && !(ride.near !== null && ride.nearDist <= questNear.dist)
+}
+
+/** A shoe rack is nearer than any door, animal or Bab 1 target. */
+export function rackWins() {
+  return ride.phase === 'none' && rackNear.dist < Infinity && rackNear.dist < doorNear.dist && !mountWins() && !questWins()
 }
 
 /** Places no animal may enter: the mosque, every house, the house of learning. */

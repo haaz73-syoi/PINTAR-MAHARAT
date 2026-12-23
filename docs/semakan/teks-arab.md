@@ -362,3 +362,19 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `bab1.content.guru-1.reason` | [Sebab: menunggu teks pemilik] | <span dir="rtl">[السبب: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
 | `bab1.content.catatan-1.title` | Catatan pertama | <span dir="rtl">التدوين الأول</span> | draf Claude (menunggu semakan) |  |
 | `bab1.content.catatan-1.text` | [Catatan pertama: menunggu teks pemilik] | <span dir="rtl">[التدوين الأول: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Teks pengganti: menunggu teks pemilik. |
+
+## Kasut dan rak Masjid Nabawi (23 Dis 2026, draf Claude)
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `world.shoes.takeOff` | Buka kasut · rak {{no}} | <span dir="rtl">اخلع الحذاء · الرف {{no}}</span> | menunggu semakan |  |
+| `world.shoes.putOn` | Pakai kasut · rak {{no}} | <span dir="rtl">البس الحذاء · الرف {{no}}</span> | menunggu semakan |  |
+| `world.shoes.other` | Ini rak {{no}}. Kasut anda di rak {{mine}}. | <span dir="rtl">هذا الرف {{no}}. حذاؤك في الرف {{mine}}.</span> | menunggu semakan |  |
+| `world.shoes.off` | Buka | <span dir="rtl">اخلع</span> | menunggu semakan |  |
+| `world.shoes.on` | Pakai | <span dir="rtl">البس</span> | menunggu semakan |  |
+| `world.shoes.chip` | Kasut: rak {{no}} | <span dir="rtl">الحذاء: الرف {{no}}</span> | menunggu semakan |  |
+| `world.shoes.notice.takeOff` | Buka kasut dahulu di rak bernombor di luar pintu. | <span dir="rtl">اخلع حذاءك أولًا عند الرف المرقّم خارج الباب.</span> | menunggu semakan |  |
+| `world.shoes.notice.stored` | Kasut disimpan di rak {{no}}. Ingat nombornya. | <span dir="rtl">وُضع حذاؤك في الرف {{no}}. تذكّر رقمه.</span> | menunggu semakan |  |
+| `world.shoes.notice.worn` | Kasut sudah dipakai. | <span dir="rtl">لبستَ حذاءك.</span> | menunggu semakan |  |
+| `world.shoes.notice.left` | Kasut anda masih di rak {{no}}. | <span dir="rtl">ما زال حذاؤك في الرف {{no}}.</span> | menunggu semakan |  |
+| `world.shoes.notice.leftGate` | Kasut anda masih di rak {{no}}, {{gate}}. | <span dir="rtl">ما زال حذاؤك في الرف {{no}}، {{gate}}.</span> | menunggu semakan |  |

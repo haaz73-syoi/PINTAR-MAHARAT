@@ -6,6 +6,7 @@ import { input, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
 import { BackIcon, CamelIcon, HorseIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
 import { Bab1Card, Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
@@ -334,6 +335,7 @@ export function WorldScreen() {
             <BackIcon />
             <span>{t('world.back')}</span>
           </button>
+          <ShoeChip />
           <span className="world__spacer" aria-hidden="true" />
           <Settings />
         </div>
@@ -343,6 +345,8 @@ export function WorldScreen() {
         <DoorPrompt touch={touch} />
         <MountPrompt touch={touch} />
         <MountNotice />
+        <ShoePrompt touch={touch} />
+        <ShoeNotice />
         <Bab1Card />
         <Bab1Prompt touch={touch} />
         <Bab1Toast />

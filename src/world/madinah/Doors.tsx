@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DOORS, DOOR_STYLES, LEAF_MATS, doorDistance, ease, leafMatrix, leafMirrored, leafParts, mirrorX, type Door, type DoorStyle } from './doors'
 import { input } from './input'
-import { doorNear, mountWins, questWins, ride } from './mounts'
+import { doorNear, mountWins, questWins, rackWins, ride } from './mounts'
+import { shoesForbidden, useShoes } from './shoes'
 import { useMadinahPbr } from './pbr'
 import { playerLevel, playerPosition } from './playerState'
 import { useWorld } from './worldStore'
@@ -119,11 +120,14 @@ export function Doors() {
     })
     doorNear.dist = best ? bestD : Infinity
     // Riding, or an animal nearer than the door: E belongs to the animal.
-    if (ride.phase !== 'none' || mountWins() || questWins()) best = null
-    if (input.interact && !mountWins() && !questWins()) {
+    if (ride.phase !== 'none' || mountWins() || questWins() || rackWins()) best = null
+    if (input.interact && !mountWins() && !questWins() && !rackWins()) {
       input.interact = false
       const d = best as Door | null
-      if (d) d.target = d.target === 1 ? 0 : 1
+      // Masjid Nabawi's gates open to those who have left their shoes at a rack.
+      const shod = d?.gate && useShoes.getState().storedIn === null && !shoesForbidden(px, pz)
+      if (d && d.target === 0 && shod) useShoes.getState().flash('takeOff')
+      else if (d) d.target = d.target === 1 ? 0 : 1
     }
     near.current = best
     const b = best as Door | null

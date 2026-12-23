@@ -58,6 +58,17 @@ Paip yang sama, tanpa ubah Hamzah. Yang berbeza hanya `muka.json` dan `sendi.jso
   - `kain` = kotak kain bersih pada gambar depan. Sisi badan yang dilihat serong diisi dengan tenunan ini, supaya tiada jalur kabur. `kain_atas`, `kain_bawah`, `kain_lebar`, `lengan_bawah` = had kawasannya (piksel).
   - `tudung` = kotak kain tudung (Asiah). Gambar sisi hanya memberi warna kain, supaya warna kulit tidak terkena tudung.
 
+## Kaki tanpa kasut (23 Dis 2026)
+
+```bash
+python kaki_ayam.py public/models/watak/hamzah-v1.glb hamzah-kaki.glb              # garis potong 0.18 m
+python kaki_ayam.py public/models/watak/idris-v1.glb idris-kaki.glb potong=0.16
+python kaki_ayam.py public/models/watak/umar-v1.glb umar-kaki.glb potong=0.145
+npx @gltf-transform/cli@4 optimize hamzah-kaki.glb hamzah-kaki-v1.glb --compress meshopt --texture-compress webp --simplify false --join false --flatten false --instance false --palette false
+```
+
+Garis potong mesti di bawah tepi jubah; nilai `cut` dalam `characters.ts` = garis potong + 0.004.
+
 ## Isu yang diketahui (Hamzah v1)
 
 - Jubah mengikut tulang kaki ketika berlari (tiada tulang kain).

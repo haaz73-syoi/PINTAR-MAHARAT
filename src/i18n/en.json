@@ -273,6 +273,21 @@
       "unta": "camel",
       "kuda": "horse"
     },
+    "shoes": {
+      "takeOff": "Take off shoes · rack {{no}}",
+      "putOn": "Put on shoes · rack {{no}}",
+      "other": "This is rack {{no}}. Your shoes are in rack {{mine}}.",
+      "off": "Take off",
+      "on": "Put on",
+      "chip": "Shoes: rack {{no}}",
+      "notice": {
+        "takeOff": "First leave your shoes at a numbered rack outside the gate.",
+        "stored": "Your shoes are in rack {{no}}. Remember the number.",
+        "worn": "Your shoes are on.",
+        "left": "Your shoes are still in rack {{no}}.",
+        "leftGate": "Your shoes are still in rack {{no}}, {{gate}}."
+      }
+    },
     "notice": {
       "mustDismount": "Get off first to go inside.",
       "tied": "The {{animal}} is tied to the post.",

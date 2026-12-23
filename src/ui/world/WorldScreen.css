@@ -386,7 +386,8 @@
 
 /* Short landscape phones: tighter HUD. */
 @media (max-height: 480px) {
-  .world__chip span {
+  /* The rack number is the one chip whose words matter. */
+  .world__chip:not(.world__shoes) span {
     display: none;
   }
 
@@ -436,4 +437,21 @@
     bottom: auto;
     top: 4.2rem;
   }
+}
+
+/* Rack numbers must read like those on the racks: full-height figures. */
+.world__door-tag,
+.world__notice,
+.world__shoes {
+  font-variant-numeric: lining-nums;
+}
+
+/* The number of the rack the shoes are in: words, not a button. */
+.world__shoes {
+  pointer-events: none;
+  cursor: default;
+}
+
+.world__door-tag[data-plain='true'] {
+  padding-inline: 0.95rem;
 }

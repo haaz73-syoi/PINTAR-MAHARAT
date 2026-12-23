@@ -273,6 +273,21 @@
       "unta": "Unta",
       "kuda": "Kuda"
     },
+    "shoes": {
+      "takeOff": "Buka kasut · rak {{no}}",
+      "putOn": "Pakai kasut · rak {{no}}",
+      "other": "Ini rak {{no}}. Kasut anda di rak {{mine}}.",
+      "off": "Buka",
+      "on": "Pakai",
+      "chip": "Kasut: rak {{no}}",
+      "notice": {
+        "takeOff": "Buka kasut dahulu di rak bernombor di luar pintu.",
+        "stored": "Kasut disimpan di rak {{no}}. Ingat nombornya.",
+        "worn": "Kasut sudah dipakai.",
+        "left": "Kasut anda masih di rak {{no}}.",
+        "leftGate": "Kasut anda masih di rak {{no}}, {{gate}}."
+      }
+    },
     "notice": {
       "mustDismount": "Turun dahulu untuk masuk.",
       "tied": "{{animal}} diikat pada tiang.",

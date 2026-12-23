@@ -14,7 +14,7 @@ import * as THREE from 'three'
  *   sit:     astride the saddle, feet hanging forward, hands on the reins.
  */
 
-export type PoseName = 'stirrup' | 'stand' | 'swing' | 'sit'
+export type PoseName = 'stirrup' | 'stand' | 'swing' | 'sit' | 'bend'
 
 type Aim = THREE.Vector3 | number
 
@@ -105,7 +105,25 @@ const POSES: Record<PoseName, Record<Bone, Aim>> = {
     handL: v(-0.1, -0.45, 0.89),
     handR: v(0.1, -0.45, 0.89),
   },
+  // Not riding: bending down to the feet, to take the shoes off or put them on (shoes.ts).
+  bend: {
+    spine: 0.75,
+    chest: 1.3,
+    thighL: v(0.05, -1, 0.12),
+    thighR: v(-0.05, -1, 0.12),
+    shinL: v(0.03, -1, -0.1),
+    shinR: v(-0.03, -1, -0.1),
+    footL: v(0.1, -0.35, 0.93),
+    footR: v(-0.1, -0.35, 0.93),
+    upperarmL: v(0.12, -0.95, 0.3),
+    upperarmR: v(-0.12, -0.95, 0.3),
+    forearmL: v(-0.05, -1, 0.12),
+    forearmR: v(0.05, -1, 0.12),
+    handL: v(-0.05, -1, 0.1),
+    handR: v(0.05, -1, 0.1),
+  },
 }
+
 
 /** The same pose from the other side: left and right swapped, x reversed. */
 function mirrored(pose: Record<Bone, Aim>): Record<Bone, Aim> {

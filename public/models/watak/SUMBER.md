@@ -30,6 +30,11 @@
 - Rangka dan gerak (Idle, Walk, Run) sama dengan Hamzah. Tinggi sebenar ditetapkan dalam `src/world/madinah/characters.ts`.
 - **Badan sahaja:** tongkat Idris, beg, buku dan kantung air tidak termasuk.
 
+## hamzah-kaki-v1.glb, idris-kaki-v1.glb, umar-kaki-v1.glb (23 Dis 2026)
+- Kaki tanpa kasut, dibentuk sendiri dalam kod (`tools/blender/watak/kaki_ayam.py`): ukuran, warna kulit dan rangka diambil daripada kaki watak itu sendiri.
+- Hanya muncul bila kasut dibuka. Fail badan (`<watak>-v1.glb`) tidak diubah.
+- Asiah tidak memerlukannya: jubahnya sampai ke lantai, jadi kakinya tidak pernah kelihatan.
+
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.

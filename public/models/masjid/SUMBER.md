@@ -47,3 +47,9 @@ Apa yang dibuat oleh `masjid.py`:
 - mengasingkan bahagian dalam (dewan, maqsurah, wuduk, karpet) supaya hanya dilukis bila pemain dekat;
 - mengukur lantai, bumbung dan bahagian pejal (grid 25 cm) ke `src/world/madinah/masjid-data.json`;
 - memampatkan fail dengan meshopt.
+
+## rak-kasut-v1.glb (23 Dis 2026)
+- Rak rendah, rak tinggi dan sepasang sandal, dimodel sendiri dalam Blender (`tools/blender/rak/rak_kasut.py`). Tiada model atau tekstur luar.
+- Rak rendah mengikut gambar rak sebenar masjid (tiga tingkat, papan nombor condong, angka Arab dan angka biasa di sisi): https://guidetohajj.wordpress.com/17-inside-masjid-e-nabawi/ (rujukan sahaja, gambar tidak dipakai).
+- Rak tinggi (enam tingkat, di pintu) ialah reka bentuk sendiri: tiada gambar rujukan ditemui.
+- Nombor rak 1-20 ialah nombor permainan, bukan nombor rasmi masjid. Ditulis oleh three.js (`src/world/madinah/ShoeRacks.tsx`).
