@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Stars } from '@react-three/drei'
 import * as THREE from 'three'
@@ -7,6 +7,7 @@ import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
 import { Bab1World } from './bab1/Bab1World'
 import { Buildings } from './Buildings'
 import { Doors } from './Doors'
+import { Dust } from './Dust'
 import { HouseLight } from './HouseLight'
 import { Mounts } from './Mounts'
 import { Player } from './Player'
@@ -22,6 +23,9 @@ import { ShoeRacks } from './ShoeRacks'
 import { Pasar } from './Pasar'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
+
+// High quality only, so its code is not part of the menu's or the light version's download.
+const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
 
 /*
  * Madinah, Peringkat 1: the open map the player walks through.
@@ -54,8 +58,8 @@ const LIGHTS: Record<Phase, Light> = {
     sunColor: '#fff0d4',
     sunIntensity: 2.6,
     hemiSky: '#c9dcef',
-    hemiGround: '#b8895a',
-    hemiIntensity: 0.95,
+    hemiGround: '#c49a6c',
+    hemiIntensity: 1.2,
     fog: '#dccfb4',
     stars: false,
     exposure: 0.86,
@@ -77,11 +81,11 @@ const LIGHTS: Record<Phase, Light> = {
   night: {
     sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize() },
     sun: new THREE.Vector3(-0.35, 0.75, -0.55).normalize(),
-    sunColor: '#b4c6ec',
-    sunIntensity: 0.6,
-    hemiSky: '#3d5890',
-    hemiGround: '#2a2230',
-    hemiIntensity: 0.55,
+    sunColor: '#c3cfe8',
+    sunIntensity: 0.85,
+    hemiSky: '#56698f',
+    hemiGround: '#352c36',
+    hemiIntensity: 0.8,
     fog: '#121a30',
     stars: true,
     exposure: 1.05,
@@ -151,11 +155,23 @@ class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
+/** One frame is several drawings (shadows, the world, the effects): count them together. */
+function takeCount(gl: THREE.WebGLRenderer) {
+  const count = { calls: gl.info.render.calls, triangles: gl.info.render.triangles }
+  gl.info.autoReset = false
+  gl.info.reset()
+  return count
+}
+
 /** Draw calls and triangles of the last frame, for the performance check in tests. */
 function GlInfo() {
   const gl = useThree((s) => s.gl)
   const camera = useThree((s) => s.camera)
   const scene = useThree((s) => s.scene)
+  const last = useRef({ calls: 0, triangles: 0 })
+  useFrame(() => {
+    last.current = takeCount(gl)
+  })
   useEffect(() => {
     if (import.meta.env.VITE_USE_EMULATORS === '1') Object.assign(window, { __rawiScene: scene, __rawiCam: camera })
     // Test builds only: a cut-away view (everything above y cut off) from a fixed camera.
@@ -171,8 +187,8 @@ function GlInfo() {
     }
     const w = window as unknown as { __rawiGl?: () => Record<string, number> }
     w.__rawiGl = () => ({
-      calls: gl.info.render.calls,
-      triangles: gl.info.render.triangles,
+      calls: last.current.calls,
+      triangles: last.current.triangles,
       geometries: gl.info.memory.geometries,
       textures: gl.info.memory.textures,
     })
@@ -181,6 +197,13 @@ function GlInfo() {
     }
   }, [gl, camera, scene])
   return null
+}
+
+/** The colour of dust in this light: sand, lit by the sky and the sun. */
+function dustColor(l: Light) {
+  const sand = new THREE.Color('#e8cb9f')
+  const sky = new THREE.Color(l.hemiSky).multiplyScalar(l.hemiIntensity * 0.5)
+  return sand.multiply(sky.add(new THREE.Color(l.sunColor).multiplyScalar(l.sunIntensity * 0.32)))
 }
 
 /** Marks a part of the world as on screen: rendered last inside its Suspense boundary. */
@@ -194,7 +217,7 @@ function Ready({ part }: { part: WorldPart }) {
  * Once every part is on screen, compile the shaders before the loading screen lifts (otherwise
  * the first frames stall while the GPU builds them), then let two frames draw the finished city.
  */
-function Warmup() {
+function Warmup({ low }: { low: boolean }) {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
@@ -210,15 +233,22 @@ function Warmup() {
     }
     // A slow or missing parallel compile must not keep the player waiting for ever.
     const guard = window.setTimeout(finish, 8000)
-    gl.compileAsync(scene, camera).then(finish, finish)
+    // With effects the world is drawn into a picture first, with shaders of its own that cannot be
+    // asked for ahead: the frames drawn behind the loading screen build them instead.
+    if (low) gl.compileAsync(scene, camera).then(finish, finish)
+    else raf = requestAnimationFrame(() => (raf = requestAnimationFrame(finish)))
     return () => {
       live = false
       window.clearTimeout(guard)
       cancelAnimationFrame(raf)
     }
-  }, [all, gl, scene, camera])
+  }, [all, gl, scene, camera, low])
   return null
 }
+
+/** Test builds: keep full quality on a slow test machine, for pictures (?fx=full). */
+const HOLD_QUALITY = import.meta.env.VITE_USE_EMULATORS === '1' && /fx=(full|lite)/.test(window.location.search)
+const LITE = HOLD_QUALITY && window.location.search.includes('fx=lite')
 
 /**
  * Sharpness: the pixel density the world is drawn at. A retina screen at its full density costs four
@@ -228,7 +258,14 @@ function Warmup() {
 function useSharpness(low: boolean) {
   const top = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.5)
   const [reduced, setReduced] = useState(false)
-  return { dpr: reduced ? 1 : top, setReduced }
+  // The costly effects go first and stay off (switching them back and forth would itself stutter).
+  const [effects, setEffects] = useState(!LITE)
+  const decline = () => {
+    if (HOLD_QUALITY) return
+    if (effects && !low) setEffects(false)
+    else setReduced(true)
+  }
+  return { dpr: reduced ? 1 : top, effects, decline, incline: () => setReduced(false) }
 }
 
 export default function MadinahWorld() {
@@ -236,6 +273,7 @@ export default function MadinahWorld() {
   const low = useLowQuality()
   const light = LIGHTS[phase]
   const sharp = useSharpness(low)
+  const dust = useMemo(() => dustColor(light), [light])
   const wrap = useRef<HTMLDivElement>(null)
 
   useEffect(() => attachKeyboard(), [])
@@ -251,7 +289,7 @@ export default function MadinahWorld() {
         gl={{ antialias: !low, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
       >
-        <PerformanceMonitor flipflops={4} onDecline={() => sharp.setReduced(true)} onIncline={() => sharp.setReduced(false)} onFallback={() => sharp.setReduced(true)} />
+        <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <DuskSky palette={light.sky} />
@@ -287,10 +325,17 @@ export default function MadinahWorld() {
           </Suspense>
           <Suspense fallback={null}>
             <Mounts />
+            {/* After the animals and the traveller have moved. */}
+            <Dust low={low} color={dust} />
             <Ready part="animals" />
           </Suspense>
         </AssetBoundary>
-        <Warmup />
+        {!low && (
+          <Suspense fallback={null}>
+            <Effects full={sharp.effects} />
+          </Suspense>
+        )}
+        <Warmup low={low} />
       </Canvas>
     </div>
   )

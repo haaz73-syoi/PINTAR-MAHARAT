@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DOORS, ease } from './doors'
 import { GATES, GATE_FAR_MODEL, GATE_MODEL, MASJID, MASJID_MODEL, insideMasjid, type GateId } from './masjid'
+import { useGrain } from './plaster'
 import { playerPosition } from './playerState'
 import type { Phase } from './worldStore'
 
@@ -27,6 +28,7 @@ function shadows(root: THREE.Object3D, cast: boolean) {
 
 export function MasjidModel() {
   const gltf = useGLTF(MASJID_MODEL)
+  useGrain(gltf.scene)
   const root = useRef<THREE.Group>(null)
   const scene = useMemo(() => {
     // A copy (sharing the meshes) so the loaded original stays as it came.
@@ -181,6 +183,7 @@ function GateLamps({ phase }: { phase: Phase }) {
 export function Gates({ phase }: { phase: Phase }) {
   const near = useGLTF(GATE_MODEL)
   const far = useGLTF(GATE_FAR_MODEL)
+  useGrain(near.scene, far.scene)
 
   const gates = useMemo<GateParts[]>(() => {
     return GATES.map((g) => {

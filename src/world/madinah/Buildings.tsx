@@ -7,6 +7,7 @@ import { buildHouses, type RoomChunk } from './houses'
 import { playerPosition } from './playerState'
 import { Builder, type Mat } from './kit'
 import { useMadinahPbr } from './pbr'
+import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
 import {
   BOUNDS,
@@ -48,6 +49,7 @@ function valueNoise(x: number, z: number) {
 function ribbon(points: [number, number][], width: number) {
   const pos: number[] = []
   const uv: number[] = []
+  const wide: number[] = []
   const idx: number[] = []
   // Densify so corners are smooth.
   const pts: THREE.Vector2[] = []
@@ -63,6 +65,7 @@ function ribbon(points: [number, number][], width: number) {
     if (i > 0) along += p.distanceTo(pts[i - 1])
     pos.push(p.x + nrm.x * width / 2, 0.03, p.y + nrm.y * width / 2, p.x - nrm.x * width / 2, 0.03, p.y - nrm.y * width / 2)
     uv.push(0, along, width, along)
+    wide.push(width, width)
     if (i < pts.length - 1) {
       const k = i * 2
       idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3)
@@ -77,6 +80,8 @@ function ribbon(points: [number, number][], width: number) {
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  // How wide the road is, so the material can fade its edges into the sand.
+  g.setAttribute('width', new THREE.Float32BufferAttribute(wide, 1))
   g.setIndex(idx)
   // Flat road: normals straight up, so tight bends that fold the strip never shade dark.
   g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3))
@@ -113,6 +118,9 @@ function groundLine(inner: number, step: number, edge: number, outer: number) {
 
 function Ground() {
   const m = madinahMaterials()
+  const low = useLowQuality()
+  const tex = useTexture(SAND_TEX) as SandTex
+  const sand = useMemo(() => sandMaterials(tex, low), [tex, low])
   const ground = useMemo(() => {
     // Far enough for Uhud's foot (about a kilometre north). Cells of 8 m where people walk and
     // the dunes begin, then wider and wider towards the horizon, where nobody sees them up close.
@@ -126,6 +134,8 @@ function Ground() {
     const pos = g.getAttribute('position') as THREE.BufferAttribute
     const uv = g.getAttribute('uv') as THREE.BufferAttribute
     const colors = new Float32Array(pos.count * 3)
+    // 0 where people tread (packed, gravelly), 1 out in the open where the wind lays ripples.
+    const wind = new Float32Array(pos.count)
     for (let i = 0; i < pos.count; i++) {
       const x = lineX[i % (segX + 1)]
       const z = lineZ[Math.floor(i / (segX + 1))]
@@ -138,12 +148,16 @@ function Ground() {
       const out = Math.max(BOUNDS.x0 - 45 - x, x - (BOUNDS.x1 + 45), Math.abs(z) - (HALF + 25), 0)
       const dune = Math.min(out / 60, 1) * (valueNoise(x / 70 + 9, z / 90) * 9 + valueNoise(x / 23, z / 23 + 5) * 2.5)
       pos.setY(i, dune)
+      const past = Math.max(BOUNDS.x0 - x, x - BOUNDS.x1, Math.abs(z) - HALF)
+      const g0 = Math.hypot(Math.max(Math.abs(x - LAYOUT.zones.kebun.x) - 34, 0), Math.max(Math.abs(z - LAYOUT.zones.kebun.z) - 65, 0))
+      wind[i] = Math.max(0.5 * (1 - Math.min(g0 / 26, 1)), 0.12 + Math.min(Math.max(past + 60, 0) / 90, 1) * 0.88 * (past > -60 ? 1 : 0))
       const k = 0.84 + n * 0.24 + Math.min(dune, 8) * 0.012
       colors[i * 3] = k
       colors[i * 3 + 1] = k * 0.985
       colors[i * 3 + 2] = k * 0.96
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+    g.setAttribute('wind', new THREE.BufferAttribute(wind, 1))
     g.computeVertexNormals()
     return g
   }, [])
@@ -151,6 +165,14 @@ function Ground() {
     () => mergeGeometries([ribbon(LAYOUT.road, 11), ribbon(LAYOUT.roadEast, 7), ...LAYOUT.roadsOut.map(([pts, w]) => ribbon(pts, w))])!,
     [],
   )
+  const harrah = useMemo(() => {
+    const wide = 84
+    const g = new THREE.PlaneGeometry(wide, LAYOUT.size + 60)
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * wide)
+    g.setAttribute('width', new THREE.BufferAttribute(new Float32Array(uv.count).fill(wide), 1))
+    return g
+  }, [])
   const rocks = useMemo(() => {
     const geos: THREE.BufferGeometry[] = []
     let s = 7
@@ -160,10 +182,19 @@ function Ground() {
         const x = side < 0 ? BOUNDS.x0 + 28 - r() * 60 : BOUNDS.x1 - 28 + r() * 60
         const z = -HALF - 20 + r() * (LAYOUT.size + 40)
         const size = 0.6 + r() * 2.4
-        const g = new THREE.DodecahedronGeometry(size, 0)
+        // A rounded lump, dented all over: worn basalt, not a cut gem.
+        const g = new THREE.IcosahedronGeometry(size, 1)
+        const p = g.getAttribute('position') as THREE.BufferAttribute
+        const seed = r() * 90
+        for (let k = 0; k < p.count; k++) {
+          const [a, b, c] = [p.getX(k) / size, p.getY(k) / size, p.getZ(k) / size]
+          const dent = 0.72 + valueNoise(a * 1.7 + seed, c * 1.7 + b * 1.3) * 0.42 + valueNoise(a * 4 + seed, b * 4 - c * 3) * 0.12
+          p.setXYZ(k, p.getX(k) * dent, p.getY(k) * dent, p.getZ(k) * dent)
+        }
         g.scale(1, 0.45 + r() * 0.4, 1)
         g.rotateY(r() * 6)
         g.translate(x, size * 0.15, z)
+        g.computeVertexNormals()
         geos.push(g)
       }
     }
@@ -171,15 +202,12 @@ function Ground() {
   }, [])
   return (
     <group>
-      <mesh geometry={ground} material={m.sand} receiveShadow />
-      <mesh geometry={roads} material={m.road} receiveShadow />
+      <mesh geometry={ground} material={sand.ground} receiveShadow />
+      <mesh geometry={roads} material={sand.road} receiveShadow />
       <mesh geometry={rocks} material={m.lava} castShadow receiveShadow />
       {/* Harrah: darker ground under the lava field. */}
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side < 0 ? BOUNDS.x0 - 2 : BOUNDS.x1 + 2, 0.015, 0]} rotation-x={-Math.PI / 2} receiveShadow>
-          <planeGeometry args={[64, LAYOUT.size + 60]} />
-          <meshStandardMaterial color="#6b5848" roughness={1} />
-        </mesh>
+        <mesh key={side} position={[side < 0 ? BOUNDS.x0 - 2 : BOUNDS.x1 + 2, 0.015, 0]} rotation-x={-Math.PI / 2} geometry={harrah} material={sand.harrah} receiveShadow />
       ))}
     </group>
   )
@@ -347,6 +375,7 @@ const PALM_TEX = {
 // Fetched with everything else when the world opens, not after the palms' turn comes.
 useGLTF.preload(PALM_MODEL)
 useTexture.preload(Object.values(PALM_TEX))
+useTexture.preload(Object.values(SAND_TEX))
 
 function Palms() {
   const gltf = useGLTF(PALM_MODEL)

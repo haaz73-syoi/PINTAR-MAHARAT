@@ -33,3 +33,17 @@ Dijana oleh Claude dengan kod (`tools/tekstur/masjid_tekstur.py`, Python PIL), t
 ## Pokok kurma
 
 `kurma_pelepah_diff` (pelepah dengan anak daun, alfa) dan `kurma_batang_{diff,nor_gl,arm}` (sisik pangkal pelepah) dilukis dengan kod (`tools/tekstur/kurma_tekstur.py`), ikut lakaran pemilik `docs/rujukan/kurma/kurma-variasi-rendah.webp`.
+
+## Pasir gurun (ambientCG)
+
+Dari [ambientCG](https://ambientcg.com), lesen **CC0** (domain awam). Dimuat turun 23 Dis 2026 (2K JPG), diproses oleh `tools/tekstur/pasir.py`. Dipakai dalam `src/world/madinah/sand.ts`.
+
+| Fail | Asal | Dipakai untuk |
+|---|---|---|
+| `pasir_alun_nrm` | Ground097 | gurun terbuka: alun ditiup angin |
+| `pasir_lembut_nrm` | Ground080 | pinggir kota dan kebun kurma |
+| `pasir_kota_nrm`, `pasir_kota_diff` | Ground079S | kota dan jalan: pasir berkerikil |
+
+Fail `_nrm`: R, G = arah permukaan (OpenGL), B = tinggi dan oklusi.
+
+`plaster_halus_nrm` dibuat daripada `clay_plaster` (Poly Haven, di atas): butiran halus pada dinding Masjid Nabawi, gerbang dan pasar (`src/world/madinah/plaster.ts`).

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import * as THREE from 'three'
+import { useGrain } from './plaster'
 import { PASAR, PASAR_MODEL, SHOP_SIGNS } from './pasar'
 
 /*
@@ -170,6 +171,7 @@ function Signs() {
 
 export function Pasar() {
   const gltf = useGLTF(PASAR_MODEL)
+  useGrain(gltf.scene)
   const scene = useMemo(() => {
     const scene = gltf.scene.clone(true)
     scene.traverse((o) => {

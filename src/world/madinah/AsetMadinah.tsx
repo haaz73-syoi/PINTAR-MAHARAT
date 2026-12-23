@@ -166,7 +166,16 @@ function Cacti() {
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
-      const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+      const g = mesh.geometry.clone()
+      // The file packs positions into small whole numbers from -1 to 1: unpack them first, or
+      // moving the shape cuts off everything beyond 1 (the cacti became green boxes).
+      for (const name of ['position', 'normal']) {
+        const a = g.getAttribute(name)
+        const out = new Float32Array(a.count * 3)
+        for (let i = 0; i < a.count; i++) out.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3)
+        g.setAttribute(name, new THREE.BufferAttribute(out, 3))
+      }
+      g.applyMatrix4(mesh.matrixWorld)
       out.push({ geometry: g, material: mesh.material as THREE.Material })
     })
     return out
