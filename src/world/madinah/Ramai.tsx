@@ -501,14 +501,14 @@ class Quiet extends Component<{ onFail: () => void; children: ReactNode }, { fai
   }
 }
 
-/** Fetched only when the world itself has been drawn, so nobody waits longer for it. */
+/** Fetched only once the loading screen has gone (it stays up while anything is being fetched), so nobody waits longer. */
 export function Ramai({ fill }: { fill: number }) {
-  const ready = useWorldReady((s) => s.ready)
+  const opened = useWorldReady((s) => s.opened)
   const [handlers] = useState(() => ({
     shown: () => useWorldReady.getState().setPeople('shown'),
     fail: () => useWorldReady.getState().setPeople('failed'),
   }))
-  if (!ready) return null
+  if (!opened) return null
   return (
     <Quiet onFail={handlers.fail}>
       <Suspense fallback={null}>

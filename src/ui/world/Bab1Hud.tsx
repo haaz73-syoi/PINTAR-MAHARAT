@@ -10,6 +10,7 @@ import { CLUES, FIRST_NOTE, FIRST_QUESTION, NOTES } from '../../world/madinah/ba
 import { inHand, objective, timeline, type TargetId } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
 import { activeHint, useBab1, type Panel } from '../../world/madinah/bab1/store'
+import { useWorldReady } from '../../world/madinah/ready'
 import { BookIcon, CloseIcon, DoorIcon, MapIcon, UserIcon } from '../icons'
 import './Bab1Hud.css'
 
@@ -516,6 +517,8 @@ function WritingDesk() {
 function Talk({ target }: { target: TargetId }) {
   const { t } = useTranslation()
   const person = PEOPLE.includes(target)
+  // Their models could not be fetched: plain figures stand in for them.
+  const plain = useWorldReady((w) => w.people === 'failed')
   const who = personTitle(t, target)
   let body: ReactNode = null
   switch (target) {
@@ -558,7 +561,7 @@ function Talk({ target }: { target: TargetId }) {
       break
   }
   return (
-    <Sheet title={who.name} subtitle={who.role ?? (person ? t('bab1.placeholderNpc') : undefined)}>
+    <Sheet title={who.name} subtitle={who.role ?? (person && plain ? t('bab1.placeholderNpc') : undefined)}>
       {body}
     </Sheet>
   )
