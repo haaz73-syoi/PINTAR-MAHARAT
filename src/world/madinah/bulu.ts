@@ -140,47 +140,96 @@ export interface HairMotion {
 }
 
 /**
- * Mane, forelock, beard and tail. Each lock carries in its vertex alpha how far (metres) that point can
- * swing: nothing at the root, all of its length at the tip. Standing, a light breeze stirs it; at speed
- * the locks stream back and up, a wave runs down them, and they lift with every stride.
+ * Mane, forelock, beard and tail. Each strand carries in its vertex alpha how far along it a point lies
+ * (metres / 1.5). The shader walks down the strand from the root, bending its direction bit by bit, so
+ * hair keeps its length and falls in a curve instead of being pushed sideways like a board. Standing, a
+ * light breeze runs through it; at speed it streams back, dips under its own weight and rolls in waves.
  */
 function hairMaterial(from: THREE.MeshStandardMaterial, tex: CoatTextures, metre: number, motion: HairMotion) {
   const m = new THREE.MeshStandardMaterial({
     name: from.name,
     vertexColors: true,
     map: tex.strands,
-    alphaTest: 0.42,
+    alphaTest: 0.4,
+    // Fine tips fade over the screen's samples instead of breaking into hard pixels.
+    alphaToCoverage: true,
     side: THREE.DoubleSide,
-    roughness: 0.5,
+    roughness: 0.6,
   })
+  const uMask = (m.userData.mask = { value: 0 })
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, motion, { uMetre: { value: metre } })
+    Object.assign(sh.uniforms, motion, { uMetre: { value: metre }, uMask })
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime, uFlow, uBeat, uMetre;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime, uFlow, uBeat, uMetre, uMask;\nvarying vec3 vMass;')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.a = 1.0;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        if (uMask > 0.5) {
+          vec4 nearer = projectionMatrix * (mvPosition + vec4(0.0, 0.0, 0.05, 0.0));
+          gl_Position.z = nearer.z / nearer.w * gl_Position.w;
+        }`)
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         {
-          float swing = color.a;
+          float along = color.a * 1.5;
           vec3 p = position * uMetre;
-          // Neighbouring locks move almost together, so the hair ripples as one mass.
-          float lock = p.z * 5.0 + p.x * 7.0 + p.y * 2.0;
-          float wave = sin(lock - uTime * mix(1.7, 9.5, uFlow) - swing * 7.0);
-          float cross_ = cos(lock * 1.3 - uTime * mix(1.2, 6.5, uFlow) - swing * 5.0);
-          float lift = 0.5 + 0.5 * sin(uBeat - swing * 3.0);
-          vec3 go = vec3(0.0, 0.26 + 0.24 * lift, -0.8) * uFlow;
-          go += vec3(cross_ * mix(0.07, 0.17, uFlow), wave * mix(0.03, 0.17, uFlow), wave * mix(0.05, 0.12, uFlow));
-          // Hair on the neck opens outward instead of sinking into the skin.
-          go.x += clamp(p.x * 14.0, -1.0, 1.0) * 0.14 * uFlow;
-          transformed += go * swing / uMetre;
+          float tail = smoothstep(-0.35, -0.6, p.z);
+          float outward = clamp(p.x * 14.0, -1.0, 1.0) * (1.0 - tail);
+          // By the saddle the mane is short and lies close, clear of the rider's hands.
+          float free = mix(smoothstep(0.35, 0.75, p.z), 1.0, tail);
+          // Neighbouring locks move almost together, so the hair rolls as one mass.
+          float lock = p.z * 2.2 + p.x * 3.0;
+          float pace = uTime * mix(1.5, 7.5, uFlow);
+          float curl = mix(11.0, 7.0, tail);
+          float ds = along / 7.0;
+          vec3 shift = vec3(0.0);
+          for (int i = 0; i < 7; i++) {
+            float u = (float(i) + 0.5) * ds;
+            float loose = smoothstep(0.0, 0.3, u);
+            // Blown back near the root, then drooping towards the tip.
+            float back = uFlow * free * loose * mix(1.25, 0.8 - 0.62 * u, tail);
+            back += loose * free * mix(0.07, 0.42, uFlow) * sin(lock + u * curl - pace);
+            back += loose * 0.16 * uFlow * sin(uBeat - u * 3.0);
+            float side = loose * mix(0.05, 0.2, uFlow) * sin(lock * 1.4 + u * curl * 0.7 - pace * 0.63);
+            side = mix(outward * (abs(side) + 0.22 * uFlow * loose), side, tail);
+            shift += (vec3(sin(side), -cos(back) * cos(side), -sin(back) * cos(side)) + vec3(0.0, 1.0, 0.0)) * ds;
+          }
+          transformed += shift / uMetre;
+          // Which way the whole head of hair faces here: out to its side and up, back for the tail.
+          vMass = normalMatrix * normalize(vec3(clamp(p.x * mix(9.0, 5.0, tail), -1.0, 1.0), 0.75, -0.3 * tail));
         }`,
       )
-    // Thin locks take their light from above like a full head of hair, not each strip by itself.
-    sh.fragmentShader = sh.fragmentShader.replace(
-      '#include <normal_fragment_maps>',
-      'normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz + vec3(0.0, 0.0, 0.7)), 0.7));',
-    )
+    sh.fragmentShader = sh.fragmentShader
+      // Strands next to each other differ in brightness, so the waves can be read from afar.
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= smoothstep(0.45, 1.0, sampledDiffuseColor.r) * 0.34 + 0.76;')
+      // Lit as one smooth head of hair: strips turned every which way would each catch the sun alone and glitter.
+      .replace('#include <common>', '#include <common>\nuniform float uMask;\nvarying vec3 vMass;')
+      .replace('#include <alphatest_fragment>', `if (uMask < 0.5) {
+        #include <alphatest_fragment>
+        } else if (max(texture2D(map, vMapUv).a, texture2D(map, vMapUv, 3.0).a) < 0.3) discard;`)
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif (uMask > 0.5) gl_FragColor = vec4(1.0);')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize(vMass);')
+      // The gloss of clean hair: a bright band across the strands, where they bend towards the light.
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>
+        {
+          vec3 strand = normalize(dFdx(vViewPosition) * dFdy(vMapUv.x) - dFdy(vViewPosition) * dFdx(vMapUv.x) + 1e-9);
+          vec3 light = normalize((viewMatrix * vec4(0.3, 1.0, 0.2, 0.0)).xyz);
+          #if NUM_DIR_LIGHTS > 0
+            light = directionalLights[0].direction;
+          #endif
+          // One broad, soft band over the whole mane: follow the general fall of the hair as much as each strand.
+          vec3 fall = normalize((viewMatrix * vec4(0.0, -1.0, 0.0, 0.0)).xyz);
+          strand = normalize(strand * (dot(strand, fall) < 0.0 ? -1.0 : 1.0) + fall);
+          float bend = dot(strand, normalize(light + normalize(vViewPosition))) + (sampledDiffuseColor.r - 0.88) * 0.5;
+          float gloss = pow(max(0.0, 1.0 - bend * bend), 14.0) * 0.42 + pow(max(0.0, 1.0 - bend * bend), 4.0) * 0.08;
+          // White hair lets light through: its shaded side stays bright.
+          reflectedLight.indirectDiffuse *= 1.25;
+          vec3 lit = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * 0.4) / max(diffuseColor.rgb, vec3(0.05));
+          reflectedLight.directSpecular += lit * gloss;
+        }`,
+      )
   }
   m.customProgramCacheKey = () => 'animal-hair'
   return m
@@ -211,7 +260,15 @@ export function dress(root: THREE.Object3D, tex: CoatTextures): { shells: THREE.
       }
       m.needsUpdate = true
     }
-    if (m.name.endsWith('_Rambut')) mesh.material = hairMaterial(m, tex, metreOf(mesh), hair)
+    if (m.name.endsWith('_Rambut')) {
+      mesh.material = hairMaterial(m, tex, metreOf(mesh), hair)
+      // The screen-space shade (Effects.tsx) reads the gaps between strands as holes and speckles the hair.
+      // N8AO draws exempt meshes once more to learn where they are (the only pass that keeps old depth);
+      // there the hair is drawn a little nearer and with its gaps closed, so that no hole is left in it.
+      mesh.userData.cannotReceiveAO = true
+      const mask = (mesh.material as THREE.Material).userData.mask as { value: number }
+      mesh.onBeforeRender = (gl) => void (mask.value = gl.autoClearDepth ? 0 : 1)
+    }
     if (!coat || !mesh.name.includes('Badan')) continue
     let layers = shellCache.get(m)
     if (!layers) {

@@ -51,3 +51,4 @@ Tiada AI penjana model digunakan.
 - panjang bulu disimpan dalam alfa warna bucu; bulu dilukis oleh three.js.
 - tekstur `public/textures/haiwan/*.webp` dijana dari kod: `python tools/haiwan/tekstur.py public/textures/haiwan`.
 - lihat cepat tanpa membuka permainan: `tools/haiwan/lihat.cjs`.
+- Kuda (kemas kini 23 Dis 2026): surai, jambul dan ekor dibina daripada jalur rambut halus yang beralun bersama (`lock()` dalam `rupa.py`); kaki, dada dan tali kepala dikemaskan. Geraknya dikira oleh `src/world/madinah/bulu.ts` (rambut membengkok tanpa memanjang).

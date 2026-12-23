@@ -39,27 +39,30 @@ for i in range(cells):
         dots = np.maximum(dots, h * np.clip(1 - np.hypot(dx, dy) / 0.62, 0, 1) ** 0.8)
 Image.fromarray((np.clip(dots, 0, 1) * 255).astype('uint8')).convert('RGB').save(f'{out}/titik.webp', quality=95, method=6)
 
-# rambut.webp: 4 jalur helaian; atas = pangkal, bawah = hujung yang menipis. Alfa = helaian
-w, h = 512, 512
-rgb, alpha = np.full((h, w), 0.8), np.zeros((h, w))
+# rambut.webp: 4 rumpun; atas = pangkal, bawah = hujung yang menipis dan sedikit beralun. Alfa = helaian
+w, h = 1024, 1024
+rgb, alpha = np.full((h, w), 0.9), np.zeros((h, w))
+t = np.arange(h) / h
 for c in range(4):
     x0, cw = c * w // 4, w // 4
-    for k in range(46):
-        x = x0 + cw * (0.5 + 0.44 * np.clip(R.normal(0, 0.55), -1, 1))
-        amp, ph, f = R.uniform(0, 5), R.uniform(0, 6.3), R.uniform(0.5, 1.4)
-        end, wid, lum = R.uniform(0.78, 1.0), R.uniform(1.4, 4.0), R.uniform(0.74, 1.0)
-        for y in range(h):
-            t = y / h
-            if t > end:
-                break
-            pull = (x - (x0 + cw / 2)) * -0.35 * t ** 2
-            cx = x + pull + amp * np.sin(ph + f * t * 6.3) * t
-            r = wid * (1 - (t / end) ** 3) + 0.35
-            a, b = max(x0 + 1, int(cx - r - 1)), min(x0 + cw - 1, int(cx + r + 2))
-            xs = np.arange(a, b)
-            cov = np.clip(r + 0.5 - np.abs(xs - cx), 0, 1)
-            shade = lum * (0.72 + 0.28 * np.clip(1 - np.abs(xs - cx) / (r + 0.01), 0, 1))
+    ph0 = R.uniform(0, 6.3)
+    for k in range(150):
+        u = np.clip(R.normal(0, 0.5), -1, 1)
+        under = k < 60          # lapisan bawah: lebar dan rapat, supaya rumpun tidak berlubang di pangkal
+        end = R.uniform(0.6, 0.86) if under else 1 - 0.3 * abs(u) ** 1.5 - R.uniform(0, 0.2)
+        wid, lum = (R.uniform(4, 8), R.uniform(0.8, 0.88)) if under else (R.uniform(1.6, 3.4), R.uniform(0.86, 1.0))
+        x = x0 + cw * (0.5 + 0.44 * u)
+        cx = x - (x - (x0 + cw / 2)) * 0.45 * t ** 1.8 + 9 * np.sin(ph0 + 5.2 * t) * t + R.uniform(0, 5) * np.sin(R.uniform(0, 6.3) + 6 * t) * t
+        rad = np.where(t < end, wid * np.clip(1 - (t / end) ** 2.2, 0, 1) + 0.5, 0)
+        for y in range(int(h * end)):
+            r = rad[y]
+            a, b = max(x0 + 2, int(cx[y] - r - 1)), min(x0 + cw - 2, int(cx[y] + r + 2))
+            if b <= a:
+                continue
+            d = np.abs(np.arange(a, b) - cx[y])
+            cov = np.clip(r + 0.5 - d, 0, 1)
+            shade = lum * (0.9 + 0.1 * np.clip(1 - d / (r + 0.01), 0, 1))
             rgb[y, a:b] = rgb[y, a:b] * (1 - cov) + shade * cov
             alpha[y, a:b] = np.maximum(alpha[y, a:b], cov)
 g = (rgb * 255).astype('uint8')
-Image.fromarray(np.dstack([g, g, g, (alpha * 255).astype('uint8')])).save(f'{out}/rambut.webp', quality=90, method=6, exact=True)
+Image.fromarray(np.dstack([g, g, g, (alpha * 255).astype('uint8')])).save(f'{out}/rambut.webp', quality=88, method=6, exact=True)

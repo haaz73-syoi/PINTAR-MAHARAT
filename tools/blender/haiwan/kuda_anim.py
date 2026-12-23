@@ -239,7 +239,7 @@ RUN_LAND = {"L.b": 0.0, "R.b": 0.1, "L.f": 0.27, "R.f": 0.37}
 bake("Walk", WALK_F, gait(WALK_D, 0.62, WALK_LAND, (0.14, 0.12), (70, 45), 0.012, 0.0, 1.5,
                           2.0, 3.0, 0.0, (6, 8), nods=2))
 bake("Run", RUN_F, gait(RUN_D, 0.3, RUN_LAND, (0.36, 0.26), (115, 70), 0.05, 5.0, 2.0,
-                        8.0, 7.0, -4.0, (25, 6), nods=1))
+                        8.0, 7.0, -4.0, (12, 6), nods=1))
 print(f"SYNC walk_loop_m={WALK_D:.3f} run_loop_m={RUN_D:.3f}")
 
 

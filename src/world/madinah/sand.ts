@@ -117,6 +117,12 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
           (road
             ? `float edge = min(vRoad.x, vRoad.y - vRoad.x);
                diffuseColor.a *= smoothstep(0.0, 1.5, edge - patchy * 0.9 - townN.b * 0.35);
+               // Seen from afar the pebbles are smaller than a pixel and melt into one flat tone, so the road
+               // seemed to appear only underfoot. There a larger print of the same picture takes over
+               // (against its mean colour), a little darker, so the way reads from far off.
+               float farOff = smoothstep(7.0, 38.0, length(vViewPosition));
+               vec3 coarse = texture2D(tTownColor, turned(vGround, 0.3) / 17.0).rgb / vec3(0.4626, 0.3220, 0.1747);
+               diffuseColor.rgb *= mix(vec3(1.0), clamp(coarse * 1.3 - 0.3, 0.6, 1.4) * 0.88, farOff);
                // Two worn tracks where the caravans walk.
                float lane = abs(vRoad.x - vRoad.y * 0.5) / vRoad.y;
                diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(0.12, 0.0, abs(lane - 0.17));`

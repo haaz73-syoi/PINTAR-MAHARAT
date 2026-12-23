@@ -131,7 +131,8 @@ def lune(c, axis, out, r, a0, a1, colour, material, name, seg=14, rings=8, squas
     return o
 
 
-def eye(tree, at, forward, r, skin, iris, eye_mat, skin_mat, hair_mat, open_=(-34, 36), lash=0.018, sink=0.35, tilt=0.0):
+def eye(tree, at, forward, r, skin, iris, eye_mat, skin_mat, hair_mat, open_=(-34, 36), lash=0.018, sink=0.35, tilt=0.0,
+        lashes=9, lash_mat=None):
     """Mata di permukaan kulit berhampiran 'at'."""
     p, n, _, _ = tree.find_nearest(at)
     s = 1 if p.x > 0 else -1
@@ -167,17 +168,17 @@ def eye(tree, at, forward, r, skin, iris, eye_mat, skin_mat, hair_mat, open_=(-3
             up = -up
         a = math.radians(open_[1])
         side = o2 * math.cos(a) + up * math.sin(a)
-        for i in range(9):
-            t = math.pi * lerp(0.2, 0.8, i / 8)
+        for i in range(lashes):
+            t = math.pi * lerp(0.2, 0.8, i / (lashes - 1))
             root = c + (ax * math.cos(t) + side * math.sin(t)) * r * 1.07
             d = (side * 0.9 + ax * math.cos(t) * 0.7 - up * 0.25).normalized()
             pts = [root, root + d * lash * 0.6 - up * lash * 0.12, root + d * lash + up * lash * 0.05]
-            made.append(ribbon(pts, [ax] * 3, lash * 0.5, (0.012, 0.009, 0.008), (0.02, 0.014, 0.01), hair_mat))
+            made.append(ribbon(pts, [ax] * 3, lash * (0.16 if lash_mat else 0.5), (0.012, 0.009, 0.008), (0.02, 0.014, 0.01), lash_mat or hair_mat, taper=0.95 if lash_mat else 0.35))
     return made
 
 
 def ribbon(pts, across, width, root, tip, material, taper=0.35, name="rambut", sway=0.0):
-    """sway: sejauh mana hujungnya boleh melayang (meter). Disimpan dalam alfa, dibaca oleh bulu.ts."""
+    """sway: panjang yang bebas melentur (meter). Alfa = jarak dari pangkal / 1.5 m, dibaca oleh bulu.ts."""
     vs, cs, uv, fs = [], [], [], []
     col = RNG.randrange(4)      # empat jalur helaian dalam gambar rambut
     n = len(pts) - 1
@@ -186,7 +187,7 @@ def ribbon(pts, across, width, root, tip, material, taper=0.35, name="rambut", s
         w = width * 0.5 * (1 - taper * t)
         a = across[i].normalized()
         vs += [p - a * w, p + a * w]
-        c = (*mix(root, tip, t), min(1.0, sway * t ** 1.4))
+        c = (*mix(root, tip, t), min(1.0, sway * t / 1.5))
         cs += [c, c]
         uv += [((col + 0.03) / 4, 1 - t), ((col + 0.97) / 4, 1 - t)]
         if i:
@@ -228,6 +229,53 @@ def strand(tree, root, start, length, fall=0.35, lift=0.012, steps=7, drift=None
         a = t.cross(out)
         across.append(a if a.length > 1e-4 else Vector((0, 1, 0)))
     return pts, across
+
+
+def lock(tree, root, start, length, n, spread, width, wave, wavelen, phase, tones, material,
+         fall=0.35, lift=0.012, steps=10, drift=None, layer=0.0, taper=0.4):
+    """Serumpun rambut: semua helaiannya mengikut satu garis dan beralun bersama, merapat ke hujung."""
+    guide, across = strand(tree, root, start, length, fall, lift, steps, drift)
+    made = []
+    for c in range(n):
+        # setiap helaian ada lapisannya sendiri dari pangkal, supaya tidak berebut tempat yang sama
+        off, up, wide = RNG.uniform(-1, 1), (c + RNG.uniform(0.2, 0.8)) / n, RNG.uniform(0.8, 1.2)
+        own, k = RNG.uniform(-0.5, 0.5), RNG.uniform(0.74, 1.0)
+        pts, ac = [], []
+        for i in range(steps + 1):
+            t = i / steps
+            f = t * k * steps
+            j = min(int(f), steps - 1)
+            p = guide[j].lerp(guide[j + 1], f - j)
+            a = across[j].lerp(across[j + 1], f - j).normalized()
+            s = math.sin(phase + own * 0.5 + 6.283 * length * t * k / wavelen) * wave * min(1.0, t * 1.8)
+            p = p + a * (off * spread * (1 - 0.6 * t * t) + s)
+            q, nn, _, dist = tree.find_nearest(p)
+            if q is not None and dist < 0.2:
+                h = lift + layer + up * 0.02 * min(1.0, 0.4 + 3 * t)
+                if (p - q).dot(nn) < h:
+                    p = q + nn * h
+            pts.append(p)
+            ac.append(a)
+        a, b = tones()
+        made.append(ribbon(pts, ac, width * wide, a, b, material, taper=taper, sway=length * k))
+    return made
+
+
+def merge(group, name):
+    """Gabung banyak helaian (new_mesh, satu bahan) menjadi satu objek tanpa operator Blender."""
+    vs, fs, cs, uv = [], [], [], []
+    for o in group:
+        me, n = o.data, len(vs)
+        vs += [v.co.copy() for v in me.vertices]
+        c, u = [None] * len(me.vertices), [None] * len(me.vertices)
+        for l in me.loops:
+            c[l.vertex_index] = tuple(me.color_attributes["Col"].data[l.index].color)
+            u[l.vertex_index] = tuple(me.uv_layers[0].data[l.index].uv)
+        cs, uv = cs + c, uv + u
+        fs += [[n + i for i in p.vertices] for p in me.polygons]
+    mat = group[0].data.materials[0]
+    bpy.data.batch_remove([o.data for o in group])
+    return new_mesh(name, vs, fs, cs, uv, mat)
 
 
 def vc_material(name, rough):

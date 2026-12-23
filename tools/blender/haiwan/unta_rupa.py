@@ -198,7 +198,7 @@ for o in extra:
 def camel_hair(root, go, length, lift, width, lo, hi, group, drift=None, fall=0.45):
     pts, ac = strand(SKIN_TREE, root, go, length, fall=fall, lift=lift, steps=5, drift=drift)
     a = mix(lo, hi, RNG.random())
-    o = ribbon(pts, ac, width, mix(a, lo, 0.4), mix(a, hi, 0.35), HAIR, taper=0.4, sway=length * 1.3)
+    o = ribbon(pts, ac, width, mix(a, lo, 0.4), mix(a, hi, 0.35), HAIR, taper=0.4, sway=length)
     bind(o, group, per_vertex=False)
     extra.append(o)
 

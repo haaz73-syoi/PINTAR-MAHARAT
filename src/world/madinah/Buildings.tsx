@@ -111,7 +111,8 @@ function Ground() {
     return g
   }, [])
   const roads = useMemo(
-    () => mergeGeometries([ribbon(LAYOUT.road, 11), ribbon(LAYOUT.roadEast, 7), ...LAYOUT.roadsOut.map(([pts, w]) => ribbon(pts, w))])!,
+    // The main street runs on into the ring road at both ends, so its cut ends are never seen.
+    () => mergeGeometries([ribbon([[0, 206], ...LAYOUT.road, [0, -206]], 11), ribbon(LAYOUT.roadEast, 7), ...LAYOUT.roadsOut.map(([pts, w]) => ribbon(pts, w))])!,
     [],
   )
   const harrah = useMemo(() => {

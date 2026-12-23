@@ -381,6 +381,7 @@ def pitch_q(deg):
 # asal sudah rata; kuku belakang menghala ke depan (kekal), kuku depan terlipat menghala ke
 # belakang dalam pose menjulang -> diputar 180 darjah pada paksi tegak.
 STAND = {"f": [-32, 0, 2], "b": [38, -42, 3]}
+STANDS = {k: list(STAND[k[-1]]) for k in LEGS}
 
 
 def hoof_q(k):
@@ -429,13 +430,18 @@ def foot_vec(k):
 
 def leg_points(k):
     pts, p = [], Vector()
-    for seg, a in zip(("top", "mid", "low"), STAND[k[-1]]):
+    for seg, a in zip(("top", "mid", "low"), STANDS[k]):
         p = p + sag(a) * LEN[f"{seg}.{k}"]
         pts.append(p.copy())
     pts.append(p + foot_vec(k))
     return pts
 
 
+need = {k: -min(p.z for p in leg_points(k)) + PAD for k in LEGS}
+# kaki depan yang lebih panjang: bahunya dicondongkan sedikit lagi supaya lututnya kekal lurus
+long_, short_ = sorted(("L.f", "R.f"), key=lambda k: -need[k])
+STANDS[long_][0] = -math.degrees(math.acos(math.cos(math.radians(STAND["f"][0])) - (need[long_] - need[short_]) / LEN[f"top.{long_}"]))
+print("sudut bahu", long_, round(STANDS[long_][0], 1))
 need = {k: -min(p.z for p in leg_points(k)) + PAD for k in LEGS}
 hip_h = min(need["L.b"], need["R.b"])   # kaki lebih panjang membengkok sedikit
 sh_h = min(need["L.f"], need["R.f"])
@@ -492,7 +498,7 @@ def two_bone(root, target, l1, l2, pole):
 
 
 for k in LEGS:
-    aim(f"top.{k}", sag(STAND[k[-1]][0]))
+    aim(f"top.{k}", sag(STANDS[k][0]))
     upd()
     root = pb[f"mid.{k}"].head.copy()
     pts = leg_points(k)
