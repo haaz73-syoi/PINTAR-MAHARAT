@@ -38,14 +38,25 @@ export const SPECS: Record<AnimalKind, AnimalSpec> = {
   kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, kneelSeconds: 0 },
 }
 
+/** Barq, the owner's bay horse (tools/blender/haiwan/barq.py). */
+export const BARQ = '/models/haiwan/barq.glb'
+
+/** How far a model's stirrups swing forward under the rider's feet (radians); others hang as they are. */
+const STIRRUP_SWING: Record<string, number> = { [BARQ]: 0.45 }
+
 export const kneels = (a: { kind: AnimalKind }) => SPECS[a.kind].kneelSeconds > 0
 
 export interface Post {
   x: number
   z: number
+  /** The ground it stands on (0 on the plain). */
+  y?: number
 }
 
-/** Hitching posts: the caravan ground, outside both mosque gates, the market, the house of learning, the well. */
+/**
+ * Hitching posts: the caravan ground, outside both mosque gates, the market, the house of learning, the well.
+ * tambat.ts adds one at every house and a pair at every other mosque.
+ */
 export const POSTS: Post[] = [
   { x: 5.5, z: 171 }, // the riding camel's post, beside the arrival point
   { x: -5.5, z: 171 }, // the horse's post, on the other side
@@ -58,6 +69,7 @@ export const POSTS: Post[] = [
   { x: 7, z: 62 },
   { x: -58.5, z: -31 }, // house of learning
   { x: 133, z: 12 }, // date garden well
+  { x: -14.5, z: 176.5 }, // Barq's post, by the trough
 ]
 export const POST_REACH = 4.2
 const POST_RADIUS = 0.18
@@ -72,11 +84,16 @@ export interface AnimalView {
   rear?: THREE.AnimationAction
   seat?: THREE.Object3D
   rein?: THREE.Object3D
+  /** The stirrups' bones, and how far they are swung forward now (0..1). */
+  stirrups?: THREE.Object3D[]
+  swung?: number
 }
 
 export interface Animal {
   id: string
   kind: AnimalKind
+  /** Its own model (same skeleton, clips and names as its kind's), when it has one. */
+  model: string
   role: AnimalRole
   pos: THREE.Vector3
   heading: number
@@ -98,12 +115,13 @@ export interface Animal {
   view?: AnimalView
 }
 
-function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle: number, lying = false): Animal {
+function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle: number, lying = false, model = SPECS[kind].model): Animal {
   // Stands a little way from its post, facing it (the halter rope runs from post to head).
   const pos = new THREE.Vector3(post.x + Math.sin(angle) * 2.3, 0, post.z + Math.cos(angle) * 2.3)
   return {
     id,
     kind,
+    model,
     role,
     pos,
     heading: angle + Math.PI,
@@ -123,6 +141,8 @@ function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle:
 export const HERD: Animal[] = [
   tied('unta-tunggang', 'unta', 'ride', POSTS[0], 1.25),
   tied('kuda-tunggang', 'kuda', 'ride', POSTS[1], -1.25),
+  // Barq: the owner's bay war horse. A second horse to ride, tied by the trough.
+  tied('kuda-barq', 'kuda', 'ride', POSTS[11], 0.5, false, BARQ),
   tied('unta-muatan-1', 'unta', 'cargo', POSTS[2], -1.1),
   tied('unta-muatan-2', 'unta', 'cargo', POSTS[2], -2.2, true),
   tied('unta-muatan-3', 'unta', 'cargo', POSTS[3], 1.9, true),
@@ -201,9 +221,19 @@ export function nearestPost(x: number, z: number, max = POST_REACH): Post | null
   return best
 }
 
+/** The posts never move: their round obstacles are made once. */
+let postCircles: (typeof CIRCLES.list)[number][] = []
+
+export function addPosts(more: Post[]) {
+  POSTS.push(...more)
+  postCircles = []
+  refreshCircles()
+}
+
 /** Rebuild the round obstacles: every post, and two circles (front, back) per animal. */
 export function refreshCircles() {
-  const list: (typeof CIRCLES.list)[number][] = POSTS.map((p) => ({ x: p.x, z: p.z, r: POST_RADIUS }))
+  if (postCircles.length !== POSTS.length) postCircles = POSTS.map((p) => ({ x: p.x, z: p.z, r: POST_RADIUS }))
+  const list = [...postCircles]
   for (const a of HERD) {
     const s = SPECS[a.kind]
     const fx = Math.sin(a.heading) * s.reach
@@ -219,6 +249,9 @@ const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
+
+const ACROSS = new THREE.Vector3(1, 0, 0)
+const stirrupTurn = new THREE.Quaternion()
 
 /** Move the animal's model to its place and blend its clips (idle / walk / run, kneeling or rearing). */
 export function poseAnimal(a: Animal, dt: number) {
@@ -270,6 +303,14 @@ export function poseAnimal(a: Animal, dt: number) {
     }
   }
   v.mixer.update(dt)
+  const swing = STIRRUP_SWING[a.model]
+  if (swing && v.stirrups) {
+    // The feet are in the stirrups from the moment the rider sits until they start to get off.
+    const seated = ride.animal === a && (ride.phase === 'rise' || ride.phase === 'riding' || ride.phase === 'stopping' || (ride.phase === 'climbOn' && ride.t > 0.85))
+    v.swung = (v.swung ?? 0) + ((seated ? 1 : 0) - (v.swung ?? 0)) * (1 - Math.exp(-dt * 9))
+    stirrupTurn.setFromAxisAngle(ACROSS, swing * v.swung) // the spine bone's own x points to the right
+    for (const s of v.stirrups) s.quaternion.premultiply(stirrupTurn)
+  }
   v.root.updateMatrixWorld(true)
 }
 

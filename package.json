@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test:rules": "firebase emulators:exec --only firestore --project demo-rawi \"vitest run tests/firestore.rules.test.ts\"",
     "test:bab1": "vitest run tests/bab1.state.test.ts",
-    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts"
+    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts tests/tambat.test.ts"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",

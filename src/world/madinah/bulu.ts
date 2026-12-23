@@ -146,6 +146,8 @@ export interface HairMotion {
  * light breeze runs through it; at speed it streams back, dips under its own weight and rolls in waves.
  */
 function hairMaterial(from: THREE.MeshStandardMaterial, tex: CoatTextures, metre: number, motion: HairMotion) {
+  // Black hair (Barq) shines warm in the sun; it does not mirror the blue of the sky as pale hair may.
+  const black = from.name.startsWith('Barq')
   const m = new THREE.MeshStandardMaterial({
     name: from.name,
     vertexColors: true,
@@ -226,12 +228,14 @@ function hairMaterial(from: THREE.MeshStandardMaterial, tex: CoatTextures, metre
           float gloss = pow(max(0.0, 1.0 - bend * bend), 14.0) * 0.42 + pow(max(0.0, 1.0 - bend * bend), 4.0) * 0.08;
           // White hair lets light through: its shaded side stays bright.
           reflectedLight.indirectDiffuse *= 1.25;
+          ${black ? 'reflectedLight.indirectDiffuse = dot(reflectedLight.indirectDiffuse, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.12, 0.96, 0.84); reflectedLight.indirectSpecular = vec3(dot(reflectedLight.indirectSpecular, vec3(0.05))); reflectedLight.directSpecular = dot(reflectedLight.directSpecular, vec3(0.2126, 0.7152, 0.0722)) * vec3(0.4, 0.33, 0.28); reflectedLight.directDiffuse = dot(reflectedLight.directDiffuse, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.12, 0.96, 0.84);' : ''}
           vec3 lit = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse * 0.4) / max(diffuseColor.rgb, vec3(0.05));
+          ${black ? 'lit = dot(lit, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.0, 0.8, 0.64);' : ''}
           reflectedLight.directSpecular += lit * gloss;
         }`,
       )
   }
-  m.customProgramCacheKey = () => 'animal-hair'
+  m.customProgramCacheKey = () => (black ? 'animal-hair-black' : 'animal-hair')
   return m
 }
 

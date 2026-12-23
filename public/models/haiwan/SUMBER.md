@@ -52,3 +52,15 @@ Tiada AI penjana model digunakan.
 - tekstur `public/textures/haiwan/*.webp` dijana dari kod: `python tools/haiwan/tekstur.py public/textures/haiwan`.
 - lihat cepat tanpa membuka permainan: `tools/haiwan/lihat.cjs`.
 - Kuda (kemas kini 23 Dis 2026): surai, jambul dan ekor dibina daripada jalur rambut halus yang beralun bersama (`lock()` dalam `rupa.py`); kaki, dada dan tali kepala dikemaskan. Geraknya dikira oleh `src/world/madinah/bulu.ts` (rambut membengkok tanpa memanjang).
+
+### Barq, kuda coklat di kafilah (`barq.py` + `barq_rupa.py` + `kuda_anim.py`)
+- Sumber: `RAWI-Barq.blend` milik pemilik (dibina dengan kod Blender; sha256 bermula `f7ab1decfd94`). Fail asal tidak diubah. Gambar Fab hanya rujukan rupa; tiada mesh, tekstur atau animasi Fab di dalamnya.
+- Bentuk badan, belang muka, stoking putih, alas hijau dan pelana pemilik dikekalkan; model diringankan dan warnanya dipindahkan ke warna bucu.
+- Rangka dan animasinya sama nama dan gerak dengan kuda putih (Idle, Walk, Run, Rear).
+- Surai, jambul dan ekor hitam dibina semula daripada helaian rambut supaya beralun; mata dikemaskan.
+- Tali sanggurdi dipendekkan dan pelana dirapatkan ke badan supaya sesuai dengan kaki penunggang.
+
+```bash
+python -I tools/blender/haiwan/barq.py -- RAWI-Barq.blend barq-mentah.glb
+npx gltf-transform meshopt barq-mentah.glb public/models/haiwan/barq.glb
+```

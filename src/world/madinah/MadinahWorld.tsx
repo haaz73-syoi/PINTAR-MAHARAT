@@ -299,7 +299,8 @@ export default function MadinahWorld() {
       <Canvas
         shadows={!low}
         dpr={sharp.dpr}
-        gl={{ antialias: !low, powerPreference: 'high-performance' }}
+        // Opaque: the soft edges of hair must not let the page's dark blue background through.
+        gl={{ antialias: !low, alpha: false, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
       >
         <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />

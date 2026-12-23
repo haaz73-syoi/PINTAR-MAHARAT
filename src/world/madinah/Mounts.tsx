@@ -6,12 +6,13 @@ import * as THREE from 'three'
 import { Builder } from './kit'
 import { dress, type CoatTextures } from './bulu'
 import { useMadinahPbr } from './pbr'
-import { HERD, POSTS, SPECS, poseAnimal, refreshCircles, ride, wander, type Animal } from './mounts'
+import { BARQ, HERD, POSTS, SPECS, poseAnimal, refreshCircles, ride, wander, type Animal } from './mounts'
+import './tambat'
 import { playerPosition } from './playerState'
 
 /*
  * The camels of the caravan ground and the horse (models from the owner's Blender files,
- * rigged and animated in tools/blender/haiwan/unta.py and kuda.py), the hitching posts
+ * rigged and animated in tools/blender/haiwan/unta.py, kuda.py and barq.py), the hitching posts
  * and the ropes. The animal being ridden is moved and posed by the player (Player.tsx); this component
  * looks after every other animal: tied ones stand, loose ones wander.
  */
@@ -35,7 +36,7 @@ const POSE_BOUNDS = new THREE.Sphere(new THREE.Vector3(0, 1.4, 0), 3.2)
 const RING_Y = 1.02
 
 /** Where a rope is tied on each post. */
-const ring = (x: number, z: number) => new THREE.Vector3(x, RING_Y, z)
+const ring = (p: { x: number; z: number; y?: number }) => new THREE.Vector3(p.x, (p.y ?? 0) + RING_Y, p.z)
 
 /** A rope between two points, sagging in the middle: two thin cylinders. */
 class Rope {
@@ -71,25 +72,49 @@ class Rope {
   }
 }
 
+/** Posts are drawn by the patch of ground they stand on, each patch only from nearby. */
+const POST_PATCH = 45
+const POSTS_SEEN = 75
+
 function Posts() {
   const m = useMadinahPbr()
-  const parts = useMemo(() => {
-    const b = new Builder()
+  const refs = useRef<(THREE.Group | null)[]>([])
+  const patches = useMemo(() => {
+    const by = new Map<string, typeof POSTS>()
     for (const p of POSTS) {
-      b.box('sandstone', 0.55, 0.16, 0.55, p.x, 0, p.z)
-      b.cylinder('wood', 0.075, 0.095, 1.25, 8, (g) => g.translate(p.x, 0.16 + 0.625, p.z))
-      b.cylinder('wood', 0.11, 0.08, 0.1, 8, (g) => g.translate(p.x, 1.45, p.z))
-      const t = new THREE.TorusGeometry(0.09, 0.016, 5, 14)
-      t.rotateY(Math.PI / 4)
-      t.translate(p.x, RING_Y, p.z)
-      b.add('dark', t)
+      const key = `${Math.round(p.x / POST_PATCH)},${Math.round(p.z / POST_PATCH)}`
+      by.set(key, [...(by.get(key) ?? []), p])
     }
-    return b.merged()
+    return [...by].map(([key, list]) => {
+      const b = new Builder()
+      for (const p of list) {
+        const y = p.y ?? 0
+        b.box('sandstone', 0.55, 0.16, 0.55, p.x, y, p.z)
+        b.cylinder('wood', 0.075, 0.095, 1.25, 8, (g) => g.translate(p.x, y + 0.16 + 0.625, p.z))
+        b.cylinder('wood', 0.11, 0.08, 0.1, 8, (g) => g.translate(p.x, y + 1.45, p.z))
+        const t = new THREE.TorusGeometry(0.09, 0.016, 5, 14)
+        t.rotateY(Math.PI / 4)
+        t.translate(p.x, y + RING_Y, p.z)
+        b.add('dark', t)
+      }
+      const [i, j] = key.split(',').map(Number)
+      return { key, x: i * POST_PATCH, z: j * POST_PATCH, parts: [...b.merged()] }
+    })
   }, [])
+  useFrame(({ camera }) => {
+    patches.forEach((p, i) => {
+      const g = refs.current[i]
+      if (g) g.visible = Math.hypot(p.x - camera.position.x, p.z - camera.position.z) < POSTS_SEEN + POST_PATCH * 0.7
+    })
+  })
   return (
     <group>
-      {[...parts].map(([mat, g]) => (
-        <mesh key={mat} geometry={g} material={m[mat]} castShadow={mat !== 'dark'} receiveShadow />
+      {patches.map((p, i) => (
+        <group key={p.key} ref={(g) => void (refs.current[i] = g)}>
+          {p.parts.map(([mat, g]) => (
+            <mesh key={mat} geometry={g} material={m[mat]} castShadow={mat === 'wood'} receiveShadow />
+          ))}
+        </group>
       ))}
     </group>
   )
@@ -122,12 +147,13 @@ export function Mounts({ fur }: { fur: boolean }) {
   const coat = useCoat()
   const unta = useGLTF(SPECS.unta.model)
   const kuda = useGLTF(SPECS.kuda.model)
+  const barq = useGLTF(BARQ)
   const group = useRef<THREE.Group>(null)
   const ropeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8a6a43', roughness: 0.9 }), [])
 
   const views = useMemo(() => {
     return HERD.map((a) => {
-      const gltf = a.kind === 'kuda' ? kuda : unta
+      const gltf = a.model === BARQ ? barq : a.kind === 'kuda' ? kuda : unta
       const root = cloneSkinned(gltf.scene)
       root.traverse((o) => {
         const mesh = o as THREE.Mesh
@@ -172,9 +198,10 @@ export function Mounts({ fur }: { fur: boolean }) {
         rear,
         seat: root.getObjectByName('Tempat_Duduk') ?? undefined,
         rein: root.getObjectByName('Tali_Kekang') ?? undefined,
+        stirrups: ['stirL', 'stirR'].flatMap((n) => root.getObjectByName(n) ?? []),
       }
     })
-  }, [unta, kuda, coat])
+  }, [unta, kuda, barq, coat])
 
   const ropes = useMemo(() => HERD.map(() => new Rope(ropeMat)), [ropeMat])
   const reins = useMemo(() => new Rope(ropeMat, 0.011), [ropeMat])
@@ -216,7 +243,7 @@ export function Mounts({ fur }: { fur: boolean }) {
       const v = a.view
       if (a.tiedTo && v?.rein) {
         v.rein.getWorldPosition(head)
-        rope.set(ring(a.tiedTo.x, a.tiedTo.z), head, 0.12)
+        rope.set(ring(a.tiedTo), head, 0.12)
       } else rope.hide()
     })
     // Reins from the halter to the rider's hands.
@@ -244,4 +271,5 @@ export function Mounts({ fur }: { fur: boolean }) {
 
 useGLTF.preload(SPECS.unta.model)
 useGLTF.preload(SPECS.kuda.model)
+useGLTF.preload(BARQ)
 useTexture.preload(Object.values(COAT))
