@@ -35,6 +35,10 @@
 - Hanya muncul bila kasut dibuka. Fail badan (`<watak>-v1.glb`) tidak diubah.
 - Asiah tidak memerlukannya: jubahnya sampai ke lantai, jadi kakinya tidak pernah kelihatan.
 
+## asiah-v2.glb (24 Dis 2026, menunggu kelulusan pemilik)
+- Muka, tudung dan jubah dibina semula dalam Blender (`tools/blender/watak/v2/`) atas permintaan pemilik. Bentuk muka dan tangan berasaskan NPC pemilik (Maryam).
+- Rangka, gerak dan ukuran badan sama dengan `asiah-v1.glb`. Fail v1 kekal.
+
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.

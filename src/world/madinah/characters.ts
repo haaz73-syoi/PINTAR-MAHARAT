@@ -11,5 +11,5 @@ export const CHARACTERS: Record<HeroId, { url: string; scale: number; feet?: { u
   hamzah: { url: '/models/watak/hamzah-v1.glb', scale: 0.82, feet: { url: '/models/watak/hamzah-kaki-v1.glb', cut: 0.184 } },
   idris: { url: '/models/watak/idris-v1.glb', scale: 0.69, feet: { url: '/models/watak/idris-kaki-v1.glb', cut: 0.164 } },
   umar: { url: '/models/watak/umar-v1.glb', scale: 0.88, feet: { url: '/models/watak/umar-kaki-v1.glb', cut: 0.149 } },
-  asiah: { url: '/models/watak/asiah-v1.glb', scale: 0.75 },
+  asiah: { url: '/models/watak/asiah-v2.glb', scale: 0.75 },
 }
