@@ -55,12 +55,16 @@ const COLOR = /* glsl */ `
   diffuseColor.rgb = mix(tone, vec3(0.56, 0.41, 0.25) * mix(0.85, 1.1, coat.b), dust * 0.9);
 `
 
-export function mudMaterial(tex: Record<string, THREE.Texture>, low: boolean) {
-  for (const t of [tex.mud, tex.brick]) {
+export function mudMaterial(pictures: Record<string, THREE.Texture>, low: boolean) {
+  // Each quality has its own sharpness; only the one in use reaches the graphics card.
+  const sharp = (picture: THREE.Texture) => {
+    const t = picture.clone()
     t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.anisotropy = 8
+    t.anisotropy = low ? 4 : 8
     t.needsUpdate = true
+    return t
   }
+  const tex = { mud: sharp(pictures.mud), brick: sharp(pictures.brick) }
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: true })
   m.defines = { ...m.defines, ...(low ? {} : { MUD_HD: '' }) }
   m.onBeforeCompile = (sh) => {

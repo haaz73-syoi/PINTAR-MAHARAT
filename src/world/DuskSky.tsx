@@ -4,7 +4,6 @@ import * as THREE from 'three'
 import { useLessMotion } from '../app/settings'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from './atmosphere'
 
-
 const vertexShader = /* glsl */ `
   varying vec3 vDir;
   void main() {
@@ -172,7 +171,8 @@ export function DuskSky({ palette = DUSK }: { palette?: SkyPalette }) {
   })
 
   return (
-    <mesh scale={900} renderOrder={-1}>
+    // Drawn after everything solid, so only the sky that shows is reckoned.
+    <mesh scale={900} renderOrder={1}>
       <sphereGeometry args={[1, 48, 24]} />
       <shaderMaterial
         key={palette.clouds ? 'clouds' : 'clear'}
