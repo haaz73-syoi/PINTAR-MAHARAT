@@ -24,6 +24,7 @@ python -I tools/blender/haiwan/kuda.py -- RAWI-Kuda-Putih-Menjulang-Lengkap.blen
 - memindahkan warna setiap bahan ke warna bucu (satu bahan bagi setiap bahagian);
 - membina rangka;
 - membuat klip Idle, Walk, Run dan Kneel.
+- 24 Dis 2026: klip Walk dan Run dibina semula oleh `tools/haiwan/langkah-unta.mjs` (langkah kiri dan kanan sama, tapak kekal di tanah; dahulu tempang). Jika `unta.py` dijalankan semula, jalankan skrip ini selepasnya: `node tools/haiwan/langkah-unta.mjs unta.glb unta.glb`.
 
 Bahagian dalam fail:
 - `Unta_Badan` (badan dan kekang)

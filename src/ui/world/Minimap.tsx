@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { input, setPaused } from '../../world/madinah/input'
-import { BOUNDS } from '../../world/madinah/layout'
+import { BOUNDS, LAYOUT } from '../../world/madinah/layout'
+import { GUESTHOUSE, TROUGH } from '../../world/madinah/bab1/places'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
 import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
 import { CloseIcon, MapIcon } from '../icons'
+import { khatam } from './khatam'
 import './Minimap.css'
 
 /*
@@ -28,7 +31,47 @@ const toMap = (x: number, z: number) => [(x - BOUNDS.x0) * pxPerM, (z - BOUNDS.z
 /** Where a world point sits on the whole map, in percent of its width and height. */
 const pct = (x: number, z: number) => [((x - BOUNDS.x0) / W) * 100, ((z - BOUNDS.z0) / H) * 100] as const
 
-/** The traveller: a gold arrowhead pointing where the character faces. */
+/** Places worth finding again, as small ink marks: a dome, a stall, a house, a tent, a trough. */
+const MARKS: { x: number; z: number; draw: string }[] = [
+  ...([[0, -30], [60, 300], [-245, 110], [-305, 66], [-307, -28], [-226, -105], [-252, -160], [-250, -192], [-322, -210], [85, -322], [-305, 280]] as const).map(([x, z]) => ({
+    x,
+    z,
+    draw: 'M-5.5 5.5V1.5H-4.4C-4.4-2-2.2-3.4 0-5 2.2-3.4 4.4-2 4.4 1.5H5.5V5.5ZM0-5V-7.4',
+  })),
+  { x: LAYOUT.zones.pasar.x, z: LAYOUT.zones.pasar.z, draw: 'M-5.8-4.500H5.800L6.5-1C5.5.8 3.8.8 3.2-.4 2.4.9.7.9 0-.4-.7.9-2.4.9-3.2-.4-3.8.8-5.5.8-6.5-1ZM-5 1.500V5.500H5V1.5' },
+  { x: GUESTHOUSE.x, z: GUESTHOUSE.z, draw: 'M-6 0 0-5.5 6 0M-4.3-1.200V5.200H4.300V-1.200M-1.3 5.200V1.500H1.300V5.2' },
+  { x: LAYOUT.zones.karavan.x, z: LAYOUT.zones.karavan.z, draw: 'M-6.5 5 0-5 6.5 5ZM0-5V-7M-1.7 5 0 .5 1.7 5' },
+  { x: TROUGH.x, z: TROUGH.z, draw: 'M3.5 6C4.8 1.5 4-3-.5-4.600L-1-6.5-2.6-4.300C-4.6-3.2-5.7-.6-6.1 1.800L-4.3 3 -.8.900C-2 2.6-2.4 4-2.4 6Z' },
+]
+
+function drawMarks(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
+  const k = pxPerM * scale
+  const c = Math.cos(turn)
+  const s = Math.sin(turn)
+  const u = w / 170
+  for (const m of MARKS) {
+    const dx = (m.x - playerPosition.x) * k
+    const dy = (m.z - playerPosition.z) * k
+    if (Math.hypot(dx, dy) > w * 0.42) continue
+    ctx.save()
+    ctx.translate(w / 2 + dx * c - dy * s, w / 2 + dx * s + dy * c)
+    ctx.scale(u, u)
+    ctx.beginPath()
+    ctx.arc(0, 0, 11, 0, Math.PI * 2)
+    ctx.fillStyle = '#f5ebd4'
+    ctx.strokeStyle = '#a37e40'
+    ctx.lineWidth = 1.5
+    ctx.fill()
+    ctx.stroke()
+    ctx.strokeStyle = '#3b2414'
+    ctx.lineWidth = 1.4
+    ctx.lineJoin = ctx.lineCap = 'round'
+    ctx.stroke(new Path2D(m.draw))
+    ctx.restore()
+  }
+}
+
+/** The traveller: an emerald arrowhead edged in gold, pointing where the character faces. */
 function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number) {
   ctx.save()
   ctx.translate(x, y)
@@ -39,9 +82,9 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
   ctx.lineTo(0, r * 0.38)
   ctx.lineTo(-r * 0.72, r * 0.8)
   ctx.closePath()
-  ctx.fillStyle = '#f6d27a'
-  ctx.strokeStyle = '#3b2414'
-  ctx.lineWidth = r * 0.22
+  ctx.fillStyle = '#12604c'
+  ctx.strokeStyle = '#f3dfae'
+  ctx.lineWidth = r * 0.3
   ctx.lineJoin = 'round'
   ctx.shadowColor = 'rgb(0 0 0 / 0.45)'
   ctx.shadowBlur = r * 0.6
@@ -177,6 +220,23 @@ function useMapImage() {
   return img
 }
 
+/** The map's frame: a compass ring of gold, ticked every fifteen degrees, a star at each quarter. */
+function CompassRing() {
+  return (
+    <svg className="minimap__ring" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="93" fill="none" stroke="#2b1a10" strokeWidth="12" />
+      <circle cx="100" cy="100" r="98.2" fill="none" stroke="url(#hud-gold)" strokeWidth="2.6" />
+      <circle cx="100" cy="100" r="87" fill="none" stroke="url(#hud-gold)" strokeWidth="2" />
+      {Array.from({ length: 24 }, (_, i) => (
+        <path key={i} d={i % 2 ? 'M100 4.500V8.5' : 'M100 4V11'} transform={`rotate(${i * 15} 100 100)`} stroke="#c6a15b" strokeWidth={i % 2 ? 0.9 : 1.4} />
+      ))}
+      {[45, 135, 225, 315].map((a) => (
+        <path key={a} d={khatam(100, 7.5, 7.5)} transform={`rotate(${a} 100 100)`} fill="#123f35" stroke="url(#hud-gold)" strokeWidth="1.4" strokeLinejoin="round" />
+      ))}
+    </svg>
+  )
+}
+
 /** Round map in the corner. It turns with the camera, so "up" is always where you look. */
 function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
   const { t } = useTranslation()
@@ -214,13 +274,14 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
       }
       ctx.drawImage(img, -px, -py)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
+      drawMarks(ctx, w, scale, turn)
       if (out) drawHome(ctx, w, turn)
       drawHint(ctx, w, scale, turn)
       drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.075)
       // The north letter rides the rim.
       if (north.current) {
         const a = -Math.PI / 2 + turn
-        const r = css / 2 - css * 0.085
+        const r = css / 2 - css * 0.035
         north.current.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`
       }
     }
@@ -231,7 +292,8 @@ function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
   return (
     <button className="minimap" onClick={onOpen} aria-label={t('world.map.open')} title={t('world.map.open')}>
       <canvas ref={canvas} className="minimap__canvas" aria-hidden="true" />
-      <span className="minimap__ring" aria-hidden="true" />
+      <span className="minimap__paper" aria-hidden="true" />
+      <CompassRing />
       <span ref={north} className="minimap__north" aria-hidden="true">
         {t('world.map.north')}
       </span>
@@ -266,7 +328,8 @@ const LABELS = [
 
 /** Bab 1's hint on the whole map: the area circled, or the target pinned. */
 function HintOnMap() {
-  const mark = useBab1((s) => hintMark(s))
+  // hintMark makes a new object each time: compared by its values, or it would draw without end.
+  const mark = useBab1(useShallow(hintMark))
   if (!mark) return null
   const size = mark.pin ? undefined : `${((mark.r * 2) / W) * 100}%`
   const [left, top] = pct(mark.x, mark.z)

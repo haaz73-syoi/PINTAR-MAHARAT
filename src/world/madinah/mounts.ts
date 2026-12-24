@@ -41,7 +41,7 @@ export interface AnimalSpec {
 const HEAD = 1.1
 
 export const SPECS: Record<AnimalKind, AnimalSpec> = {
-  unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 2.267, runLoop: 4.667, radius: 0.62, reach: 0.7, parts: [{ at: 0.7, r: 0.62 }, { at: 0, r: 0.62 }, { at: -0.7, r: 0.62 }, { at: 1.2, r: 0.36, above: HEAD }], kneelSeconds: 2.1 },
+  unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 1.75, runLoop: 4, radius: 0.62, reach: 0.7, parts: [{ at: 0.7, r: 0.62 }, { at: 0, r: 0.62 }, { at: -0.7, r: 0.62 }, { at: 1.2, r: 0.36, above: HEAD }], kneelSeconds: 2.1 },
   kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
 }
 
@@ -327,9 +327,12 @@ export function poseAnimal(a: Animal, dt: number) {
   } else {
     v.kneel?.setEffectiveWeight(0)
     v.rear?.setEffectiveWeight(0)
-    const moving = smooth(0.05, 0.6, a.speed)
+    // A slow camel takes shorter steps, not slower ones: the walk is only partly laid over the standing
+    // pose, and its loop then covers that much less ground, so the feet neither drag nor slide.
+    const short = a.kind === 'unta' ? 0.35 + 0.65 * smooth(0, 1.5, a.speed) : 1
+    const moving = a.kind === 'unta' ? Math.min(1, a.speed / 0.12) * short : smooth(0.05, 0.6, a.speed)
     const running = smooth(s.walk + 0.4, s.run * 0.75, a.speed)
-    const loop = s.walkLoop + (s.runLoop - s.walkLoop) * running
+    const loop = s.walkLoop * short + (s.runLoop - s.walkLoop * short) * running
     a.phase = (a.phase + (a.speed * dt) / loop) % 1
     v.idle?.setEffectiveWeight(1 - moving)
     if (v.walk) {

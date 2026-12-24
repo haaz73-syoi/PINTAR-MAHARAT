@@ -58,7 +58,7 @@ const COLOR = /* glsl */ `
 export function mudMaterial(tex: Record<string, THREE.Texture>, low: boolean) {
   for (const t of [tex.mud, tex.brick]) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.anisotropy = 4
+    t.anisotropy = 8
     t.needsUpdate = true
   }
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: true })

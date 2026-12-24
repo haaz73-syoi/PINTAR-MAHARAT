@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from './atmosphere'
 
@@ -20,6 +21,13 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uGlow;
   uniform vec3 uSunDir;
   uniform vec3 uMoonDir;
+  #ifdef CLOUDS
+    uniform sampler2D tCloud;
+    uniform vec3 uCloud;
+    uniform vec3 uCloudShade;
+    uniform float uCover;
+    uniform float uDrift;
+  #endif
   varying vec3 vDir;
 
   float disc(vec3 dir, vec3 centre, float cosRadius) {
@@ -44,6 +52,24 @@ const fragmentShader = /* glsl */ `
     float crescent = disc(dir, uMoonDir, 0.99975) * (1.0 - disc(dir, shadowDir, 0.99975));
     col += vec3(1.5, 1.35, 1.05) * crescent;
 
+    #ifdef CLOUDS
+      if (h > 0.015) {
+        // A flat layer high overhead, so clouds draw together towards the horizon. Two looks at one
+        // picture: broad banks, and the fibres the wind combs out of them.
+        vec2 at = dir.xz / (h + 0.11);
+        vec2 way = vec2(uDrift, uDrift * 0.35);
+        vec2 warp = texture2D(tCloud, at * 0.045 + way * 0.5).rg - 0.5;
+        float bank = texture2D(tCloud, at * vec2(0.052, 0.085) + warp * 0.10 + way).r;
+        vec2 fine = texture2D(tCloud, at * vec2(0.17, 0.42) + warp * 0.35 + way * 1.6).rg;
+        float body = bank * 0.74 + fine.r * 0.26;
+        float veil = smoothstep(uCover, uCover + 0.30, body) * (0.62 + 0.38 * fine.g);
+        // Thin at the edges and lit through; a little grey where the bank is deep.
+        vec3 lit = mix(uCloud, uCloudShade, smoothstep(uCover + 0.16, uCover + 0.44, body) * 0.55);
+        lit += uGlow * pow(sun, 10.0) * 0.5;
+        col = mix(col, lit, veil * 0.80 * smoothstep(0.015, 0.16, h));
+      }
+    #endif
+
     col = mix(col, uHorizon * 0.85, smoothstep(0.0, -0.08, h));
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -58,6 +84,56 @@ export interface SkyPalette {
   glow: string
   sun: THREE.Vector3
   moon: THREE.Vector3
+  /** High thin clouds: their colour, their shaded side, and how much sky they leave (0.4 much cloud, 0.7 almost none). */
+  clouds?: { lit: string; shade: string; clear: number }
+}
+
+/** How far the wind has carried the clouds. */
+const drift = { value: 0 }
+
+/** Soft noise that repeats at its edges, made once: R broad billows, G finer ones. */
+let cloudPicture: THREE.DataTexture | null = null
+function cloudTexture() {
+  if (cloudPicture) return cloudPicture
+  const n = 256
+  let seed = 11
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  const layer = (first: number, octaves: number) => {
+    const out = new Float32Array(n * n)
+    let weight = 1
+    let total = 0
+    for (let o = 0, cells = first; o < octaves; o++, cells *= 2) {
+      const grid = Float32Array.from({ length: cells * cells }, rnd)
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++) {
+          const u = (x / n) * cells
+          const v = (y / n) * cells
+          const i = Math.floor(u)
+          const j = Math.floor(v)
+          const a = (u - i) ** 2 * (3 - 2 * (u - i))
+          const b = (v - j) ** 2 * (3 - 2 * (v - j))
+          const g = (p: number, q: number) => grid[(q % cells) * cells + (p % cells)]
+          out[y * n + x] += weight * ((g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b)
+        }
+      total += weight
+      weight *= 0.52
+    }
+    return out.map((q) => q / total)
+  }
+  const broad = layer(5, 6)
+  const fine = layer(11, 5)
+  const data = new Uint8Array(n * n * 4)
+  // Stretched so the picture uses its whole range.
+  const wide = (q: number) => Math.max(0, Math.min(255, ((q - 0.5) * 1.7 + 0.5) * 255))
+  for (let i = 0; i < n * n; i++) data.set([wide(broad[i]), wide(fine[i]), 0, 255], i * 4)
+  const t = new THREE.DataTexture(data, n, n)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.magFilter = THREE.LinearFilter
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.anisotropy = 4
+  t.needsUpdate = true
+  return (cloudPicture = t)
 }
 
 const DUSK: SkyPalette = {
@@ -79,14 +155,27 @@ export function DuskSky({ palette = DUSK }: { palette?: SkyPalette }) {
       uGlow: { value: new THREE.Color(palette.glow) },
       uSunDir: { value: palette.sun },
       uMoonDir: { value: palette.moon },
+      ...(palette.clouds && {
+        tCloud: { value: cloudTexture() },
+        uCloud: { value: new THREE.Color(palette.clouds.lit) },
+        uCloudShade: { value: new THREE.Color(palette.clouds.shade) },
+        uCover: { value: palette.clouds.clear },
+        uDrift: drift,
+      }),
     }),
     [palette],
   )
+  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  useFrame(({ clock }) => {
+    if (!still) drift.value = clock.elapsedTime * 0.0007
+  })
 
   return (
     <mesh scale={900} renderOrder={-1}>
       <sphereGeometry args={[1, 48, 24]} />
       <shaderMaterial
+        key={palette.clouds ? 'clouds' : 'clear'}
+        defines={palette.clouds ? { CLOUDS: '' } : {}}
         side={THREE.BackSide}
         depthWrite={false}
         fog={false}

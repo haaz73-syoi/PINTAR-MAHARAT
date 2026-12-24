@@ -1,6 +1,6 @@
 # HUD RAWI: spesifikasi pemilik (24 Dis 2026)
 
-Pemilik: "okay lepas tu buat ni pulak, cuba kau buat". Teks di bawah ialah prompt pemilik, diringkaskan ikut bahagian. Belum dibina.
+Pemilik: "okay lepas tu buat ni pulak, cuba kau buat". Teks di bawah ialah prompt pemilik, diringkaskan ikut bahagian. Dibina 24 Dis 2026 (`src/ui/world/Hud.tsx`), menunggu kelulusan pemilik.
 
 **Gaya:** antara muka Arab-Islam premium, halus dan tidak sesak: corak geometri, bintang lapan bucu, arabes, bingkai emas antik nipis, enamel zamrud, kulit coklat, perkamen, loyang berukir, gerbang. Tekstur timbul yang halus, lutsinar sedikit.
 

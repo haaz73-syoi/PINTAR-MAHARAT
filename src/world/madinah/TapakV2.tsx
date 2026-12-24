@@ -2,6 +2,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type R
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { useGrain } from './plaster'
 import { playerPosition } from './playerState'
 import { useWorldReady } from './ready'
 import { V2_SITES, type V2Site } from './tapakV2'
@@ -110,6 +111,7 @@ function dispose(root: THREE.Object3D) {
 
 function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) {
   const gltf = useGLTF(site.model)
+  useGrain(gltf.scene)
   const group = useRef<THREE.Group>(null)
   // The model is changed in place (hidden parts, instancing); it is dropped from the loader's
   // cache when let go, so a later fetch starts from the file again.
@@ -190,10 +192,18 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
 
 function Far({ url, show }: { url: string; show: RefObject<THREE.Group | null> }) {
   const { scene } = useGLTF(url)
+  useGrain(scene)
   useLayoutEffect(() => {
     scene.traverse((o) => {
       o.matrixAutoUpdate = false
       o.updateMatrix()
+      // The silhouette's dark stone has a picture but no place in it, and came out pitch black.
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+      if (m?.name === 'slate') {
+        m.map = null
+        m.color.set('#75695f')
+        m.needsUpdate = true
+      }
     })
     scene.updateMatrixWorld(true)
   }, [scene])

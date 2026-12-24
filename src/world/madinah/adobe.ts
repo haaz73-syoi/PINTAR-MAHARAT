@@ -354,3 +354,58 @@ export function mudWall(b: Builder, f: Frame, w: number, h: number, d: number, x
     b.add('mud', c, f)
   }
 }
+
+/** A round pier of mud at a corner of a yard: it hides the joint of the two walls, a little fatter at its foot. */
+export function mudPier(b: Builder, f: Frame, x: number, z: number, r: number, h: number) {
+  const around = 18
+  // From the ground up, over a soft shoulder, to the middle of the top: height and radius.
+  const rings: [number, number][] = [
+    [0, r * 1.1],
+    [h * 0.25, r * 1.02],
+    [h * 0.6, r],
+    [h - 0.16, r * 0.97],
+    [h - 0.05, r * 0.86],
+    [h, r * 0.6],
+    [h + 0.025, 0.001],
+  ]
+  const position: number[] = []
+  const drop: number[] = []
+  const uv: number[] = []
+  const at = new THREE.Vector3()
+  const from = shiftOf(f) + x * 1.7 + z
+  let along = 0
+  rings.forEach(([y, radius], j) => {
+    if (j) along += Math.hypot(y - rings[j - 1][0], radius - rings[j - 1][1])
+    for (let i = 0; i <= around; i++) {
+      const a = (i / around) * Math.PI * 2
+      const [cx, cz] = [Math.cos(a), Math.sin(a)]
+      at.set(x + cx * r, y, z + cz * r).applyMatrix4(f.m)
+      const lump = 1 + (noise(at.x / 0.7, at.y / 0.9 + 5, at.z / 0.7) - 0.5) * 0.1
+      position.push(x + cx * radius * lump, y, z + cz * radius * lump)
+      drop.push(h - y)
+      uv.push(from - a * r, along)
+    }
+  })
+  const index: number[] = []
+  const w = around + 1
+  for (let j = 0; j + 1 < rings.length; j++)
+    for (let i = 0; i < around; i++) {
+      const a = j * w + i
+      index.push(a, a + w, a + 1, a + 1, a + w, a + w + 1)
+    }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+  g.setAttribute('drop', new THREE.Float32BufferAttribute(drop, 1))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  // The seam's two edges share one direction, so no line shows up the back.
+  const n = g.getAttribute('normal') as THREE.BufferAttribute
+  for (let j = 0; j < rings.length; j++) {
+    const [p, q] = [j * w, j * w + around]
+    at.set(n.getX(p) + n.getX(q), n.getY(p) + n.getY(q), n.getZ(p) + n.getZ(q)).normalize()
+    n.setXYZ(p, at.x, at.y, at.z)
+    n.setXYZ(q, at.x, at.y, at.z)
+  }
+  b.add('mud', g, f)
+}

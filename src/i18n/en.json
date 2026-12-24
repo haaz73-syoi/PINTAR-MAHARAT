@@ -295,7 +295,23 @@
       "mustDismount": "Get off first to go inside.",
       "tied": "The {{animal}} is tied to the post.",
       "loose": "The {{animal}} is not tied. It will wander nearby."
-    }
+    },
+    "city": "Madinah",
+    "compass": {
+      "n": "N",
+      "e": "E",
+      "s": "S",
+      "w": "W"
+    },
+    "quick": {
+      "label": "Quick access",
+      "barang": "Items",
+      "kitab": "Book",
+      "tugasan": "Tasks",
+      "tunggangan": "Ride",
+      "air": "Water"
+    },
+    "metre": "m"
   },
   "rotate": {
     "title": "Please rotate your device",
@@ -542,6 +558,12 @@
     "arrive": {
       "container": "The water container is back in the guesthouse store room. Take it again when you carry on with the job.",
       "sack": "The sack of dates is back at the caravan. Take it again when you want to deliver it."
+    },
+    "title": "A Traveller's First Day",
+    "bag": {
+      "title": "Items",
+      "empty": "Nothing yet. Buy things in the market.",
+      "ink": "Ink: {{n}}/{{max}}"
     }
   }
 }

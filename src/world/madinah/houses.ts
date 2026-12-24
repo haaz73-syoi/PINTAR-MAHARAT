@@ -1,7 +1,7 @@
 import * as THREE from 'three'
-import { LEAN, mudWall, skin, type Hole, type Side, type SkinDepth } from './adobe'
+import { LEAN, mudPier, mudWall, skin, type Hole, type Side, type SkinDepth } from './adobe'
 import { Builder, fringe, Frame, type Mat } from './kit'
-import { HOUSES, HOUSE_DOOR, HOUSE_WALL, LAYOUT, UPPER_H, YARD, houseBox, houseRandom, wallRuns, type Box, type HousePlan } from './layout'
+import { HOUSES, HOUSE_DOOR, HOUSE_WALL, LAYOUT, UPPER_H, PIER, YARD, houseBox, houseRandom, wallRuns, type Box, type HousePlan } from './layout'
 import { FURNITURE, FURNITURE_UP, HOUSE_PROPS, courtyard, furnishA, furnishB, furnishC, jar, latticeOver, outside, stair, upstairs, type Room } from './interiors'
 
 export { FURNITURE, FURNITURE_UP, HOUSE_PROPS }
@@ -468,7 +468,7 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
     const left = W / 2 + gx - gate / 2
     const right = W / 2 - gx - gate / 2
     inMud(c, () => {
-      // Each wall stops a hand short of the corner, inside the other's rounded end: one round corner, no joint.
+      // The walls meet inside a round pier at each corner, so no joint shows.
       const e = 0.08
       mudWall(b, f, left - e, yh, t, -W / 2 + (left + e) / 2, 0, yardFront - t / 2)
       mudWall(b, f, right - e, yh, t, W / 2 - (right + e) / 2, 0, yardFront - t / 2)
@@ -476,6 +476,7 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
       mudWall(b, f, gate + 0.9, 0.62, t, gx, yh - 0.1, yardFront - t / 2)
       b.box('mud', gate + 0.2, 0.05, t - 0.06, gx, yh - 0.11, yardFront - t / 2, f)
       for (const s of [-1, 1]) mudWall(b, f, t, yh, yardFront - e - bz1 + 0.3, s * (W / 2 - t / 2), 0, (yardFront - e + bz1 - 0.3) / 2)
+      for (const s of [-1, 1]) mudPier(b, f, s * (W / 2 - t / 2), yardFront - t / 2, PIER, yh + 0.03)
     })
     door(c, gx, yardFront, 0, gate - 0.1)
     frontProps(c, W, yardFront, gx, 50)

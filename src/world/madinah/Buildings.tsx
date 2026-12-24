@@ -329,7 +329,8 @@ function Palms() {
       normalScale: new THREE.Vector2(1.3, 1.3),
     })
     // Alpha-tested leaflets, lit on both sides; the shadow follows the leaflets too.
-    const frond = new THREE.MeshStandardMaterial({ map: setUp(tex.frond, true, false), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.78 })
+    // Toned down towards the grey-green of leaves that live in dust and sun.
+    const frond = new THREE.MeshStandardMaterial({ map: setUp(tex.frond, true, false), color: new THREE.Color(0.8, 0.74, 0.62), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.72 })
     // The leaflet normals point up (set in Blender); keep them on the underside too, so fronds
     // seen from below are lit like the sky-facing side instead of turning black.
     frond.onBeforeCompile = (sh) => {

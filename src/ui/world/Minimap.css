@@ -1,22 +1,22 @@
-/* Minimap: a round window on the approved map, framed in the menu's gold. */
+/* Minimap: an old map on parchment in a gold compass ring. Lower corner; on touch screens, under the purse. */
 .minimap {
   pointer-events: auto;
   position: absolute;
-  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.1rem);
-  inset-inline-end: max(0.9rem, env(safe-area-inset-right));
-  width: clamp(6.5rem, 21vh, 10rem);
+  bottom: calc(var(--edge-bottom) + 0.4rem);
+  inset-inline-start: var(--edge-x);
+  width: clamp(8.5rem, 24vh, 13rem);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+  filter: drop-shadow(0 6px 14px rgb(20 12 7 / 0.5));
   transition: transform 0.3s var(--ease-out);
 }
 
 .minimap:hover {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .minimap:focus-visible {
@@ -25,21 +25,32 @@
 }
 
 .minimap__canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
   border-radius: 50%;
+  filter: sepia(0.38) saturate(0.86) brightness(1.06);
 }
 
-/* Gold rim with a thin dark inner line, like the menu's frames. */
+/* Browned edges and old folds over the drawing. */
+.minimap__paper {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgb(121 85 50 / 0.22) 50%, transparent 50.6%),
+    linear-gradient(0deg, transparent 49.6%, rgb(121 85 50 / 0.18) 50%, transparent 50.6%),
+    radial-gradient(circle, rgb(234 217 181 / 0.12) 40%, rgb(150 105 58 / 0.34) 82%, rgb(80 53 36 / 0.62));
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 .minimap__ring {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  border: 2px solid var(--mihrab);
-  box-shadow:
-    inset 0 0 0 3px rgb(13 20 40 / 0.75),
-    inset 0 0 18px rgb(59 36 20 / 0.45);
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -47,16 +58,16 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 1.35rem;
-  height: 1.35rem;
-  margin: -0.675rem 0 0 -0.675rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: -0.65rem 0 0 -0.65rem;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font: 600 0.7rem / 1 var(--font-display);
-  color: var(--lazuardi-deep);
-  background: var(--mihrab-bright);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  font: 600 0.72rem / 1 var(--font-display);
+  color: var(--hud-ink);
+  background: var(--hud-gold-lit);
+  box-shadow: 0 1px 4px rgb(20 12 7 / 0.5);
 }
 
 .minimap__key {
@@ -69,14 +80,23 @@
   gap: 0.25rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  font: 600 0.68rem / 1.2 var(--font-body);
+  font: 700 0.68rem / 1.2 var(--font-body);
   color: var(--vellum);
-  background: rgb(13 20 40 / 0.9);
-  border: 1px solid rgb(212 173 85 / 0.6);
+  background: rgb(42 26 16 / 0.94);
+  border: 1px solid rgb(198 161 91 / 0.7);
 }
 
 .minimap__key svg {
   color: var(--mihrab-bright);
+}
+
+@media (pointer: coarse) {
+  .minimap {
+    bottom: auto;
+    top: calc(var(--edge-top) + 3.7rem);
+    inset-inline: auto var(--edge-x);
+    width: clamp(6.2rem, 24vh, 11rem);
+  }
 }
 
 @media (pointer: coarse) {
@@ -99,7 +119,7 @@
   place-items: center;
   box-sizing: border-box;
   padding: max(0.6rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left));
-  background: rgb(8 12 26 / 0.62);
+  background: rgb(20 12 7 / 0.62);
   backdrop-filter: blur(6px);
   animation: bigmap-in 0.4s var(--ease-out) both;
   z-index: 5;
@@ -121,8 +141,8 @@
   max-width: 100%;
   padding: 0.7rem 0.9rem 0.6rem;
   border-radius: 1rem;
-  background: linear-gradient(180deg, rgb(22 33 61 / 0.92), rgb(13 20 40 / 0.94));
-  border: 1px solid rgb(212 173 85 / 0.55);
+  background: linear-gradient(180deg, rgb(84 56 38 / 0.92), rgb(42 26 16 / 0.94));
+  border: 1px solid rgb(198 161 91 / 0.55);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
   animation: bigmap-rise 0.5s var(--ease-out) both;
   outline: none;
@@ -161,7 +181,7 @@
   border-radius: 0.5rem;
   overflow: hidden;
   border: 2px solid var(--mihrab);
-  box-shadow: inset 0 0 0 3px rgb(13 20 40 / 0.6);
+  box-shadow: inset 0 0 0 3px rgb(42 26 16 / 0.6);
 }
 
 .bigmap__sheet img {

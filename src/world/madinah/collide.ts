@@ -84,6 +84,16 @@ function nearby(level: number, x: number, z: number): Entry[] {
   return maps[level ? 1 : 0].get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)) ?? NOTHING
 }
 
+const probe = new THREE.Vector3()
+/** Does anything that never moves stand within r of a point on the ground? (For strewing stones and grass.) */
+export function builtOn(x: number, z: number, r: number) {
+  for (const { box: b } of nearby(0, x, z)) if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true
+  for (const b of landmarkSolids(x, z, r + 1)) if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true
+  probe.set(x, 0, z)
+  tentCollide(probe, r)
+  return probe.x !== x || probe.z !== z
+}
+
 /** A round obstacle that can move (an animal, a hitching post). */
 export interface Circle {
   x: number

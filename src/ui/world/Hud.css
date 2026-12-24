@@ -1,0 +1,712 @@
+/*
+ * The HUD: thin antique gold on dark leather, emerald for strength and for the way ahead, parchment
+ * for the map. Colours are the owner's (docs/HUD-spesifikasi.md). Panels and tags of the world take
+ * the same colours through the tokens below.
+ */
+.world__hud {
+  --hud-gold: #c6a15b;
+  --hud-gold-lit: #e8cf96;
+  --hud-bronze: #795532;
+  --hud-emerald: #123f35;
+  --hud-emerald-lit: #3d9379;
+  --hud-leather: #503524;
+  --hud-parchment: #ead9b5;
+  --hud-ivory: #f5ebd4;
+  --hud-ink: #24160c;
+  /* Tooled leather: a faint lattice of eight-pointed stars pressed into it. */
+  --hud-tooling: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23e8cf96' stroke-opacity='.075' stroke-width='1'%3E%3Cpath d='M22 6l4.7 4.700h6.600v6.600L38 22l-4.7 4.700v6.600h-6.600L22 38l-4.700-4.700h-6.600v-6.600L6 22l4.700-4.700v-6.600h6.600z'/%3E%3Cpath d='M22 6V0M22 38v6M6 22H0M38 22h6M33.3 10.7 44 0M10.7 10.7 0 0M10.7 33.3 0 44M33.3 33.3 44 44'/%3E%3C/g%3E%3C/svg%3E");
+  --hud-hide: linear-gradient(180deg, rgb(92 62 42 / 0.86), rgb(54 35 23 / 0.9));
+  --hud-shadow: inset 0 1px 0 rgb(245 235 212 / 0.16), inset 0 0 0 3px rgb(36 22 12 / 0.35), 0 6px 18px rgb(20 12 7 / 0.38);
+
+  /* The world's older pieces (tags, panels, the big map) speak in these. */
+  --vellum: var(--hud-ivory);
+  --vellum-dim: #d9c8a2;
+  --mihrab: var(--hud-gold);
+  --mihrab-bright: var(--hud-gold-lit);
+  --lazuardi-deep: var(--hud-ink);
+
+  --edge-x: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --edge-top: max(0.8rem, env(safe-area-inset-top));
+  --edge-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.hud-defs {
+  position: absolute;
+}
+
+.world__hud button {
+  touch-action: manipulation;
+}
+
+.world__hud .flips:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* ---------------------------------------------------------------- the traveller, top start */
+.plate {
+  position: absolute;
+  top: var(--edge-top);
+  inset-inline-start: var(--edge-x);
+  display: flex;
+  align-items: center;
+  color: var(--hud-ivory);
+}
+
+.plate__portrait {
+  position: relative;
+  z-index: 1;
+  width: 5.4rem;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 10px rgb(20 12 7 / 0.5));
+}
+
+.plate__portrait img {
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: radial-gradient(circle at 50% 30%, #d8bd8a, #7a5a3a);
+}
+
+.plate__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.plate__body {
+  display: grid;
+  gap: 0.28rem;
+  width: 12.5rem;
+  margin-inline-start: -1.5rem;
+  padding: 0.42rem 0.9rem 0.55rem;
+  padding-inline-start: 2rem;
+  background: var(--hud-tooling), var(--hud-hide);
+  border: 1px solid rgb(198 161 91 / 0.75);
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: var(--hud-shadow);
+}
+
+.plate__body:dir(rtl) {
+  border-radius: 14px 4px 4px 14px;
+}
+
+.plate__body h2 {
+  font: 500 1.12rem / 1.15 var(--font-display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgb(20 12 7 / 0.7);
+}
+
+.plate__energy {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.plate__bolt {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.plate__bar {
+  flex: 1;
+  height: 0.62rem;
+  padding: 2px;
+  border: 1px solid var(--hud-gold);
+  border-radius: 999px;
+  background: rgb(24 14 8 / 0.8);
+  overflow: hidden;
+}
+
+.plate__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 45%),
+    linear-gradient(90deg, #1b5f4f, var(--hud-emerald-lit));
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.plate__bar span:dir(rtl) {
+  transform-origin: right;
+}
+
+.plate__bar span[data-low='true'] {
+  background: linear-gradient(90deg, #8c3a28, #cf7a55);
+}
+
+.plate__energy b {
+  min-width: 1.6rem;
+  text-align: end;
+  font: 700 0.86rem / 1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--hud-gold-lit);
+}
+
+/* The rack the shoes are in sits under the plate. */
+.world__hud .world__shoes {
+  position: absolute;
+  top: calc(var(--edge-top) + 5.7rem);
+  inset-inline-start: var(--edge-x);
+}
+
+/* ---------------------------------------------------------------- the compass, top middle */
+.compass {
+  position: absolute;
+  top: var(--edge-top);
+  left: 50%;
+  width: min(20rem, 34vw);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgb(20 12 7 / 0.85));
+}
+
+/* A soft shade behind it, so the gold reads against a bright sky. */
+.compass::before {
+  content: '';
+  position: absolute;
+  inset: -2.2rem -4rem -1.4rem;
+  background: radial-gradient(ellipse 50% 50% at 50% 46%, rgb(36 22 12 / 0.5), rgb(36 22 12 / 0.36) 35%, rgb(36 22 12 / 0.12) 70%, transparent);
+  z-index: -1;
+}
+
+.compass__strip {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.compass__letter {
+  font: 700 15px var(--font-display);
+  fill: var(--hud-ivory);
+  text-anchor: middle;
+}
+
+.compass__letter[data-north='true'] {
+  fill: var(--hud-gold-lit);
+  font-size: 18px;
+}
+
+.compass__needle {
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: 0.95rem;
+  transform: translateX(-50%);
+}
+
+.compass__place {
+  margin-top: 0.1rem;
+  font: 500 1.12rem / 1.25 var(--font-display);
+  color: var(--hud-ivory);
+}
+
+.hud-divider {
+  width: 78%;
+  height: 0.8rem;
+}
+
+.compass__metres {
+  min-height: 1rem;
+  font: 700 0.82rem / 1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #a9dcc6;
+}
+
+/* ---------------------------------------------------------------- money and the hour, top end */
+.purse-row {
+  position: absolute;
+  top: var(--edge-top);
+  inset-inline-end: var(--edge-x);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.purse {
+  display: flex;
+  align-items: stretch;
+  color: var(--hud-ivory);
+  background: var(--hud-tooling), var(--hud-hide);
+  border: 1px solid rgb(198 161 91 / 0.75);
+  border-radius: 14px;
+  box-shadow: var(--hud-shadow);
+}
+
+.purse__money {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+}
+
+.purse__money:dir(rtl) {
+  padding: 0.3rem 0.4rem 0.3rem 0.8rem;
+}
+
+.dinar {
+  width: 2.35rem;
+  height: 2.35rem;
+  filter: drop-shadow(0 2px 3px rgb(20 12 7 / 0.6));
+}
+
+.purse__money b {
+  min-width: 1.2rem;
+  font: 700 1.35rem / 1 var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--hud-gold-lit);
+  text-shadow: 0 1px 2px rgb(20 12 7 / 0.8);
+}
+
+.purse__hour {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: 1px solid rgb(198 161 91 / 0.4);
+  border-radius: 0 14px 14px 0;
+  cursor: pointer;
+}
+
+.purse__hour:first-child {
+  border-inline-start: 0;
+}
+
+.purse__hour svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.purse__hour span {
+  display: grid;
+  line-height: 1.15;
+}
+
+.purse__hour b {
+  font: 700 0.86rem / 1.15 var(--font-body);
+  font-variant-numeric: lining-nums;
+}
+
+.purse__hour small {
+  font-size: 0.74rem;
+  color: var(--vellum-dim);
+}
+
+.hud-round {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--hud-gold-lit);
+  background: radial-gradient(circle at 50% 30%, rgb(107 71 48 / 0.9), rgb(43 26 16 / 0.9));
+  border: 1px solid rgb(198 161 91 / 0.7);
+  border-radius: 50%;
+  box-shadow: var(--hud-shadow);
+  cursor: pointer;
+}
+
+.hud-round svg {
+  font-size: 1.2rem;
+}
+
+.hud-round small {
+  position: absolute;
+  bottom: -0.5rem;
+  padding: 0 0.35rem;
+  font: 500 0.66rem / 1.35 var(--font-body);
+  color: var(--hud-ivory);
+  background: rgb(36 22 12 / 0.9);
+  border-radius: 999px;
+}
+
+/* ---------------------------------------------------------------- the task, at the end side */
+.quest {
+  position: absolute;
+  top: calc(var(--edge-top) + 4.4rem);
+  inset-inline-end: var(--edge-x);
+  width: 18rem;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.85rem 0.65rem;
+  color: var(--hud-ivory);
+  background: var(--hud-tooling), linear-gradient(180deg, rgb(80 53 36 / 0.74), rgb(48 31 20 / 0.78));
+  border: 1px solid rgb(198 161 91 / 0.55);
+  border-radius: 12px;
+  box-shadow: var(--hud-shadow);
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.quest header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgb(198 161 91 / 0.35);
+}
+
+.quest__icon {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.quest h3 {
+  font: 500 0.94rem / 1.2 var(--font-display);
+  color: var(--hud-gold-lit);
+}
+
+.quest__goal {
+  font-size: 0.95rem;
+  line-height: 1.32;
+}
+
+.quest__goal bdi {
+  color: var(--hud-gold-lit);
+  white-space: nowrap;
+}
+
+.quest__held {
+  font-size: 0.84rem;
+  line-height: 1.25;
+  color: #a9dcc6;
+}
+
+.quest footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+/* One diamond for each stage of the day, joined by a thread of gold. */
+.quest__steps {
+  position: relative;
+  display: flex;
+  gap: 0.72rem;
+  padding-inline: 0.2rem;
+}
+
+.quest__steps::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0.3rem;
+  top: 50%;
+  height: 1px;
+  background: rgb(198 161 91 / 0.45);
+}
+
+.quest__steps i {
+  position: relative;
+  width: 0.62rem;
+  height: 0.62rem;
+  transform: rotate(45deg);
+  background: #2b1a10;
+  border: 1px solid rgb(198 161 91 / 0.7);
+}
+
+.quest__steps i[data-state='done'] {
+  background: linear-gradient(135deg, #f0dba8, var(--hud-gold));
+}
+
+.quest__steps i[data-state='active'] {
+  background: var(--hud-emerald-lit);
+  border-color: var(--hud-gold-lit);
+}
+
+.quest__hint {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.6rem;
+  font: 500 0.82rem / 1 var(--font-body);
+  color: var(--hud-ivory);
+  background: rgb(36 22 12 / 0.55);
+  border: 1px solid rgb(198 161 91 / 0.55);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.quest__hint svg {
+  color: var(--hud-gold-lit);
+}
+
+.quest__hint[aria-pressed='true'] {
+  background: var(--hud-emerald);
+  border-color: var(--hud-gold-lit);
+}
+
+.world__hud kbd {
+  font-variant-numeric: lining-nums;
+}
+
+.quest__hint kbd,
+.quick__item kbd {
+  min-width: 1.15rem;
+  padding: 0.12rem 0.28rem;
+  font: 700 0.68rem / 1 var(--font-body);
+  text-align: center;
+  color: var(--hud-ink);
+  background: linear-gradient(180deg, var(--hud-gold-lit), var(--hud-gold));
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------------- things at hand, bottom end */
+.quick {
+  position: absolute;
+  bottom: var(--edge-bottom);
+  inset-inline-end: var(--edge-x);
+  display: flex;
+  gap: 0.35rem;
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.quick__item {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.12rem;
+  width: 4rem;
+  padding: 0;
+  color: var(--hud-ivory);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out), opacity 0.25s var(--ease-out);
+}
+
+span.quick__item {
+  cursor: default;
+}
+
+.medallion {
+  width: 3.7rem;
+  height: 3.7rem;
+  filter: drop-shadow(0 4px 7px rgb(20 12 7 / 0.5));
+}
+
+.quick__name {
+  font: 500 0.78rem / 1.2 var(--font-body);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(20 12 7 / 0.95), 0 0 2px rgb(20 12 7 / 0.9);
+}
+
+.quick__item kbd {
+  position: absolute;
+  top: 2.75rem;
+  inset-inline-end: 0.25rem;
+}
+
+/* Not of use just now: the engraving rests in shadow. */
+.quick__item[data-idle='true'] .medallion__art {
+  opacity: 0.6;
+}
+
+.quick__item[data-idle='true'] .quick__name {
+  opacity: 0.72;
+}
+
+.quick__item[data-idle='true'] kbd {
+  display: none;
+}
+
+.quick__item[data-idle='true'] {
+  cursor: default;
+}
+
+.quick__item[aria-pressed='true'] .medallion circle:first-of-type {
+  fill: var(--hud-emerald);
+}
+
+@media (hover: hover) {
+  .quick__item:not([data-idle='true']):hover,
+  .hud-round:hover {
+    transform: translateY(-2px);
+  }
+
+  .purse__hour:hover {
+    background: rgb(232 207 150 / 0.1);
+  }
+}
+
+.quick__item:focus-visible,
+.hud-round:focus-visible,
+.purse__hour:focus-visible,
+.quest__hint:focus-visible {
+  outline: 2px solid var(--hud-gold-lit);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.hud-round:focus-visible {
+  border-radius: 50%;
+}
+
+/* While a panel is open the rest steps back. */
+.quest[data-panel='true'],
+.quick[data-panel='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- narrower and lower screens */
+@media (max-width: 1100px), (max-height: 640px) {
+  .plate__portrait {
+    width: 4.5rem;
+  }
+
+  .plate__body {
+    width: 10.2rem;
+    padding-block: 0.3rem 0.4rem;
+  }
+
+  .compass {
+    width: min(15rem, 27vw);
+  }
+
+  .quest {
+    width: 14.5rem;
+    top: calc(var(--edge-top) + 3.9rem);
+  }
+
+  .world__hud .world__shoes {
+    top: calc(var(--edge-top) + 4.8rem);
+  }
+}
+
+/* A touch screen: the joystick has the lower left and Run the lower right, so the map goes up. */
+@media (pointer: coarse) {
+  .quest__hint kbd,
+  .quick__item kbd {
+    display: none;
+  }
+
+  .quick {
+    inset-inline-end: auto;
+    right: calc(max(1.6rem, env(safe-area-inset-right)) + clamp(4.4rem, 15vh, 5.6rem) + 0.8rem);
+  }
+
+  /* The task moves under the portrait, away from the map. */
+  .quest {
+    inset-inline: var(--edge-x) auto;
+    top: calc(var(--edge-top) + 5.9rem);
+  }
+
+  .world__hud .world__shoes {
+    top: calc(var(--edge-top) + 15rem);
+  }
+
+  /* What cannot be used just now is left out: thumbs need the room. */
+  .quick__item[data-idle='true'] {
+    display: none;
+  }
+}
+
+/* Phones held sideways. */
+@media (max-height: 500px) {
+  .plate__portrait {
+    width: 3.7rem;
+  }
+
+  .plate__body {
+    width: 9rem;
+    padding: 0.22rem 0.6rem 0.32rem;
+    padding-inline-start: 1.75rem;
+  }
+
+  .plate__body h2 {
+    font-size: 0.95rem;
+  }
+
+  .compass__metres {
+    font-size: 0.74rem;
+  }
+
+  .compass__place {
+    font-size: 0.95rem;
+  }
+
+  .purse__hour small,
+  .hud-round small {
+    display: none;
+  }
+
+  .dinar {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .purse__money b {
+    font-size: 1.15rem;
+  }
+
+  .quest {
+    inset-inline: var(--edge-x) auto;
+    top: calc(var(--edge-top) + 4rem);
+    width: 13.5rem;
+    padding: 0.35rem 0.6rem 0.4rem;
+    gap: 0.2rem;
+  }
+
+  .quest header {
+    display: none;
+  }
+
+  .quest__goal {
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+
+  .quest__held {
+    font-size: 0.76rem;
+  }
+
+  .quest__hint {
+    min-height: 1.7rem;
+  }
+
+  .quick__item {
+    width: 2.9rem;
+  }
+
+  .medallion {
+    width: 2.85rem;
+    height: 2.85rem;
+  }
+
+  .quick__name {
+    font-size: 0.68rem;
+  }
+
+  .world__hud .world__shoes {
+    top: calc(var(--edge-top) + 8.6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate__bar span,
+  .quest,
+  .quick,
+  .quick__item {
+    transition: none;
+  }
+}

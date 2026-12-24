@@ -3,15 +3,18 @@ import { useTranslation } from 'react-i18next'
 import { useProgress } from '@react-three/drei'
 import { useAppStore } from '../../app/store'
 import { input, setStick, setStickRun } from '../../world/madinah/input'
-import { useWorld, type Quality, type TimeMode } from '../../world/madinah/worldStore'
+import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
-import { BackIcon, CamelIcon, HorseIcon, ClockIcon, DoorIcon, GaugeIcon, LockIcon, MoonIcon, RunIcon, SunIcon, SunsetIcon } from '../icons'
+import { BackIcon, CamelIcon, HorseIcon, DoorIcon, LockIcon, RunIcon } from '../icons'
 import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
-import { Bab1Card, Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
+import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { Minimap } from './Minimap'
+import { HudDefs } from './hudArt'
 import './WorldScreen.css'
+// After the world's own styles: its tokens colour them.
+import { Compass, HeroPlate, Purse, Quest, QuickBar } from './Hud'
 
 const MadinahWorld = lazy(() => import('../../world/madinah/MadinahWorld'))
 
@@ -51,36 +54,6 @@ function PortalNotice() {
     <div className="world__toast" data-show={near} role="status">
       <LockIcon />
       <span>{t('world.portalLocked')}</span>
-    </div>
-  )
-}
-
-const TIMES: TimeMode[] = ['auto', 'day', 'dusk', 'night']
-const QUALITIES: Quality[] = ['auto', 'high', 'low']
-const TIME_ICON = { auto: ClockIcon, day: SunIcon, dusk: SunsetIcon, night: MoonIcon }
-
-function Settings() {
-  const { t } = useTranslation()
-  const { time, quality, setTime, setQuality } = useWorld()
-  const TimeIcon = TIME_ICON[time]
-  return (
-    <div className="world__settings" role="group" aria-label={t('world.settings')}>
-      <button
-        className="world__chip"
-        onClick={() => setTime(TIMES[(TIMES.indexOf(time) + 1) % TIMES.length])}
-        aria-label={`${t('world.time.label')}: ${t(`world.time.${time}`)}`}
-      >
-        <TimeIcon />
-        <span>{t(`world.time.${time}`)}</span>
-      </button>
-      <button
-        className="world__chip"
-        onClick={() => setQuality(QUALITIES[(QUALITIES.indexOf(quality) + 1) % QUALITIES.length])}
-        aria-label={`${t('world.quality.label')}: ${t(`world.quality.${quality}`)}`}
-      >
-        <GaugeIcon />
-        <span>{t(`world.quality.${quality}`)}</span>
-      </button>
     </div>
   )
 }
@@ -302,19 +275,22 @@ export function WorldScreen() {
   const [webgl] = useState(hasWebGL)
   const [touch] = useState(isTouch)
   const [hint, setHint] = useState(true)
+  const opened = useWorldReady((s) => s.opened)
   const panel = useBab1((s) => s.panel)
   useBab1Session()
   useBab1Keys()
 
   useEffect(() => {
-    const id = window.setTimeout(() => setHint(false), 9000)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && showMenu()
     window.addEventListener('keydown', onKey)
-    return () => {
-      window.clearTimeout(id)
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [showMenu])
+  // The controls are told for nine seconds, counted from when the city can be seen.
+  useEffect(() => {
+    if (!opened) return
+    const id = window.setTimeout(() => setHint(false), 9000)
+    return () => window.clearTimeout(id)
+  }, [opened])
 
   if (!webgl) {
     return (
@@ -330,15 +306,13 @@ export function WorldScreen() {
         <MadinahWorld />
       </Suspense>
       <div className="world__hud">
-        <div className="world__top">
-          <button className="world__chip world__back" onClick={showMenu}>
-            <BackIcon />
-            <span>{t('world.back')}</span>
-          </button>
-          <ShoeChip />
-          <span className="world__spacer" aria-hidden="true" />
-          <Settings />
-        </div>
+        <HudDefs />
+        <HeroPlate />
+        <ShoeChip />
+        <Compass />
+        <Purse />
+        <Quest />
+        <QuickBar />
         <Minimap />
         <AreaBanner />
         <PortalNotice />
@@ -347,7 +321,6 @@ export function WorldScreen() {
         <MountNotice />
         <ShoePrompt touch={touch} />
         <ShoeNotice />
-        <Bab1Card />
         <Bab1Prompt touch={touch} />
         <Bab1Toast />
         <p className="world__hint" data-show={hint}>

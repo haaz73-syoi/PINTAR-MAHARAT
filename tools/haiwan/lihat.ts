@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { dress } from '../../src/world/madinah/bulu'
 
-async function show(url: string, clip: string, at: number, shots: number[][], hide: string, fur: boolean, flow: number, time: number, film = 0) {
+async function show(url: string, clip: string, at: number, shots: number[][], hide: string, fur: boolean, flow: number, time: number, film = 0, stride = 0) {
   const tl = new THREE.TextureLoader()
   const [gltf, hair, dots, strands] = await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url),
@@ -65,8 +65,16 @@ async function show(url: string, clip: string, at: number, shots: number[][], hi
     const run = THREE.AnimationClip.findByName(gltf.animations, clip)
     mixer.clipAction(run).play()
     const frames: string[] = []
+    // stride: metres covered by one loop. The animal then really walks on, over marks on the ground.
+    if (stride) for (let k = -4; k < 40; k++) {
+      const mark = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.012, 0.05), new THREE.MeshStandardMaterial({ color: '#7d6646' }))
+      mark.position.z = k * 0.5
+      scene.add(mark)
+    }
     for (let i = 0; i < film; i++) {
       mixer.setTime((i / 20) % run.duration)
+      root.position.z = (i / 20 / run.duration) * stride
+      cam.position.z = z + root.position.z
       motion.uTime.value = i / 20
       motion.uBeat.value = ((i / 20) / run.duration) * Math.PI * 2
       gl.render(scene, cam)

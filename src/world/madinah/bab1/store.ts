@@ -21,7 +21,7 @@ import { TARGET_ZONE, objective, type TargetId } from './plan'
 import * as R from './state'
 
 type Status = 'off' | 'loading' | 'ready' | 'local'
-export type Panel = null | 'timeline' | 'kitab' | 'talk'
+export type Panel = null | 'timeline' | 'kitab' | 'barang' | 'talk'
 
 export interface Toast {
   /** A key under bab1.* in the language files (done.*, why.*, save.*). */

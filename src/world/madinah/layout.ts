@@ -1,4 +1,5 @@
 import raw from './layout.json'
+import TOWN_PALMS from './pokok-kota.json'
 import { MASJID, MASJID_SOLIDS, insideMasjid, masjidFloor } from './masjid'
 import { PASAR_SOLIDS, insidePasar, pasarFloor } from './pasar'
 import { landmarkAt, landmarkFloor, type LandmarkId } from './aset'
@@ -24,7 +25,8 @@ export interface Rect {
   h: number
 }
 
-export const LAYOUT = raw as unknown as {
+/** The drawn plan, with the palms between the houses (tools/peta/pokok_kota.ts) added to the garden's. */
+export const LAYOUT = { ...raw, palms: [...raw.palms, ...TOWN_PALMS] } as unknown as {
   /** North to south (m); the west edge is at -size / 2. */
   size: number
   /** The east edge (m): further than size / 2, for Jannatul Baqi' at full size. */
@@ -439,6 +441,9 @@ function partitionBoxes(p: HousePlan, q: Partition, h: number, base = 0): Box[] 
   )
 }
 
+/** Radius (m) of the mud pier at a yard's front corners. */
+export const PIER = 0.32
+
 function houseWalls(p: HousePlan): Box[] {
   const { W, bz0, bz1, doorX } = p
   const T = HOUSE_WALL
@@ -465,6 +470,11 @@ function houseWalls(p: HousePlan): Box[] {
     out.push(houseBox(p, p.gateX + gate / 2, W / 2, D2 - t, D2, yh))
     out.push(houseBox(p, -W / 2, -W / 2 + t, bz1, D2, yh))
     out.push(houseBox(p, W / 2 - t, W / 2, bz1, D2, yh))
+    // The round piers at the yard's front corners stand a little proud of the walls.
+    for (const s of [-1, 1]) {
+      const [cx, cz] = [s * (W / 2 - t / 2), D2 - t / 2]
+      out.push(houseBox(p, cx - PIER, cx + PIER, cz - PIER, cz + PIER, yh))
+    }
   }
   return out
 }

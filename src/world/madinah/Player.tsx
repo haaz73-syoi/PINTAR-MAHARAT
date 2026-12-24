@@ -55,10 +55,12 @@ import {
  */
 
 const RADIUS = 0.35
-/** An unhurried walk, as the townspeople's: about 110-140 steps a minute, by the character's height. */
-const WALK = 1.3
+/** Outdoors: a brisk walk, quicker than the townspeople's stroll (the owner, 24 Dec: "bagi laju sikit"). */
+const WALK = 2.0
+/** The pace of the walk clip itself; from here up to BRISK_GAIT the legs change to the brisk walk. */
+const STROLL = 1.3
 const RUN = 7.0
-/** Speeds at which the legs have fully changed to a brisk walk, start to run, and run. */
+/** Speeds at which the legs have fully changed to a brisk walk, start to run (past WALK), and run. */
 const BRISK_GAIT = 1.8
 const RUN_START = 2.0
 const RUN_GAIT = 4.4
@@ -74,9 +76,9 @@ const RUN_LOOP = 3.2
  * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
  * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
  */
-const MOSQUE_WALK = 1.8
-const MOSQUE_BRISK = 2.4
-const HOUSE_WALK = 1.15
+const MOSQUE_WALK = 2.0
+const MOSQUE_BRISK = 2.6
+const HOUSE_WALK = 1.35
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
 const EYE = 1.35
@@ -397,7 +399,7 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
       const there = d < 0.06 || ride.t > APPROACH_GIVE_UP
       if (!there) {
         goal = Math.atan2(dx, dz)
-        s.speed = Math.min(WALK, d * 3 + 0.4)
+        s.speed = Math.min(STROLL, d * 3 + 0.4)
         const step = Math.min(d, s.speed * dt)
         moveOnFoot(s.pos, 0, RADIUS, (dx / d) * step, (dz / d) * step)
         stepTo(s.pos, groundHeight(s.pos.x, s.pos.z), dt)
@@ -832,7 +834,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const speed = ride.phase === 'none' || ride.phase === 'approach' ? s.speed : 0
       const moving = smooth(0.08, 0.7, speed)
       const running = smooth(RUN_START, RUN_GAIT, speed) * s.gait
-      const brisk = r.brisk ? smooth(WALK, BRISK_GAIT, speed) : 0
+      const brisk = r.brisk ? smooth(STROLL, BRISK_GAIT, speed) : 0
       const walkLoop = WALK_LOOP + (BRISK_LOOP - WALK_LOOP) * brisk
       const loop = (walkLoop + (RUN_LOOP - walkLoop) * running) * playerScale.value
       r.phase = (r.phase + (speed * dt) / loop) % 1

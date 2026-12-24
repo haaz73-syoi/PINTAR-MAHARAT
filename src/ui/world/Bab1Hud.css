@@ -1,179 +1,8 @@
 /* Bab 1 on screen, in the HUD's dark glass and gold. */
 
-/* ---------------------------------------------------------------- the card while walking */
-.b1card {
-  pointer-events: auto;
-  position: absolute;
-  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.1rem);
-  inset-inline-start: max(0.9rem, env(safe-area-inset-left));
-  width: min(19rem, 38vw);
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.6rem 0.75rem 0.65rem;
-  color: var(--vellum);
-  background: linear-gradient(180deg, rgb(22 33 61 / 0.82), rgb(13 20 40 / 0.82));
-  border: 1px solid rgb(212 173 85 / 0.5);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 rgb(240 212 140 / 0.15), 0 8px 22px rgb(0 0 0 / 0.3);
-  backdrop-filter: blur(6px);
-  transition: opacity 0.2s var(--ease-out);
-}
-
-.b1card[data-panel='true'] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.b1card__stats {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: var(--step--1);
-}
-
-.b1card__money,
-.b1card__energy {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.b1card__money svg {
-  color: var(--mihrab-bright);
-  font-size: 1.1rem;
-}
-
-.b1card__money b,
-.b1card__energy b {
-  font-variant-numeric: tabular-nums;
-}
-
-.b1card__money b {
-  font-size: var(--step-0);
-}
-
-.b1card__unit {
-  color: var(--vellum-dim);
-}
-
-.b1card__energy {
-  flex: 1;
-  min-width: 0;
-}
-
-.b1card__energy svg {
-  color: #9fd3a5;
-  flex: none;
-}
-
-.b1card__bar {
-  flex: 1;
-  height: 6px;
-  min-width: 2.5rem;
-  background: rgb(241 230 200 / 0.15);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.b1card__bar span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #6fb57a, #a9dcae);
-  transform-origin: left;
-  transition: transform 0.4s var(--ease-out);
-}
-
-[dir='rtl'] .b1card__bar span {
-  transform-origin: right;
-}
-
-.b1card__bar span[data-low='true'] {
-  background: linear-gradient(90deg, #b5523a, #e0896b);
-}
-
-.b1card__day {
-  color: var(--vellum-dim);
-  white-space: nowrap;
-}
-
-.b1card__goal {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: var(--step--1);
-  line-height: 1.35;
-}
-
-.b1card__diamond {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-top: 0.35em;
-  background: var(--mihrab-bright);
-  transform: rotate(45deg);
-}
-
-.b1card__count {
-  color: var(--mihrab-bright);
-  white-space: nowrap;
-}
-
-.b1card__hand {
-  margin: 0;
-  padding-inline-start: 1rem;
-  font-size: var(--step--1);
-  color: #a7cfe0;
-}
-
-.b1card__tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.b1btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.1rem;
-  padding: 0.25rem 0.55rem;
-  font: 500 0.78rem / 1 var(--font-body);
-  color: var(--vellum);
-  background: rgb(13 20 40 / 0.55);
-  border: 1px solid rgb(212 173 85 / 0.4);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.b1btn svg {
-  color: var(--mihrab-bright);
-  font-size: 1rem;
-}
-
-.b1btn kbd {
-  font: 600 0.65rem var(--font-body);
-  color: var(--vellum-dim);
-  border: 1px solid rgb(241 230 200 / 0.3);
-  border-radius: 4px;
-  padding: 0.05rem 0.25rem;
-}
-
-.b1btn[aria-pressed='true'] {
-  border-color: var(--mihrab-bright);
-  background: rgb(212 173 85 / 0.2);
-}
-
-.b1btn:focus-visible,
 .b1action:focus-visible {
   outline: 2px solid var(--mihrab-bright);
   outline-offset: 2px;
-}
-
-/* No keyboard on a touch screen: the key letters are left out. */
-@media (pointer: coarse) {
-  .b1btn kbd {
-    display: none;
-  }
 }
 
 /* The prompt tag (shared look with the door tag) may carry a longer name. */
@@ -201,8 +30,8 @@
   font-size: var(--step--1);
   text-align: center;
   color: var(--vellum);
-  background: rgb(13 20 40 / 0.88);
-  border: 1px solid rgb(212 173 85 / 0.7);
+  background: rgb(42 26 16 / 0.88);
+  border: 1px solid rgb(198 161 91 / 0.7);
   border-radius: 10px;
   opacity: 0;
   transform: translate(-50%, 8px);
@@ -267,8 +96,8 @@
   overscroll-behavior: contain;
   padding: 0.9rem 1.1rem 1.1rem;
   color: var(--vellum);
-  background: linear-gradient(180deg, rgb(22 33 61 / 0.96), rgb(13 20 40 / 0.96));
-  border: 1px solid rgb(212 173 85 / 0.6);
+  background: linear-gradient(180deg, rgb(84 56 38 / 0.96), rgb(42 26 16 / 0.96));
+  border: 1px solid rgb(198 161 91 / 0.6);
   border-radius: 14px;
   box-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
   outline: none;
@@ -408,7 +237,7 @@
   gap: 0.4rem;
   padding: 0.5rem 0.6rem;
   border-inline-start: 2px solid var(--mihrab);
-  background: rgb(212 173 85 / 0.07);
+  background: rgb(198 161 91 / 0.07);
   border-radius: 6px;
 }
 
@@ -515,8 +344,8 @@
 }
 
 .b1steps li[data-state='active'] {
-  background: rgb(212 173 85 / 0.14);
-  border: 1px solid rgb(212 173 85 / 0.5);
+  background: rgb(198 161 91 / 0.14);
+  border: 1px solid rgb(198 161 91 / 0.5);
 }
 
 .b1steps li[data-state='active'] .b1steps__dot {

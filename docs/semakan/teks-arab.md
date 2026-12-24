@@ -381,3 +381,24 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `world.shoes.notice.worn` | Kasut sudah dipakai. | <span dir="rtl">لبستَ حذاءك.</span> | menunggu semakan |  |
 | `world.shoes.notice.left` | Kasut anda masih di rak {{no}}. | <span dir="rtl">ما زال حذاؤك في الرف {{no}}.</span> | menunggu semakan |  |
 | `world.shoes.notice.leftGate` | Kasut anda masih di rak {{no}}, {{gate}}. | <span dir="rtl">ما زال حذاؤك في الرف {{no}}، {{gate}}.</span> | menunggu semakan |  |
+
+## HUD baharu (24 Dis 2026, draf Claude)
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `world.city` | Madinah | <span dir="rtl">المدينة المنورة</span> | menunggu semakan |  |
+| `world.metre` | m | <span dir="rtl">م</span> | menunggu semakan |  |
+| `world.compass.n` | U | <span dir="rtl">ش</span> | menunggu semakan | Huruf arah pada kompas |
+| `world.compass.e` | T | <span dir="rtl">ق</span> | menunggu semakan | Huruf arah pada kompas |
+| `world.compass.s` | S | <span dir="rtl">ج</span> | menunggu semakan | Huruf arah pada kompas |
+| `world.compass.w` | B | <span dir="rtl">غ</span> | menunggu semakan | Huruf arah pada kompas |
+| `world.quick.label` | Akses pantas | <span dir="rtl">وصول سريع</span> | menunggu semakan |  |
+| `world.quick.barang` | Barang | <span dir="rtl">الأغراض</span> | menunggu semakan |  |
+| `world.quick.kitab` | Kitab | <span dir="rtl">الكتاب</span> | menunggu semakan |  |
+| `world.quick.tugasan` | Tugasan | <span dir="rtl">المهام</span> | menunggu semakan |  |
+| `world.quick.tunggangan` | Tunggang | <span dir="rtl">الركوب</span> | menunggu semakan |  |
+| `world.quick.air` | Air | <span dir="rtl">الماء</span> | menunggu semakan |  |
+| `bab1.title` | Hari Pertama Seorang Musafir | <span dir="rtl">اليوم الأول لمسافر</span> | menunggu semakan |  |
+| `bab1.bag.title` | Barang | <span dir="rtl">الأغراض</span> | menunggu semakan |  |
+| `bab1.bag.empty` | Belum ada barang. Beli di pasar. | <span dir="rtl">لا شيء بعد. اشترِ من السوق.</span> | menunggu semakan |  |
+| `bab1.bag.ink` | Dakwat: {{n}}/{{max}} | <span dir="rtl">الحبر: {{n}}/{{max}}</span> | menunggu semakan |  |

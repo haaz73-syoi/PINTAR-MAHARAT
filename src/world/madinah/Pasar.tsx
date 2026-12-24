@@ -171,7 +171,7 @@ function Signs() {
 
 export function Pasar() {
   const gltf = useGLTF(PASAR_MODEL)
-  useGrain(gltf.scene)
+  useGrain(gltf.scene, undefined, 'pasar')
   const scene = useMemo(() => {
     const scene = gltf.scene.clone(true)
     scene.traverse((o) => {

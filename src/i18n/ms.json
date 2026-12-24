@@ -295,7 +295,23 @@
       "mustDismount": "Turun dahulu untuk masuk.",
       "tied": "{{animal}} diikat pada tiang.",
       "loose": "{{animal}} tidak diikat. Ia akan merayau berdekatan."
-    }
+    },
+    "city": "Madinah",
+    "compass": {
+      "n": "U",
+      "e": "T",
+      "s": "S",
+      "w": "B"
+    },
+    "quick": {
+      "label": "Akses pantas",
+      "barang": "Barang",
+      "kitab": "Kitab",
+      "tugasan": "Tugasan",
+      "tunggangan": "Tunggang",
+      "air": "Air"
+    },
+    "metre": "m"
   },
   "rotate": {
     "title": "Sila pusingkan peranti",
@@ -542,6 +558,12 @@
     "arrive": {
       "container": "Bekas air sudah dikembalikan ke stor rumah tetamu. Ambil semula bila menyambung kerja.",
       "sack": "Karung kurma sudah dikembalikan ke kafilah. Ambil semula bila mahu menghantarnya."
+    },
+    "title": "Hari Pertama Seorang Musafir",
+    "bag": {
+      "title": "Barang",
+      "empty": "Belum ada barang. Beli di pasar.",
+      "ink": "Dakwat: {{n}}/{{max}}"
     }
   }
 }

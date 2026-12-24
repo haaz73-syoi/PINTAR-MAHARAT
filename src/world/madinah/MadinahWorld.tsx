@@ -25,6 +25,8 @@ import { Gates, MasjidModel } from './Masjid'
 import { ShoeRacks } from './ShoeRacks'
 import { Ramai } from './Ramai'
 import { Pasar } from './Pasar'
+import { Serak } from './Serak'
+import { Teduh } from './Teduh'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
 
@@ -51,26 +53,28 @@ interface Light {
   fill: number
 }
 
-const DAY_SUN = new THREE.Vector3(0.35, 0.82, -0.45).normalize()
+// Mid-morning: high enough for a bright street, low enough for walls and folds to throw a shadow.
+const DAY_SUN = new THREE.Vector3(0.42, 0.77, -0.47).normalize()
 
 const LIGHTS: Record<Phase, Light> = {
   day: {
-    sky: { zenith: '#3f78bd', mid: '#8fbbe0', horizon: '#ecdcbc', glow: '#fff1c8', sun: DAY_SUN, moon: MOON_DIRECTION },
+    sky: { zenith: '#3f78bd', mid: '#8fbbe0', horizon: '#ecdcbc', glow: '#fff1c8', sun: DAY_SUN, moon: MOON_DIRECTION, clouds: { lit: '#fffaf0', shade: '#c9d3de', clear: 0.5 } },
     // The light comes from where the sun is drawn in the sky (north-east, a summer morning),
     // so the mosque's gate and the hall's courtyard face are lit, not in shade.
     sun: DAY_SUN,
-    sunColor: '#fff0d4',
-    sunIntensity: 2.6,
-    hemiSky: '#c9dcef',
-    hemiGround: '#c49a6c',
-    hemiIntensity: 1.2,
+    sunColor: '#ffeccb',
+    sunIntensity: 2.95,
+    // The shade takes the blue of the sky and the warmth of the sand under it.
+    hemiSky: '#bcd6f2',
+    hemiGround: '#d3a878',
+    hemiIntensity: 1.42,
     fog: '#dccfb4',
     stars: false,
     exposure: 0.86,
     fill: 0.3,
   },
   dusk: {
-    sky: { zenith: '#121a38', mid: '#4a3f66', horizon: HORIZON_COLOR, glow: '#ffb070', sun: SUN_DIRECTION, moon: MOON_DIRECTION },
+    sky: { zenith: '#121a38', mid: '#4a3f66', horizon: HORIZON_COLOR, glow: '#ffb070', sun: SUN_DIRECTION, moon: MOON_DIRECTION, clouds: { lit: '#e79a72', shade: '#6d5273', clear: 0.5 } },
     sun: new THREE.Vector3(0.7, 0.28, 0.55).normalize(),
     sunColor: '#ffb877',
     sunIntensity: 2.7,
@@ -83,7 +87,7 @@ const LIGHTS: Record<Phase, Light> = {
     fill: 0.26,
   },
   night: {
-    sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize() },
+    sky: { zenith: '#04070f', mid: '#0c1530', horizon: '#26324f', glow: '#3a4a74', sun: new THREE.Vector3(0, -1, 0), moon: new THREE.Vector3(-0.3, 0.55, -1).normalize(), clouds: { lit: '#2c3a5c', shade: '#111a33', clear: 0.54 } },
     sun: new THREE.Vector3(-0.35, 0.75, -0.55).normalize(),
     sunColor: '#c3cfe8',
     sunIntensity: 0.85,
@@ -325,6 +329,8 @@ export default function MadinahWorld() {
           <MasjidLamps phase={phase} />
           <ShoeRacks />
           <Pasar />
+          <Teduh />
+          <Serak />
           <Doors />
           <Khemah phase={phase} />
           <Pelita phase={phase} />

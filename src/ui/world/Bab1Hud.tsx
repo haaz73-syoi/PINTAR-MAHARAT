@@ -1,6 +1,6 @@
 /*
- * Bab 1 on screen: money, energy and the one task while walking; the E / tap prompt; short
- * messages; and the panels (talk, shops, halaqah, writing desk, Timeline, Book). Every panel
+ * Bab 1 on screen: the E / tap prompt; short messages; and the panels (talk, shops, halaqah,
+ * writing desk, Timeline, Book, Items). What shows while walking is in Hud.tsx. Every panel
  * works with the keyboard (Tab, Enter, Esc) and by touch, and gives movement back on closing.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -9,107 +9,15 @@ import { useTranslation } from 'react-i18next'
 import { CLUES, FIRST_NOTE, FIRST_QUESTION, NOTES } from '../../world/madinah/bab1/content'
 import { inHand, objective, timeline, type TargetId } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
-import { activeHint, useBab1, type Panel } from '../../world/madinah/bab1/store'
+import { useBab1 } from '../../world/madinah/bab1/store'
 import { useWorldReady } from '../../world/madinah/ready'
-import { BookIcon, CloseIcon, DoorIcon, MapIcon, UserIcon } from '../icons'
+import { CloseIcon, DoorIcon, UserIcon } from '../icons'
+import { Dinar } from './hudArt'
 import './Bab1Hud.css'
 
 const PEOPLE: TargetId[] = ['penjaga', 'tuan', 'kain', 'manuskrip', 'kurma', 'guru']
 
 /* ---------------------------------------------------------------- walking */
-
-function Coin() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" fill="currentColor" opacity="0.9" />
-      <circle cx="12" cy="12" r="5.6" fill="none" stroke="#3b2414" strokeWidth="1.3" opacity="0.55" />
-    </svg>
-  )
-}
-
-function Bolt() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">
-      <path d="M13.2 2.8 5.6 13.4h5.6l-1.4 7.8 7.6-10.6h-5.6z" fill="currentColor" />
-    </svg>
-  )
-}
-
-/** Money, energy, the day, the one task, what is in hand, and the three panel buttons. */
-export function Bab1Card() {
-  const { t } = useTranslation()
-  const status = useBab1((s) => s.status)
-  const state = useBab1((s) => s.state)
-  const panel = useBab1((s) => s.panel)
-  const hint = useBab1((s) => activeHint(s).level)
-  const { open, close, nextHint } = useBab1.getState()
-  if (status !== 'ready' && status !== 'local') return null
-  const goal = objective(state)
-  const held = inHand(state)
-  const toggle = (p: Exclude<Panel, null>) => (panel === p ? close() : open(p))
-  return (
-    <section className="b1card" aria-label={t('bab1.goalLabel')} data-panel={panel !== null}>
-      <div className="b1card__stats">
-        <span className="b1card__money" title={t('bab1.dinar', { n: state.dinar })}>
-          <Coin />
-          <b>{state.dinar}</b>
-          <span className="b1card__unit">{t('bab1.dinar', { n: '' }).trim()}</span>
-        </span>
-        <span className="b1card__energy" title={`${t('bab1.energy')} ${state.energy}/100`}>
-          <Bolt />
-          <span className="b1card__bar" role="meter" aria-label={t('bab1.energy')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.energy}>
-            <span style={{ transform: `scaleX(${state.energy / 100})` }} data-low={state.energy <= 20} />
-          </span>
-          <b>{state.energy}</b>
-        </span>
-        <span className="b1card__day">{t('bab1.day', { n: state.day })}</span>
-      </div>
-      <p className="b1card__goal" aria-live="polite">
-        <span className="b1card__diamond" aria-hidden="true" />
-        <span>
-          {goal ? t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) : t('bab1.goal.finished')}
-          {goal && (
-            <span className="b1card__count">
-              {' '}
-              <bdi>
-                ({goal.done}/{goal.total})
-              </bdi>
-            </span>
-          )}
-        </span>
-      </p>
-      {held && <p className="b1card__hand">{t(`bab1.hand.${held}`)}</p>}
-      <div className="b1card__tools">
-        {goal && (
-          <button className="b1btn" onClick={nextHint} aria-pressed={hint > 0} title={hint ? t(`bab1.hintLevel.${hint}`) : t('bab1.hint')}>
-            <MapIcon />
-            <span>{hint ? t(`bab1.hintLevel.${hint}`) : t('bab1.hint')}</span>
-            <kbd>H</kbd>
-          </button>
-        )}
-        <button className="b1btn" onClick={() => toggle('timeline')} aria-pressed={panel === 'timeline'}>
-          <ClockLine />
-          <span>{t('bab1.timeline')}</span>
-          <kbd>T</kbd>
-        </button>
-        <button className="b1btn" onClick={() => toggle('kitab')} aria-pressed={panel === 'kitab'}>
-          <BookIcon />
-          <span>{t('bab1.kitab')}</span>
-          <kbd>K</kbd>
-        </button>
-      </div>
-    </section>
-  )
-}
-
-function ClockLine() {
-  return (
-    <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" aria-hidden="true">
-      <path d="M5 6h14M5 12h14M5 18h9" />
-      <circle cx="5" cy="6" r="0.6" fill="currentColor" />
-    </svg>
-  )
-}
 
 /**
  * What to call someone: a person with a name of their own (Salim) is shown by name, with what
@@ -250,7 +158,7 @@ function Money() {
   const dinar = useBab1((s) => s.state.dinar)
   return (
     <p className="b1money">
-      <Coin /> {t('bab1.shop.youHave', { n: dinar })}
+      <Dinar /> {t('bab1.shop.youHave', { n: dinar })}
     </p>
   )
 }
@@ -637,11 +545,36 @@ function BookPanel() {
   )
 }
 
+/** What the traveller owns and carries. */
+function BagPanel() {
+  const { t } = useTranslation()
+  const state = useBab1((s) => s.state)
+  const held = inHand(state)
+  return (
+    <Sheet title={t('bab1.bag.title')}>
+      {state.items.length === 0 && !held && <Line>{t('bab1.bag.empty')}</Line>}
+      <ul className="b1goods">
+        {state.items.map((id) => (
+          <li key={id} data-owned="true">
+            <span className="b1goods__name">
+              <b>{t(`bab1.item.${id}`, { n: R.INK_MAX })}</b>
+              <small>{id === 'pena' ? t('bab1.bag.ink', { n: state.ink, max: R.INK_MAX }) : t('bab1.shop.owned')}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {held && <Line>{t(`bab1.hand.${held}`)}</Line>}
+      <Money />
+    </Sheet>
+  )
+}
+
 export function Bab1Panels() {
   const panel = useBab1((s) => s.panel)
   const target = useBab1((s) => s.target)
   if (panel === 'timeline') return <TimelinePanel />
   if (panel === 'kitab') return <BookPanel />
+  if (panel === 'barang') return <BagPanel />
   if (panel === 'talk' && target) return <Talk key={target} target={target} />
   return null
 }

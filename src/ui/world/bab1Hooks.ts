@@ -14,7 +14,7 @@ export function useBab1Session() {
   useEffect(() => watchEnergy(), [])
 }
 
-/** T, K, H and Esc while walking (not while typing, and not when the big map is open). */
+/** T, K, B, H and Esc while walking (not while typing, and not when the big map is open). */
 export function useBab1Keys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,8 +29,8 @@ export function useBab1Keys() {
         return
       }
       if (document.querySelector('.bigmap')) return
-      if (e.code === 'KeyT' || e.code === 'KeyK') {
-        const want = e.code === 'KeyT' ? 'timeline' : 'kitab'
+      const want = ({ KeyT: 'timeline', KeyK: 'kitab', KeyB: 'barang' } as const)[e.code as 'KeyT']
+      if (want) {
         if (st.panel === want) st.close()
         else st.open(want)
       }
