@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Builder, Frame, Mat } from './kit'
+import { fringe, type Builder, type Frame, type Mat } from './kit'
 import { HOUSE_DOOR, HOUSE_WALL, ROOM_GAP, UPPER_DOOR, UPPER_H, YARD, wallRuns, type Box, type HousePlan } from './layout'
 
 /*
@@ -171,17 +171,28 @@ function trayTable(r: Room, g: Frame, x: number, z: number, wooden = false) {
   solid(r, g, x, z, 0.9, 0.9, 0.42)
 }
 
-/** A clay jar. */
-export function jar(p: Builder, f: Frame, x: number, z: number, s: number, y = 0) {
-  const pts = [
-    [0.15, 0],
-    [0.27, 0.2],
-    [0.29, 0.42],
-    [0.2, 0.64],
-    [0.1, 0.74],
-    [0.14, 0.82],
-  ].map(([a, b]) => new THREE.Vector2(a * s, b * s))
-  const g = new THREE.LatheGeometry(pts, 9)
+/** The outline of a water jar thrown on a wheel: foot, shoulder, neck and a rolled lip. */
+const JAR = new THREE.SplineCurve(
+  [
+    [0.13, 0],
+    [0.19, 0.06],
+    [0.275, 0.22],
+    [0.298, 0.38],
+    [0.26, 0.54],
+    [0.17, 0.665],
+    [0.108, 0.725],
+    [0.105, 0.765],
+    [0.142, 0.81],
+    [0.148, 0.83],
+    [0.118, 0.832],
+    [0.085, 0.76],
+  ].map(([a, b]) => new THREE.Vector2(a, b)),
+)
+
+/** A clay jar; `fine` for those seen from near, out in the lanes. */
+export function jar(p: Builder, f: Frame, x: number, z: number, s: number, y = 0, fine = false) {
+  const g = new THREE.LatheGeometry(JAR.getPoints(fine ? 11 : 7), fine ? 15 : 9)
+  g.scale(s, s, s)
   g.translate(x, y, z)
   p.add('clay', g, f)
 }
@@ -481,6 +492,8 @@ export function courtyard(r: Room, b: Builder, p: HousePlan) {
   b.box('wood', span + 0.3, 0.18, 0.2, 0, 2.66, pz, f)
   b.box('planks', W - 2 * T, 0.08, depth + 0.1, 0, 2.84, yz0 + depth / 2, f)
   b.box('thatch', W - 2 * T, 0.1, depth + 0.25, 0, 2.92, yz0 + depth / 2 + 0.05, f)
+  const eave = yz0 + depth + 0.16
+  fringe(b, f, r.rnd, -W / 2 + T, eave, W / 2 - T, eave, 2.95, 2.95, 0, 1, 640)
   // Under the portico, a short bench with olive cushions, away from the door.
   const side = p.doorX > 0 ? -1 : 1
   const blen = Math.min(2.2, Math.abs(p.doorX - side * (W / 2 - T)) - 1.3)

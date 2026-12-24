@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { noise } from './adobe'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -8,6 +9,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  */
 
 export type Mat =
+  | 'mud'
   | 'clay'
   | 'plaster'
   | 'sandstone'
@@ -88,12 +90,31 @@ export class Builder {
 
   /** Adds a piece; its own UVs are kept with `ownUV` (a whole picture per piece), else metres. */
   add(mat: Mat, g: THREE.BufferGeometry, frame?: Frame, ownUV = false) {
-    let geo = g.index ? g.toNonIndexed() : g
+    // Mud (adobe.ts, mud.ts) keeps its shared corners and its own wrapping, and knows how far
+    // each point lies below the top of its wall.
+    const mud = mat === 'mud'
+    // (Plain boxes of mud come without `drop`; their wrapping is worked out like any other piece.)
+    const laid = mud && !!g.getAttribute('drop') && !!g.getAttribute('uv')
+    let geo = g.index && !mud ? g.toNonIndexed() : g
     if (frame) frame.apply(geo)
     for (const key of Object.keys(geo.attributes)) {
-      if (key !== 'position' && key !== 'normal' && !(ownUV && key === 'uv')) geo.deleteAttribute(key)
+      if (key !== 'position' && key !== 'normal' && !((ownUV || laid) && key === 'uv') && !(mud && key === 'drop')) geo.deleteAttribute(key)
     }
-    if (!ownUV) geo = worldUV(geo)
+    if (mud) {
+      const n = geo.getAttribute('position').count
+      if (!geo.index) geo.setIndex(Array.from({ length: n }, (_, i) => i))
+      // How far below the top, and the broad unevenness of the colour at this place in the city.
+      const drop = geo.getAttribute('drop')
+      const p = geo.getAttribute('position')
+      const v = new Float32Array(n * 2)
+      for (let i = 0; i < n; i++) {
+        v[i * 2] = drop ? drop.getX(i) : 9
+        v[i * 2 + 1] = noise(p.getX(i) / 4.7 + 0.5, p.getY(i) / 4.7 + 0.5, p.getZ(i) / 4.7 + 0.5)
+      }
+      geo.deleteAttribute('drop')
+      geo.setAttribute('mud', new THREE.BufferAttribute(v, 2))
+      if (!laid) geo = worldUV(geo)
+    } else if (!ownUV) geo = worldUV(geo)
     const colors = new Float32Array(geo.getAttribute('position').count * 3)
     for (let i = 0; i < colors.length; i += 3) {
       colors[i] = this.tint.r
@@ -139,6 +160,32 @@ export class Builder {
     }
     return out
   }
+}
+
+/** Ragged ends of palm leaves along the edge of a thatch, from (x0, z0) to (x1, z1) at height y, hanging outwards (ox, oz). */
+export function fringe(b: Builder, f: Frame, rnd: (salt: number) => number, x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, ox: number, oz: number, salt: number) {
+  const L = Math.hypot(x1 - x0, z1 - z0)
+  const n = Math.round(L / 0.055)
+  const v: number[] = []
+  for (let i = 0; i < n; i++) {
+    const r = rnd(salt + i * 1.7)
+    const q = rnd(salt + i * 2.9 + 11)
+    const t = (i + r * 0.8) / n
+    const x = x0 + (x1 - x0) * t
+    const z = z0 + (z1 - z0) * t
+    const y = y0 + (y1 - y0) * t + 0.04 * q
+    const wx = ((x1 - x0) / L) * 0.028
+    const wz = ((z1 - z0) / L) * 0.028
+    const out = 0.1 + r * 0.16
+    const down = 0.05 + q * 0.13
+    const side = (q - 0.5) * 0.12
+    v.push(x - wx, y, z - wz, x + wx, y, z + wz, x + ox * out + wx * side * 30, y - down, z + oz * out + wz * side * 30)
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3))
+  // Lit from above like the thatch they grow from, whichever way they hang.
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => [ox * 0.5, 0.86, oz * 0.5][i % 3]), 3))
+  b.add('thatch', g, f)
 }
 
 /** Repeatable 0..1 noise from a position. */

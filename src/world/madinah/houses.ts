@@ -1,6 +1,7 @@
 import * as THREE from 'three'
-import { Builder, Frame, type Mat } from './kit'
-import { HOUSES, HOUSE_DOOR, HOUSE_WALL, LAYOUT, UPPER_H, YARD, houseRandom, wallRuns, type HousePlan } from './layout'
+import { LEAN, mudWall, skin, type Hole, type Side, type SkinDepth } from './adobe'
+import { Builder, fringe, Frame, type Mat } from './kit'
+import { HOUSES, HOUSE_DOOR, HOUSE_WALL, LAYOUT, UPPER_H, YARD, houseBox, houseRandom, wallRuns, type Box, type HousePlan } from './layout'
 import { FURNITURE, FURNITURE_UP, HOUSE_PROPS, courtyard, furnishA, furnishB, furnishC, jar, latticeOver, outside, stair, upstairs, type Room } from './interiors'
 
 export { FURNITURE, FURNITURE_UP, HOUSE_PROPS }
@@ -22,49 +23,84 @@ interface Ctx {
   /** Furniture inside (always drawn: the rooms are part of the game). */
   inside: Builder
   f: Frame
+  /** The walls inside; outside every house is mud (adobe.ts), in its own colour. */
   wall: Mat
+  mud: THREE.Color
+  tone: THREE.Color
   rnd: (salt: number) => number
 }
 
-/** One plastered block with a parapet, beam ends and a spout. Returns nothing; adds pieces. */
-function block(c: Ctx, W: number, D: number, H: number, cx: number, cz: number, y0 = 0, beams = true, hollow = false) {
-  const { b, f, wall } = c
-  if (!hollow) b.soft(wall, W, H, D, cx, y0, cz, f, 0.14)
-  // Parapet: a low wall around the roof, thicker at the corners.
-  const t = 0.3
-  const ph = 0.55
-  const top = y0 + H
-  b.box(wall, W, ph, t, cx, top, cz + D / 2 - t / 2, f)
-  b.box(wall, W, ph, t, cx, top, cz - D / 2 + t / 2, f)
-  b.box(wall, t, ph, D - t * 2, cx - W / 2 + t / 2, top, cz, f)
-  b.box(wall, t, ph, D - t * 2, cx + W / 2 - t / 2, top, cz, f)
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      b.box(wall, 0.62, ph + 0.35, 0.62, cx + sx * (W / 2 - 0.31), top, cz + sz * (D / 2 - 0.31), f)
-    }
-  }
-  if (beams) {
-    // Ends of the palm-trunk roof beams poke out along the front and back.
-    // (Open-ended five-sided logs with one end cap: the other end is inside the wall.)
-    const n = Math.max(2, Math.floor((W - 1) / 1.25))
-    for (let i = 0; i < n; i++) {
-      const x = cx - W / 2 + 0.5 + (i + 0.5) * ((W - 1) / n)
-      for (const side of [1, -1]) {
-        const log = new THREE.CylinderGeometry(0.1, 0.11, 0.5, 5, 1, true)
-        const cap = new THREE.CircleGeometry(0.1, 5).rotateX(-Math.PI / 2).translate(0, 0.25, 0)
-        for (const g of [log, cap]) {
-          g.rotateX((side * Math.PI) / 2)
-          g.translate(x, top - 0.32, cz + side * (D / 2 + 0.17))
-          b.add('bark', g, f)
-        }
+/** The colours of the city's mud: straw, pale lime wash, ochre and brown earth. */
+const EARTHS = ['#d2b58c', '#dccaa8', '#c8a578', '#d0b08a', '#bf9d74', '#d8c096'].map((c) => new THREE.Color(c))
+
+type Holes = Record<Side, Hole[]>
+const noHoles = (): Holes => ({ front: [], right: [], back: [], left: [] })
+
+/** Pieces added inside `make` take the house's own mud colour. */
+function inMud<T>(c: Ctx, make: () => T): T {
+  c.b.setTint(c.mud)
+  const out = make()
+  c.b.setTint(c.tone)
+  return out
+}
+
+/** The ends of the roof's palm-trunk beams, poking out along the front and back, and a rain spout. */
+function roofEnds(c: Ctx, W: number, D: number, H: number, cx: number, cz: number, salt: number) {
+  const { b, f, rnd } = c
+  const top = H
+  // (Open-ended logs with one end cap: the other end is inside the wall.)
+  const n = Math.max(2, Math.floor((W - 1) / 1.25))
+  for (let i = 0; i < n; i++) {
+    const x = cx - W / 2 + 0.5 + (i + 0.5) * ((W - 1) / n)
+    for (const side of [1, -1]) {
+      // No two trunks are alike.
+      const r = 0.085 + rnd(salt + i * 2 + side) * 0.035
+      const out = 0.24 + rnd(salt + i * 3 + side) * 0.2
+      const len = out + 0.35
+      const log = new THREE.CylinderGeometry(r * 0.94, r, len, 7, 1, true)
+      const cap = new THREE.CircleGeometry(r * 0.94, 7).rotateX(-Math.PI / 2).translate(0, len / 2, 0)
+      for (const g of [log, cap]) {
+        g.rotateX((side * Math.PI) / 2)
+        g.translate(x + (rnd(salt + i * 5) - 0.5) * 0.1, top - 0.32 + (rnd(salt + i * 7) - 0.5) * 0.05, cz + side * (D / 2 + out - len / 2))
+        b.add('bark', g, f)
       }
     }
   }
-  // A wooden rain spout through the parapet.
-  const sx = c.rnd(31) > 0.5 ? 1 : -1
-  b.box('wood', 0.16, 0.12, 0.75, cx + sx * (W / 2 - 0.9), top + 0.05, cz + D / 2 + 0.3, f)
+  // A wooden rain spout through the parapet: a hollowed half trunk.
+  const sx = rnd(31) > 0.5 ? 1 : -1
+  const at = cx + sx * (W / 2 - 0.9)
+  b.box('wood', 0.18, 0.04, 1.05, at, top + 0.05, cz + D / 2 + 0.15, f)
+  for (const s of [-1, 1]) b.box('wood', 0.04, 0.12, 1.05, at + s * 0.09, top + 0.05, cz + D / 2 + 0.15, f)
 }
 
+/** The inner faces of four walls standing on y0 (the outside is one skin of mud: adobe.ts), open at a doorway. */
+function lining(c: Ctx, W: number, D: number, H: number, cx: number, cz: number, y0: number, doorX: number | null) {
+  const { b, f, wall } = c
+  const T = HOUSE_WALL
+  const w = W / 2 - T
+  const d = D / 2 - T
+  const face = (len: number, h: number, y: number, x: number, z: number, turn: number) => {
+    b.add(wall, new THREE.PlaneGeometry(len, h).rotateY(turn).translate(x, y + h / 2, z), f)
+    // The heart of the wall: never seen, but it stops the sun from creeping in at the corners.
+    const core = new THREE.PlaneGeometry(len + (len > 1.5 ? 0.3 : 0), h).rotateY(turn)
+    b.add('mud', core.translate(x - Math.sin(turn) * 0.2, y + h / 2, z - Math.cos(turn) * 0.2), f)
+  }
+  face(w * 2, H, y0, cx, cz - d, 0)
+  face(d * 2, H, y0, cx - w, cz, Math.PI / 2)
+  face(d * 2, H, y0, cx + w, cz, -Math.PI / 2)
+  if (doorX === null) {
+    face(w * 2, H, y0, cx, cz + d, Math.PI)
+    return
+  }
+  const a = doorX - HOUSE_DOOR / 2
+  const e = doorX + HOUSE_DOOR / 2
+  face(a - cx + w, H, y0, (a + cx - w) / 2, cz + d, Math.PI)
+  face(cx + w - e, H, y0, (e + cx + w) / 2, cz + d, Math.PI)
+  face(HOUSE_DOOR, H - DOOR_H, y0 + DOOR_H, doorX, cz + d, Math.PI)
+}
+
+/** Height of the small windows' sills over the floor: the same all round, as one builder would set them. */
+const WINDOW_Y = 1.75
 /** Height of a house doorway (the lintel sits on it). */
 const DOOR_H = 2.12
 
@@ -74,24 +110,16 @@ const DOOR_H = 2.12
  * inside a floor, a timber ceiling on palm-trunk beams and the walls between rooms.
  */
 function shell(c: Ctx, plan: HousePlan, W: number, D: number, H: number, cx: number, cz: number) {
-  const { b, f, wall } = c
+  const { b, f } = c
   const T = HOUSE_WALL
   const z0 = cz - D / 2
   const z1 = cz + D / 2
-  const half = HOUSE_DOOR / 2
-  const dx = plan.doorX
-  b.soft(wall, W, H, T, cx, 0, z0 + T / 2, f, 0.12)
-  for (const s of [-1, 1]) b.soft(wall, T, H, D - 2 * T + 0.04, cx + s * (W / 2 - T / 2), 0, cz, f, 0.1)
-  const left = dx - half + W / 2
-  const right = W / 2 - dx - half
-  b.soft(wall, left, H, T, cx - W / 2 + left / 2, 0, z1 - T / 2, f, 0.12)
-  b.soft(wall, right, H, T, cx + W / 2 - right / 2, 0, z1 - T / 2, f, 0.12)
-  b.box(wall, HOUSE_DOOR + 0.04, H - DOOR_H, T, dx, DOOR_H, z1 - T / 2, f)
+  lining(c, W, D, H, cx, cz, 0, plan.doorX)
   // The roof, and the stairwell left open in it.
   const st = plan.stair
   const hole = st ? { x0: st.x0, x1: st.x1, z0: st.zTop, z1: st.zHole } : null
-  for (const r of rectMinus(cx - W / 2 + 0.02, cx + W / 2 - 0.02, z0 + 0.02, z1 - 0.02, hole)) {
-    b.box(wall, r.x1 - r.x0, 0.3, r.z1 - r.z0, (r.x0 + r.x1) / 2, H - 0.3, (r.z0 + r.z1) / 2, f)
+  for (const r of rectMinus(cx - W / 2 + 0.25, cx + W / 2 - 0.25, z0 + 0.25, z1 - 0.25, hole)) {
+    inMud(c, () => b.box('mud', r.x1 - r.x0, 0.3, r.z1 - r.z0, (r.x0 + r.x1) / 2, H - 0.3, (r.z0 + r.z1) / 2, f))
   }
   // Inside: a packed-earth floor, a timber ceiling on beams.
   const iw = W - 2 * T
@@ -152,16 +180,12 @@ function rectMinus(x0: number, x1: number, z0: number, z1: number, h: { x0: numb
 
 /** The upper storey's own walls when it can be walked into (C houses): hollow, windows inside. */
 function upperShell(c: Ctx, plan: HousePlan) {
-  const { b, f, wall } = c
+  const { b, f } = c
   const u = plan.upper!
-  const T = HOUSE_WALL
   const y = plan.H
   const h = UPPER_H
-  const z0 = u.z - u.D / 2
-  b.soft(wall, u.W, h, T, u.x, y, z0 + T / 2, f, 0.12)
-  b.soft(wall, u.W, h, T, u.x, y, z0 + u.D - T / 2, f, 0.12)
-  for (const s of [-1, 1]) b.soft(wall, T, h, u.D - 2 * T + 0.04, u.x + s * (u.W / 2 - T / 2), y, u.z, f, 0.1)
-  b.box(wall, u.W - 0.04, 0.3, u.D - 0.04, u.x, y + h - 0.3, u.z, f)
+  lining(c, u.W, u.D, h, u.x, u.z, y, null)
+  inMud(c, () => b.box('mud', u.W - 0.5, 0.3, u.D - 0.5, u.x, y + h - 0.3, u.z, f))
 }
 
 /** A window seen from inside: a bright opening with a wooden sill, on the inner face of a wall. */
@@ -179,21 +203,47 @@ function innerWindow(c: Ctx, f: Frame, x: number, y: number, w: number, h: numbe
 /** Doorway: a palm-trunk lintel and side posts on a wall facing +z at depth zFace (the leaves swing: doors.ts). */
 function door(c: Ctx, x: number, zFace: number, y0 = 0, wide = 1.15) {
   const { b, f } = c
-  b.box('bark', wide + 0.7, 0.2, 0.26, x, y0 + 2.12, zFace + 0.08, f)
-  for (const s of [-1, 1]) b.box('wood', 0.1, 2.12, 0.12, x + s * (wide / 2 + 0.05), y0, zFace + 0.06, f)
+  b.box('bark', wide + 0.7, 0.2, 0.4, x, y0 + 2.12, zFace, f)
+  for (const s of [-1, 1]) b.box('wood', 0.1, 2.12, 0.28, x + s * (wide / 2 + 0.05), y0, zFace - 0.04, f)
   // A stone step.
   b.box('sandstone', wide + 0.5, 0.16, 0.5, x, y0, zFace + 0.25, f)
 }
 
-/** Small high window: a dark opening with a wooden sill, lintel and a shutter or grille. */
-function windowAt(c: Ctx, x: number, y: number, zFace: number, w = 0.55, h = 0.6, f: Frame = c.f) {
+/** Timber of a small high window: sill, lintel, bars set back in the opening, sometimes open shutters. */
+function windowAt(c: Ctx, f: Frame, h: Hole, inset: number, shutters: boolean) {
   const { b } = c
-  const place = (g: THREE.BufferGeometry, lx: number, ly: number, lz: number) => g.translate(lx, ly, lz)
-  b.add('dark', place(new THREE.PlaneGeometry(w, h), x, y + h / 2, zFace + 0.02), f)
-  b.add('wood', place(new THREE.BoxGeometry(w + 0.3, 0.09, 0.2), x, y - 0.04, zFace + 0.06), f)
-  b.add('wood', place(new THREE.BoxGeometry(w + 0.36, 0.12, 0.2), x, y + h + 0.06, zFace + 0.06), f)
-  // Two upright bars.
-  for (let i = 1; i <= 2; i++) b.add('wood', place(new THREE.BoxGeometry(0.045, h, 0.045), x - w / 2 + (i * w) / 3, y + h / 2, zFace + 0.05), f)
+  const { x, y, w } = h
+  const z = -inset
+  b.box('wood', w + 0.3, 0.09, 0.3, x, y - 0.085, z - 0.03, f)
+  b.box('wood', w + 0.4, 0.13, 0.26, x, y + h.h, z - 0.05, f)
+  const bars = w > 0.7 ? 3 : 2
+  for (let i = 1; i <= bars; i++) {
+    // Round enough from the street: three sides, and nothing at the back or the ends.
+    const g = new THREE.CylinderGeometry(0.026, 0.026, h.h, 4, 1, true, -Math.PI / 2, Math.PI)
+    b.add('wood', g.translate(x - w / 2 + (i * w) / (bars + 1), y + h.h / 2, z - 0.08), f)
+  }
+  b.add('wood', new THREE.PlaneGeometry(w, 0.045).translate(x, y + h.h * 0.5, z - 0.05), f)
+  if (shutters) for (const s of [-1, 1]) b.box('wood', w / 2, h.h, 0.035, x + s * (w * 0.75 + 0.02), y, z + 0.035, f)
+}
+
+/** The frame of one face of a block: x along the face, seen from outside; z out of it. */
+function faceFrame(f: Frame, side: Side, W: number, D: number, cx: number, cz: number) {
+  if (side === 'front') return f.child(cx, cz + D / 2, 0)
+  if (side === 'back') return f.child(cx, cz - D / 2, Math.PI)
+  return side === 'right' ? f.child(cx + W / 2, cz, Math.PI / 2) : f.child(cx - W / 2, cz, -Math.PI / 2)
+}
+
+/** Timber and inner glow of every window of a block. */
+function windows(c: Ctx, holes: Holes, depth: SkinDepth, W: number, D: number, cx: number, cz: number, salt: number) {
+  let k = 0
+  for (const side of ['front', 'right', 'back', 'left'] as Side[]) {
+    const face = faceFrame(c.f, side, W, D, cx, cz)
+    for (const h of holes[side]) {
+      if (h.open) continue
+      windowAt(c, face, h, depth(side, h.x, h.y + h.h / 2), c.rnd(salt + k++) > 0.55)
+      innerWindow(c, face, h.x, h.y, h.w, h.h)
+    }
+  }
 }
 
 /** Palm-frond shade on two posts over a door. */
@@ -203,6 +253,12 @@ function awning(c: Ctx, x: number, zFace: number, width: number, depth: number, 
   g.rotateX(0.16)
   g.translate(x, y, zFace + depth / 2)
   b.add('thatch', g, f)
+  const drop = Math.tan(0.16) * (depth / 2)
+  const x0 = x - width / 2
+  const x1 = x + width / 2
+  fringe(b, f, c.rnd, x0, zFace + depth - 0.02, x1, zFace + depth - 0.02, y - drop, y - drop, 0, 1, 200)
+  fringe(b, f, c.rnd, x0 + 0.02, zFace, x0 + 0.02, zFace + depth, y + drop, y - drop, -1, 0, 240)
+  fringe(b, f, c.rnd, x1 - 0.02, zFace, x1 - 0.02, zFace + depth, y + drop, y - drop, 1, 0, 280)
   for (const s of [-1, 1]) {
     b.cylinder('bark', 0.07, 0.08, y - 0.05, 6, (p) => p.translate(x + s * (width / 2 - 0.15), (y - 0.05) / 2, zFace + depth - 0.12), f)
     outside(FURNITURE, f, x + s * (width / 2 - 0.15), zFace + depth - 0.12, 0.16, 0.16, y)
@@ -242,43 +298,77 @@ function roofShelter(c: Ctx, cx: number, cz: number, w: number, d: number, top: 
   }
   for (const sz of [-1, 1]) b.box('wood', w, 0.12, 0.12, cx, top + h - 0.1, cz + sz * (d / 2 - 0.15), f)
   b.box('thatch', w + 0.5, 0.14, d + 0.5, cx, top + h, cz, f)
+  const y = top + h + 0.05
+  const X = w / 2 + 0.23
+  const Z = d / 2 + 0.23
+  fringe(b, f, c.rnd, cx - X, cz + Z, cx + X, cz + Z, y, y, 0, 1, 320)
+  fringe(b, f, c.rnd, cx - X, cz - Z, cx + X, cz - Z, y, y, 0, -1, 400)
+  fringe(b, f, c.rnd, cx - X, cz - Z, cx - X, cz + Z, y, y, -1, 0, 480)
+  fringe(b, f, c.rnd, cx + X, cz - Z, cx + X, cz + Z, y, y, 1, 0, 560)
 }
 
-/** Small square vents in a row under the parapet, on a wall facing +z of frame f. */
-function vents(c: Ctx, f: Frame, x: number, y: number, n: number) {
-  for (let k = 0; k < n; k++) c.b.add('dark', new THREE.PlaneGeometry(0.17, 0.17).translate(x + (k - (n - 1) / 2) * 0.55, y + 0.085, 0.02), f)
+/** Small square vents in a row under the parapet. */
+function vents(c: Ctx, f: Frame, side: Side, depth: SkinDepth, x: number, y: number, n: number) {
+  for (let k = 0; k < n; k++) {
+    const u = x + (k - (n - 1) / 2) * 0.55
+    c.b.add('dark', new THREE.PlaneGeometry(0.15, 0.17).translate(u, y + 0.085, 0.014 - depth(side, u, y + 0.085)), f)
+  }
 }
 
-/** Windows and vents on the back and side walls of a block, so no wall is left bare. */
-function dressWalls(c: Ctx, W: number, D: number, H: number, cx: number, cz: number, y0: number, salt: number, hollow = false) {
-  const { f, rnd } = c
-  const back = f.child(cx, cz - D / 2, Math.PI)
+/** Where the windows of the back and side walls go, so no wall is left bare. */
+function wallHoles(c: Ctx, holes: Holes, W: number, D: number, y0: number, salt: number) {
+  const { rnd } = c
   const nb = Math.max(1, Math.floor(W / 4.5))
   for (let k = 0; k < nb; k++) {
     const wx = -W / 2 + (k + 0.5) * (W / nb) + (rnd(salt) - 0.5)
-    windowAt(c, wx, y0 + H - 1.45, 0, 0.45, 0.5, back)
-    if (hollow) innerWindow(c, back, wx, y0 + H - 1.45, 0.45, 0.5)
+    holes.back.push({ x: wx, y: y0 + WINDOW_Y, w: 0.45, h: 0.6 })
   }
-  vents(c, back, (rnd(salt + 1) - 0.5) * W * 0.4, y0 + H - 0.55, 3)
+  if (D <= 5) return
   for (const sgn of [-1, 1]) {
-    const side = f.child(cx + (sgn * W) / 2, cz, (sgn * Math.PI) / 2)
     const off = (rnd(salt + 2 + sgn) - 0.5) * D * 0.5
-    if (D > 5) windowAt(c, off, y0 + 1.8, 0, 0.5, 0.55, side)
-    if (D > 5 && hollow) innerWindow(c, side, off, y0 + 1.8, 0.5, 0.55)
-    vents(c, side, -off * 0.6, y0 + H - 0.55, D > 8 ? 4 : 2)
+    holes[sgn > 0 ? 'right' : 'left'].push({ x: off, y: y0 + WINDOW_Y, w: 0.5, h: 0.6 })
   }
-  vents(c, f.child(cx, cz + D / 2, 0), (rnd(salt + 5) - 0.5) * W * 0.5, y0 + H - 0.55, 3)
 }
 
-/** A full sack slumped on the ground. */
+function wallVents(c: Ctx, depth: SkinDepth, W: number, D: number, H: number, cx: number, cz: number, y0: number, salt: number) {
+  const { rnd } = c
+  const y = y0 + H - 0.62
+  vents(c, faceFrame(c.f, 'back', W, D, cx, cz), 'back', depth, (rnd(salt + 1) - 0.5) * W * 0.4, y, 3)
+  for (const sgn of [-1, 1]) {
+    const side: Side = sgn > 0 ? 'right' : 'left'
+    const off = (rnd(salt + 2 + sgn) - 0.5) * D * 0.5
+    vents(c, faceFrame(c.f, side, W, D, cx, cz), side, depth, -off * 0.6, y, D > 8 ? 4 : 2)
+  }
+}
+
+/** A full sack slumped on the ground, its neck gathered and tied. */
 function sack(p: Builder, f: Frame, x: number, z: number, rot: number) {
-  const g = new THREE.SphereGeometry(0.32, 9, 7)
-  g.scale(1, 1.25, 0.8)
+  const profile: [number, number][] = [
+    [0.02, 0],
+    [0.27, 0.01],
+    [0.34, 0.09],
+    [0.36, 0.2],
+    [0.33, 0.34],
+    [0.25, 0.46],
+    [0.13, 0.54],
+    [0.065, 0.575],
+    [0.075, 0.61],
+    [0.12, 0.66],
+    [0.1, 0.67],
+    [0.01, 0.63],
+  ]
+  const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 16)
   const pos = g.getAttribute('position')
-  for (let i = 0; i < pos.count; i++) if (pos.getY(i) < -0.15) pos.setY(i, -0.15 + (pos.getY(i) + 0.15) * 0.25)
+  for (let i = 0; i < pos.count; i++) {
+    const a = Math.atan2(pos.getZ(i), pos.getX(i))
+    const y = pos.getY(i)
+    // Folds that run up into the tie, and a belly that sags to one side.
+    const fold = 1 + 0.05 * Math.sin(a * 9 + rot) * Math.min(1, y / 0.4) + 0.05 * Math.sin(a * 2 + rot * 3) * (1 - y)
+    pos.setXYZ(i, pos.getX(i) * fold + y * 0.05, y, pos.getZ(i) * fold * 0.88)
+  }
   g.computeVertexNormals()
   g.rotateY(rot)
-  g.translate(x, 0.2, z)
+  g.translate(x, 0, z)
   p.add('beige', g, f)
 }
 
@@ -292,8 +382,8 @@ function frontProps(c: Ctx, W: number, zFace: number, doorX: number, salt: numbe
   // A low mud bench (mastaba) along the wall.
   if (rnd(salt + 1) > 0.45 && room > 2.4) {
     const len = Math.min(room - 0.2, 2.2 + rnd(salt + 2) * 1.5)
-    p.setTint(1)
-    p.soft(c.wall, len, 0.45, 0.6, x0 + (side * len) / 2, 0, zFace + 0.3, f, 0.08)
+    p.setTint(c.mud)
+    p.soft('mud', len, 0.45, 0.6, x0 + (side * len) / 2, 0, zFace + 0.3, f, 0.08)
     outside(HOUSE_PROPS.boxes, f, x0 + (side * len) / 2, zFace + 0.3, len, 0.6, 0.45)
   }
   const jars = 1 + Math.floor(rnd(salt + 3) * 3)
@@ -301,7 +391,7 @@ function frontProps(c: Ctx, W: number, zFace: number, doorX: number, salt: numbe
   for (let k = 0; k < jars; k++) {
     const x = x0 + side * (room - 0.35 - k * 0.62)
     const s = 0.85 + rnd(salt + 4 + k) * 0.4
-    jar(p, f, x, zFace + 0.35 + (k % 2) * 0.12, s)
+    jar(p, f, x, zFace + 0.35 + (k % 2) * 0.12, s, 0, true)
     outside(HOUSE_PROPS.boxes, f, x, zFace + 0.35 + (k % 2) * 0.12, 0.5 * s, 0.5 * s, 0.82 * s)
   }
   if (rnd(salt + 8) > 0.5) {
@@ -338,27 +428,34 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
   const tone = 0.88 + rnd(6) * 0.16
   const toneColor = new THREE.Color(tone, tone * (0.97 + rnd(7) * 0.04), tone * (0.93 + rnd(8) * 0.06))
   b.setTint(toneColor)
-  const c: Ctx = { b, p, inside, f, wall, rnd }
+  const earth = EARTHS[Math.floor(rnd(9) * EARTHS.length) % EARTHS.length]
+  const mud = earth.clone().multiplyScalar(0.94 + rnd(6) * 0.14)
+  const c: Ctx = { b, p, inside, f, wall, mud, tone: toneColor, rnd }
   const room: Room = { q: inside, f, y: 0, up: false, wall, rnd }
   const Dm = bz1 - bz0
   const cz = (bz0 + bz1) / 2
 
   shell(c, plan, W, Dm, H, 0, cz)
-  block(c, W, Dm, H, 0, cz, 0, true, true)
-  dressWalls(c, W, Dm, H, 0, cz, 0, 20, true)
-  door(c, doorX, bz1)
+  // Where the openings go, then the skin of mud round them, then their timber.
+  const holes = noHoles()
+  holes.front.push({ x: doorX, y: 0, w: HOUSE_DOOR, h: DOOR_H, deep: HOUSE_WALL, open: true })
   // Windows on the front, away from the door and the walls between rooms.
   const slots = Math.max(1, Math.floor(W / 3.2))
-  const wy = kind === 'yard' ? 1.6 : 1.75
+  const wy = WINDOW_Y
   for (let k = 0; k < slots; k++) {
     const wx = -W / 2 + (k + 0.5) * (W / slots)
     if (Math.abs(wx - doorX) < 1.3) continue
     if (plan.parts.some((q) => q.axis === 'z' && Math.abs(q.at - wx) < 0.6)) continue
-    windowAt(c, wx, wy, bz1)
-    const inner = f.child(0, bz1, 0)
-    innerWindow(c, inner, wx, wy, 0.55, 0.6)
+    holes.front.push({ x: wx, y: wy, w: 0.55, h: 0.6 })
     if (plan.style === 'C') latticeOver(inside, f.child(0, bz1 - HOUSE_WALL - 0.07, 0), wx, wy, 0.55, 0.6)
   }
+  wallHoles(c, holes, W, Dm, 0, 20)
+  const depth = inMud(c, () => skin(b, f, { W, D: Dm, x: 0, z: cz, y0: 0, roof: H, parapet: 0.5, corner: 0.32, holes }))
+  windows(c, holes, depth, W, Dm, 0, cz, 60)
+  wallVents(c, depth, W, Dm, H, 0, cz, 0, 20)
+  vents(c, f.child(0, bz1, 0), 'front', depth, (rnd(25) - 0.5) * W * 0.5, H - 0.62, 3)
+  roofEnds(c, W, Dm, H, 0, cz, 70)
+  door(c, doorX, bz1)
   if (plan.style === 'A') furnishA(room, plan)
   else if (plan.style === 'B') furnishB(room, plan)
   else furnishC(room, plan)
@@ -370,10 +467,16 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
     const { t, h: yh, gate } = YARD
     const left = W / 2 + gx - gate / 2
     const right = W / 2 - gx - gate / 2
-    b.soft(wall, left, yh, t, -W / 2 + left / 2, 0, yardFront - t / 2, f, 0.08)
-    b.soft(wall, right, yh, t, W / 2 - right / 2, 0, yardFront - t / 2, f, 0.08)
-    b.box(wall, gate + 0.6, 0.5, t + 0.04, gx, yh, yardFront - t / 2, f)
-    for (const s of [-1, 1]) b.soft(wall, t, yh, yardFront - bz1, s * (W / 2 - t / 2), 0, (yardFront + bz1) / 2, f, 0.08)
+    inMud(c, () => {
+      // Each wall stops a hand short of the corner, inside the other's rounded end: one round corner, no joint.
+      const e = 0.08
+      mudWall(b, f, left - e, yh, t, -W / 2 + (left + e) / 2, 0, yardFront - t / 2)
+      mudWall(b, f, right - e, yh, t, W / 2 - (right + e) / 2, 0, yardFront - t / 2)
+      // Over the gate, resting on both walls.
+      mudWall(b, f, gate + 0.9, 0.62, t, gx, yh - 0.1, yardFront - t / 2)
+      b.box('mud', gate + 0.2, 0.05, t - 0.06, gx, yh - 0.11, yardFront - t / 2, f)
+      for (const s of [-1, 1]) mudWall(b, f, t, yh, yardFront - e - bz1 + 0.3, s * (W / 2 - t / 2), 0, (yardFront - e + bz1 - 0.3) / 2)
+    })
     door(c, gx, yardFront, 0, gate - 0.1)
     frontProps(c, W, yardFront, gx, 50)
     courtyard(room, b, plan)
@@ -388,18 +491,22 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
     // Upper storey over the back, on the stair's side: hollow, a bedroom inside.
     const u = plan.upper
     upperShell(c, plan)
-    block(c, u.W, u.D, UPPER_H, u.x, u.z, H, true, true)
-    dressWalls(c, u.W, u.D, UPPER_H, u.x, u.z, H, 40, true)
+    const up = noHoles()
     const n = Math.max(1, Math.floor(u.W / 2.6))
-    const front = f.child(0, u.z + u.D / 2, 0)
     for (let k = 0; k < n; k++) {
-      const wx = u.x - u.W / 2 + (k + 0.5) * (u.W / n)
+      const wx = -u.W / 2 + (k + 0.5) * (u.W / n)
+      const hx = u.x + wx
       // No window into the stairwell's corner; a wide lattice window for the bedroom.
-      if (wx > Math.min(plan.stair!.x0, plan.stair!.x1) - 0.5 && wx < Math.max(plan.stair!.x0, plan.stair!.x1) + 0.5) continue
-      windowAt(c, wx, H + 1.0, u.z + u.D / 2, 0.8, 0.95)
-      innerWindow(c, front, wx, H + 1.0, 0.8, 0.95)
-      latticeOver(inside, f.child(0, u.z + u.D / 2 - HOUSE_WALL - 0.07, 0), wx, H + 1.0, 0.8, 0.95)
+      if (hx > Math.min(plan.stair!.x0, plan.stair!.x1) - 0.5 && hx < Math.max(plan.stair!.x0, plan.stair!.x1) + 0.5) continue
+      up.front.push({ x: wx, y: H + 1.0, w: 0.8, h: 0.95 })
+      latticeOver(inside, f.child(0, u.z + u.D / 2 - HOUSE_WALL - 0.07, 0), hx, H + 1.0, 0.8, 0.95)
     }
+    wallHoles(c, up, u.W, u.D, H, 40)
+    // It grows out of the wall below (a hair outside it, so the two never fight for the same place).
+    const upDepth = inMud(c, () => skin(b, f, { W: u.W, D: u.D, x: u.x, z: u.z, y0: H, roof: H + UPPER_H, parapet: 0.45, corner: 0.32, inset: H * LEAN - 0.012, holes: up }))
+    windows(c, up, upDepth, u.W, u.D, u.x, u.z, 80)
+    wallVents(c, upDepth, u.W, u.D, UPPER_H, u.x, u.z, H, 40)
+    roofEnds(c, u.W, u.D, H + UPPER_H, u.x, u.z, 90)
     stair(room, b, plan)
     b.setTint(toneColor)
     upstairs({ q: inside, f, y: H, up: true, wall, rnd }, b, plan)
@@ -417,14 +524,10 @@ function house(b: Builder, p: Builder, inside: Builder, i: number) {
   }
 }
 
-/** Interiors are grouped by squares of the city, so only the rooms near the player are drawn. */
-export const ROOM_CELL = 40
-
+/** The inside of one house, and how near the player must be for it to be drawn (doors.ts opens it from farther). */
 export interface RoomChunk {
-  minX: number
-  minZ: number
-  maxX: number
-  maxZ: number
+  box: Box
+  near: number
   parts: Map<Mat, THREE.BufferGeometry>
 }
 
@@ -441,29 +544,24 @@ export interface ShellChunk {
 
 export function buildHouses() {
   const shells = new Map<string, { b: Builder; p: Builder }>()
-  const cells = new Map<string, { x: number; z: number; q: Builder }>()
+  const rooms: RoomChunk[] = []
   FURNITURE.length = 0
   FURNITURE_UP.length = 0
   HOUSE_PROPS.boxes.length = 0
   for (let i = 0; i < LAYOUT.houses.length; i++) {
     const [x, z] = LAYOUT.houses[i]
-    const cx = Math.floor(x / ROOM_CELL)
-    const cz = Math.floor(z / ROOM_CELL)
-    const key = `${cx},${cz}`
-    let cell = cells.get(key)
-    if (!cell) {
-      cell = { x: cx * ROOM_CELL, z: cz * ROOM_CELL, q: new Builder() }
-      cells.set(key, cell)
-    }
+    const plan = HOUSES[i]
+    const inside = new Builder()
     const sKey = `${Math.floor(x / SHELL_CELL)},${Math.floor(z / SHELL_CELL)}`
     let shell = shells.get(sKey)
     if (!shell) {
       shell = { b: new Builder(), p: new Builder() }
       shells.set(sKey, shell)
     }
-    house(shell.b, shell.p, cell.q, i)
+    house(shell.b, shell.p, inside, i)
+    // Into a walled yard one can look from a camel's back; into the others only through the door.
+    rooms.push({ box: houseBox(plan, -plan.W / 2, plan.W / 2, -plan.D / 2, plan.D / 2, plan.H), near: plan.gateX === null ? 7 : 24, parts: inside.merged() })
   }
-  const rooms: RoomChunk[] = [...cells.values()].map((c) => ({ minX: c.x, minZ: c.z, maxX: c.x + ROOM_CELL, maxZ: c.z + ROOM_CELL, parts: c.q.merged() }))
   const chunks: ShellChunk[] = [...shells.values()].map((s) => ({ houses: s.b.merged(), props: s.p.merged() }))
   return { chunks, rooms }
 }

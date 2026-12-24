@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Mat } from './kit'
+import { MUD_TEX, mudMaterial } from './mud'
 
 /*
  * Photographed materials (Poly Haven, CC0; see public/textures/madinah/SUMBER.md).
@@ -40,6 +41,10 @@ for (const [key, [file]] of Object.entries(SETS)) {
   paths[`${key}_a`] = `${DIR}${file}_arm.webp`
 }
 paths.lattice = DIR + LATTICE
+Object.assign(paths, MUD_TEX)
+
+/** The materials by name, and the mud's plain version for the low quality setting. */
+export type Materials = Record<Mat | 'mudLow', THREE.Material>
 
 /** Darken walls near the ground (splashed dust), in world height, for plastered and stone walls. */
 function groundGrime(m: THREE.MeshStandardMaterial, low: number) {
@@ -64,10 +69,10 @@ function latticeMaterial(t: THREE.Texture) {
   return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7, vertexColors: true })
 }
 
-const cache = new WeakMap<THREE.Texture, Record<Mat, THREE.Material>>()
+const cache = new WeakMap<THREE.Texture, Materials>()
 
 /** Builds the materials once per loaded texture set. */
-function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Material> {
+function materialsFor(tex: Record<string, THREE.Texture>): Materials {
   const known = cache.get(tex.clay_d)
   if (known) return known
   {
@@ -116,7 +121,9 @@ function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Mat
       metalness: 0,
       vertexColors: true,
     })
-    const mats: Record<Mat, THREE.Material> = {
+    const mats: Materials = {
+      mud: mudMaterial(tex, false),
+      mudLow: mudMaterial(tex, true),
       clay,
       plaster,
       sandstone,
@@ -145,7 +152,7 @@ function materialsFor(tex: Record<string, THREE.Texture>): Record<Mat, THREE.Mat
   }
 }
 
-export function useMadinahPbr(): Record<Mat, THREE.Material> {
+export function useMadinahPbr(): Materials {
   const tex = useTexture(paths) as Record<string, THREE.Texture>
   return useMemo(() => materialsFor(tex), [tex])
 }

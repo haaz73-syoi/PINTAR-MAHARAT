@@ -60,3 +60,14 @@ Dari [Poly Haven](https://polyhaven.com), lesen **CC0** (domain awam). Dimuat tu
 |---|---|---|
 | `batu_diff`, `batu_nrm` | rock_face | butiran batu dari dekat |
 | `batu_besar_nrm` | aerial_rocks_02 | bongkah dan rekahan besar |
+
+## Dinding lumpur (Poly Haven)
+
+Dari [Poly Haven](https://polyhaven.com), lesen **CC0** (domain awam). Dimuat turun 24 Dis 2026 (1K JPG), dipadatkan oleh `tools/tekstur/dinding.py`. Dipakai dalam `src/world/madinah/mud.ts` untuk dinding luar semua rumah. Warna setiap rumah datang daripada kod.
+
+| Fail | Asal | Pengarang | Dipakai untuk |
+|---|---|---|---|
+| `dinding_lumpur_nrm` | clay_plaster | Amal Kumar | lapisan plaster lumpur, kesan hujan dan kelainan warna |
+| `dinding_bata_nrm` | clay_block_wall | Amal Kumar | bata lumpur di tempat plaster gugur |
+
+Fail `_nrm`: R, G = arah permukaan (OpenGL), B = tinggi, oklusi dan terang warna.
