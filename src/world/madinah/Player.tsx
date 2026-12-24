@@ -37,6 +37,7 @@ import { useSession } from '../../app/session'
 import type { HeroId } from '../../firebase/heroes'
 import { CHARACTERS } from './characters'
 import { addBareFeet } from './bareFeet'
+import { addRobe } from './robe'
 import { CHANGE_SECONDS, change, rackAt, shoesForbidden, useShoes } from './shoes'
 import {
   cameraOverride,
@@ -54,23 +55,27 @@ import {
  */
 
 const RADIUS = 0.35
-const WALK = 1.7
+/** An unhurried walk, as the townspeople's: about 110-140 steps a minute, by the character's height. */
+const WALK = 1.3
 const RUN = 7.0
-/** Speed at which the legs have fully changed from walking to running. */
+/** Speeds at which the legs have fully changed to a brisk walk, start to run, and run. */
+const BRISK_GAIT = 1.8
+const RUN_START = 2.0
 const RUN_GAIT = 4.4
 /*
  * Ground covered by one loop of each clip (two steps): the "SYNC" line animate_v2.py
  * prints, in model units, x the character's scale. The legs advance by distance walked, so the
  * standing foot stays put on the ground.
  */
-const WALK_LOOP = 1.5
+const WALK_LOOP = 1.6
+const BRISK_LOOP = 2.1
 const RUN_LOOP = 3.2
 /*
  * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
  * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
  */
-const MOSQUE_WALK = 2.2
-const MOSQUE_BRISK = 3.0
+const MOSQUE_WALK = 1.8
+const MOSQUE_BRISK = 2.4
 const HOUSE_WALK = 1.15
 const CAMERA_FAR = 6.8
 const CAMERA_NEAR = 4.2
@@ -511,7 +516,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   }, [scale])
   const root = useRef<THREE.Group>(null)
   // Our own copy of the model, so shadows and animation never touch the cached original.
-  const { model, setBare } = useMemo(() => {
+  const { model, setBare, setRobe } = useMemo(() => {
     const scene = cloneSkinned(gltf.scene)
     const setBare = feet ? addBareFeet(scene, feetGltf.scene, feet.cut) : null
     scene.traverse((o) => {
@@ -525,12 +530,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       m.emissiveMap = m.map
       mesh.material = m
     })
-    return { model: scene, setBare }
+    return { model: scene, setBare, setRobe: addRobe(scene) }
   }, [gltf, feetGltf, feet])
   const rig = useRef<{
     mixer: THREE.AnimationMixer
     idle?: THREE.AnimationAction
     walk?: THREE.AnimationAction
+    brisk?: THREE.AnimationAction
     run?: THREE.AnimationAction
     phase: number
   } | null>(null)
@@ -570,17 +576,20 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     const clip = (name: string) => gltf.animations.find((a) => a.name === name)
     const idleClip = clip('Idle')
     const walkClip = clip('Walk')
+    const briskClip = clip('Brisk')
     const runClip = clip('Run')
     const idle = idleClip ? mixer.clipAction(idleClip) : undefined
     const walk = walkClip ? mixer.clipAction(walkClip) : undefined
+    const brisk = briskClip ? mixer.clipAction(briskClip) : undefined
     const run = runClip ? mixer.clipAction(runClip) : undefined
-    // All three always play; their weights follow the speed. Walk and run share one
+    // All of them always play; their weights follow the speed. The walks and the run share one
     // step phase (set by hand each frame), so blending them never crosses the legs.
-    for (const a of [idle, walk, run]) a?.play()
-    for (const a of [walk, run]) if (a) a.timeScale = 0
+    for (const a of [idle, walk, brisk, run]) a?.play()
+    for (const a of [walk, brisk, run]) if (a) a.timeScale = 0
     walk?.setEffectiveWeight(0)
+    brisk?.setEffectiveWeight(0)
     run?.setEffectiveWeight(0)
-    rig.current = { mixer, idle, walk, run, phase: 0 }
+    rig.current = { mixer, idle, walk, brisk, run, phase: 0 }
     input.yaw = 0
     input.pitch = 0.32
     // Test builds only: jump to a spot for screenshots.
@@ -817,23 +826,31 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       (ride.phase === 'none' ? ride.near : ride.animal)?.kind,
     )
 
-    // Idle → walk → run, blended by speed; legs advance with the distance covered.
+    // Idle → walk → brisk walk → run, blended by speed; legs advance with the distance covered.
     // On an animal: the idle clip (breathing) under the riding pose.
     if (r) {
       const speed = ride.phase === 'none' || ride.phase === 'approach' ? s.speed : 0
       const moving = smooth(0.08, 0.7, speed)
-      const running = smooth(WALK + 0.1, RUN_GAIT, speed) * s.gait
-      const loop = (WALK_LOOP + (RUN_LOOP - WALK_LOOP) * running) * playerScale.value
+      const running = smooth(RUN_START, RUN_GAIT, speed) * s.gait
+      const brisk = r.brisk ? smooth(WALK, BRISK_GAIT, speed) : 0
+      const walkLoop = WALK_LOOP + (BRISK_LOOP - WALK_LOOP) * brisk
+      const loop = (walkLoop + (RUN_LOOP - walkLoop) * running) * playerScale.value
       r.phase = (r.phase + (speed * dt) / loop) % 1
       r.idle?.setEffectiveWeight(1 - moving)
       if (r.walk) {
-        r.walk.setEffectiveWeight(moving * (1 - running))
+        r.walk.setEffectiveWeight(moving * (1 - running) * (1 - brisk))
         r.walk.time = r.phase * r.walk.getClip().duration
+      }
+      if (r.brisk) {
+        r.brisk.setEffectiveWeight(moving * (1 - running) * brisk)
+        r.brisk.time = r.phase * r.brisk.getClip().duration
       }
       if (r.run) {
         r.run.setEffectiveWeight(moving * running)
         r.run.time = r.phase * r.run.getClip().duration
       }
+      // The robe hangs from the waist on foot; running and in the saddle it follows the legs.
+      setRobe?.(ride.phase === 'none' || ride.phase === 'approach' ? running : 1, dt)
       r.mixer.update(dt)
       rider.applyMix(pose.a, pose.b, pose.t, pose.mirror)
       if (pose.a || pose.b) rider.hands(ride.hands)

@@ -39,6 +39,11 @@
 - Muka, tudung dan jubah dibina semula dalam Blender (`tools/blender/watak/v2/`) atas permintaan pemilik. Bentuk muka dan tangan berasaskan NPC pemilik (Maryam).
 - Rangka, gerak dan ukuran badan sama dengan `asiah-v1.glb`. Fail v1 kekal.
 
+## hamzah-v3.glb, idris-v3.glb, umar-v3.glb, asiah-v3.glb (24 Dis 2026, menunggu kelulusan pemilik)
+- Dibuat daripada `<watak>-v1.glb` (Asiah: `asiah-v2.glb`) dalam Blender dan numpy (`tools/blender/watak/v3/`). Tiada model atau tekstur luar.
+- Baharu: tulang jubah, gerakan berjalan (Walk, Brisk) dan kelim. Hamzah: bentuk bahu dan kebersihan lengan baju.
+- **Muka, kepala dan rambut sama dengan fail asal.** Semua fail v1 dan v2 kekal.
+
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.
