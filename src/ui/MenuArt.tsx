@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react'
+import { useLessMotion } from '../app/settings'
 import './MenuArt.css'
 
 /** The painting behind the main menu. Until it exists, the 3D desert stands in. */
 export const MENU_ART = '/brand/latar-menu.webp'
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Brings the still painting to life: it leans away from the pointer
@@ -14,10 +13,11 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 export function MenuArt() {
   const root = useRef<HTMLDivElement>(null)
   const dust = useRef<HTMLCanvasElement>(null)
+  const still = useLessMotion()
 
   useEffect(() => {
     const el = root.current
-    if (!el || reducedMotion) return
+    if (!el || still) return
     let frame = 0
     const onMove = (e: PointerEvent) => {
       cancelAnimationFrame(frame)
@@ -31,12 +31,12 @@ export function MenuArt() {
       window.removeEventListener('pointermove', onMove)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [still])
 
   useEffect(() => {
     const canvas = dust.current
     const ctx = canvas?.getContext('2d')
-    if (!canvas || !ctx || reducedMotion) return
+    if (!canvas || !ctx || still) return
     let w = 0
     let h = 0
     const resize = () => {
@@ -89,9 +89,10 @@ export function MenuArt() {
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
+      ctx.clearRect(0, 0, w, h)
       window.removeEventListener('resize', resize)
     }
-  }, [])
+  }, [still])
 
   return (
     <div className="menu-art" ref={root}>

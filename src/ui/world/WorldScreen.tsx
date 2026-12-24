@@ -1,8 +1,10 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgress } from '@react-three/drei'
+import { settingsOpen, useSetting, useSettings } from '../../app/settings'
 import { useAppStore } from '../../app/store'
-import { input, setStick, setStickRun } from '../../world/madinah/input'
+import { useMusic } from '../../audio/music'
+import { input, setPaused, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
 import { BackIcon, CamelIcon, HorseIcon, DoorIcon, LockIcon, RunIcon } from '../icons'
@@ -11,7 +13,7 @@ import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { Minimap } from './Minimap'
-import { HudDefs } from './hudArt'
+import '../kit/kit.css'
 import './WorldScreen.css'
 // After the world's own styles: its tokens colour them.
 import { Compass, HeroPlate, Purse, Quest, QuickBar } from './Hud'
@@ -35,7 +37,8 @@ function AreaBanner() {
   const zone = useWorld((s) => s.zone)
   // Not behind the loading screen: the first name glides in as the city appears.
   const ready = useWorldReady((s) => s.ready)
-  if (!zone || !ready) return null
+  const shown = useSetting('areaNames')
+  if (!zone || !ready || !shown) return null
   // A new key restarts the CSS animation (in, hold, out) for each area entered.
   return (
     <div key={zone} className="world__banner" aria-live="polite">
@@ -280,11 +283,26 @@ export function WorldScreen() {
   useBab1Session()
   useBab1Keys()
 
+  const settings = useSettings((s) => s.page !== null)
+  const { compass, quest, controlHint, hudSize, hudAlpha } = useSettings((s) => s.now)
+
+  // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it leaves.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && showMenu()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || settingsOpen()) return
+      if (useWorldReady.getState().opened) useSettings.getState().open()
+      else showMenu()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [showMenu])
+  // The traveller waits while the settings are read, and afterwards for whatever was open before.
+  useEffect(() => {
+    if (!settings) return
+    setPaused(true)
+    return () => setPaused(useBab1.getState().panel !== null)
+  }, [settings])
+  useEffect(() => useMusic.getState().enterCity('madinah'), [])
   // The controls are told for nine seconds, counted from when the city can be seen.
   useEffect(() => {
     if (!opened) return
@@ -305,13 +323,12 @@ export function WorldScreen() {
       <Suspense fallback={null}>
         <MadinahWorld />
       </Suspense>
-      <div className="world__hud">
-        <HudDefs />
+      <div className="world__hud kit" style={{ '--hud-size': hudSize / 100, '--hud-alpha': hudAlpha / 100 } as CSSProperties}>
         <HeroPlate />
         <ShoeChip />
-        <Compass />
+        {compass && <Compass />}
         <Purse />
-        <Quest />
+        {quest && <Quest />}
         <QuickBar />
         <Minimap />
         <AreaBanner />
@@ -323,7 +340,7 @@ export function WorldScreen() {
         <ShoeNotice />
         <Bab1Prompt touch={touch} />
         <Bab1Toast />
-        <p className="world__hint" data-show={hint}>
+        <p className="world__hint" data-show={hint && controlHint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>
         {/* While a panel is open the traveller stands still: no joystick under it. */}

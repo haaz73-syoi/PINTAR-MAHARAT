@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { useLessMotion } from '../../app/settings'
 import { noise } from './adobe'
 import { SHADES, type Shade } from './teduh'
 
@@ -135,7 +136,7 @@ useTexture.preload(WEAVE)
 
 export function Teduh() {
   const weave = useTexture(WEAVE)
-  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const still = useLessMotion()
   const cloth = useMemo(() => {
     const t = weave.clone()
     t.wrapS = t.wrapT = THREE.RepeatWrapping

@@ -1,5 +1,17 @@
-# Gambar HUD
+# Gambar HUD dan menu Tetapan
 
-`potret-*.webp` (384 × 384): potret empat watak, diambil daripada model watak dalam game sendiri (`public/models/watak/*-v3.glb`) dengan three.js. Cara buat semula: `tools/pentas/potret.ts` dan `potret.cjs`. Tiada gambar luar digunakan.
+Semuanya dibuat oleh Claude untuk RAWI dengan Blender, three.js dan kod. Tiada gambar, ikon atau fon berlesen orang lain di sini.
 
-Ikon, bingkai, kompas dan syiling dinar dilukis dalam kod (SVG): `src/ui/world/hudArt.tsx`.
+| Fail | Apa | Cara buat semula |
+|---|---|---|
+| `potret-*.webp` | Potret empat watak, daripada model watak dalam game sendiri (`public/models/watak/*-v3.glb`) | `tools/pentas/potret.ts`, `potret.cjs` |
+| `cincin-potret`, `cincin-peta`, `bingkai`, `slot`, `nombor`, `cakera`, `suria`, `bulan`, `syiling`, `hujung`, `khatam`, `permata`, `intan`, `bintang-utara`, `kilat`, `tetapan`, `kulit`, `zamrud` | Bingkai emas antik, enamel zamrud, kulit, hiasan kompas, syiling dinar, gear | `tools/blender/hud/bahagian.py`, `dasar.py` |
+| `beg`, `kitab`, `kitab-emas`, `gulungan`, `kendi`, `kuda` | Ikon akses pantas (kepala kuda daripada model kuda dalam game) | `tools/blender/hud/ikon.py`, `tools/haiwan/kepala.cjs` |
+| `ikon-peta.webp` | Lukisan kecil pada peta | `tools/peta/ikon_peta.py` |
+| `i-*.webp` | Ikon sembilan kategori Tetapan | `tools/blender/hud/ikon_tetapan.py` |
+| `k-*.webp`, `butang-main`, `tombol`, `pembahagi`, `penjuru`, `kota` | Butang pemuzik, tombol pelaras, hiasan dan gambar kota di panel kanan | `tools/blender/hud/ikon_tetapan.py` |
+| `perkamen.webp` | Kertas perkamen | `tools/blender/hud/perkamen.py` |
+| `latar-tetapan.webp`, `album-senja.webp` | Pasar dan masjid waktu senja, diambil di dalam game kemudian dikaburkan atau dipotong | `tools/blender/hud/latar_tetapan.py` |
+| `corak.svg` | Garis corak bintang | ditulis dalam kod |
+
+Semua kepingan emas dipotong dan dimampatkan oleh `tools/blender/hud/kemas.py`.

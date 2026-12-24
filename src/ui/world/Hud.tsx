@@ -1,32 +1,23 @@
 /*
- * What the traveller sees while walking (owner's design, docs/HUD-spesifikasi.md): the portrait and
- * energy, a compass with the place's name, money and the hour, the one task, and the quick things
- * at hand. Everything shown is the game's own state; the middle of the screen stays clear.
+ * What the traveller sees while walking, laid out after the owner's picture of 24 Dec 2026
+ * (docs/HUD-spesifikasi.md): portrait and energy, a compass with the place's name, money, sun and
+ * moon, the one task, and five things at hand. Everything shown is the game's own state. The gold,
+ * leather and enamel are real pieces, modelled and photographed in Blender (public/hud/SUMBER.md).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAppStore } from '../../app/store'
 import { useSession } from '../../app/session'
+import { settingsOpen, useSetting, useSettings } from '../../app/settings'
 import { inHand, objective, timeline } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
 import { activeHint, hintMark, useBab1, type Panel } from '../../world/madinah/bab1/store'
 import { input } from '../../world/madinah/input'
 import { playerPosition } from '../../world/madinah/playerState'
-import { phaseFromClock, useWorld, type Phase, type Quality, type TimeMode } from '../../world/madinah/worldStore'
-import { BackIcon, GaugeIcon, MapIcon } from '../icons'
-import { Art, Dinar, Divider, Flask, Hour, Medallion, PortraitFrame } from './hudArt'
-import { khatam } from './khatam'
+import { phaseFromClock, useWorld, type Phase, type TimeMode } from '../../world/madinah/worldStore'
+import { Piece } from '../kit/Piece'
 import './Hud.css'
 
 const usePlaying = () => useBab1((s) => s.status === 'ready' || s.status === 'local')
-
-function Bolt() {
-  return (
-    <svg className="plate__bolt" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M13.6 2.2 5.2 13.7h5.7l-1.5 8.2 8.8-11.8h-5.9z" fill="url(#hud-gold)" stroke="#2b1a10" strokeWidth="0.9" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
 /** Who is travelling, and how much strength is left. */
 export function HeroPlate() {
@@ -35,41 +26,44 @@ export function HeroPlate() {
   const energy = useBab1((s) => s.state.energy)
   const playing = usePlaying()
   if (!hero) return null
+  const name = t(`hero.${hero}.name`)
   return (
-    <section className="plate" aria-label={t(`hero.${hero}.name`)}>
+    <section className="plate" aria-label={name}>
+      <h2 className="plate__name ticket">
+        <span>{name}</span>
+      </h2>
+      {playing && (
+        <div className="plate__energy" title={`${t('bab1.energy')} ${energy}/100`}>
+          <Piece name="kilat" />
+          <span className="capsule" role="meter" aria-label={t('bab1.energy')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy}>
+            <i style={{ '--v': energy / 100 } as CSSProperties} data-low={energy <= 20} />
+          </span>
+        </div>
+      )}
       <span className="plate__portrait">
-        <img src={`/hud/potret-${hero}.webp`} alt="" draggable={false} />
-        <PortraitFrame />
+        <Piece name={`potret-${hero}`} />
+        <Piece name="cincin-potret" />
       </span>
-      <div className="plate__body">
-        <h2>{t(`hero.${hero}.name`)}</h2>
-        {playing && (
-          <div className="plate__energy" title={`${t('bab1.energy')} ${energy}/100`}>
-            <Bolt />
-            <span className="plate__bar" role="meter" aria-label={t('bab1.energy')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={energy}>
-              <span style={{ transform: `scaleX(${energy / 100})` }} data-low={energy <= 20} />
-            </span>
-            <b>{energy}</b>
-          </div>
-        )}
-      </div>
     </section>
   )
 }
 
 /* ---------------------------------------------------------------- the compass */
 
-/** Pixels per degree along the strip. */
-const PER_DEGREE = 1.7
-const HALF = 150
-const POINTS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const
+/** Units of the picture per degree along the strip: west, north and east fill it. */
+const PER_DEGREE = 2.6
+/** Half the strip, and half of the gold scale under the letters. */
+const HALF = 280
+const SCALE = 240
+const POINTS = ['n', 'e', 's', 'w'] as const
 const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 
 /** Which way one looks, the way to the marked goal, and the name of the place. */
 export function Compass() {
   const { t } = useTranslation()
   const zone = useWorld((s) => s.zone)
-  const strip = useRef<SVGGElement>(null)
+  const letters = useRef<SVGGElement>(null)
+  const ticks = useRef<SVGGElement>(null)
   const goal = useRef<SVGGElement>(null)
   const metres = useRef<HTMLSpanElement>(null)
   const unit = t('world.metre')
@@ -81,7 +75,7 @@ export function Compass() {
       raf = requestAnimationFrame(tick)
       // The camera looks along (-sin yaw, -cos yaw); north is -z.
       const look = (-input.yaw * 180) / Math.PI
-      const mark = hintMark(useBab1.getState())
+      const mark = useSettings.getState().now.pointer ? hintMark(useBab1.getState()) : null
       const dx = mark ? mark.x - playerPosition.x : 0
       const dz = mark ? mark.z - playerPosition.z : 0
       const far = Math.hypot(dx, dz)
@@ -89,9 +83,11 @@ export function Compass() {
       const now = `${look.toFixed(1)}|${mark ? `${off.toFixed(1)}|${Math.round(far)}` : ''}`
       if (now === was) return
       was = now
-      strip.current?.setAttribute('transform', `translate(${(HALF - (((look % 360) + 360) % 360) * PER_DEGREE).toFixed(2)} 0)`)
-      const x = Math.max(-HALF + 14, Math.min(HALF - 14, off * PER_DEGREE))
-      goal.current?.setAttribute('transform', `translate(${(HALF + x).toFixed(2)} 0)`)
+      const slide = `translate(${(HALF - (((look % 360) + 360) % 360) * PER_DEGREE).toFixed(2)} 0)`
+      letters.current?.setAttribute('transform', slide)
+      ticks.current?.setAttribute('transform', slide)
+      const x = Math.max(-SCALE + 8, Math.min(SCALE - 8, off * PER_DEGREE))
+      goal.current?.setAttribute('transform', `translate(${(HALF + x).toFixed(2)} 35)`)
       goal.current?.setAttribute('opacity', mark ? '1' : '0')
       if (metres.current) metres.current.textContent = mark ? `${Math.round(far)} ${unit}` : ''
     }
@@ -100,45 +96,78 @@ export function Compass() {
   }, [unit])
 
   // The ring three times over, so it never runs out on either side.
-  const ticks: React.ReactNode[] = []
-  for (let d = -180; d <= 540; d += 7.5) {
-    const x = d * PER_DEGREE
-    const point = d % 45 === 0 ? POINTS[(((d / 45) % 8) + 8) % 8] : null
-    if (point && point.length === 1)
-      ticks.push(
-        <text key={d} x={x} y="21" className="compass__letter" data-north={point === 'n'}>
-          {t(`world.compass.${point}`)}
+  const words: ReactNode[] = []
+  const lines: string[] = []
+  for (let k = -16; k <= 48; k++) {
+    const d = k * 11.25
+    if (k % 8 === 0)
+      words.push(
+        <text key={k} x={d * PER_DEGREE} y="25">
+          {t(`world.compass.${POINTS[(((k / 8) % 4) + 4) % 4]}`)}
         </text>,
       )
-    else if (point) ticks.push(<path key={d} d={khatam(x, 15, 3.6)} fill="#c6a15b" />)
-    else ticks.push(<path key={d} d={`M${x} ${d % 15 === 0 ? 10.5 : 12.5}V${d % 15 === 0 ? 19.5 : 17.5}`} stroke="#c6a15b" strokeOpacity={d % 15 === 0 ? 0.8 : 0.45} strokeWidth="1.1" />)
+    else lines.push(`M${d * PER_DEGREE} ${k % 4 === 0 ? 25 : 27.5}V35`)
   }
   return (
     <div className="compass" dir="ltr">
-      <svg className="compass__strip" viewBox={`0 0 ${HALF * 2} 30`} aria-hidden="true">
-        <path d={`M0 27.5H${HALF * 2}`} stroke="#c6a15b" strokeOpacity="0.7" />
-        <g ref={strip}>{ticks}</g>
+      <span className="compass__rail" aria-hidden="true">
+        <Piece name="hujung" />
+        <Piece name="hujung" />
+        <Piece name="permata" />
+      </span>
+      <svg className="compass__strip" viewBox={`0 0 ${HALF * 2} 46`} aria-hidden="true">
+        <defs>
+          <linearGradient id="kompas-emas" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f6dc93" />
+            <stop offset="1" stopColor="#b9853a" />
+          </linearGradient>
+          <linearGradient id="kompas-hijau" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4cc08a" />
+            <stop offset="1" stopColor="#0d5a3c" />
+          </linearGradient>
+          <clipPath id="kompas-skala">
+            <rect x={HALF - SCALE} y="0" width={SCALE * 2} height="46" />
+          </clipPath>
+          {/* A letter comes in and leaves gently at the ends of the scale. */}
+          <linearGradient id="kompas-pudar">
+            <stop offset="0" stopColor="#000" />
+            <stop offset="0.07" stopColor="#fff" />
+            <stop offset="0.93" stopColor="#fff" />
+            <stop offset="1" stopColor="#000" />
+          </linearGradient>
+          <mask id="kompas-huruf" maskUnits="userSpaceOnUse" x="0" y="-10" width={HALF * 2} height="60">
+            <rect x={HALF - SCALE - 26} y="-10" width={SCALE * 2 + 52} height="60" fill="url(#kompas-pudar)" />
+          </mask>
+        </defs>
+        <g className="compass__letters" mask="url(#kompas-huruf)">
+          <g ref={letters}>{words}</g>
+        </g>
+        <g clipPath="url(#kompas-skala)">
+          <g ref={ticks} className="compass__ticks">
+            <path d={lines.join('')} stroke="#2b1a0c" strokeOpacity="0.55" strokeWidth="4.8" />
+            <path d={lines.join('')} stroke="#f3d68c" strokeWidth="2.9" />
+          </g>
+        </g>
+        <path d={`M${HALF - SCALE} 35.500H${HALF + SCALE}`} stroke="#2b1a0c" strokeOpacity="0.55" strokeWidth="5.2" />
+        <path d={`M${HALF - SCALE} 35.500H${HALF + SCALE}`} stroke="#ecc873" strokeWidth="3.3" />
+        <path d={`M${HALF} 27.500l4.6 8-4.600 8-4.600-8z`} fill="url(#kompas-emas)" stroke="#2b1a0c" strokeWidth="1.2" strokeLinejoin="round" />
         <g ref={goal} opacity="0">
-          <path d="M0 2.5 6 9 0 26 -6 9z" fill="url(#hud-green)" stroke="#e8cf96" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M0-13 7 0 0 11-7 0z" fill="url(#kompas-hijau)" stroke="#f2dfae" strokeWidth="1.8" strokeLinejoin="round" />
         </g>
       </svg>
-      <svg className="compass__needle" viewBox="0 0 20 12" aria-hidden="true">
-        <path d="M2 1h16l-8 10z" fill="url(#hud-gold)" stroke="#2b1a10" strokeWidth="1" strokeLinejoin="round" />
-      </svg>
-      <p className="compass__place" dir="auto">
-        {zone ? t(`world.areas.${zone}`) : t('world.city')}
+      <p className="compass__place">
+        <Piece name="khatam" />
+        <span dir="auto">{zone ? t(`world.areas.${zone}`) : t('world.city')}</span>
+        <Piece name="khatam" />
       </p>
-      <Divider />
       <span ref={metres} className="compass__metres" dir="auto" />
     </div>
   )
 }
 
-/* ---------------------------------------------------------------- money, the hour, settings */
+/* ---------------------------------------------------------------- settings, money, sun and moon */
 
 const TIMES: TimeMode[] = ['auto', 'day', 'dusk', 'night']
-const QUALITIES: Quality[] = ['auto', 'high', 'low']
-const next = <T,>(list: T[], v: T) => list[(list.indexOf(v) + 1) % list.length]
 
 /** The hour the city shows; on the device's clock it is looked at twice a minute. */
 function usePhase(time: TimeMode): Phase {
@@ -156,35 +185,26 @@ export function Purse() {
   const dinar = useBab1((s) => s.state.dinar)
   const day = useBab1((s) => s.state.day)
   const playing = usePlaying()
-  const showMenu = useAppStore((s) => s.showMenu)
-  const { time, quality, setTime, setQuality } = useWorld()
+  const { time, setTime } = useWorld()
   const phase = usePhase(time)
   const timeLabel = `${t('world.time.label')}: ${t(`world.time.${time}`)}`
-  const qualityLabel = `${t('world.quality.label')}: ${t(`world.quality.${quality}`)}`
   return (
-    <div className="purse-row">
-      <button className="hud-round" onClick={showMenu} aria-label={t('world.back')} title={t('world.back')}>
-        <BackIcon className="flips" />
+    <div className="purse">
+      <button className="purse__gear" onClick={() => useSettings.getState().open()} aria-label={t('world.settings')} title={`${t('world.settings')} (Esc)`}>
+        <Piece name="tetapan" />
       </button>
-      <button className="hud-round" onClick={() => setQuality(next(QUALITIES, quality))} aria-label={qualityLabel} title={qualityLabel}>
-        <GaugeIcon />
-        <small>{t(`world.quality.${quality}`)}</small>
+      {playing && (
+        <span className="purse__money ticket" title={t('bab1.dinar', { n: dinar })} aria-label={t('bab1.dinar', { n: dinar })} role="status">
+          <Piece name="syiling" />
+          <b>{dinar}</b>
+        </span>
+      )}
+      <button className="dial" data-phase={phase} onClick={() => setTime(TIMES[(TIMES.indexOf(time) + 1) % TIMES.length])} aria-label={timeLabel} title={timeLabel}>
+        <Piece name="cakera" />
+        <Piece name="suria" className="dial__sun" />
+        <Piece name="bulan" className="dial__moon" />
+        {playing && <span className="badge">{t('bab1.day', { n: day })}</span>}
       </button>
-      <section className="purse">
-        {playing && (
-          <span className="purse__money" title={t('bab1.dinar', { n: dinar })} aria-label={t('bab1.dinar', { n: dinar })} role="status">
-            <Dinar />
-            <b>{dinar}</b>
-          </span>
-        )}
-        <button className="purse__hour" onClick={() => setTime(next(TIMES, time))} aria-label={timeLabel} title={timeLabel}>
-          <Hour phase={phase} />
-          <span>
-            {playing && <b>{t('bab1.day', { n: day })}</b>}
-            <small>{t(`world.time.${time}`)}</small>
-          </span>
-        </button>
-      </section>
     </div>
   )
 }
@@ -196,6 +216,7 @@ export function Quest() {
   const state = useBab1((s) => s.state)
   const panel = useBab1((s) => s.panel)
   const hint = useBab1((s) => activeHint(s).level)
+  const hints = useSetting('hints')
   const playing = usePlaying()
   if (!playing) return null
   const goal = objective(state)
@@ -203,12 +224,10 @@ export function Quest() {
   const done = steps.filter((s) => s.state === 'done').length
   const held = inHand(state)
   return (
-    <section className="quest" aria-label={t('bab1.goalLabel')} data-panel={panel !== null}>
+    <section className="quest ticket" aria-label={t('bab1.goalLabel')} data-panel={panel !== null}>
       <header>
-        <svg className="quest__icon" viewBox="0 0 48 48" aria-hidden="true">
-          <Art of="tugasan" />
-        </svg>
-        <h3>{t('bab1.title')}</h3>
+        <Piece name="kitab-emas" />
+        <h3 className="gilt">{t('bab1.title')}</h3>
       </header>
       <p className="quest__goal" aria-live="polite">
         {goal ? t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) : t('bab1.goal.finished')}
@@ -220,31 +239,55 @@ export function Quest() {
         )}
       </p>
       {held && <p className="quest__held">{t(`bab1.hand.${held}`)}</p>}
-      <footer>
-        <span className="quest__steps" role="meter" aria-label={t('bab1.timeline')} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done}>
-          {steps.map((s) => (
-            <i key={s.id} data-state={s.state} title={t(`bab1.step.${s.id}`)} />
-          ))}
-        </span>
-        {goal && (
-          <button className="quest__hint" onClick={() => useBab1.getState().nextHint()} aria-pressed={hint > 0} title={hint ? t(`bab1.hintLevel.${hint}`) : t('bab1.hint')}>
-            <MapIcon />
-            <span>{t('bab1.hint')}</span>
-            <kbd>H</kbd>
-          </button>
-        )}
-      </footer>
+      <span className="capsule capsule--gold" role="meter" aria-label={t('bab1.timeline')} aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} title={`${done}/${steps.length}`}>
+        <i style={{ '--v': done / steps.length } as CSSProperties} />
+      </span>
+      {goal && hints && (
+        <button className="badge quest__hint" onClick={() => useBab1.getState().nextHint()} aria-pressed={hint > 0} title={hint ? t(`bab1.hintLevel.${hint}`) : t('bab1.hint')}>
+          {t('bab1.hint')}
+          <kbd>H</kbd>
+        </button>
+      )}
     </section>
   )
 }
 
-/* ---------------------------------------------------------------- the quick bar */
+/* ---------------------------------------------------------------- five things at hand */
 
-const PANELS: { art: 'barang' | 'kitab' | 'tugasan'; panel: Exclude<Panel, null>; key: string }[] = [
-  { art: 'barang', panel: 'barang', key: 'B' },
-  { art: 'kitab', panel: 'kitab', key: 'K' },
-  { art: 'tugasan', panel: 'timeline', key: 'T' },
+const PANELS: { icon: string; name: 'barang' | 'kitab' | 'tugasan'; panel: Exclude<Panel, null>; key: string }[] = [
+  { icon: 'beg', name: 'barang', panel: 'barang', key: 'B' },
+  { icon: 'kitab', name: 'kitab', panel: 'kitab', key: 'K' },
+  { icon: 'gulungan', name: 'tugasan', panel: 'timeline', key: 'T' },
 ]
+
+/** What the slot numbered 1 to 5 does; the number keys and the slots themselves share it. */
+function pressSlot(n: number) {
+  const st = useBab1.getState()
+  const playing = st.status === 'ready' || st.status === 'local'
+  if (n === 4) {
+    if (st.panel) return
+    if (useWorld.getState().mount !== null) input.interact = true
+    else if (playing) st.say('why.noMount', 'good')
+  } else if (!playing) return
+  else if (n === 5) {
+    const held = inHand(st.state)
+    st.say(held === 'empty' || held === 'full' ? `hand.${held}` : 'why.noWater', 'good')
+  } else {
+    const { panel } = PANELS[n - 1]
+    if (st.panel === panel) st.close()
+    else st.open(panel)
+  }
+}
+
+function Slot({ n, icon, label, hint, on, idle }: { n: number; icon: string; label: string; hint?: string; on?: boolean; idle?: boolean }) {
+  return (
+    <button className="slot" data-idle={idle} data-ready={on} aria-pressed={on} aria-label={label} title={hint ? `${label} (${hint})` : label} onClick={() => pressSlot(n)}>
+      <Piece name="slot" />
+      <Piece name={icon} className={`slot__thing slot__thing--${icon}`} />
+      <span className="badge">{n}</span>
+    </button>
+  )
+}
 
 export function QuickBar() {
   const { t } = useTranslation()
@@ -252,43 +295,26 @@ export function QuickBar() {
   const water = useBab1((s) => inHand(s.state))
   const mount = useWorld((s) => s.mount)
   const playing = usePlaying()
-  const { open, close } = useBab1.getState()
   const carrying = water === 'empty' || water === 'full'
+  const shown = useSetting('quick')
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (e.repeat || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'))) return
+      const n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code)
+      if (n && !settingsOpen() && !document.querySelector('.bigmap')) pressSlot(Number(n[1]))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  if (!shown) return null
   return (
     <nav className="quick" aria-label={t('world.quick.label')} data-panel={panel !== null} onPointerDown={(e) => e.stopPropagation()}>
-      {playing &&
-        PANELS.map(({ art, panel: p, key }) => (
-          <button key={art} className="quick__item" onClick={() => (panel === p ? close() : open(p))} aria-pressed={panel === p} title={t(`world.quick.${art}`)}>
-            <Medallion>
-              <Art of={art} />
-            </Medallion>
-            <span className="quick__name">{t(`world.quick.${art}`)}</span>
-            <kbd>{key}</kbd>
-          </button>
-        ))}
-      <button
-        className="quick__item"
-        data-idle={mount === null}
-        disabled={mount === null}
-        title={t('world.quick.tunggangan')}
-        onClick={() => {
-          input.interact = true
-        }}
-      >
-        <Medallion on={mount !== null}>
-          <Art of="tunggangan" />
-        </Medallion>
-        <span className="quick__name">{t('world.quick.tunggangan')}</span>
-        <kbd>E</kbd>
-      </button>
-      {playing && (
-        <span className="quick__item" data-idle={!carrying} title={carrying ? t(`bab1.hand.${water}`) : t('world.quick.air')} role="img" aria-label={carrying ? t(`bab1.hand.${water}`) : t('world.quick.air')}>
-          <Medallion on={carrying}>
-            <Flask full={water === 'full'} />
-          </Medallion>
-          <span className="quick__name">{t('world.quick.air')}</span>
-        </span>
-      )}
+      {playing && PANELS.map((p, i) => <Slot key={p.name} n={i + 1} icon={p.icon} label={t(`world.quick.${p.name}`)} hint={p.key} on={panel === p.panel} />)}
+      <Slot n={4} icon="kuda" label={t('world.quick.tunggangan')} hint="E" on={mount !== null} idle={mount === null} />
+      {playing && <Slot n={5} icon="kendi" label={carrying ? t(`bab1.hand.${water}`) : t('world.quick.air')} on={water === 'full'} idle={!carrying} />}
     </nav>
   )
 }

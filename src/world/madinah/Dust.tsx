@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useLessMotion } from '../../app/settings'
 import { inCountry } from './medan'
 import { groundHeight } from './layout'
 import { HERD, ride, SPECS, type Animal } from './mounts'
@@ -11,8 +12,6 @@ import { playerHeading, playerLevel, playerPosition } from './playerState'
  * little at the traveller's own steps. One draw call; the puffs live wholly in the shader (each is
  * written once, when it is born), so the cost per frame is a handful of numbers.
  */
-
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const vertexShader = /* glsl */ `
   attribute vec4 birth;   // x, ground, z, when
@@ -201,7 +200,8 @@ function makeDust(few: boolean) {
 }
 
 export function Dust({ low, color }: { low: boolean; color: THREE.Color }) {
-  const dust = useMemo(() => makeDust(low || reduced), [low])
+  const calm = useLessMotion()
+  const dust = useMemo(() => makeDust(low || calm), [low, calm])
   useEffect(() => () => dust.dispose(), [dust])
   useFrame((_, dt) => dust.update(dt, color))
   return <primitive object={dust.mesh} />

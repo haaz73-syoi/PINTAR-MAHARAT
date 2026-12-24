@@ -12,7 +12,7 @@ import * as R from '../../world/madinah/bab1/state'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { useWorldReady } from '../../world/madinah/ready'
 import { CloseIcon, DoorIcon, UserIcon } from '../icons'
-import { Dinar } from './hudArt'
+import { Piece } from '../kit/Piece'
 import './Bab1Hud.css'
 
 const PEOPLE: TargetId[] = ['penjaga', 'tuan', 'kain', 'manuskrip', 'kurma', 'guru']
@@ -124,7 +124,7 @@ function Sheet({ title, subtitle, children }: { title: string; subtitle?: string
   }, [title])
   return (
     <div className="b1panel" role="dialog" aria-modal="true" aria-label={title} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="b1panel__sheet" ref={ref} tabIndex={-1}>
+      <div className="b1panel__sheet sheet" ref={ref} tabIndex={-1}>
         <header className="b1panel__head">
           <div>
             <h2>{title}</h2>
@@ -158,7 +158,7 @@ function Money() {
   const dinar = useBab1((s) => s.state.dinar)
   return (
     <p className="b1money">
-      <Dinar /> {t('bab1.shop.youHave', { n: dinar })}
+      <Piece name="syiling" /> {t('bab1.shop.youHave', { n: dinar })}
     </p>
   )
 }

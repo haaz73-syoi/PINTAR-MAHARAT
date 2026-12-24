@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useLessMotion } from '../app/settings'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from './atmosphere'
 
 
@@ -165,7 +166,7 @@ export function DuskSky({ palette = DUSK }: { palette?: SkyPalette }) {
     }),
     [palette],
   )
-  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const still = useLessMotion()
   useFrame(({ clock }) => {
     if (!still) drift.value = clock.elapsedTime * 0.0007
   })

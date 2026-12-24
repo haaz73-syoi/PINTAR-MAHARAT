@@ -10,3 +10,8 @@
   position: absolute;
   inset: 0;
 }
+
+/* Only there to hold `inert`: the screens inside place themselves. */
+.app__screens {
+  display: contents;
+}

@@ -22,9 +22,12 @@ export const input = {
   stickRun: false,
   /** Interaction requested (E key or the tap button); consumed by the world. */
   interact: false,
-  /** True while the full map is open: the traveller stands still. */
+  /** True while a map, a panel or the settings are open: the traveller stands still. */
   paused: false,
 }
+
+/** How the camera answers a drag (Tetapan, Kawalan): 1 is the usual speed. */
+export const lookFeel = { speed: 1, invert: false }
 
 export const ZOOM_MIN = 0.13
 export const ZOOM_MAX = 1.35
@@ -75,11 +78,13 @@ function down(e: KeyboardEvent) {
   if (isTyping(e)) return
   if (MOVE_KEYS.has(e.code)) {
     keys.add(e.code)
-    if (e.code.startsWith('Arrow')) e.preventDefault()
+    // While something is open over the world, the arrows scroll that.
+    if (e.code.startsWith('Arrow') && !input.paused) e.preventDefault()
     sync()
   }
   // While a map or panel is open, E / Enter belong to it (never to a door behind it).
   if ((e.code === 'KeyE' || e.code === 'Enter') && !input.paused) input.interact = true
+  if (input.paused) return
   if (e.code === 'Equal' || e.code === 'NumpadAdd') zoomBy(0.8)
   if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoomBy(1.25)
 }
@@ -137,10 +142,10 @@ export function attachLook(el: HTMLElement) {
       pinch = d
       return
     }
-    const k = 0.0055
+    const k = 0.0055 * lookFeel.speed
     input.yaw -= dx * k
     // Below zero the player looks up (sky, domes, minarets); see Player.tsx.
-    input.pitch = Math.min(1.05, Math.max(LOOK_UP_MIN, input.pitch + dy * k * 0.7))
+    input.pitch = Math.min(1.05, Math.max(LOOK_UP_MIN, input.pitch + dy * k * (lookFeel.invert ? -0.7 : 0.7)))
   }
   const end = (e: PointerEvent) => {
     pts.delete(e.pointerId)

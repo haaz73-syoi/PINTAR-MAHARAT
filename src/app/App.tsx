@@ -3,6 +3,8 @@ import { MainMenu } from '../ui/MainMenu'
 import { Dialogs } from '../ui/Dialogs'
 import { MENU_ART, MenuArt } from '../ui/MenuArt'
 import { RotateDevice } from '../ui/RotateDevice'
+import { attachTaps } from '../audio/mixer'
+import { useSettings } from './settings'
 import { useAppStore } from './store'
 import './App.css'
 
@@ -10,6 +12,7 @@ import './App.css'
 const DesertBackdrop = lazy(() => import('../world/DesertBackdrop'))
 const HeroSelect = lazy(() => import('../ui/heroes/HeroSelect').then((m) => ({ default: m.HeroSelect })))
 const WorldScreen = lazy(() => import('../ui/world/WorldScreen').then((m) => ({ default: m.WorldScreen })))
+const Settings = lazy(() => import('../ui/settings/Settings').then((m) => ({ default: m.Settings })))
 const Prologue = lazy(() => import('../ui/heroes/Prologue').then((m) => ({ default: m.Prologue })))
 
 /** Shows the menu painting when it exists, and the 3D desert when it does not. */
@@ -33,26 +36,32 @@ export function App() {
   const art = useMenuArt()
   const screen = useAppStore((s) => s.screen)
   const prologueHero = useAppStore((s) => s.prologueHero)
+  const settings = useSettings((s) => s.page !== null)
+  useEffect(() => attachTaps(), [])
   return (
     <div className="app">
-      {screen === 'menu' && (
-        <>
-          <div className="app__world" aria-hidden="true">
-            {art === 'ready' && <MenuArt />}
-            {art === 'missing' && (
-              <Suspense fallback={null}>
-                <DesertBackdrop />
-              </Suspense>
-            )}
-          </div>
-          <MainMenu />
-        </>
-      )}
-      <Suspense fallback={null}>
-        {screen === 'heroes' && <HeroSelect />}
-        {screen === 'prologue' && prologueHero && <Prologue hero={prologueHero} />}
-        {screen === 'world' && <WorldScreen />}
-      </Suspense>
+      {/* Under Tetapan nothing can be reached, by pointer, key or screen reader. */}
+      <div className="app__screens" inert={settings}>
+        {screen === 'menu' && (
+          <>
+            <div className="app__world" aria-hidden="true">
+              {art === 'ready' && <MenuArt />}
+              {art === 'missing' && (
+                <Suspense fallback={null}>
+                  <DesertBackdrop />
+                </Suspense>
+              )}
+            </div>
+            <MainMenu />
+          </>
+        )}
+        <Suspense fallback={null}>
+          {screen === 'heroes' && <HeroSelect />}
+          {screen === 'prologue' && prologueHero && <Prologue hero={prologueHero} />}
+          {screen === 'world' && <WorldScreen />}
+        </Suspense>
+      </div>
+      <Suspense fallback={null}>{settings && <Settings />}</Suspense>
       <Dialogs />
       <RotateDevice />
     </div>

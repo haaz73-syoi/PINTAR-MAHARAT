@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
+import { useLessMotion } from '../../app/settings'
 import { Builder } from './kit'
 import { dress, type CoatTextures } from './bulu'
 import { useMadinahPbr } from './pbr'
@@ -220,7 +221,7 @@ export function Mounts({ fur }: { fur: boolean }) {
   }, [views])
 
   const head = useMemo(() => new THREE.Vector3(), [])
-  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const calm = useLessMotion()
   useFrame(({ camera }, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
     HERD.forEach((a: Animal, i) => {

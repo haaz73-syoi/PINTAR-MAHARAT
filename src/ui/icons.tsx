@@ -54,6 +54,15 @@ export function BookIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function GearIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M10.300 3.500h3.400l.5 2.500 1.700.7 2.100-1.400 2.400 2.400-1.400 2.100.7 1.700 2.500.5v3.400l-2.500.5-.7 1.700 1.400 2.100-2.400 2.400-2.100-1.400-1.700.7-.5 2.500h-3.400l-.5-2.500-1.700-.7L6 21.900l-2.400-2.400L5 17.400l-.7-1.700-2.500-.5v-3.400l2.500-.5L5 9.600 3.600 7.500 6 5.100l2.100 1.400 1.700-.7Z" transform="translate(1.200 .4) scale(.9)" />
+      <circle cx="12" cy="12.500" r="3" />
+    </Icon>
+  )
+}
+
 export function UserIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>

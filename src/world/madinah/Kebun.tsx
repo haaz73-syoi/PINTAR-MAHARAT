@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { lessMotion } from '../../app/settings'
 import { BASIN, BASKETS, BEDS, BRIDGE, CHANNEL, CHANNELS, DRYING, GARDEN, GATES, LADDER, LADDER_PALM, MATS, WALL, WALL_LINES, type Line } from './kebun'
 import { basket } from './bakul'
 import { Builder, Frame, hash2, type Mat } from './kit'
@@ -629,8 +630,6 @@ function Dates() {
 
 /* ---------- all together ---------- */
 
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 /** Damp earth along the channels and under the beds. */
 function dampEarth() {
   const list: THREE.BufferGeometry[] = []
@@ -676,7 +675,7 @@ export function Kebun() {
   const all = useRef<THREE.Group>(null)
   const small = useRef<THREE.Group>(null)
   useFrame(({ clock }) => {
-    waterTime.value = clock.elapsedTime * (still ? 0.3 : 1)
+    waterTime.value = clock.elapsedTime * (lessMotion() ? 0.3 : 1)
     const { x, z } = playerPosition
     const away = Math.hypot(Math.max(GARDEN.x0 - x, x - GARDEN.x1, 0), Math.max(GARDEN.z0 - z, z - GARDEN.z1, 0))
     if (all.current) all.current.visible = away < SEEN

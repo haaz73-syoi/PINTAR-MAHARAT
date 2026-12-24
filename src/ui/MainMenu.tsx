@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../app/store'
 import { useSession } from '../app/session'
+import { useSettings } from '../app/settings'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { UserChip } from './account/UserChip'
 import { beginJourney } from '../app/journey'
-import { ArrowIcon, BookIcon, PlayIcon, UserIcon } from './icons'
+import { ArrowIcon, BookIcon, GearIcon, PlayIcon, UserIcon } from './icons'
 import './MainMenu.css'
 
 export function MainMenu() {
@@ -16,7 +17,10 @@ export function MainMenu() {
 
   // The next screen is always the choice of traveller: its court and figures load while the menu is read.
   useEffect(() => {
-    const load = () => void import('../world/HeroStage')
+    const load = () => {
+      void import('../world/HeroStage')
+      void import('./settings/Settings')
+    }
     if (!('requestIdleCallback' in window)) {
       const id = setTimeout(load, 2500)
       return () => clearTimeout(id)
@@ -62,6 +66,10 @@ export function MainMenu() {
           <button className="menu__link" onClick={() => openDialog('howTo')}>
             <BookIcon className="menu__link-icon" />
             {t('menu.howToPlay')}
+          </button>
+          <button className="menu__link" onClick={() => useSettings.getState().open()}>
+            <GearIcon className="menu__link-icon" />
+            {t('menu.settings')}
           </button>
         </nav>
       </section>

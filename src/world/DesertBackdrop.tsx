@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { Dunes } from './Dunes'
 import { DuskSky } from './DuskSky'
 import { HORIZON_COLOR, KEY_LIGHT_DIRECTION, SUN_DIRECTION } from './atmosphere'
+import { useLessMotion } from '../app/settings'
 import { City } from './City'
 import { Palm } from './Palm'
 import { CITY_Z, roadX } from './terrain'
@@ -15,7 +16,6 @@ const LOOK_AT = new THREE.Vector3(0, 13, CITY_Z)
 /** How far to swing the view so the city sits on the side without words. */
 const SIDE_SHIFT = 40
 const PORTRAIT_LOOK_Y = -16
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // ?fx=0 turns off post-processing, for debugging and for comparison.
 const effectsOn = new URLSearchParams(window.location.search).get('fx') !== '0'
 
@@ -31,6 +31,7 @@ function CameraRig() {
   const aspect = useThree((s) => s.size.width / s.size.height)
   const portrait = aspect < 1
   const t = useRef(0)
+  const still = useLessMotion()
   const look = useRef(new THREE.Vector3().copy(LOOK_AT))
   const target = useMemo(() => new THREE.Vector3(), [])
 
@@ -45,9 +46,9 @@ function CameraRig() {
     // On a tall phone screen the logo and words fill the middle and
     // bottom, so look lower to lift the city into the empty top part.
     if (portrait) target.y = PORTRAIT_LOOK_Y
-    const ease = reducedMotion ? 1 : 1 - Math.exp(-delta * 1.5)
+    const ease = still ? 1 : 1 - Math.exp(-delta * 1.5)
     look.current.lerp(target, ease)
-    if (!reducedMotion) {
+    if (!still) {
       t.current += delta
       camera.position.x = Math.sin(t.current * 0.05) * 2.2
       camera.position.y = 5.2 + Math.sin(t.current * 0.11) * 0.25

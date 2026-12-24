@@ -411,10 +411,14 @@
   }
 }
 
+/* (Its time is given again: elsewhere such animations are cut to nothing.) */
+:root[data-calm='true'] .world__banner {
+  animation: banner-still 4.2s steps(1, end) both !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .world__banner {
-    animation-name: banner-still;
-    animation-timing-function: steps(1, end);
+    animation: banner-still 4.2s steps(1, end) both !important;
   }
 
   .world__toast,

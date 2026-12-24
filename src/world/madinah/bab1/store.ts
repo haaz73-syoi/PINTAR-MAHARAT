@@ -9,6 +9,7 @@
  * A write that fails (another tab, no connection) reloads the saved state.
  */
 import { create } from 'zustand'
+import { useSettings } from '../../../app/settings'
 import type { HeroId } from '../../../firebase/heroes'
 import { questNear } from '../mounts'
 import { input, setPaused } from '../input'
@@ -298,10 +299,10 @@ export function watchEnergy() {
   }
 }
 
-/** The active hint for the current objective (it resets when the objective moves on). */
+/** The active hint for the current objective (it resets when the objective moves on); none if Tetapan has them off. */
 export function activeHint(s: Pick<Bab1Store, 'state' | 'hint' | 'hintFor'>) {
   const goal = objective(s.state)
-  if (!goal || s.hintFor !== `${goal.key}:${goal.target}`) return { goal, level: 0 as const }
+  if (!goal || !useSettings.getState().now.hints || s.hintFor !== `${goal.key}:${goal.target}`) return { goal, level: 0 as const }
   return { goal, level: s.hint }
 }
 

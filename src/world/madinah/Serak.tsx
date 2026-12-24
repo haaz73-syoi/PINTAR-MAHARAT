@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { useLessMotion } from '../../app/settings'
 import { builtOn } from './collide'
 import { GARDEN } from './kebun'
 import { hash2 } from './kit'
@@ -226,7 +227,7 @@ function material(sways: boolean) {
 
 export function Serak() {
   const low = useLowQuality()
-  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const still = useLessMotion()
   const parts = useMemo(() => {
     const hard = material(false)
     const soft = material(true)

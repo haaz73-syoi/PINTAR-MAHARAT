@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
+import { useSetting, useSettings } from '../../app/settings'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
 import { Bab1World } from './bab1/Bab1World'
 import { Buildings } from './Buildings'
@@ -261,10 +262,13 @@ const LITE = HOLD_QUALITY && window.location.search.includes('fx=lite')
 /**
  * Sharpness: the pixel density the world is drawn at. A retina screen at its full density costs four
  * times the pixels of a plain one, so the world starts a little below it and drops to plain pixels
- * whenever the frame rate sinks (and climbs back when there is room again).
+ * whenever the frame rate sinks (and climbs back when there is room again). Tetapan can fix it instead.
  */
 function useSharpness(low: boolean) {
-  const top = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 1.5)
+  const want = useSetting('sharp')
+  const glow = useSetting('glow')
+  const screen = window.devicePixelRatio || 1
+  const top = Math.min(screen, low ? 1.25 : 1.5)
   const [reduced, setReduced] = useState(false)
   // The costly effects go first and stay off (switching them back and forth would itself stutter).
   const [effects, setEffects] = useState(!LITE)
@@ -273,7 +277,8 @@ function useSharpness(low: boolean) {
     if (effects && !low) setEffects(false)
     else setReduced(true)
   }
-  return { dpr: reduced ? 1 : top, effects, decline, incline: () => setReduced(false) }
+  const dpr = want === 'plain' ? 1 : want === 'fine' ? Math.min(screen, 2) : reduced ? 1 : top
+  return { dpr, effects: effects && glow, decline, incline: () => setReduced(false) }
 }
 
 /** The sky goes with the traveller, however far out of the town. */
@@ -293,6 +298,9 @@ export default function MadinahWorld() {
   const sharp = useSharpness(low)
   const dust = useMemo(() => dustColor(light), [light])
   const wrap = useRef<HTMLDivElement>(null)
+  // Behind the settings the city waits, undrawn: nothing moves, and the device rests.
+  const reading = useSettings((s) => s.page !== null)
+  const opened = useWorldReady((s) => s.opened)
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
@@ -302,6 +310,7 @@ export default function MadinahWorld() {
   return (
     <div ref={wrap} className="world__canvas" data-phase={phase} data-quality={low ? 'low' : 'high'}>
       <Canvas
+        frameloop={reading && opened ? 'never' : 'always'}
         shadows={!low}
         dpr={sharp.dpr}
         // Opaque: the soft edges of hair must not let the page's dark blue background through.

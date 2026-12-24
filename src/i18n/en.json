@@ -492,6 +492,8 @@
     "why": {
       "noMoney": "Not enough money.",
       "owned": "You already have it.",
+      "noWater": "You are not carrying a water container yet.",
+      "noMount": "No horse or camel nearby.",
       "emptyContainer": "The container is empty. Fill it at the well first.",
       "notCarrying": "You are not carrying anything for that.",
       "handsFull": "Your hands are full.",
@@ -564,6 +566,299 @@
       "title": "Items",
       "empty": "Nothing yet. Buy things in the market.",
       "ink": "Ink: {{n}}/{{max}}"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "on": "On",
+    "off": "Off",
+    "categories": "Settings categories",
+    "category": {
+      "audio": "Audio",
+      "graphics": "Graphics",
+      "controls": "Controls",
+      "hud": "HUD",
+      "game": "Game",
+      "learning": "Learning",
+      "language": "Language",
+      "access": "Accessibility",
+      "data": "Saves & Data"
+    },
+    "about": {
+      "graphics": "Choose the quality that suits your device. If the game stutters, choose Low.",
+      "controls": "Adjust how the camera moves, and see every control in one place.",
+      "hud": "Choose what is shown while you travel.",
+      "game": "General choices, and the way back to the main menu.",
+      "learning": "Choose how much help you want in your search for knowledge.",
+      "language": "Change the language at any time. Arabic is read from right to left.",
+      "access": "Choices that make the game more comfortable to see and read.",
+      "data": "See what is saved, and where."
+    },
+    "section": {
+      "player": "Background Music",
+      "volumes": "Audio Levels",
+      "more": "More Audio Settings",
+      "picture": "Picture",
+      "sky": "Sky",
+      "camera": "Camera",
+      "keys": "Keys",
+      "touch": "Touch",
+      "shown": "What is shown",
+      "look": "Appearance",
+      "words": "Display",
+      "leave": "Leave the city",
+      "help": "Help",
+      "soon": "Coming later",
+      "language": "Game language",
+      "access": "Sight and motion",
+      "account": "Account",
+      "kept": "What is saved",
+      "reset": "Reset"
+    },
+    "volume": {
+      "main": {
+        "label": "Master Volume",
+        "info": "Controls every sound in the game at once."
+      },
+      "music": {
+        "label": "Background Music",
+        "info": "Adjust the loudness of the music along your journey through the world of RAWI."
+      },
+      "npc": {
+        "label": "NPC Voices",
+        "info": "The voices of the people you meet in the city."
+      },
+      "nature": {
+        "label": "Ambient Sounds",
+        "info": "The wind, the well and the bustle of the market."
+      },
+      "effects": {
+        "label": "Sound Effects",
+        "info": "Doors, footsteps and things picked up."
+      },
+      "ui": {
+        "label": "Interface Sounds",
+        "info": "A soft knock when a button is pressed. Move it to hear one."
+      },
+      "quran": {
+        "label": "Quran Recitation",
+        "info": "The loudness of Quran recitation, separate from every other sound."
+      }
+    },
+    "mute": "Mute {{name}}",
+    "unmute": "Unmute {{name}}",
+    "item": {
+      "music": {
+        "label": "Background Music",
+        "info": "Turn the background music on or off altogether."
+      },
+      "natureSound": {
+        "label": "Sounds of Nature",
+        "info": "The wind, birds and water around you."
+      },
+      "steps": {
+        "label": "Footsteps",
+        "info": "The sound of steps on sand, stone and carpet."
+      },
+      "animals": {
+        "label": "Animals and Riding",
+        "info": "The sounds of horses and camels, and of their hooves as you ride."
+      },
+      "musicInTalk": {
+        "label": "Music During Dialogue",
+        "info": "When this is off, the music pauses while you talk."
+      },
+      "hushForQuran": {
+        "label": "Pause Music During Quran Recitation",
+        "info": "The music stops by itself while the Quran is recited."
+      },
+      "silent": {
+        "label": "Silent Mode",
+        "info": "Silence every sound without changing your levels."
+      },
+      "cityMusic": {
+        "label": "Music Follows the City",
+        "info": "The piece changes by itself with the city you enter."
+      },
+      "quality": {
+        "label": "Quality",
+        "info": "High: shadows, light and fine animal hair. Low: faster on phones and ordinary computers. Auto chooses for your device.",
+        "auto": "Auto",
+        "high": "High",
+        "low": "Low"
+      },
+      "sharp": {
+        "label": "Sharpness",
+        "info": "Auto softens the picture by itself when the game slows down. Normal is the fastest. Fine is the sharpest.",
+        "auto": "Auto",
+        "plain": "Normal",
+        "fine": "Fine"
+      },
+      "glow": {
+        "label": "Soft Shade and Glow",
+        "info": "Soft shade between stones, and a glow on what is bright. High quality only."
+      },
+      "time": {
+        "label": "Time of Day",
+        "info": "Follow your device's clock, or stay in daylight, dusk or night.",
+        "auto": "Clock",
+        "day": "Day",
+        "dusk": "Dusk",
+        "night": "Night"
+      },
+      "look": {
+        "label": "Camera Speed",
+        "info": "How fast the view turns when you drag."
+      },
+      "invertY": {
+        "label": "Invert Up and Down",
+        "info": "Drag up to look down, and the other way round."
+      },
+      "compass": {
+        "label": "Compass",
+        "info": "The directions, the name of the place and the way to the goal, at the top."
+      },
+      "map": {
+        "label": "Small Map",
+        "info": "The round map in the corner. M still opens the whole map when this one is hidden."
+      },
+      "quest": {
+        "label": "Task Panel",
+        "info": "The present task, at the side. T still opens the full list."
+      },
+      "quick": {
+        "label": "Quick Bar",
+        "info": "The five slots at the bottom. Keys 1 to 5 still work when the bar is hidden."
+      },
+      "hudSize": {
+        "label": "HUD Size",
+        "info": "Make everything on the screen larger or smaller together."
+      },
+      "hudAlpha": {
+        "label": "Panel Opacity",
+        "info": "How solid the leather behind the words is. Lower it to see more of the city."
+      },
+      "northUp": {
+        "label": "North Always Up",
+        "info": "The small map keeps facing north and does not turn with the camera."
+      },
+      "areaNames": {
+        "label": "Area Names",
+        "info": "The name of the place appears when you enter a new area."
+      },
+      "controlHint": {
+        "label": "Control Guide",
+        "info": "A short line of guidance each time you enter the city."
+      },
+      "hints": {
+        "label": "Task Hints",
+        "info": "The Hint button marks the area, then the goal. Turn it off to search on your own."
+      },
+      "pointer": {
+        "label": "Pointer on the Compass",
+        "info": "A green gem shows the way to the goal after you ask for a hint."
+      },
+      "calm": {
+        "label": "Reduce Motion",
+        "info": "Less dust, waving cloth and screen movement. Your device's own setting is respected too."
+      },
+      "bigText": {
+        "label": "Large Text",
+        "info": "Larger words in the menus, panels and dialogues."
+      },
+      "contrast": {
+        "label": "High Contrast",
+        "info": "Darker backgrounds and brighter words, easier to read."
+      }
+    },
+    "track": {
+      "senja": "Dusk in Madinah",
+      "kafilah": "The Caravan Road",
+      "kebun": "Wind in the Date Garden",
+      "pasar": "Morning at the Market",
+      "malam": "A Night of Stars"
+    },
+    "player": {
+      "by": "RAWI Original Soundtrack",
+      "pick": "Choose a Track",
+      "play": "Play",
+      "pause": "Pause",
+      "prev": "Previous track",
+      "next": "Next track",
+      "shuffle": "Shuffle",
+      "repeat": "Repeat the list",
+      "seek": "Place in the track",
+      "missing": "No music yet. Titles are examples."
+    },
+    "key": {
+      "walk": "Walk",
+      "run": "Run",
+      "look": "Look around",
+      "zoom": "Zoom",
+      "act": "Open doors, get on and off a mount",
+      "map": "Whole map",
+      "quick": "Quick slots",
+      "bag": "Items",
+      "book": "Book",
+      "tasks": "Tasks",
+      "hint": "Hint",
+      "settings": "Settings",
+      "dragMouse": "Drag the mouse",
+      "wheel": "Wheel, + and −",
+      "arrows": "W A S D or arrow keys",
+      "stick": "Thumb stick",
+      "runButton": "Run button",
+      "dragFinger": "Drag the screen",
+      "pinch": "Pinch with two fingers",
+      "actButton": "Open, Get on, Get off buttons",
+      "tapMap": "Tap the small map",
+      "tapSlot": "Tap a slot"
+    },
+    "leave": {
+      "menu": "Back to the main menu",
+      "menuInfo": "Leave the city and return to the first screen.",
+      "heroes": "Change character",
+      "heroesInfo": "Choose another character. Each one has a save of its own."
+    },
+    "soon": "Quiz levels (easy, medium and hard) will be here once the quizzes are built.",
+    "account": {
+      "who": "Player",
+      "guest": "Guest",
+      "none": "Not signed in",
+      "guestNote": "A guest's progress can be opened on this device only. Register to keep it, open it anywhere and receive the Sanad Certificate.",
+      "progress": "Progress",
+      "saved": "Saved by itself to your account",
+      "local": "Not being saved at the moment",
+      "later": "Loaded when you enter the city",
+      "register": "Register"
+    },
+    "kept": {
+      "device": "On this device",
+      "deviceList": "Language, time of day, quality and every setting on this screen.",
+      "cloud": "In your account",
+      "cloudList": "Full name, form, class name, characters and game progress. No identity card number is stored."
+    },
+    "resetAll": {
+      "label": "Restore all defaults",
+      "info": "Every category goes back to its defaults. Your game progress is not touched."
+    },
+    "foot": {
+      "back": "Back",
+      "reset": "Defaults",
+      "cancel": "Cancel",
+      "save": "Save Changes"
+    },
+    "said": {
+      "saved": "Settings saved.",
+      "undone": "Changes undone.",
+      "reset": "Back to the defaults. Press Save Changes to keep them."
+    },
+    "ask": {
+      "title": "Some changes are not saved",
+      "body": "Save them before leaving?",
+      "save": "Save and leave",
+      "drop": "Discard changes",
+      "stay": "Keep editing"
     }
   }
 }

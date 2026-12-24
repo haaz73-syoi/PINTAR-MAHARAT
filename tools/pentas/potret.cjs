@@ -6,7 +6,7 @@ const fs = require('fs')
   const p = await b.newPage()
   p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 300)))
   p.on('pageerror', (e) => console.log('PAGE', e.message.slice(0, 300)))
-  await p.goto('http://127.0.0.1:4190/tools/pentas/potret.html')
+  await p.goto('http://127.0.0.1:4190/tools/pentas/potret.html?pusing=' + (process.argv[3] ?? -8))
   await p.waitForFunction(() => window.potret, null, { timeout: 40000 })
   for (const r of await p.evaluate(() => window.potret())) {
     fs.writeFileSync(`${process.argv[2]}/potret-${r.id}.png`, Buffer.from(r.png.split(',')[1], 'base64'))

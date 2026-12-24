@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { settingsOpen, useSetting, useSettings } from '../../app/settings'
 import { input, setPaused } from '../../world/madinah/input'
 import { BOUNDS, LAYOUT } from '../../world/madinah/layout'
-import { GUESTHOUSE, TROUGH } from '../../world/madinah/bab1/places'
+import { GUESTHOUSE } from '../../world/madinah/bab1/places'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
 import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
-import { CloseIcon, MapIcon } from '../icons'
-import { khatam } from './khatam'
+import { CloseIcon } from '../icons'
+import { Piece } from '../kit/Piece'
 import './Minimap.css'
 
 /*
@@ -21,7 +22,7 @@ const MAP_SRC = '/peta/madinah.webp'
 const W = BOUNDS.x1 - BOUNDS.x0
 const H = BOUNDS.z1 - BOUNDS.z0
 /** Metres from the centre to the rim of the minimap. */
-const MINI_RADIUS_M = 55
+const MINI_RADIUS_M = 85
 /** Out in the dunes and on the mountains it shows more, or it would be all sand. */
 const COUNTRY_RADIUS_M = 420
 
@@ -31,72 +32,121 @@ const toMap = (x: number, z: number) => [(x - BOUNDS.x0) * pxPerM, (z - BOUNDS.z
 /** Where a world point sits on the whole map, in percent of its width and height. */
 const pct = (x: number, z: number) => [((x - BOUNDS.x0) / W) * 100, ((z - BOUNDS.z0) / H) * 100] as const
 
-/** Places worth finding again, as small ink marks: a dome, a stall, a house, a tent, a trough. */
-const MARKS: { x: number; z: number; draw: string }[] = [
-  ...([[0, -30], [60, 300], [-245, 110], [-305, 66], [-307, -28], [-226, -105], [-252, -160], [-250, -192], [-322, -210], [85, -322], [-305, 280]] as const).map(([x, z]) => ({
-    x,
-    z,
-    draw: 'M-5.5 5.5V1.5H-4.4C-4.4-2-2.2-3.4 0-5 2.2-3.4 4.4-2 4.4 1.5H5.5V5.5ZM0-5V-7.4',
-  })),
-  { x: LAYOUT.zones.pasar.x, z: LAYOUT.zones.pasar.z, draw: 'M-5.8-4.500H5.800L6.5-1C5.5.8 3.8.8 3.2-.4 2.4.9.7.9 0-.4-.7.9-2.4.9-3.2-.4-3.8.8-5.5.8-6.5-1ZM-5 1.500V5.500H5V1.5' },
-  { x: GUESTHOUSE.x, z: GUESTHOUSE.z, draw: 'M-6 0 0-5.5 6 0M-4.3-1.200V5.200H4.300V-1.200M-1.3 5.200V1.500H1.300V5.2' },
-  { x: LAYOUT.zones.karavan.x, z: LAYOUT.zones.karavan.z, draw: 'M-6.5 5 0-5 6.5 5ZM0-5V-7M-1.7 5 0 .5 1.7 5' },
-  { x: TROUGH.x, z: TROUGH.z, draw: 'M3.5 6C4.8 1.5 4-3-.5-4.600L-1-6.5-2.6-4.300C-4.6-3.2-5.7-.6-6.1 1.800L-4.3 3 -.8.900C-2 2.6-2.4 4-2.4 6Z' },
+/**
+ * Places worth finding again, as dark silhouettes (tools/peta/ikon_peta.py): one strip of square
+ * cells, in this order. `size` is a share of the map's width.
+ */
+const ICONS_SRC = '/hud/ikon-peta.webp'
+const CELLS = ['masjid', 'pasar', 'unta', 'rumah', 'kuda', 'ilmu', 'telaga'] as const
+const Z = LAYOUT.zones
+const MARKS: { x: number; z: number; icon: (typeof CELLS)[number]; size: number }[] = [
+  { x: Z.masjid.x, z: Z.masjid.z, icon: 'masjid', size: 0.27 },
+  ...([[60, 300], [-245, 110], [-305, 66], [-307, -28], [-226, -105], [-252, -160], [-250, -192], [-322, -210], [85, -322], [-305, 280]] as const).map(
+    ([x, z]) => ({ x, z, icon: 'masjid' as const, size: 0.2 }),
+  ),
+  { x: Z.pasar.x, z: Z.pasar.z, icon: 'pasar', size: 0.19 },
+  { x: GUESTHOUSE.x, z: GUESTHOUSE.z, icon: 'rumah', size: 0.17 },
+  // The caravan ground: camels to the east of the road, the horses' post and trough to the west.
+  { x: Z.karavan.x + 30, z: Z.karavan.z - 6, icon: 'unta', size: 0.18 },
+  { x: Z.karavan.x - 30, z: Z.karavan.z + 2, icon: 'kuda', size: 0.19 },
+  { x: Z.rumah_ilmu.x, z: Z.rumah_ilmu.z, icon: 'ilmu', size: 0.17 },
+  { x: LAYOUT.well[0], z: LAYOUT.well[1], icon: 'telaga', size: 0.16 },
 ]
 
-function drawMarks(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
+/** Bare parchment under a silhouette, as if the houses had been left out for it. */
+let bare: HTMLCanvasElement | null = null
+function barePatch() {
+  if (bare) return bare
+  bare = document.createElement('canvas')
+  bare.width = bare.height = 128
+  const ctx = bare.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 20, 64, 64, 64)
+  g.addColorStop(0, 'rgb(236 217 174 / 0.96)')
+  g.addColorStop(0.62, 'rgb(236 217 174 / 0.88)')
+  g.addColorStop(1, 'rgb(236 217 174 / 0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  return bare
+}
+
+function drawMarks(ctx: CanvasRenderingContext2D, icons: HTMLImageElement, w: number, scale: number, turn: number) {
   const k = pxPerM * scale
   const c = Math.cos(turn)
   const s = Math.sin(turn)
-  const u = w / 170
+  const cell = icons.naturalHeight
   for (const m of MARKS) {
     const dx = (m.x - playerPosition.x) * k
     const dy = (m.z - playerPosition.z) * k
-    if (Math.hypot(dx, dy) > w * 0.42) continue
-    ctx.save()
-    ctx.translate(w / 2 + dx * c - dy * s, w / 2 + dx * s + dy * c)
-    ctx.scale(u, u)
-    ctx.beginPath()
-    ctx.arc(0, 0, 11, 0, Math.PI * 2)
-    ctx.fillStyle = '#f5ebd4'
-    ctx.strokeStyle = '#a37e40'
-    ctx.lineWidth = 1.5
-    ctx.fill()
-    ctx.stroke()
-    ctx.strokeStyle = '#3b2414'
-    ctx.lineWidth = 1.4
-    ctx.lineJoin = ctx.lineCap = 'round'
-    ctx.stroke(new Path2D(m.draw))
-    ctx.restore()
+    const far = Math.hypot(dx, dy) / w
+    if (far > 0.58) continue
+    const d = m.size * w
+    // Never cut in half by the ring: near it, the mark waits just inside, and fades once it is far.
+    const pull = Math.min(1, (0.485 - m.size * 0.5) / Math.max(far, 1e-3))
+    const x = w / 2 + (dx * c - dy * s) * pull
+    const y = w / 2 + (dx * s + dy * c) * pull
+    ctx.globalAlpha = Math.min(1, (0.58 - far) / 0.06)
+    ctx.drawImage(barePatch(), x - d * 0.68, y - d * 0.6, d * 1.36, d * 1.2)
+    ctx.drawImage(icons, CELLS.indexOf(m.icon) * cell, 0, cell, cell, x - d / 2, y - d / 2, d, d)
   }
+  ctx.globalAlpha = 1
 }
 
-/** The traveller: an emerald arrowhead edged in gold, pointing where the character faces. */
+/** The traveller: a cut emerald with a pale edge, pointing where the character faces. */
 function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, r: number) {
+  const half = (side: 1 | -1) => {
+    ctx.beginPath()
+    ctx.moveTo(0, -r)
+    ctx.lineTo(r * 0.78 * side, r * 0.84)
+    ctx.lineTo(0, r * 0.44)
+    ctx.closePath()
+  }
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(angle)
   ctx.beginPath()
   ctx.moveTo(0, -r)
-  ctx.lineTo(r * 0.72, r * 0.8)
-  ctx.lineTo(0, r * 0.38)
-  ctx.lineTo(-r * 0.72, r * 0.8)
+  ctx.lineTo(r * 0.78, r * 0.84)
+  ctx.lineTo(0, r * 0.44)
+  ctx.lineTo(-r * 0.78, r * 0.84)
   ctx.closePath()
-  ctx.fillStyle = '#12604c'
-  ctx.strokeStyle = '#f3dfae'
-  ctx.lineWidth = r * 0.3
   ctx.lineJoin = 'round'
-  ctx.shadowColor = 'rgb(0 0 0 / 0.45)'
-  ctx.shadowBlur = r * 0.6
+  ctx.shadowColor = 'rgb(40 22 8 / 0.6)'
+  ctx.shadowBlur = r * 0.35
+  ctx.strokeStyle = '#f7ebca'
+  ctx.lineWidth = r * 0.26
   ctx.stroke()
   ctx.shadowBlur = 0
+  half(-1)
+  ctx.fillStyle = '#22a566'
+  ctx.fill()
+  half(1)
+  ctx.fillStyle = '#0b6a3f'
   ctx.fill()
   ctx.restore()
 }
 
+/** A cut emerald in a pale setting: the goal, here and on the compass. */
+function gem(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.beginPath()
+  ctx.moveTo(0, -y)
+  ctx.lineTo(x, 0)
+  ctx.lineTo(0, y)
+  ctx.lineTo(-x, 0)
+  ctx.closePath()
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = '#2b1a0c'
+  ctx.lineWidth = x * 0.75
+  ctx.stroke()
+  ctx.strokeStyle = '#f7e3ae'
+  ctx.lineWidth = x * 0.42
+  ctx.stroke()
+  ctx.fillStyle = '#12895a'
+  ctx.fill()
+}
+
 /**
  * Bab 1's hint: a dashed circle round the area (first hint) or a pin on the target (second).
- * Off the minimap, a small gold mark on the rim shows which way to go.
+ * Off the minimap, the gem waits on the rim and shows which way to go.
  */
 function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
   const mark = hintMark(useBab1.getState())
@@ -116,32 +166,22 @@ function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn:
     const a = Math.atan2(y, x)
     ctx.translate(Math.cos(a) * rim, Math.sin(a) * rim)
     ctx.rotate(a + Math.PI / 2)
-    ctx.beginPath()
-    ctx.moveTo(0, -w * 0.045)
-    ctx.lineTo(w * 0.035, w * 0.02)
-    ctx.lineTo(-w * 0.035, w * 0.02)
-    ctx.closePath()
-    ctx.fillStyle = '#f6d27a'
-    ctx.strokeStyle = '#3b2414'
-    ctx.lineWidth = w * 0.01
-    ctx.stroke()
-    ctx.fill()
+    gem(ctx, w * 0.036, w * 0.056)
   } else if (mark.pin) {
-    ctx.beginPath()
-    ctx.arc(x, y, w * 0.035, 0, Math.PI * 2)
-    ctx.fillStyle = '#f6d27a'
-    ctx.strokeStyle = '#3b2414'
-    ctx.lineWidth = w * 0.012
-    ctx.fill()
-    ctx.stroke()
+    ctx.translate(x, y)
+    gem(ctx, w * 0.034, w * 0.05)
   } else {
     ctx.beginPath()
     ctx.arc(x, y, mark.r * k, 0, Math.PI * 2)
-    ctx.setLineDash([w * 0.025, w * 0.018])
-    ctx.strokeStyle = '#f6d27a'
-    ctx.lineWidth = w * 0.014
-    ctx.fillStyle = 'rgb(246 210 122 / 0.14)'
+    ctx.fillStyle = 'rgb(20 120 74 / 0.16)'
     ctx.fill()
+    ctx.setLineDash([w * 0.03, w * 0.02])
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = '#f7ebca'
+    ctx.lineWidth = w * 0.022
+    ctx.stroke()
+    ctx.strokeStyle = '#0f7a48'
+    ctx.lineWidth = w * 0.012
     ctx.stroke()
   }
   ctx.restore()
@@ -173,9 +213,9 @@ function countryPatch() {
       const light = Math.max(0.5, Math.min(1.25, 0.95 + rise * 0.7))
       const rock = Math.max(0, Math.min(1, (h - 9) / 14))
       const k = (j * PATCH + i) * 4
-      out.data[k] = (205 + (168 - 205) * rock) * light
-      out.data[k + 1] = (176 + (122 - 176) * rock) * light
-      out.data[k + 2] = (126 + (92 - 126) * rock) * light
+      out.data[k] = (228 + (172 - 228) * rock) * light
+      out.data[k + 1] = (206 + (138 - 206) * rock) * light
+      out.data[k + 2] = (160 + (98 - 160) * rock) * light
       out.data[k + 3] = 255
     }
   ctx.putImageData(out, 0, 0)
@@ -206,99 +246,97 @@ function drawHome(ctx: CanvasRenderingContext2D, w: number, turn: number) {
 /** Heading on the map: the character moves along (sin h, cos h) in x/z, and +z is down. */
 const arrowAngle = (h: number) => Math.PI - h
 
-function useMapImage() {
-  const [img, setImg] = useState<HTMLImageElement | null>(null)
+function useMapImages() {
+  const [imgs, setImgs] = useState<{ map: HTMLImageElement; icons: HTMLImageElement } | null>(null)
   useEffect(() => {
-    const i = new Image()
-    i.decoding = 'async'
-    i.onload = () => {
-      pxPerM = i.naturalHeight / H
-      setImg(i)
+    let here = true
+    const load = (src: string) =>
+      new Promise<HTMLImageElement>((done, fail) => {
+        const i = new Image()
+        i.decoding = 'async'
+        i.onload = () => done(i)
+        i.onerror = fail
+        i.src = src
+      })
+    Promise.all([load(MAP_SRC), load(ICONS_SRC)]).then(
+      ([map, icons]) => {
+        pxPerM = map.naturalHeight / H
+        if (here) setImgs({ map, icons })
+      },
+      () => {},
+    )
+    return () => {
+      here = false
     }
-    i.src = MAP_SRC
   }, [])
-  return img
+  return imgs
 }
 
-/** The map's frame: a compass ring of gold, ticked every fifteen degrees, a star at each quarter. */
-function CompassRing() {
-  return (
-    <svg className="minimap__ring" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="93" fill="none" stroke="#2b1a10" strokeWidth="12" />
-      <circle cx="100" cy="100" r="98.2" fill="none" stroke="url(#hud-gold)" strokeWidth="2.6" />
-      <circle cx="100" cy="100" r="87" fill="none" stroke="url(#hud-gold)" strokeWidth="2" />
-      {Array.from({ length: 24 }, (_, i) => (
-        <path key={i} d={i % 2 ? 'M100 4.500V8.5' : 'M100 4V11'} transform={`rotate(${i * 15} 100 100)`} stroke="#c6a15b" strokeWidth={i % 2 ? 0.9 : 1.4} />
-      ))}
-      {[45, 135, 225, 315].map((a) => (
-        <path key={a} d={khatam(100, 7.5, 7.5)} transform={`rotate(${a} 100 100)`} fill="#123f35" stroke="url(#hud-gold)" strokeWidth="1.4" strokeLinejoin="round" />
-      ))}
-    </svg>
-  )
-}
-
-/** Round map in the corner. It turns with the camera, so "up" is always where you look. */
-function Mini({ img, onOpen }: { img: HTMLImageElement; onOpen: () => void }) {
+/** Round map in the corner. It turns with the camera, so "up" is where you look (or north, if Tetapan says so). */
+function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageElement; onOpen: () => void }) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
-  const north = useRef<HTMLSpanElement>(null)
+  const rose = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     let raf = 0
     let radius = MINI_RADIUS_M
+    let was = ''
     const draw = () => {
       raf = requestAnimationFrame(draw)
       const c = canvas.current
       if (!c) return
       const dpr = Math.min(2, window.devicePixelRatio || 1)
-      const css = c.clientWidth
-      if (c.width !== Math.round(css * dpr)) c.width = c.height = Math.round(css * dpr)
-      const ctx = c.getContext('2d')!
-      const w = c.width
+      const size = Math.round(c.clientWidth * dpr)
       const out = inCountry(playerPosition.x, playerPosition.z)
       radius += ((out ? COUNTRY_RADIUS_M : MINI_RADIUS_M) - radius) * 0.06
+      // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up, or leave north there.
+      const turn = useSettings.getState().now.northUp ? 0 : input.yaw
+      const mark = hintMark(useBab1.getState())
+      // Standing still and looking the same way: the last drawing is still true.
+      const now = [size, radius.toFixed(1), turn.toFixed(4), playerHeading.value.toFixed(3), playerPosition.x.toFixed(2), playerPosition.z.toFixed(2), mark ? `${mark.x},${mark.z},${mark.pin}` : '', Object.keys(SURFACES).length].join()
+      if (now === was || size === 0) return
+      was = now
+      if (c.width !== size) c.width = c.height = size
+      const ctx = c.getContext('2d')!
+      const w = size
       const scale = w / 2 / (radius * pxPerM)
-      // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up.
-      const turn = input.yaw
       const [px, py] = toMap(playerPosition.x, playerPosition.z)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
-      ctx.fillStyle = '#cdb07e'
+      ctx.imageSmoothingQuality = 'high'
+      ctx.fillStyle = '#e6d0a2'
       ctx.fillRect(0, 0, w, w)
       ctx.translate(w / 2, w / 2)
       ctx.rotate(turn)
       ctx.scale(scale, scale)
       if (out || radius > MINI_RADIUS_M + 5) {
         const p = countryPatch()
-        const size = PATCH_M * pxPerM
-        ctx.drawImage(p.canvas, (p.x - playerPosition.x) * pxPerM - size / 2, (p.z - playerPosition.z) * pxPerM - size / 2, size, size)
+        const wide = PATCH_M * pxPerM
+        ctx.drawImage(p.canvas, (p.x - playerPosition.x) * pxPerM - wide / 2, (p.z - playerPosition.z) * pxPerM - wide / 2, wide, wide)
       }
-      ctx.drawImage(img, -px, -py)
+      ctx.drawImage(map, -px, -py)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
-      drawMarks(ctx, w, scale, turn)
+      drawMarks(ctx, icons, w, scale, turn)
       if (out) drawHome(ctx, w, turn)
       drawHint(ctx, w, scale, turn)
-      drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.075)
-      // The north letter rides the rim.
-      if (north.current) {
-        const a = -Math.PI / 2 + turn
-        const r = css / 2 - css * 0.035
-        north.current.style.transform = `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px)`
-      }
+      drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.083)
+      // The star of the north and the three diamonds ride the rim.
+      if (rose.current) rose.current.style.transform = `rotate(${turn}rad)`
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [img])
+  }, [map, icons])
 
   return (
     <button className="minimap" onClick={onOpen} aria-label={t('world.map.open')} title={t('world.map.open')}>
       <canvas ref={canvas} className="minimap__canvas" aria-hidden="true" />
       <span className="minimap__paper" aria-hidden="true" />
-      <CompassRing />
-      <span ref={north} className="minimap__north" aria-hidden="true">
-        {t('world.map.north')}
-      </span>
-      <span className="minimap__key" aria-hidden="true">
-        <MapIcon />M
+      <Piece name="cincin-peta" className="minimap__ring" />
+      <span ref={rose} className="minimap__rose" aria-hidden="true">
+        <Piece name="intan" />
+        <Piece name="intan" />
+        <Piece name="intan" />
+        <Piece name="bintang-utara" />
       </span>
     </button>
   )
@@ -368,7 +406,7 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
 
   return (
     <div className="bigmap" role="dialog" aria-modal="true" aria-label={t('world.map.title')} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="bigmap__panel" ref={dialog} tabIndex={-1}>
+      <div className="bigmap__panel sheet" ref={dialog} tabIndex={-1}>
         <header className="bigmap__head">
           <h2>{t('world.map.title')}</h2>
           <button className="world__chip" onClick={onClose} aria-label={t('world.map.close')}>
@@ -387,12 +425,15 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
           <HintOnMap />
           <span ref={me} className="bigmap__me">
             <svg viewBox="-10 -10 20 20" aria-hidden="true">
-              <path d="M0,-9 L6.5,7.2 L0,3.4 L-6.5,7.2Z" />
+              <path className="bigmap__edge" d="M0-9 7 7.500 0 4-7 7.500Z" />
+              <path d="M0-9 0 4-7 7.500Z" fill="#22a566" />
+              <path d="M0-9 7 7.500 0 4Z" fill="#0b6a3f" />
             </svg>
             <em>{t('world.map.you')}</em>
           </span>
           <span className="bigmap__compass" aria-hidden="true">
             {t('world.map.north')}
+            <Piece name="bintang-utara" />
           </span>
         </div>
         <p className="bigmap__note">{t(touch ? 'world.map.noteTouch' : 'world.map.note')}</p>
@@ -403,12 +444,14 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
 
 /** Minimap in the corner; M (or a tap on it) opens the whole map, M or Esc closes it. */
 export function Minimap() {
-  const img = useMapImage()
+  const imgs = useMapImages()
   const [open, setOpen] = useState(false)
+  const shown = useSetting('map')
 
   useEffect(() => {
     setPaused(open)
     const onKey = (e: KeyboardEvent) => {
+      if (settingsOpen()) return
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
       if (e.code === 'KeyM') setOpen((o) => !o)
@@ -424,11 +467,11 @@ export function Minimap() {
 
   useEffect(() => () => setPaused(false), [])
 
-  if (!img) return null
+  if (!imgs) return null
   return (
     <>
-      <Mini img={img} onOpen={() => setOpen(true)} />
-      {open && <Full img={img} onClose={() => setOpen(false)} />}
+      {shown && <Mini {...imgs} onOpen={() => setOpen(true)} />}
+      {open && <Full img={imgs.map} onClose={() => setOpen(false)} />}
     </>
   )
 }

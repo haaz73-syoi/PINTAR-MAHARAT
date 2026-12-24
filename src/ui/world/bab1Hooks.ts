@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSession } from '../../app/session'
+import { settingsOpen, useSettings } from '../../app/settings'
 import { useBab1, watchEnergy } from '../../world/madinah/bab1/store'
 
 /** Loads Bab 1 for the character being played, and saves on the way out. */
@@ -18,6 +19,7 @@ export function useBab1Session() {
 export function useBab1Keys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (settingsOpen()) return
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
       const st = useBab1.getState()
@@ -34,7 +36,7 @@ export function useBab1Keys() {
         if (st.panel === want) st.close()
         else st.open(want)
       }
-      if (e.code === 'KeyH' && !st.panel) st.nextHint()
+      if (e.code === 'KeyH' && !st.panel && useSettings.getState().now.hints) st.nextHint()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)

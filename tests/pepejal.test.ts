@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { bodyDepth, moveOnFoot, TOUCH } from '../src/world/madinah/badan'
 import { collide, ROUNDS } from '../src/world/madinah/collide'
 import { buildHouses, FURNITURE, HOUSE_PROPS } from '../src/world/madinah/houses'
@@ -8,6 +8,9 @@ import { bodyFits, forbidden, HERD, moveAnimal, POSTS, refreshCircles, SPECS, wa
 import '../src/world/madinah/tambat'
 
 /* Nobody goes through anything: people, horses and camels are driven at every kind of solid thing, from all round. */
+
+// Thousands of steps each: about 3 s alone, more when all the test files share the machine.
+vi.setConfig({ testTimeout: 30_000 })
 
 buildHouses()
 refreshCircles()

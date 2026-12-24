@@ -376,7 +376,9 @@ function Palms() {
   const cellRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const nextCheck = useRef(0)
   useFrame(({ clock }) => {
-    if (clock.elapsedTime < nextCheck.current) return
+    // The clock starts from nothing again when the world has waited behind the settings.
+    const wait = nextCheck.current - clock.elapsedTime
+    if (wait > 0 && wait <= 0.5) return
     nextCheck.current = clock.elapsedTime + 0.5
     const level = low ? 'low' : 'high'
     const away = LAYOUT.palms.map(([x, z]) => Math.hypot(x - playerPosition.x, z - playerPosition.z))

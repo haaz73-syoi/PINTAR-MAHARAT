@@ -79,6 +79,9 @@ add(f'''<svg xmlns="http://www.w3.org/2000/svg" {f'width="{round(MW * 1.28)}" he
 <feColorMatrix values="0 0 0 0 0.62  0 0 0 0 0.45  0 0 0 0 0.25  0 0 0 0.22 0"/></filter>
 <filter id="lava"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="5"/>
 <feColorMatrix values="0 0 0 0 0.22  0 0 0 0 0.18  0 0 0 0 0.16  0 0 0 1.4 -0.45"/></filter>
+<filter id="ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="stain"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="5" seed="21"/>
+<feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.27  0 0 0 0 0.12  0 0 0 1.5 -0.72"/></filter>
 <filter id="soft"><feDropShadow dx="1.5" dy="2" stdDeviation="1.2" flood-color="#5a3a1e" flood-opacity="0.45"/></filter>
 <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset="1" stop-color="#f0c060" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4a2a10" stop-opacity=".35"/></radialGradient>
@@ -91,16 +94,27 @@ add(f'''<svg xmlns="http://www.w3.org/2000/svg" {f'width="{round(MW * 1.28)}" he
 
 # harrah (padang batu lava) di pinggir barat dan timur
 for x0 in (MX, MX + MW - 35 * S):
-    add(f'<rect x="{x0:g}" y="{MY:g}" width="{35 * S:g}" height="{MH:g}" filter="url(#lava)" opacity=".9" clip-path="url(#map)"/>')
+    add(f'<rect x="{x0:g}" y="{MY:g}" width="{35 * S:g}" height="{MH:g}" filter="url(#lava)" opacity="{.38 if GAME else .9}" clip-path="url(#map)"/>')
 
 # jalan
 def path(pts):
     return " ".join(("M" if i == 0 else "L") + "%.1f,%.1f" % P(*p) for i, p in enumerate(pts))
 
 
+ROADS_INK = []
 for pts, wdt in [(ROAD, 22), (ROAD_EAST, 14)] + ([(p, w * S) for p, w in ROADS_OUT] if GAME else []):
+    if GAME:  # peta dalam permainan: jalan pucat bergaris dakwat, seperti peta perkamen lama
+        ROADS_INK.append((path(pts), wdt))
+        continue
     add(f'<path d="{path(pts)}" fill="none" stroke="#c9a46c" stroke-width="{wdt}" stroke-linecap="round" stroke-linejoin="round"/>')
     add(f'<path d="{path(pts)}" fill="none" stroke="#e8cf9d" stroke-width="{wdt-7}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>')
+if GAME:
+    add('<g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">')
+    for d, w in ROADS_INK:
+        add(f'<path d="{d}" stroke="#7a5a38" stroke-width="{w + 1.6:g}" opacity=".8"/>')
+    for d, w in ROADS_INK:
+        add(f'<path d="{d}" stroke="#f1dfb8" stroke-width="{w - 0.6:g}"/>')
+    add('</g>')
 
 
 def inside_zone(x, z, pad=8):
@@ -160,12 +174,16 @@ for _ in range(1600):
         if clear(ax, az, aw, ah, group):
             group.add(len(houses))
             houses.append((ax, az, aw, ah))
+if GAME:
+    add('<g filter="url(#ink)">')
 for x, z, w, h in houses:
     px, py = P(x - w / 2, z - h / 2)
     shade = random.choice(["#c79c68", "#cfa673", "#bf935f", "#d4ae7c"])
     add(f'<rect x="{px:.1f}" y="{py:.1f}" width="{w*S:.1f}" height="{h*S:.1f}" rx="1.5" fill="{shade}" stroke="#8d6239" stroke-width="1" filter="url(#soft)"/>')
     if random.random() < .5:  # halaman kecil
         add(f'<rect x="{px+w*S*.3:.1f}" y="{py+h*S*.3:.1f}" width="{w*S*.4:.1f}" height="{h*S*.4:.1f}" fill="#e1c595" opacity=".8"/>')
+if GAME:
+    add('</g>')
 
 
 PALMS = []
@@ -269,7 +287,8 @@ for x, z in [(-60, 182), (-48, 186), (55, 186), (68, 182)]:  # unta (ikon ringka
     px, py = P(x, z)
     add(f'<g fill="#9b6b3c" filter="url(#soft)"><ellipse cx="{px}" cy="{py}" rx="7" ry="3.5"/><circle cx="{px+8}" cy="{py-3}" r="2.4"/></g>')
 sx, sy = P(0, 178)
-add(f'<circle cx="{sx}" cy="{sy}" r="22" fill="url(#glow)"/><path d="M{sx},{sy-12} l3.5,8 8.5,.8 -6.5,5.6 2,8.4 -7.5,-4.4 -7.5,4.4 2,-8.4 -6.5,-5.6 8.5,-.8z" fill="#f6d27a" stroke="#7a4f12" stroke-width="1.5"/>')
+if not GAME:  # titik mula: hanya pada pelan, bukan pada peta permainan
+    add(f'<circle cx="{sx}" cy="{sy}" r="22" fill="url(#glow)"/><path d="M{sx},{sy-12} l3.5,8 8.5,.8 -6.5,5.6 2,8.4 -7.5,-4.4 -7.5,4.4 2,-8.4 -6.5,-5.6 8.5,-.8z" fill="#f6d27a" stroke="#7a4f12" stroke-width="1.5"/>')
 
 # ---- Masjid Nabawi (model Blender pemilik, RAWI-Masjid-Nabawi-90x78; ukuran dari tools/blender/masjid) ----
 def R(x0, z0, x1, z1, extra):
@@ -470,7 +489,22 @@ if not GAME:
 add(f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" fill="url(#vig)" pointer-events="none"/><rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" filter="url(#paper)" opacity=".8"/>' if GAME else
     '<rect width="1000" height="1180" fill="url(#vig)" pointer-events="none"/><rect width="1000" height="1180" filter="url(#paper)" opacity=".8"/>')
 add("</svg>")
-open(OUT, "w").write("\n".join(o))
+svg = "\n".join(o)
+if GAME:
+    # Warna perkamen dan dakwat (gambar rujukan HUD pemilik, 24 Dis 2026); bentuk dan kedudukan sama.
+    for old, new in (
+        ("#dcc08e", "#e6d0a2"), ("#ead6b0", "#e9d5a9"),
+        ("#c79c68", "#b59b75"), ("#cfa673", "#aa9069"), ("#bf935f", "#bca47f"), ("#d4ae7c", "#a28862"),
+        ('stroke="#8d6239" stroke-width="1"', 'stroke="#55391f" stroke-width="1.5"'), ("#8d6239", "#55391f"), ("#e1c595", "#cdb78e"),
+        ('stroke="#4f6b2c" stroke-width="3.2"', 'stroke="#75763a" stroke-width="3"'), ("#cdb27a", "#d6c08e"),
+        ("#e0cba0", "#dcc79b"), ("#8a6a45", "#6d4e2f"), ("#6b4a26", "#4f331b"), ("#9c6a4a", "#a98560"), ("#7a4a33", "#8a6440"),
+        ("#d6c29a", "#dac699"), ("#b9a27a", "#bca67d"), ("#7d5d3c", "#5b4025"), ("#2e7a55", "#3f7a5a"),
+        ("#5c7a6a", "#7d8a72"), ("#3f5f7f", "#7f8288"), ("#8a3b3b", "#96523f"), ("#5b7a3a", "#84854a"), ("#34481f", "#55562c"),
+    ):
+        svg = svg.replace(old, new)
+    # Tompok usia pada kulit kambing.
+    svg = svg.replace("</svg>", f'<rect x="{MX:g}" y="{MY:g}" width="{MW:g}" height="{MH:g}" filter="url(#stain)" opacity=".42"/></svg>')
+open(OUT, "w").write(svg)
 import json, os
 LAYOUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/world/madinah/layout.json")
 os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)

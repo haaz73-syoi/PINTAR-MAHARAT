@@ -254,16 +254,48 @@
   }
 
   .menu__tagline {
+    max-width: none;
     margin-block: var(--space-1) var(--space-2);
     font-size: var(--step-0);
   }
 
+  /* The way in keeps a line to itself; the other ways stand side by side below it. */
   .menu__actions {
-    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+    gap: 0.7rem 0.6rem;
   }
 
   .menu__cta {
+    grid-column: 1 / -1;
+    justify-self: start;
     padding-block: 0.45rem;
     font-size: var(--step-0);
+  }
+
+  /* The row reaches over the painting, so each carries its own bit of night. */
+  .menu__link {
+    gap: 0.45rem;
+    margin-inline-start: 0;
+    padding: 0.5rem 0.95rem 0.5rem 0.8rem;
+    color: var(--vellum);
+    background: rgb(13 20 40 / 0.72);
+    border: 1px solid rgb(212 173 85 / 0.3);
+    border-radius: 999px;
+  }
+
+  :root[dir='rtl'] .menu__link {
+    padding: 0.35rem 0.8rem 0.35rem 0.95rem;
+  }
+}
+
+@media (max-height: 380px) and (orientation: landscape) {
+  .menu__tagline {
+    margin-block: 0 0.5rem;
+  }
+
+  .menu__cta {
+    padding-block: 0.3rem;
   }
 }

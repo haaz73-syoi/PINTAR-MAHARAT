@@ -2,6 +2,7 @@ import { useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { useLessMotion } from '../../app/settings'
 import { TENTS } from './khemah'
 import { playerPosition } from './playerState'
 import type { Phase } from './worldStore'
@@ -88,7 +89,7 @@ const levelOf = (part: string) => Number(part.at(-1))
 export function Khemah({ phase }: { phase: Phase }) {
   const { nodes } = useGLTF(MODEL)
   const weave = useTexture(WEAVE)
-  const still = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const still = useLessMotion()
   const mats = useMemo(() => {
     const t = weave.clone()
     t.wrapS = t.wrapT = THREE.RepeatWrapping

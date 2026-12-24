@@ -4,6 +4,7 @@ import { Environment, PerformanceMonitor, useGLTF, useTexture } from '@react-thr
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { useLessMotion } from '../app/settings'
 import { DuskSky } from './DuskSky'
 import type { HeroId } from '../firebase/heroes'
 import { CHARACTERS } from './madinah/characters'
@@ -238,7 +239,7 @@ function CameraRig({ focus, count, rtl }: { focus: number; count: number; rtl: b
   const aspect = useThree((s) => s.size.width / s.size.height)
   const look = useRef(new THREE.Vector3(0, 1.1, 0))
   const goalRef = useRef(new THREE.Vector3())
-  const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  const reduced = useLessMotion()
 
   useFrame((state, delta) => {
     const camera = state.camera as THREE.PerspectiveCamera

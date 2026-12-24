@@ -1,0 +1,10 @@
+// The game's map as a picture: node tools/peta/gambar.cjs <in.svg> <out.png>   (then PNG -> public/peta/madinah.webp, quality 82)
+const { chromium } = require('playwright')
+const [src, out] = process.argv.slice(2)
+;(async () => {
+  const b = await chromium.launch()
+  const p = await b.newPage({ viewport: { width: 3174, height: 2048 } })
+  await p.goto('file://' + require('path').resolve(src))
+  await p.screenshot({ path: out, timeout: 120000 })
+  await b.close()
+})().catch((e) => { console.error('FAIL', e.message.slice(0, 300)); process.exit(1) })

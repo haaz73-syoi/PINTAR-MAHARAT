@@ -1,22 +1,29 @@
-/* Minimap: an old map on parchment in a gold compass ring. Lower corner; on touch screens, under the purse. */
+/* Minimap: parchment in an engraved gold ring (measured on the owner's picture). Lower corner; on
+   touch screens, where the joystick needs that corner, under the purse. */
 .minimap {
   pointer-events: auto;
   position: absolute;
-  bottom: calc(var(--edge-bottom) + 0.4rem);
-  inset-inline-start: var(--edge-x);
-  width: clamp(8.5rem, 24vh, 13rem);
+  bottom: calc(62 * var(--u) + var(--safe-bottom));
+  inset-inline-start: calc(22 * var(--u) + var(--safe-x));
+  width: calc(292 * var(--u));
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  filter: drop-shadow(0 6px 14px rgb(20 12 7 / 0.5));
+  filter: drop-shadow(0 calc(5 * var(--u)) calc(9 * var(--u)) rgb(20 10 4 / 0.55));
   transition: transform 0.3s var(--ease-out);
 }
 
-.minimap:hover {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .minimap:hover {
+    transform: scale(1.02);
+  }
+}
+
+.minimap:active {
+  transform: scale(0.985);
 }
 
 .minimap:focus-visible {
@@ -24,29 +31,27 @@
   outline-offset: 4px;
 }
 
-.minimap__canvas {
-  position: absolute;
-  inset: 6%;
-  width: 88%;
-  height: 88%;
-  border-radius: 50%;
-  filter: sepia(0.38) saturate(0.86) brightness(1.06);
-}
-
-/* Browned edges and old folds over the drawing. */
+.minimap__canvas,
 .minimap__paper {
   position: absolute;
-  inset: 6%;
+  inset: 6.8%;
+  width: 86.4%;
+  height: 86.4%;
   border-radius: 50%;
+}
+
+/* Browned edges and old folds over the drawing, and the ring's own shade on it. */
+.minimap__paper {
   background:
-    linear-gradient(90deg, transparent 49.6%, rgb(121 85 50 / 0.22) 50%, transparent 50.6%),
-    linear-gradient(0deg, transparent 49.6%, rgb(121 85 50 / 0.18) 50%, transparent 50.6%),
-    radial-gradient(circle, rgb(234 217 181 / 0.12) 40%, rgb(150 105 58 / 0.34) 82%, rgb(80 53 36 / 0.62));
+    linear-gradient(96deg, transparent 49.4%, rgb(121 85 50 / 0.16) 50%, transparent 50.8%),
+    linear-gradient(4deg, transparent 49.4%, rgb(121 85 50 / 0.13) 50%, transparent 50.8%),
+    radial-gradient(circle, transparent 46%, rgb(160 116 66 / 0.2) 62%, rgb(92 58 28 / 0.62) 71%);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
 
-.minimap__ring {
+.minimap__ring,
+.minimap__rose {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -54,63 +59,42 @@
   pointer-events: none;
 }
 
-.minimap__north {
+.minimap__rose img {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1.3rem;
-  height: 1.3rem;
-  margin: -0.65rem 0 0 -0.65rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font: 600 0.72rem / 1 var(--font-display);
-  color: var(--hud-ink);
-  background: var(--hud-gold-lit);
-  box-shadow: 0 1px 4px rgb(20 12 7 / 0.5);
+  top: -4.2%;
+  left: calc(50% - 5.8%);
+  width: 11.6%;
+  transform-origin: 50% 467%;
 }
 
-.minimap__key {
-  position: absolute;
-  bottom: -0.55rem;
-  left: 50%;
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font: 700 0.68rem / 1.2 var(--font-body);
-  color: var(--vellum);
-  background: rgb(42 26 16 / 0.94);
-  border: 1px solid rgb(198 161 91 / 0.7);
+.minimap__rose img:nth-child(1) {
+  transform: rotate(90deg);
 }
 
-.minimap__key svg {
-  color: var(--mihrab-bright);
+.minimap__rose img:nth-child(2) {
+  transform: rotate(180deg);
+}
+
+.minimap__rose img:nth-child(3) {
+  transform: rotate(270deg);
+}
+
+.minimap__rose img:nth-child(4) {
+  top: -8.4%;
+  left: calc(50% - 8.9%);
+  width: 17.8%;
 }
 
 @media (pointer: coarse) {
   .minimap {
     bottom: auto;
-    top: calc(var(--edge-top) + 3.7rem);
-    inset-inline: auto var(--edge-x);
-    width: clamp(6.2rem, 24vh, 11rem);
+    top: calc(150 * var(--u) + var(--safe-top));
+    inset-inline: auto calc(26 * var(--u) + var(--safe-x));
+    width: calc(240 * var(--u));
   }
 }
 
-@media (pointer: coarse) {
-  .minimap__key {
-    font-size: 0;
-    gap: 0;
-  }
-
-  .minimap__key svg {
-    font-size: 0.8rem;
-  }
-}
-
-/* Full map: a parchment sheet in a dark-glass panel. */
+/* Full map: a parchment sheet in a frame of leather and gold. */
 .bigmap {
   pointer-events: auto;
   position: absolute;
@@ -139,11 +123,7 @@
   height: min(46rem, 100%);
   min-height: 0;
   max-width: 100%;
-  padding: 0.7rem 0.9rem 0.6rem;
-  border-radius: 1rem;
-  background: linear-gradient(180deg, rgb(84 56 38 / 0.92), rgb(42 26 16 / 0.94));
-  border: 1px solid rgb(198 161 91 / 0.55);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  padding: 0.55rem 0.9rem 0.45rem;
   animation: bigmap-rise 0.5s var(--ease-out) both;
   outline: none;
 }
@@ -163,8 +143,9 @@
 
 .bigmap__head h2 {
   margin: 0;
-  font: 500 clamp(1.1rem, 3.2vh, 1.6rem) / 1.1 var(--font-display);
-  color: var(--vellum);
+  font: 700 clamp(1.15rem, 3.4vh, 1.8rem) / 1.1 var(--font-display);
+  color: var(--hud-gold-lit);
+  text-shadow: var(--text-shade);
 }
 
 .bigmap__sheet {
@@ -178,10 +159,18 @@
   min-height: 0;
   justify-self: center;
   box-sizing: border-box;
-  border-radius: 0.5rem;
   overflow: hidden;
-  border: 2px solid var(--mihrab);
-  box-shadow: inset 0 0 0 3px rgb(42 26 16 / 0.6);
+  outline: 2px solid var(--mihrab);
+  outline-offset: -1px;
+}
+
+/* The edges of the sheet, browned. */
+.bigmap__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 3.5rem rgb(92 58 28 / 0.55);
+  pointer-events: none;
 }
 
 .bigmap__sheet img {
@@ -197,7 +186,7 @@
   align-items: center;
   gap: 0.35rem;
   white-space: nowrap;
-  font: 600 clamp(0.62rem, 1.8vh, 0.9rem) / 1 var(--font-display);
+  font: 700 clamp(0.68rem, 1.95vh, 1rem) / 1 var(--font-display);
   color: #3b2414;
   text-shadow:
     0 0 3px #f4e6c8,
@@ -236,11 +225,15 @@
 .bigmap__me svg {
   width: clamp(1rem, 3vh, 1.5rem);
   rotate: var(--turn, 0rad);
-  fill: #f6d27a;
-  stroke: #3b2414;
-  stroke-width: 1.6;
+  overflow: visible;
+  filter: drop-shadow(0 1px 3px rgb(40 22 8 / 0.7));
+}
+
+.bigmap__edge {
+  fill: none;
+  stroke: #f7ebca;
+  stroke-width: 3.4;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgb(246 210 122 / 0.9));
 }
 
 .bigmap__me em {
@@ -248,25 +241,29 @@
   top: 115%;
   font: italic 600 clamp(0.55rem, 1.6vh, 0.78rem) / 1 var(--font-body);
   white-space: nowrap;
-  color: #3b2414;
-  background: rgb(246 210 122 / 0.92);
-  padding: 0.1rem 0.4rem;
+  color: var(--hud-ivory);
+  background: rgb(18 63 53 / 0.92);
+  border: 1px solid #e3bd69;
+  padding: 0.12rem 0.45rem;
   border-radius: 999px;
 }
 
 .bigmap__compass {
   position: absolute;
-  top: 0.6rem;
-  inset-inline-end: 0.6rem;
-  width: 1.8rem;
-  height: 1.8rem;
+  z-index: 1;
+  top: 0.7rem;
+  inset-inline-end: 0.9rem;
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font: 600 0.8rem / 1 var(--font-display);
-  color: var(--lazuardi-deep);
-  background: var(--mihrab-bright);
-  border: 2px solid #3b2414;
+  justify-items: center;
+  font: 700 1rem / 1 var(--font-display);
+  color: #3b2414;
+  text-shadow: 0 0 4px #f4e6c8;
+}
+
+.bigmap__sheet .bigmap__compass img {
+  width: 2.6rem;
+  height: 2.6rem;
+  filter: drop-shadow(0 1px 2px rgb(40 22 8 / 0.6));
 }
 
 .bigmap__note {
@@ -289,16 +286,18 @@
 .bigmap__hint {
   position: absolute;
   transform: translate(-50%, -50%);
-  border: 2px dashed #f6d27a;
+  border: 3px dashed #0f7a48;
   border-radius: 50%;
-  background: rgb(246 210 122 / 0.14);
+  background: rgb(20 120 74 / 0.14);
   pointer-events: none;
 }
 
 .bigmap__hint[data-pin='true'] {
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 2px solid #3b2414;
-  background: #f6d27a;
-  box-shadow: 0 0 0 4px rgb(246 210 122 / 0.35);
+  width: 0.95rem;
+  height: 0.95rem;
+  rotate: 45deg;
+  border: 2px solid #f7e3ae;
+  border-radius: 2px;
+  background: #12895a;
+  box-shadow: 0 0 0 2px #2b1a0c;
 }

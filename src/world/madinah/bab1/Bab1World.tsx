@@ -18,6 +18,7 @@ import { BAB1_SOLIDS, BENCH, GUESTHOUSE, PLACES, PORCH, SACKS, TROUGH, placeOf, 
 import { pool, sheet, waterMaterial, waterTime } from '../air'
 import { inHand, type TargetId } from './plan'
 import { useWorldReady } from '../ready'
+import { lessMotion } from '../../../app/settings'
 import { activeHint, useBab1 } from './store'
 
 /* ---------------------------------------------------------------- people */
@@ -415,7 +416,6 @@ const ROPE = (() => {
 const JAR_WATER = pool(0.124, 0.55, -0.4, 5, 24)
 const LEVEL = 0.385
 const DROPS = 12
-const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** How the water in the (one) carried jar moves, and its drops in the air. */
 const slosh = {
@@ -432,7 +432,7 @@ function WaterJar({ full }: { full: boolean }) {
   const water = useRef<THREE.Mesh>(null)
   const drops = useRef<THREE.InstancedMesh>(null)
   useFrame((_, step) => {
-    if (!full || !water.current || !drops.current || calm) return
+    if (!full || !water.current || !drops.current || lessMotion()) return
     const dt = Math.min(step, 0.05)
     const { x, z } = playerPosition
     if (Number.isNaN(slosh.was.x)) slosh.was.set(x, z)

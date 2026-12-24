@@ -492,6 +492,8 @@
     "why": {
       "noMoney": "Wang tidak cukup.",
       "owned": "Anda sudah memilikinya.",
+      "noWater": "Anda belum membawa bekas air.",
+      "noMount": "Tiada kuda atau unta berdekatan.",
       "emptyContainer": "Bekas masih kosong. Isi dahulu di telaga.",
       "notCarrying": "Anda tidak membawa apa-apa untuk itu.",
       "handsFull": "Tangan anda penuh.",
@@ -564,6 +566,299 @@
       "title": "Barang",
       "empty": "Belum ada barang. Beli di pasar.",
       "ink": "Dakwat: {{n}}/{{max}}"
+    }
+  },
+  "settings": {
+    "title": "Tetapan",
+    "on": "Hidup",
+    "off": "Mati",
+    "categories": "Kategori tetapan",
+    "category": {
+      "audio": "Audio",
+      "graphics": "Grafik",
+      "controls": "Kawalan",
+      "hud": "Paparan HUD",
+      "game": "Permainan",
+      "learning": "Pembelajaran",
+      "language": "Bahasa",
+      "access": "Kebolehcapaian",
+      "data": "Simpanan & Data"
+    },
+    "about": {
+      "graphics": "Pilih kualiti yang sesuai dengan peranti anda. Jika permainan tersekat-sekat, pilih Rendah.",
+      "controls": "Laraskan cara kamera bergerak, dan lihat semua kawalan di satu tempat.",
+      "hud": "Pilih apa yang dipaparkan semasa anda mengembara.",
+      "game": "Pilihan umum, dan jalan pulang ke menu utama.",
+      "learning": "Pilih berapa banyak bantuan yang anda mahu semasa mencari ilmu.",
+      "language": "Tukar bahasa pada bila-bila masa. Bahasa Arab dibaca dari kanan ke kiri.",
+      "access": "Pilihan supaya permainan lebih selesa dilihat dan dibaca.",
+      "data": "Lihat apa yang disimpan, dan di mana ia disimpan."
+    },
+    "section": {
+      "player": "Pemuzik Latar",
+      "volumes": "Kawalan Audio",
+      "more": "Tetapan Audio Tambahan",
+      "picture": "Gambar",
+      "sky": "Langit",
+      "camera": "Kamera",
+      "keys": "Kekunci",
+      "touch": "Sentuhan",
+      "shown": "Apa yang dipaparkan",
+      "look": "Rupa",
+      "words": "Paparan",
+      "leave": "Tinggalkan kota",
+      "help": "Bantuan",
+      "soon": "Akan datang",
+      "language": "Bahasa permainan",
+      "access": "Penglihatan dan gerakan",
+      "account": "Akaun",
+      "kept": "Apa yang disimpan",
+      "reset": "Set semula"
+    },
+    "volume": {
+      "main": {
+        "label": "Kelantangan Utama",
+        "info": "Mengawal semua bunyi dalam permainan serentak."
+      },
+      "music": {
+        "label": "Muzik Latar",
+        "info": "Laraskan kelantangan muzik sepanjang pengembaraan anda di dunia RAWI."
+      },
+      "npc": {
+        "label": "Suara NPC",
+        "info": "Suara orang yang anda temui di kota."
+      },
+      "nature": {
+        "label": "Bunyi Persekitaran",
+        "info": "Angin, air telaga dan suasana pasar."
+      },
+      "effects": {
+        "label": "Kesan Bunyi",
+        "info": "Pintu, langkah kaki dan barang yang diangkat."
+      },
+      "ui": {
+        "label": "Bunyi Antara Muka",
+        "info": "Ketukan halus apabila butang ditekan. Gerakkan untuk mendengar contohnya."
+      },
+      "quran": {
+        "label": "Audio Bacaan Al-Quran",
+        "info": "Kelantangan bacaan Al-Quran, berasingan daripada bunyi lain."
+      }
+    },
+    "mute": "Senyapkan {{name}}",
+    "unmute": "Bunyikan {{name}}",
+    "item": {
+      "music": {
+        "label": "Muzik Latar",
+        "info": "Hidupkan atau matikan muzik latar sepenuhnya."
+      },
+      "natureSound": {
+        "label": "Bunyi Alam Semula Jadi",
+        "info": "Bunyi angin, burung dan air di sekeliling anda."
+      },
+      "steps": {
+        "label": "Bunyi Langkah Kaki",
+        "info": "Bunyi tapak kaki di atas pasir, batu dan permaidani."
+      },
+      "animals": {
+        "label": "Bunyi Haiwan dan Tunggangan",
+        "info": "Bunyi kuda dan unta, termasuk derap semasa menunggang."
+      },
+      "musicInTalk": {
+        "label": "Muzik Semasa Dialog",
+        "info": "Jika dimatikan, muzik berhenti sementara apabila anda berbual."
+      },
+      "hushForQuran": {
+        "label": "Jeda Muzik Semasa Bacaan Al-Quran",
+        "info": "Muzik berhenti sendiri apabila bacaan Al-Quran dimainkan."
+      },
+      "silent": {
+        "label": "Mod Senyap",
+        "info": "Senyapkan semua bunyi tanpa mengubah tahap kelantangan anda."
+      },
+      "cityMusic": {
+        "label": "Muzik Mengikut Kota",
+        "info": "Lagu bertukar sendiri mengikut kota yang anda masuki."
+      },
+      "quality": {
+        "label": "Kualiti",
+        "info": "Tinggi: bayang, cahaya dan bulu haiwan yang halus. Rendah: lebih laju pada telefon dan komputer biasa. Auto memilih ikut peranti anda.",
+        "auto": "Auto",
+        "high": "Tinggi",
+        "low": "Rendah"
+      },
+      "sharp": {
+        "label": "Ketajaman",
+        "info": "Auto mengurangkan ketajaman sendiri apabila permainan mula perlahan. Biasa paling laju. Halus paling tajam.",
+        "auto": "Auto",
+        "plain": "Biasa",
+        "fine": "Halus"
+      },
+      "glow": {
+        "label": "Bayang Lembut dan Cahaya",
+        "info": "Bayang halus di celah batu, dan cahaya pada benda yang terang. Hanya untuk kualiti Tinggi."
+      },
+      "time": {
+        "label": "Waktu",
+        "info": "Ikut jam peranti anda, atau kekalkan siang, senja atau malam.",
+        "auto": "Ikut jam",
+        "day": "Siang",
+        "dusk": "Senja",
+        "night": "Malam"
+      },
+      "look": {
+        "label": "Kelajuan Kamera",
+        "info": "Berapa laju pandangan berpusing apabila anda menyeret."
+      },
+      "invertY": {
+        "label": "Songsangkan Atas dan Bawah",
+        "info": "Seret ke atas untuk memandang ke bawah, dan sebaliknya."
+      },
+      "compass": {
+        "label": "Kompas",
+        "info": "Mata angin, nama tempat dan arah sasaran di bahagian atas."
+      },
+      "map": {
+        "label": "Peta Kecil",
+        "info": "Peta bulat di sudut. Kekunci M tetap membuka peta besar walaupun peta kecil disembunyikan."
+      },
+      "quest": {
+        "label": "Panel Tugasan",
+        "info": "Tugasan semasa di sebelah kanan. Kekunci T tetap membuka senarai penuh."
+      },
+      "quick": {
+        "label": "Bar Akses Pantas",
+        "info": "Lima petak di bahagian bawah. Kekunci 1 hingga 5 tetap berfungsi walaupun bar disembunyikan."
+      },
+      "hudSize": {
+        "label": "Saiz HUD",
+        "info": "Besarkan atau kecilkan semua paparan serentak."
+      },
+      "hudAlpha": {
+        "label": "Kelegapan Panel",
+        "info": "Sejelas mana kulit di belakang tulisan. Kurangkan untuk melihat lebih banyak kota."
+      },
+      "northUp": {
+        "label": "Utara Sentiasa di Atas",
+        "info": "Peta kecil kekal menghadap utara dan tidak berpusing bersama kamera."
+      },
+      "areaNames": {
+        "label": "Nama Kawasan",
+        "info": "Nama tempat muncul apabila anda memasuki kawasan baharu."
+      },
+      "controlHint": {
+        "label": "Panduan Kawalan",
+        "info": "Baris panduan ringkas setiap kali anda masuk ke kota."
+      },
+      "hints": {
+        "label": "Petunjuk Tugasan",
+        "info": "Butang Petunjuk menandakan kawasan, kemudian sasaran. Matikan jika anda mahu mencari sendiri."
+      },
+      "pointer": {
+        "label": "Penunjuk Arah pada Kompas",
+        "info": "Permata hijau menunjukkan arah sasaran selepas anda meminta petunjuk."
+      },
+      "calm": {
+        "label": "Kurangkan Gerakan",
+        "info": "Kurangkan debu, kain beralun dan peralihan skrin. Tetapan peranti anda juga dihormati."
+      },
+      "bigText": {
+        "label": "Teks Besar",
+        "info": "Besarkan tulisan pada menu, panel dan dialog."
+      },
+      "contrast": {
+        "label": "Kontras Tinggi",
+        "info": "Latar lebih gelap dan tulisan lebih cerah supaya mudah dibaca."
+      }
+    },
+    "track": {
+      "senja": "Senja di Madinah",
+      "kafilah": "Jalan Kafilah",
+      "kebun": "Angin Kebun Kurma",
+      "pasar": "Pagi di Pasar",
+      "malam": "Malam Berbintang"
+    },
+    "player": {
+      "by": "RAWI Original Soundtrack",
+      "pick": "Pilih Lagu",
+      "play": "Mainkan",
+      "pause": "Jeda",
+      "prev": "Lagu sebelum",
+      "next": "Lagu seterusnya",
+      "shuffle": "Main rawak",
+      "repeat": "Ulang senarai",
+      "seek": "Kedudukan lagu",
+      "missing": "Muzik belum ada. Tajuk ini contoh."
+    },
+    "key": {
+      "walk": "Berjalan",
+      "run": "Berlari",
+      "look": "Lihat sekeliling",
+      "zoom": "Zum",
+      "act": "Buka pintu, naik dan turun tunggangan",
+      "map": "Peta besar",
+      "quick": "Akses pantas",
+      "bag": "Barang",
+      "book": "Kitab",
+      "tasks": "Tugasan",
+      "hint": "Petunjuk",
+      "settings": "Tetapan",
+      "dragMouse": "Seret tetikus",
+      "wheel": "Roda, + dan −",
+      "arrows": "W A S D atau anak panah",
+      "stick": "Kayu bedik",
+      "runButton": "Butang Lari",
+      "dragFinger": "Seret skrin",
+      "pinch": "Cubit dua jari",
+      "actButton": "Butang Buka, Naik, Turun",
+      "tapMap": "Ketik peta kecil",
+      "tapSlot": "Ketik petak"
+    },
+    "leave": {
+      "menu": "Kembali ke menu utama",
+      "menuInfo": "Tinggalkan kota dan kembali ke skrin pertama.",
+      "heroes": "Tukar watak",
+      "heroesInfo": "Pilih watak lain. Setiap watak ada simpanannya sendiri."
+    },
+    "soon": "Tahap kuiz (mudah, sederhana dan sukar) akan ada di sini apabila kuiz siap dibina.",
+    "account": {
+      "who": "Pemain",
+      "guest": "Tetamu",
+      "none": "Belum log masuk",
+      "guestNote": "Kemajuan tetamu hanya boleh dibuka pada peranti ini. Daftar supaya ia kekal, boleh dibuka di mana-mana, dan layak menerima Sijil Sanad.",
+      "progress": "Kemajuan",
+      "saved": "Disimpan sendiri dalam akaun anda",
+      "local": "Tidak disimpan buat masa ini",
+      "later": "Dimuat apabila anda masuk ke kota",
+      "register": "Daftar akaun"
+    },
+    "kept": {
+      "device": "Dalam peranti ini",
+      "deviceList": "Bahasa, waktu, kualiti dan semua tetapan di skrin ini.",
+      "cloud": "Dalam akaun anda",
+      "cloudList": "Nama penuh, tingkatan, nama kelas, watak dan kemajuan permainan. Tiada nombor kad pengenalan disimpan."
+    },
+    "resetAll": {
+      "label": "Pulihkan semua tetapan asal",
+      "info": "Semua kategori kembali kepada asal. Kemajuan permainan tidak disentuh."
+    },
+    "foot": {
+      "back": "Kembali",
+      "reset": "Tetapan Asal",
+      "cancel": "Batal",
+      "save": "Simpan Perubahan"
+    },
+    "said": {
+      "saved": "Tetapan disimpan.",
+      "undone": "Perubahan dibatalkan.",
+      "reset": "Kembali kepada asal. Tekan Simpan Perubahan untuk mengekalkannya."
+    },
+    "ask": {
+      "title": "Ada perubahan yang belum disimpan",
+      "body": "Simpan perubahan sebelum keluar?",
+      "save": "Simpan dan keluar",
+      "drop": "Buang perubahan",
+      "stay": "Terus menyunting"
     }
   }
 }

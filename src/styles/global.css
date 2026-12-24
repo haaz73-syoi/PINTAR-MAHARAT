@@ -101,3 +101,16 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The same, asked for in Tetapan ("Kurangkan Gerakan"). */
+:root[data-calm='true'] *,
+:root[data-calm='true'] *::before,
+:root[data-calm='true'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* "Teks Besar": everything measured in rem grows together. */
+:root[data-text='big'] {
+  font-size: 112.5%;
+}
