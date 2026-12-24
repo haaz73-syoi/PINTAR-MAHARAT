@@ -29,6 +29,8 @@ PIVOT, HEM, BY = info["pinggang"], info["kelim"], info["y"]
 RAD = {int(k): v for k, v in info["jejari"].items()}
 DIRS = [Vector((math.sin(2 * math.pi * k / SKIRT), -math.cos(2 * math.pi * k / SKIRT), 0)) for k in range(SKIRT)]
 SKIRTS = [f"skirt.{k}" for k in range(SKIRT)]
+TALI = [b.name for b in rig.data.bones if b.name.startswith("kain.")]  # hujung selendang dan purdah yang tergantung bebas
+TIGA = any(n in INFO for n in ("hitam", "purdah", "gading"))  # tiga wanita: berjalan dan berlari tepat seperti Hamzah
 
 
 def rest_radius(k, z):
@@ -127,11 +129,11 @@ def soften(A):
     ker /= ker.sum()
     T = sum(w * np.roll(peak, s, 0) for w, s in zip(ker, range(-4, 5))) if n > 9 else peak
     side = np.maximum(np.roll(T, 1, 1), np.roll(T, -1, 1))
-    T = np.maximum(T, 0.55 * side + 0.25 * T)
+    T = np.maximum(T, 0.26 * side + 0.15 * T if TIGA else 0.55 * side + 0.25 * T)  # jubah tiga wanita lembut: hanya depan dan belakang terbuka
     return np.maximum(T, A)
 
 
-def bake2(name, frames, params, poser=None, sway=0.0):
+def bake2(name, frames, params, poser=None, sway=0.0, kibar=0.8):
     """Seperti bake() Hamzah, ditambah tulang jubah."""
     act = bpy.data.actions.new(name)
     act.use_fake_user = True
@@ -164,8 +166,12 @@ def bake2(name, frames, params, poser=None, sway=0.0):
             axis = Vector((0, 0, 1)).cross(d)  # + = kain keluar
             a = A[f % frames][k] + sway * math.sin(2 * math.pi * (f % frames) / frames + k * 0.7)
             set_world(SKIRTS[k], hips_q @ Quaternion(axis, -math.radians(a)))
+        for i, n in enumerate(TALI):  # jatuh tegak dan berayun perlahan selepas badan, sentiasa menjauhi dada
+            ph = 2 * math.pi * (f % frames) / frames * (2 if name in ("Walk", "Run") else 1)
+            a = kibar * (1.15 + math.sin(ph - 1.1 - i * 0.6))
+            set_world(n, hips_q @ Quaternion(Vector((0, 0, 1)).cross(Vector((0, -1, 0))), -math.radians(a)) @ Quaternion((0, 1, 0), math.radians(kibar * 0.5 * math.sin(ph / 2 - 0.6))))
         bpy.context.view_layer.update()
-        for n in ORDER + ["finger.L", "finger.R"] + SKIRTS:
+        for n in ORDER + ["finger.L", "finger.R"] + SKIRTS + TALI:
             b = pb[n]
             q = b.rotation_quaternion.copy()
             if n in prev and prev[n].dot(q) < 0:
@@ -258,8 +264,12 @@ def carry(ph):
 
 
 bake2("Idle", 90, idle_params, sway=0.35)
-bake2("Walk", 32, gait(D=1.5, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=15, elbow0=8, elbow1=22, arm_out=9, lean=3, turn=6,
-                       sway=2.0, arm_bias=-6, arm_lag=0.04, cross=6, hand_drop=8, hand_in=12, foot_x=0.085), sway=0.8)
+bake2("Walk", 32, gait(D=1.5, beta=0.58, lift=0.05, bob=0.035, h_mid=0.96, B=18 if TIGA else 15, elbow0=8, elbow1=22, arm_out=9, lean=3, turn=6,
+                       sway=2.0, arm_bias=-6, arm_lag=0.04, cross=6, hand_drop=8, hand_in=12, foot_x=0.085), sway=1.4 if TIGA else 0.8, kibar=2.2)
+if TIGA:
+    bake2("Run", 24, gait(D=3.2, beta=0.30, lift=0.20, bob=0.045, h_mid=0.89, B=40, elbow0=72, elbow1=35, arm_out=10, lean=13, turn=10,
+                          arm_bias=-24, sway=1.5, run=True, toe_up=6.0, toe_down=20.0, back=0.1, rise=2.0, fall=1.5, arm_lag=0.03,
+                          cross=20, hand_drop=20, hand_in=10, foot_x=0.07), sway=2.0, kibar=6)
 bake2("Talk", 150, talk, work_pose, 0.35)
 bake2("Fold", 120, fold, work_pose, 0.35)
 bake2("Hoe", 66, hoe, work_pose, 0.5)

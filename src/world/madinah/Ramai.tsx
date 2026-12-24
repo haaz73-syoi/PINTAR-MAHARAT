@@ -13,8 +13,8 @@ import { buildCrowd, CROWD, FRAMES, moveCrowd, SCALE, standInTheWay, type Clip, 
 import { useLowQuality } from './worldStore'
 
 /*
- * Draws the townspeople (ramai.ts) from the owner's four characters (tools/blender/npc/warga.py):
- * their own shapes, colours and embroidery. All people of one character are drawn together: the
+ * Draws the townspeople (ramai.ts): the owner's three men and three women made to the owner's
+ * references (tools/blender/npc/warga.py, gaya.py). All people of one character are drawn together: the
  * movements are kept in a small picture (one row a frame), and the graphics card bends each body
  * from it. So a crowd costs a few draws and next to nothing on the processor.
  */

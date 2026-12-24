@@ -23,10 +23,14 @@ import bpy
 import bmesh  # selepas bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 SIZE = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
-NAME = os.path.basename(SRC).split(".")[0].split("-")[-1].lower()
+NAME = sys.argv[4] if len(sys.argv) > 4 else os.path.basename(SRC).split(".")[0].split("-")[-1].lower()
+TIGA = NAME in ("hitam", "purdah", "gading")  # tiga wanita ikut rujukan pemilik, dibina di atas badan Maryam (gaya.py)
+WANITA = TIGA or NAME == "maryam"
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 
@@ -44,7 +48,9 @@ base = lambda n: re.sub(r"\.\d{3}$", "", n)  # noqa: E731
 PARTS = [
     (r"Wajah dan leher", "kepala", 5200), (r"Mata • iris", "mata", 420), (r"Kening, misai", "rambut", 0),
     (r"Kopiah", "serban", 520), (r"Lilitan \d+", "serban", 640), (r"Ekor serban", "serban", 640),
-    (r"Tudung", "serban", 7200), (r"Kelim tudung", "serban", 420),
+    (r"Tudung", "serban", 9800), (r"Kelim tudung muka", "serban", 720), (r"Kelim tudung", "serban", -1),
+    (r"Anak tudung", "anak", 1000), (r"Kelim anak", "anak", 280), (r"Purdah", "purdah", 1500),
+    (r"Kaftan", "luar", 5200), (r"Sayap", "sayap", 1700),
     (r"Khimar", "serban", 2600), (r"Selubung", "serban", 3200), (r"Jumbai", "serban", 14),
     (r"Tepi serban|Sulam hujung|Sulam kopiah|Tenunan tepi", "serban", 0),
     (r"Jubah •", "jubah", 6000), (r"Kolar", "jubah", 320), (r"Lapik dalam", "", -1),
@@ -85,6 +91,12 @@ if NAME == "maryam":  # bahu lebih kecil dan tudung labuh (permintaan pemilik)
     tudung = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tudung)
     tudung.bentuk(say)
+if TIGA:
+    spec = importlib.util.spec_from_file_location("gaya", os.path.join(os.path.dirname(os.path.abspath(__file__)), "gaya.py"))
+    gaya = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gaya)
+    gaya.bentuk(NAME, say)
+KAIN = re.compile("Tudung|Purdah|Kaftan|Sayap|Jubah • jahit" if TIGA else "Tudung")  # UV kain sendiri: satu kepingan, benang lurus
 high = []
 for o in list(bpy.data.objects):
     if o.type not in ("MESH", "CURVE"):
@@ -152,9 +164,13 @@ def light_copy(o, n):
         md.ratio = n / t
         bpy.ops.object.modifier_apply(modifier="d")
     c["g"], c["src"] = o["g"], o.name
-    for uv in list(c.data.uv_layers):
-        c.data.uv_layers.remove(uv)
-    c.data.uv_layers.new(name="UV")
+    if KAIN.match(o.name):
+        for uv in [u.name for u in c.data.uv_layers if u.name != "UV"]:
+            c.data.uv_layers.remove(c.data.uv_layers[uv])
+    else:
+        for uv in list(c.data.uv_layers):
+            c.data.uv_layers.remove(uv)
+        c.data.uv_layers.new(name="UV")
     c.data.polygons.foreach_set("use_smooth", [True] * len(c.data.polygons))
     return c
 
@@ -186,7 +202,7 @@ eye_y = sum((o.matrix_world @ Vector(c)).y for o in eyes for c in o.bound_box) /
 brow = ring[:, 0, 2] > eye_z - 0.005
 centre = np.array([0, eye_y + 0.09, eye_z - 0.04])
 order = np.arange(len(ring))
-keep = np.where(brow, order % 2 == 0, order % 4 == 0) if NAME != "maryam" else order % 2 == 0
+keep = np.where(brow, order % 2 == 0, order % 4 == 0) if not WANITA else (order % 2 == 0) & (abs(ring[..., 0]).max(1) < 0.0500)  # hujung kening tidak melepasi anak tudung
 wide = np.where(brow, 1.6, 2.5)
 K = np.nonzero(keep)[0]
 pick = [0, 2, 4]
@@ -258,7 +274,7 @@ if (~brow).sum() > 800:  # isi janggut di bawah helaian
     say("isi janggut", tris(isi.data))
 
 # ---------------------------------------------------------------- UV
-WEIGHT = {"kepala": 2.6, "mata": 2.2, "rambut": 1.6, "barang": 1.5, "pinggang": 1.25, "kaki": 0.8, "tangan": 1.2, "serban": 1.1}
+WEIGHT = {"kepala": 2.6, "mata": 2.2, "rambut": 1.6, "barang": 1.5, "pinggang": 1.25, "kaki": 0.8, "tangan": 1.2, "serban": 1.1, "anak": 1.3, "purdah": 1.3, "luar": 1.25 if TIGA else 1.0, "sayap": 1.25}
 
 
 def cyl_uv(o, origin, axis, cut):
@@ -348,7 +364,9 @@ for side, s in ((-1, "R"), (1, "L")):
     ARM[s] = {"sh": sh, "el": el, "wr": wrist, "tip": tip}
 for o in low:
     n, g = o["src"], o["g"]
-    if re.match(r"Jubah|(Abaya|Bisht)$", n):
+    if KAIN.match(n):
+        pass
+    elif re.match(r"Jubah|(Abaya|Bisht)$", n):
         cyl_uv(o, Vector((rb.x, rb.y, 0)), Vector((0, 0, 1)), Vector((0, 1, 0)))
     elif re.match(r"Bengkung|Tali pinggang|Kolar", n):
         c = centroid(o)
@@ -401,8 +419,8 @@ scene.render.bake.cage_extrusion = 0.012
 scene.render.bake.max_ray_distance = 0.034
 scene.view_settings.view_transform = "Standard"
 # Kain yang boleh bertukar warna dalam permainan: jubah luar (merah) dan kain kedua (hijau).
-MAIN = {"imran": ("jubah",), "maryam": ("lapis", "jubah"), "nabil": ("jubah",), "sulaiman": ("lapis",)}[NAME]
-SECOND = {"imran": ("lapis",), "maryam": ("selendang",), "nabil": ("selendang",), "sulaiman": ("jubah",)}[NAME]
+MAIN = {"imran": ("jubah",), "maryam": ("lapis", "jubah"), "nabil": ("jubah",), "sulaiman": ("lapis",)}.get(NAME, ("jubah",))
+SECOND = {"imran": ("lapis",), "maryam": ("selendang",), "nabil": ("selendang",), "sulaiman": ("jubah",)}.get(NAME, ("selendang",))
 
 
 def klass(n):
@@ -517,6 +535,10 @@ def bake(kind, size, samples):
             q.hide_render = q is not t
         t.select_set(True)
         bpy.context.view_layer.objects.active = t
+        # kain tudung berlapis rapat: sinar bermula dekat, supaya tidak terkena lipatan di sebelahnya
+        near = WANITA and g in ("serban", "anak", "purdah")
+        mid = TIGA and g in ("jubah", "luar", "sayap", "lengan")
+        scene.render.bake.cage_extrusion, scene.render.bake.max_ray_distance = (0.0034, 0.0085) if near else (0.007, 0.018) if mid else (0.012, 0.034)
         t1 = time.time()
         bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT")
         if time.time() - t1 > 6:
@@ -719,6 +741,11 @@ for k in range(SKIRT):
         pr.append(sum(best) / len(best) if best else 0.2)
     ring_r[k] = pr
     bone(f"skirt.{k}", Vector((0, body_y, WAIST - 0.02)) + d * 0.15, Vector((0, body_y, hem)) + d * pr[0], "hips")
+# kain yang tergantung bebas (dua hujung selendang makcik, purdah) ada tulang sendiri
+TALI = {"gading": {"kain.L": ((0.085, -0.13, 1.33), (0.095, -0.20, 0.93)), "kain.R": ((-0.085, -0.13, 1.33), (-0.095, -0.20, 0.93))},
+        "purdah": {"kain.D": ((0, -0.13, 1.40), (0, -0.20, 1.07))}}.get(NAME, {})
+for n, (a, b) in TALI.items():
+    bone(n, a, b, "chest")
 for b in eb:
     b.roll = 0
 bpy.ops.object.mode_set(mode="OBJECT")
@@ -783,7 +810,7 @@ def weigh(o, c, mid):
     s = "L" if mid.x > 0 else "R"
     if g in ("reben", "rambut", "mata"):
         return {"head": 1}
-    if g == "kepala":
+    if g in ("kepala", "anak"):
         # dagu dan janggut di depan ikut kepala; leher di belakangnya melentur
         front = ss(body_y - 0.02, body_y - 0.09, c.y) if False else (1 - ss(body_y - 0.10, body_y - 0.04, c.y))
         w = neck_w(c)
@@ -791,13 +818,13 @@ def weigh(o, c, mid):
         r = 1 - h
         t = w["chest"] + w["neck"] or 1
         return {"head": h, "neck": r * w["neck"] / t, "chest": r * w["chest"] / t}
-    if n.startswith(("Tudung", "Kelim tudung")) or (g == "barang" and NAME == "maryam" and mid.z > 1.2):
-        # kepala menoleh di dalam kain: dari dagu ke bahu gerakannya beransur hilang; di sisi, kain mengikut lengan
-        p = mid if g == "barang" else c
-        up = ss(NECK_Z - 0.03, HEAD_Z + 0.03, p.z)
-        w = {"head": up, "neck": (1 - up) * ss(NECK_Z - 0.10, NECK_Z + 0.02, p.z) * 0.5}
-        w["chest"] = 1 - w["head"] - w["neck"]
-        return over_arm(w, p, 0.62)
+    if n.startswith("Purdah"):  # di muka ikut kepala, di bawah dagu tergantung di dada
+        up, k = ss(1.36, 1.47, c.z), 0.85 * (1 - ss(1.16, 1.40, c.z)) * (1 - ss(0.045, 0.085, abs(c.x)))
+        return {"head": up, "neck": (1 - up) * (1 - k) * 0.35, "chest": (1 - up) * (1 - k) * 0.65, "kain.D": (1 - up) * k}
+    if n.startswith("Sayap"):
+        return arm_w(c, s)
+    if DRAPE and (n.startswith(("Tudung", "Kelim tudung")) or (g == "barang" and mid.z > 1.2)):
+        return DRAPE(mid if g == "barang" else c)
     if n.startswith(("Khimar", "Selubung", "Ekor serban", "Jumbai")):
         w = neck_w(c, NECK_Z + (0.02 if n.startswith("Khimar") else 0.0), HEAD_Z)
         return over_arm(w, c, 0.35) if n.startswith(("Selubung", "Jumbai")) else w
@@ -827,6 +854,210 @@ def weigh(o, c, mid):
         return over_arm(torso(c), c, 0.35) if c.z > J["chest"][2] else torso(c)
     return torso(c)
 
+
+DRAPE = None
+DALAM_ = re.compile(r"Sulaman|Jalinan|Butang|Jahitan|Pita")
+
+
+def trim(o, test):
+    """Buang muka yang menepati ujian; pulangkan bilangannya."""
+    bad = [p.index for p in o.data.polygons if test(p)]
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad], context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
+    return len(bad)
+
+
+def drape():
+    """Tudung: setiap titik kain mengikut apa yang ada di bawahnya (kepala, badan, atau lengan), kemudian dilicinkan
+    di sepanjang kain. Lapisan yang bertindih mendapat pemberat yang sama, jadi lengan mengangkat kain, bukan menembusinya."""
+    cloth = find("Tudung")
+    sleeves = [o for o in low if o["g"] in ("lengan", "sayap")]
+    core = [o for o in low if o["g"] in ("luar", "jubah")]
+
+    def tree(objs):
+        pts = [v.co.copy() for o in objs for v in o.data.vertices]
+        t = KDTree(len(pts))
+        for i, p in enumerate(pts):
+            t.insert(p, i)
+        t.balance()
+        return t
+
+    arm, trunk = tree(sleeves), tree(core)
+    names_ = ["head", "neck", "chest"] + [f"{b}.{s}" for b in ("shoulder", "upperarm", "forearm") for s in "LR"]
+    names_ += (["hips", "spine"] + [f"skirt.{k}" for k in range(SKIRT)] + list(TALI)) if TIGA else []
+    at = {n: i for i, n in enumerate(names_)}
+    co = [v.co.copy() for v in cloth.data.vertices]
+    W = np.zeros((len(co), len(names_)))
+    for i, p in enumerate(co):
+        up = ss(NECK_Z - 0.03, HEAD_Z + 0.03, p.z)
+        # tepi kain di muka dan dagu bergerak tepat bersama muka
+        up = max(up, (1 - ss(body_y - 0.10, body_y - 0.04, p.y)) * ss(NECK_Z - 0.005, NECK_Z + 0.045, p.z))
+        nk = (1 - up) * ss(NECK_Z - 0.10, NECK_Z + 0.02, p.z) * 0.5
+        q, _, ds = arm.find(p)
+        dt = trunk.find(p)[2]
+        f = ss(-0.030, 0.030, dt - ds) * (1 - up) * (1 - ss(NECK_Z - 0.12, NECK_Z - 0.02, p.z))
+        if TIGA:  # kain labuh: di bawah tangan ia jatuh bersama jubah, bukan bersama lengan
+            f *= ss(0.45, 0.80, p.z)
+        W[i, 0], W[i, 1], W[i, 2] = up, nk * (1 - f), (1 - up - nk) * (1 - f)
+        if TIGA:
+            r, W[i, 2] = W[i, 2], 0
+            t = f"kain.{'L' if p.x > 0 else 'R'}"
+            if t in TALI and p.y < body_y - 0.05:  # hujung selendang di depan dada
+                h = 0.85 * r * (1 - ss(1.12, 1.30, p.z))
+                W[i, at[t]] += h
+                r -= h
+            for k, x in torso(p).items():
+                W[i, at[k]] += r * x
+        for k, x in arm_w(q, "L" if q.x > 0 else "R").items():
+            W[i, at[k]] += f * x
+    W /= W.sum(1, keepdims=True)
+    E = np.array([e.vertices for e in cloth.data.edges])
+    deg = np.bincount(E.ravel(), minlength=len(co))[:, None]
+    for _ in range(10):
+        s_ = np.zeros_like(W)
+        np.add.at(s_, E[:, 0], W[E[:, 1]])
+        np.add.at(s_, E[:, 1], W[E[:, 0]])
+        W = 0.5 * W + 0.5 * s_ / np.maximum(deg, 1)
+    if TIGA:  # kain disimulasi dengan tangan terbuka sedikit; bahagian labuhnya dirapatkan ke tempat tangan ketika berdiri
+        robe_ = BVHTree.FromPolygons([v.co for o in core for v in o.data.vertices], sum(
+            [[tuple(i + sum(len(q.data.vertices) for q in core[:n_]) for i in p.vertices) for p in o.data.polygons] for n_, o in enumerate(core)], []))
+        turun = {}
+        for s_, sd in (("L", 1), ("R", -1)):
+            a = ARM[s_]
+            ke = lambda depan, luar, sd=sd: Vector((math.sin(math.radians(luar)) * sd, -math.sin(math.radians(depan)), -math.cos(math.radians(depan)))).normalized()  # noqa: E731
+            turun[s_] = a["sh"] + ke(2, 9) * (a["el"] - a["sh"]).length + ke(14, 5) * (a["wr"] - a["el"]).length - a["wr"]
+        ikut = W[:, [at[f"{b}.{s}"] for b in ("upperarm", "forearm") for s in "LR"]].sum(1)
+        P0 = np.array(co)
+        G_ = np.zeros((len(co), 3))
+        for i, p in enumerate(co):
+            m = ss(0.09, 0.27, abs(p.x)) * (1 - ikut[i]) * (1 - ss(0.95, 1.18, p.z))
+            t = turun["L" if p.x > 0 else "R"]
+            G_[i] = (t.x * m, t.y * m, 0)
+        for n_ in range(25):  # digerakkan sebagai satu kain: licin, dan tidak pernah masuk ke dalam jubah
+            if n_ in (12, 18, 24):
+                for i in np.nonzero(abs(G_).max(1) > 1e-4)[0]:
+                    q, c = Vector(P0[i] + G_[i]), Vector((0, body_y, P0[i][2]))
+                    d = (q - c).normalized()
+                    hit = robe_.ray_cast(c + d * 0.6, -d, 0.6)[0]
+                    if hit is not None and (q - c).length < (hit - c).length + 0.014:
+                        G_[i] = np.array(hit + d * 0.014) - P0[i]
+                if n_ == 24:
+                    break
+            s_ = np.zeros_like(G_)
+            np.add.at(s_, E[:, 0], G_[E[:, 1]])
+            np.add.at(s_, E[:, 1], G_[E[:, 0]])
+            G_ = 0.5 * G_ + 0.5 * s_ / np.maximum(deg, 1)
+        for i, q in enumerate(P0 + G_):
+            cloth.data.vertices[i].co = q
+            co[i] = Vector(q)
+    skin_ = KDTree(len(co))
+    for i, p in enumerate(co):
+        skin_.insert(p, i)
+    skin_.balance()
+
+    count = {}
+    for p in cloth.data.polygons:
+        for e in p.edge_keys:
+            count[e] = count.get(e, 0) + 1
+    edge = {i for e, n_ in count.items() if n_ == 1 for i in e}
+    rim = KDTree(len(edge))
+    for i in edge:
+        rim.insert(co[i], i)
+    rim.balance()
+
+    # lengan baju yang tersorok di bawah kain dinipiskan: ruang untuk bergerak tanpa menyentuh kain
+    bvh = BVHTree.FromPolygons(co, [tuple(p.vertices) for p in cloth.data.polygons])
+    for o in sleeves:
+        if o["src"].startswith(("Manset", "Sayap")):
+            continue
+        a = ARM["L" if centroid(o).x > 0 else "R"]
+        ax = (a["wr"] - a["sh"]).normalized()
+        u = np.array([(v.co - a["sh"]).dot(ax) for v in o.data.vertices])
+        cen = [Vector(a["sh"] + ax * x) for x in u]
+        hit = np.array([bvh.ray_cast(v.co + (v.co - c).normalized() * 0.001, (v.co - c).normalized(), 0.12)[0] is not None for v, c in zip(o.data.vertices, cen)], float)
+        grid_ = np.linspace(u.min(), u.max(), 24)
+        cov = np.array([np.average(hit, weights=np.exp(-0.5 * ((u - g_) / 0.025) ** 2) + 1e-9) for g_ in grid_])
+        k = np.interp(u, grid_, cov) ** 1.5
+        for v, x, m in zip(o.data.vertices, k, u):
+            c = a["sh"] + ax * m
+            v.co = c + (v.co - c) * (1 - 0.24 * x)
+        # bahagian yang jauh di bawah kain tidak pernah kelihatan: dibuang, supaya tidak boleh tersembul di siku
+        gone = np.array([h > 0 and rim.find(v.co)[2] > 0.045 for v, h in zip(o.data.vertices, hit)])
+        say("lengan ditutup kain", round(float(cov.max()), 2), "muka dibuang", trim(o, lambda p: all(gone[i] for i in p.vertices)))
+    # begitu juga badan jubah, sulaman dan tali beg di bawah kain; bakinya di tepi kain ditolak masuk sedikit
+    # hujung tudung gading tergantung bebas: baju di belakangnya kelihatan dari sisi, jadi tidak dipotong atau ditolak
+    cut, BAWAH = 0, 1.37 if NAME == "gading" else 0.55 if TIGA else 0.80
+    for o in low:
+        if o["g"] in ("serban", "anak", "purdah", "kepala", "lengan", "tangan") or re.match(r"Kerongsang|Permata|Butir|Manik", o["src"]):
+            continue
+        cover = {}
+        for v in o.data.vertices:
+            if v.co.z > BAWAH:
+                d = Vector((v.co.x, v.co.y - body_y, 0))
+                if d.length > 0.02 and bvh.ray_cast(v.co - d.normalized() * 0.004, d.normalized(), 0.12)[0] is not None:
+                    cover[v.index] = (rim.find(v.co)[2], d.normalized())
+        cut += trim(o, lambda p, c=cover: all(i in c and c[i][0] > 0.045 for i in p.vertices))
+        if o["src"].startswith("Tali kulit") or DALAM_.match(o["src"]):
+            for v in o.data.vertices:
+                d = Vector((v.co.x, v.co.y - body_y, 0)).normalized()
+                if v.co.z > 0.80 and bvh.ray_cast(v.co - d * 0.004, d, 0.12)[0] is not None:
+                    v.co -= d * 0.009 * ss(0.006, 0.030, rim.find(v.co)[2])
+        elif TIGA and o in core:  # lipatan jubah di bawah kain diratakan ke dalam: tidak boleh mencelah ketika bergerak
+            for v in o.data.vertices:
+                d = Vector((v.co.x, v.co.y - body_y, 0))
+                if v.co.z > (BAWAH if NAME == "gading" else 0.25) and bvh.ray_cast(v.co - d.normalized() * 0.015, d.normalized(), 0.16)[0] is not None:
+                    v.co -= d * min(0.16, 0.030 / max(d.length, 0.05)) * ss(0.0, 0.040, rim.find(v.co)[2])
+    for o in [o for o in low if o["src"].startswith("Purdah")]:  # tepi purdah di bawah khimar
+        ok = {v.index for v in o.data.vertices if bvh.ray_cast(v.co, Vector((v.co.x * 0.6, v.co.y - body_y, 0)).normalized(), 0.12)[0] is not None and rim.find(v.co)[2] > 0.045}
+        cut += trim(o, lambda p, ok=ok: all(i in ok for i in p.vertices))
+    for o in [o for o in low if not o.data.polygons]:  # habis tersorok
+        low.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+    say("bahagian tersorok di bawah tudung, muka dibuang", cut)
+    return lambda c: dict(zip(names_, W[skin_.find(c)[1]]))
+
+
+if find("Tudung"):
+    DRAPE = drape()
+
+
+def buang_dalam(dalam, luar, lebih):
+    """Baju dalam yang jauh dari tepi dan belahan baju luar tidak pernah kelihatan: dibuang."""
+    V_, F_ = [], []
+    for o in luar:
+        k = len(V_)
+        V_ += [v.co.copy() for v in o.data.vertices]
+        F_ += [tuple(i + k for i in p.vertices) for p in o.data.polygons]
+    bvh = BVHTree.FromPolygons(V_, F_)
+    count = {}
+    for f in F_:
+        for a, b in zip(f, f[1:] + f[:1]):
+            e = (min(a, b), max(a, b))
+            count[e] = count.get(e, 0) + 1
+    edge = {i for e, k in count.items() if k == 1 for i in e}
+    rim = KDTree(len(edge))
+    for i in edge:
+        rim.insert(V_[i], i)
+    rim.balance()
+    n = 0
+    for o in dalam:
+        ok = {}
+        for v in o.data.vertices:  # tertutup jika sinar ke luar, sedikit ke atas dan ke bawah, semuanya terkena kain
+            d = v.normal.copy()
+            # jarak ke belahan diukur menyusur kain sahaja: ruang antara dua lapis kain tidak dikira
+            tepi = any((q - v.co - d * (q - v.co).dot(d)).length < 0.075 for q, _, _ in rim.find_range(v.co, 0.25))
+            ok[v.index] = not tepi and all(bvh.ray_cast(v.co - d * 0.002, (d + Vector((0, 0, z))).normalized(), 0.25)[0] is not None for z in lebih)
+        n += trim(o, lambda p, ok=ok: all(ok[i] for i in p.vertices))
+    say("baju dalam yang tertutup, muka dibuang", n)
+
+
+if NAME == "gading":
+    buang_dalam([o for o in low if o["src"].startswith("Jubah")], [o for o in low if o["src"].startswith("Kaftan")], (-1.2, -0.5, 0, 0.6))
+    buang_dalam([o for o in low if re.match(r"Lengan", o["src"])], [o for o in low if o["src"].startswith("Sayap")], (-1.6, -0.6, 0, 0.6))
 
 # barang keras yang bersentuhan (beg dan paku, botol dan tutup) berkongsi satu titik pemberat
 rigid = [o for o in low if o["g"] == "barang" and not o["src"].startswith("Tali kulit")]

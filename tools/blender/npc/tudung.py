@@ -1,11 +1,13 @@
-"""Watak wanita (permintaan pemilik, 24 Dis 2026): bahu lebih kecil, dan tudung labuh ganti kain yang dililit.
+"""Watak wanita (permintaan pemilik, 24 Dis 2026): bahu lebih kecil, dan tudung sebenar ganti kain yang dililit pada badan.
 
 bentuk() mengubah fail yang sudah dibuka dalam ingatan sahaja; fail Blender pemilik tidak pernah ditulis.
-1. Badan dan lengan ditirus di bahu, bahu melandai, lengan baju lebih ramping.
-2. Selendang dan draperi yang dililit dibuang. Serkup kepala pemilik disambung menjadi satu helai kain yang
-   tegang ke bahu lalu jatuh labuh menutup dada (kain, warna dan bingkai muka asal dikekalkan).
+1. Badan dan lengan ditirus di bahu, bahu melandai, lengan baju lebih ramping (kecilkan).
+2. Selendang, draperi dan serkup asal dibuang. Gantinya sehelai selendang 1.25 x 0.70 m yang dipakaikan dengan simulasi kain
+   (kain/): diletak di kepala, dirapatkan di muka, disilang di bawah dagu, disangkut di bahu kanan. Tiada lipatan yang diukir.
+3. Anak tudung di bawahnya menutup dahi, pipi dan leher; keliman berjahit; kerongsang pemilik di tempat kain disangkut.
 """
 import math
+import os
 import re
 
 import bmesh
@@ -15,9 +17,12 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 LILIT = re.compile(r"Selendang|Draperi|Kelim lilit|Tenun bawah")
+SERKUP = re.compile(r"Khimar|Kopiah|Bingkai(\.00[12])?$")
 KERONGSANG = re.compile(r"Kerongsang|Kerawang|Bingkai|Permata|Butir|Manik|Rantai")
+DALAM = re.compile(r"Sulaman|Jalinan|Abaya\.00|Tali kulit|Butang|Jahitan(\.\d+)?$|Pita kolar")
+TETAP = re.compile(r"Khimar|Kopiah|Bingkai|Mata|Kening|Wajah|Beg|Paku|Gancu|Piping|Gulungan|Pengikat|Teras|Lapis")
 BAHU, SIKU, LANDAI, RAMPING = 0.046, 0.034, 0.024, 0.80
-AXIS_Y = -0.02
+KAIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kain", "maryam.npz")
 
 
 def ss(a, b, x):
@@ -89,177 +94,10 @@ def flat(o, heavy=True):
     return me
 
 
-def loops_of(bm):
-    left = {e for e in bm.edges if e.is_boundary}
-    out = []
-    while left:
-        e = left.pop()
-        ring = [e.verts[0], e.verts[1]]
-        while True:
-            nxt = next((k for k in ring[-1].link_edges if k in left), None)
-            if nxt is None:
-                break
-            left.discard(nxt)
-            v = nxt.other_vert(ring[-1])
-            if v is ring[0]:
-                break
-            ring.append(v)
-        out.append(ring)
-    return out
-
-
-def body(objs):
-    bm = bmesh.new()
-    for o in objs:
-        me = flat(o, heavy=False)
-        bm.from_mesh(me)
-        bpy.data.meshes.remove(me)
-    bmesh.ops.triangulate(bm, faces=bm.faces[:])
-    tree = BVHTree.FromBMesh(bm)
-    bm.free()
-    return tree
-
-
-def blur(a, sigma, axis, wrap):
-    k = np.arange(-int(3 * sigma) - 1, int(3 * sigma) + 2)
-    w = np.exp(-0.5 * (k / sigma) ** 2)
-    out = np.zeros_like(a)
-    n = a.shape[axis]
-    for i, q in zip(k, w / w.sum()):
-        ix = (np.arange(n) + i) % n if wrap else np.clip(np.arange(n) + i, 0, n - 1)
-        out += q * np.take(a, ix, axis)
-    return out
-
-
-def hang(base, tree):
-    """Kain labuh: tegang dari kepala ke bahu, kemudian jatuh lurus. base = titik di tepi serkup, mengelilingi leher.
-
-    Pulangkan titik [baris][keliling]; baris 0 ialah base."""
-    n, m = len(base), 90
-    d = base - np.array([0, AXIS_Y, 0])
-    r0, z0 = np.hypot(d[:, 0], d[:, 1]), base[:, 2]
-    d = np.stack([d[:, 0] / r0, d[:, 1] / r0], 1)
-    side, front, back = abs(d[:, 0]), np.maximum(0, -d[:, 1]), np.maximum(0, d[:, 1])
-    hem = 1.075 + 0.045 * side ** 2 - 0.02 * front ** 3
-    u = np.linspace(0, 1, m)
-    Z = z0[None] + (hem - z0)[None] * u[:, None]
-    # jejari badan yang berpakaian, dilihat dari luar
-    B = np.zeros((m, n))
-    for j in range(m):
-        for i in range(n):
-            at = tree.ray_cast(Vector((d[i, 0] * 0.7, AXIS_Y + d[i, 1] * 0.7, Z[j, i])), Vector((-d[i, 0], -d[i, 1], 0)), 0.7)[0]
-            B[j, i] = 0 if at is None else math.hypot(at.x, at.y - AXIS_Y) + 0.009
-    # ruang badan disamakan dengan jirannya supaya kain tidak masuk ke celah lengan
-    B = np.maximum(B, blur(np.max([np.roll(B, k, 1) for k in range(-3, 4)], 0), 2.5, 1, True) - 0.004)
-    B[0] = r0
-    R = np.empty_like(B)
-    for i in range(n):  # garis tegang: selubung cembung dari atas, tidak pernah masuk semula
-        j = 0
-        R[0, i] = r0[i]
-        while j < m - 1:
-            slope = (B[j + 1:, i] - R[j, i]) / np.arange(1, m - j)
-            k = int(np.argmax(slope))
-            g = max(slope[k], 0.0)
-            e = j + 1 + (k if slope[k] > 0 else m - 2 - j)
-            R[j + 1:e + 1, i] = R[j, i] + g * np.arange(1, e - j + 1)
-            j = e
-    keep = R.copy()
-    R = np.maximum(blur(blur(R, 3.5, 1, True), 5, 0, False), B)
-    R = blur(blur(R, 1.5, 1, True), 2.5, 0, False)
-    t = np.clip(u[:, None] / 0.12, 0, 1)
-    R = keep * (1 - t) + R * t
-    # di bawah dagu kain disemat ke leher
-    R -= 0.016 * front[None] ** 4 * np.exp(-((u[:, None] - 0.13) / 0.09) ** 2)
-    # di lekuk leher kain kendur sedikit, supaya bentuk bahu kelihatan
-    R -= 0.021 * side[None] ** 2 * np.exp(-((u[:, None] - 0.22) / 0.13) ** 2)
-    R = np.maximum(R, blur(blur(B, 1.5, 1, True), 2, 0, False) * np.clip((u[:, None] - 0.03) / 0.05, 0, 1))
-    # lipatan: halus di leher, makin dalam ke keliman; tegang (tanpa lipatan) di hujung bahu
-    th = np.arctan2(d[:, 0], -d[:, 1])[None]
-    drift = 0.22 * u[:, None] * np.sign(th)
-    ridge = lambda f, p: (0.5 + 0.5 * np.sin(f * (th + drift) + p)) ** 2  # noqa: E731
-    fold = 0.55 * ridge(11, 0.4) + 0.3 * ridge(17, 2.1) + 0.25 * ridge(7, 4.0)
-    taut = np.exp(-(((side[None] - 1) / 0.35) ** 2)) * np.exp(-((u[:, None] - 0.45) / 0.25) ** 2)
-    R += fold * 0.029 * u[:, None] ** 1.05 * (1 - 0.75 * taut) * (0.75 + 0.5 * (front + back)[None])
-    Z = Z - 0.006 * fold * u[:, None] ** 3
-    return np.stack([d[:, 0] * R, AXIS_Y + d[:, 1] * R, Z], 2)
-
-
-def sheet(hood, tree):
-    """Serkup kepala dipotong serong di bawah dagu, kemudian disambung dengan kain yang labuh menjadi satu helai."""
-    bm = bmesh.new()
-    bm.from_mesh(flat(hood))
-    # satah potongan: di bawah bingkai muka di depan, tinggi di belakang kepala
-    at, no = Vector((0, -0.160, 1.392)), Vector((0, -0.50, 1)).normalized()
-    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=at, plane_no=no, clear_inner=True)
-    cut = lambda v, e: abs((v.co - at).dot(no)) < e  # noqa: E731
-    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v.is_boundary and cut(v, 1e-4)], dist=0.0045)
-    ring = max((r for r in loops_of(bm) if all(cut(v, 2e-3) for v in r)), key=len)
-    P = hang(np.array([v.co for v in ring]), tree)
-    n = len(ring)
-    # baris sekata mengikut panjang kain
-    rows, prev, strip = 40, ring, []
-    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=2).mean(1))])
-    for s in np.linspace(0, L[-1], rows + 1)[1:]:
-        j = min(int(np.searchsorted(L, s)), len(L) - 1)
-        f = (s - L[j - 1]) / (L[j] - L[j - 1])
-        new = [bm.verts.new(q) for q in P[j - 1] * (1 - f) + P[j] * f]
-        for i in range(n):
-            bm.faces.new((prev[i], prev[(i + 1) % n], new[(i + 1) % n], new[i]))
-        prev = new
-        strip.append(new)
-    bm.verts.index_update()
-    hem = [[v.index for v in strip[-1]], [v.index for v in strip[-3]]]  # keliman, dan jalur nipis di atasnya
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    me = bpy.data.meshes.new("Tudung")
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new("Tudung", me)
-    bpy.context.scene.collection.objects.link(o)
-    me.materials.clear()
-    for m in hood.data.materials:
-        me.materials.append(m)
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    return o, hem
-
-
-def hem_trim(o, hem):
-    """Jalur nipis di keliman, bahan yang sama dengan tepi selendang asal."""
-    for ids, rad in zip(hem, (0.0026, 0.0015)):
-        P = [o.data.vertices[i].co for i in ids]
-        cu = bpy.data.curves.new("Kelim tudung", "CURVE")
-        cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", rad, 1
-        sp = cu.splines.new("POLY")
-        sp.points.add(len(P) - 1)
-        for p, c in zip(sp.points, P):
-            p.co = (*c, 1)
-        sp.use_cyclic_u = True
-        cu.materials.append(bpy.data.materials["Maryam • pita"])
-        bpy.context.scene.collection.objects.link(bpy.data.objects.new("Kelim tudung", cu))
-
-
-def pin_brooch(o, objs):
-    """Kerongsang pemilik disematkan pada tudung baharu."""
-    P = [q.matrix_world @ Vector(c) for q in objs if q.name.startswith("Kerongsang") for c in q.bound_box]
-    mid = sum(P, Vector()) / len(P)
-    back = max(p.y for p in P)
-    o.data.calc_loop_triangles()
-    tree = BVHTree.FromPolygons([v.co for v in o.data.vertices], [t.vertices for t in o.data.loop_triangles])
-    x, z = -0.062, 1.285
-    hits = [tree.ray_cast(Vector((x + dx, -1, z + dz)), Vector((0, 1, 0))) for dx in (-0.025, 0, 0.025) for dz in (-0.025, 0, 0.025)]
-    at = hits[4][0]
-    q = [Vector(h[0]) for h in hits if h[0]]
-    n = np.linalg.svd(np.array(q) - np.mean(q, 0))[2][2]
-    n = Vector(n if n[1] < 0 else -n)
-    turn = Vector((0, -1, 0)).rotation_difference(n).to_matrix().to_4x4()
-    m = Matrix.Translation(at) @ turn @ Matrix.Translation(-Vector((mid.x, back - 0.002, mid.z)))
-    for q in objs:
-        q.matrix_world = m @ q.matrix_world
-
-
-def bentuk(say):
-    objs = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE")]
-    for o in objs:
-        if LILIT.match(o.name):
+def kecilkan():
+    """Buang lilitan, kecilkan bahu. Pulangkan bahagian kerongsang (belum dipindahkan)."""
+    for o in list(bpy.data.objects):
+        if o.type in ("MESH", "CURVE") and LILIT.match(o.name):
             bpy.data.objects.remove(o, do_unlink=True)
     objs = [o for o in bpy.data.objects if o.type in ("MESH", "CURVE")]
     box = {o.name: [o.matrix_world @ Vector(c) for c in o.bound_box] for o in objs}
@@ -269,19 +107,243 @@ def bentuk(say):
             continue
         if o.name.startswith("Lengan"):
             thin_sleeve(o)
-        if max(c.z for c in box[o.name]) > 0.86 and not re.match(r"Khimar|Kopiah|Bingkai|Mata|Kening|Wajah|Beg|Paku|Gancu|Piping|Gulungan|Pengikat|Teras|Lapis", o.name):
+        if max(c.z for c in box[o.name]) > 0.86 and not TETAP.match(o.name):
             warp(o, slim)
+        if DALAM.match(o.name):  # bahagian timbul di dada masuk sedikit, supaya tidak menembusi tudung
+            warp(o, lambda c: Vector((c.x, c.y + math.copysign(0.010, -c.y) * ss(1.07, 1.13, c.z), c.z)))
         if o.name.startswith("Wajah"):  # pangkal leher di bawah kain, jangan tersembul
             warp(o, lambda c: Vector((c.x * (1 - 0.16 * (1 - ss(1.36, 1.43, c.z))), c.y, c.z - 0.012 * (1 - ss(1.36, 1.43, c.z)))))
     bpy.context.view_layer.update()
-    hood = next(o for o in objs if o.name.startswith("Khimar"))
-    tree = body([o for o in objs if re.match(r"Abaya|Jubah|Kolar|Pita kolar|Lengan|Wajah|Tali kulit|Sulaman|Jalinan|Butang", o.name)])
-    o, hem = sheet(hood, tree)
-    say("tudung", len(o.data.vertices), "bucu,", len(hem[0]), "keliling")
-    bpy.data.objects.remove(hood, do_unlink=True)
-    md = o.modifiers.new("licin", "SMOOTH")
-    md.factor, md.iterations = 0.4, 2
-    hem_trim(o, hem)
+    return brooch
+
+
+def grid(P, name, mat, uv, attrs=None, keep=None):
+    """Jaring segi empat daripada titik [nu][nv], dengan UV dalam meter kain (tenunan tidak pernah meregang)."""
+    nu, nv = P.shape[:2]
+    i, j = np.meshgrid(np.arange(nu - 1), np.arange(nv - 1), indexing="ij")
+    a = (i * nv + j).ravel()
+    Q = np.stack([a, a + 1, a + nv + 1, a + nv], 1)
+    if keep is not None:
+        Q = Q[keep.ravel()]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(P.reshape(-1, 3).tolist(), [], Q.tolist())
+    lay = me.uv_layers.new(name="UV")
+    li = np.empty(len(me.loops), int)
+    me.loops.foreach_get("vertex_index", li)
+    lay.data.foreach_set("uv", uv.reshape(-1, 2)[li].astype(np.float32).ravel())
+    for k, v in (attrs or {}).items():
+        me.attributes.new(k, "FLOAT", "POINT").data.foreach_set("value", v.ravel().astype(np.float32))
+    me.polygons.foreach_set("use_smooth", [True] * len(Q))
+    me.materials.append(mat)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def seen(P, step=2, rays=56):
+    """Bahagian langit yang nampak setiap titik kain: untuk bayang di celah lipatan, dan untuk membuang lapisan yang tersorok."""
+    nu, nv = P.shape[:2]
+    i, j = np.meshgrid(np.arange(nu - 1), np.arange(nv - 1), indexing="ij")
+    a = (i * nv + j).ravel()
+    tree = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.stack([a, a + 1, a + nv + 1, a + nv], 1).tolist())
+    k = np.arange(rays) + 0.5
+    ph, th = np.arccos(1 - 2 * k / rays), np.pi * (1 + 5 ** 0.5) * k
+    D = [Vector(d) for d in np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)]
+    hd = Vector((0, -0.03, 1.52))
+    A = np.zeros(((nu + step - 1) // step, (nv + step - 1) // step))
+    for q in range(A.shape[0]):
+        for r in range(A.shape[1]):
+            p = Vector(P[q * step, r * step])
+            axis = Vector((0, 0.0, min(max(p.z, 0.8), 1.54)))  # teras badan: sinar ke arah badan tidak dikira
+            core = (axis - p).normalized()
+            for d in D:
+                if d.dot(core) > 0.55 or ((hd - p).dot(d) > 0 and ((hd - p) - d * (hd - p).dot(d)).length < 0.07):
+                    continue
+                if tree.ray_cast(p + d * 0.0025, d, 0.6)[0] is None:
+                    A[q, r] += 1
+    A /= rays
+    x, y = np.clip(np.arange(nu) / step, 0, A.shape[0] - 1), np.clip(np.arange(nv) / step, 0, A.shape[1] - 1)
+    x0, y0 = x.astype(int), y.astype(int)
+    x1, y1 = np.minimum(x0 + 1, A.shape[0] - 1), np.minimum(y0 + 1, A.shape[1] - 1)
+    fx, fy = (x - x0)[:, None], (y - y0)[None]
+    return (A[x0][:, y0] * (1 - fx) + A[x1][:, y0] * fx) * (1 - fy) + (A[x0][:, y1] * (1 - fx) + A[x1][:, y1] * fx) * fy
+
+
+def tenun(asal, name, gelap=1.0, jalur=None):
+    """Bahan kain pemilik (warna sama) + benang yang tidak sekata mengikut arah tenunan, bayang lipatan, dan jalur tenun di hujung."""
+    m = bpy.data.materials[asal].copy()
+    m.name = name
+    t = m.node_tree
+    N, K = t.nodes, t.links.new
+    b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    src = b.inputs["Base Color"].links[0].from_socket if b.inputs["Base Color"].links else None
+    uv = N.new("ShaderNodeUVMap")
+    uv.uv_map = "UV"
+
+    def noise(sx, sy, detail):
+        mp, n = N.new("ShaderNodeMapping"), N.new("ShaderNodeTexNoise")
+        mp.inputs["Scale"].default_value = (sx, sy, 1)
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = 1, detail
+        K(uv.outputs[0], mp.inputs["Vector"])
+        K(mp.outputs[0], n.inputs["Vector"])
+        return n.outputs[0]
+
+    def math_(op, a, c):
+        n = N.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a, c)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                K(v, n.inputs[i])
+        return n.outputs[0]
+
+    warp_, weft = noise(26, 330, 1.5), noise(300, 22, 1.5)
+    thread = math_("ADD", warp_, weft)  # sekitar 1.0
+    blot = noise(7, 9, 3)
+    at = N.new("ShaderNodeAttribute")
+    at.attribute_name = "teduh"
+    tone = math_("ADD", math_("MULTIPLY", thread, 0.34), math_("MULTIPLY", blot, 0.20))  # sekitar 0.44
+    tone = math_("MULTIPLY", math_("ADD", tone, 0.56), gelap)
+    if jalur:
+        tone = math_("MULTIPLY", tone, at.outputs["Fac"])
+    mul = N.new("ShaderNodeVectorMath")
+    mul.operation = "SCALE"
+    if src:
+        K(src, mul.inputs[0])
+    else:
+        mul.inputs[0].default_value = b.inputs["Base Color"].default_value[:3]
+    K(tone, mul.inputs["Scale"])
+    col = mul.outputs[0]
+    if jalur:
+        j = N.new("ShaderNodeAttribute")
+        j.attribute_name = "jalur"
+        mx = N.new("ShaderNodeMixRGB")
+        mx.inputs[2].default_value = jalur
+        K(j.outputs["Fac"], mx.inputs[0])
+        K(col, mx.inputs[1])
+        col = mx.outputs[0]
+    K(col, b.inputs["Base Color"])
+    bp = N.new("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.55, 0.0011
+    K(thread, bp.inputs["Height"])
+    if b.inputs["Normal"].links:
+        K(b.inputs["Normal"].links[0].from_socket, bp.inputs["Normal"])
+    K(bp.outputs[0], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.88
+    return m
+
+
+def tali(P, rad, mat, name="Kelim tudung", closed=False):
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", rad, 2
+    sp = cu.splines.new("POLY")
+    sp.points.add(len(P) - 1)
+    for p, c in zip(sp.points, P):
+        p.co = (*c, 1)
+    sp.use_cyclic_u, sp.use_smooth = closed, True
+    cu.materials.append(mat)
+    o = bpy.data.objects.new(name, cu)
+    bpy.context.scene.collection.objects.link(o)
+
+
+def pakaikan(say):
+    """Letakkan kain yang sudah disimulasi, dengan tenunan, jahitan dan anak tudung."""
+    d = np.load(KAIN)
+    P = d["kain"].astype(float) * float(d["unit"]) + d["asal"]
+    s, v, half = d["s"], d["v"], float(d["half"])
+    nu, nv = P.shape[:2]
+    A = seen(P)
+    # celah lipatan lebih gelap, rabung lebih cerah, seperti kain yang diimbas
+    lap = np.zeros((nu, nv))
+    du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1)
+    n = np.cross(du, dv)
+    n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-12
+    outw = P - np.stack([0 * P[..., 0], 0 * P[..., 0], np.clip(P[..., 2], 0.8, 1.54)], 2)
+    n *= np.where((n * outw).sum(2, keepdims=True) < 0, -1, 1)
+    for k in (2, 4):
+        q = np.pad(P, ((k, k), (k, k), (0, 0)), "edge")
+        m = (q[2 * k:, k:-k] + q[:-2 * k, k:-k] + q[k:-k, 2 * k:] + q[k:-k, :-2 * k]) / 4 - P
+        lap += (m * n).sum(2) / (k * 0.004)
+    sky = np.clip(A / np.percentile(A, 92), 0, 1)
+    shade = (0.76 + 0.32 * sky ** 0.8) * np.clip(1 - 0.55 * lap, 0.80, 1.10)
+    S, W = np.meshgrid(s, v, indexing="ij")
+    ends = np.minimum(S - s[0], s[-1] - S)
+    band = lambda x, c, w: np.clip(1.5 - abs(x - c) / w, 0, 1)  # noqa: E731
+    stripe = np.maximum.reduce([band(ends, 0.030, 0.0042), band(ends, 0.042, 0.0026), band(v[-1] - W, 0.018, 0.0030)])
+    stripe *= np.clip((A - 0.10) / 0.10, 0, 1)  # jalur pada lapisan dalam dipudarkan
+    vis = A > 0.06
+    hid = vis.copy()
+    for _ in range(5):  # tepi kawasan yang nampak dilebihkan sedikit
+        q = np.pad(hid, 1)
+        hid = hid | q[2:, 1:-1] | q[:-2, 1:-1] | q[1:-1, 2:] | q[1:-1, :-2]
+    keep = hid[:-1, :-1] | hid[1:, :-1] | hid[:-1, 1:] | hid[1:, 1:]
+    pita = bpy.data.materials["Maryam • pita"]
+    gold = next(n for n in pita.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    ramp = [n for n in pita.node_tree.nodes if n.type == "MIX_RGB"]
+    gold = tuple(ramp[0].inputs[1].default_value) if ramp else tuple(gold.default_value)
+    kain = tenun("Maryam • selendang", "Tudung tenun • selendang", 1.0, jalur=gold)
+    anak = tenun("Maryam • selendang", "Anak tudung • selendang", 0.62)
+    o = grid(P, "Tudung", kain, np.stack([S, W], 2), {"teduh": shade, "jalur": stripe}, keep)
+    say("tudung", len(o.data.polygons), "muka nampak daripada", (nu - 1) * (nv - 1))
+    def kelim(ij):  # keliman hanya di mana kain nampak, supaya keliman lapisan dalam tidak tersembul
+        run = []
+        for a, b in ij + [(-1, -1)]:
+            if a >= 0 and hid[a, b]:
+                run.append(P[a, b])
+                continue
+            if len(run) > 6:
+                tali(run, 0.0011, kain)
+            run = []
+
+    # keliman: tepi muka lebih tebal (kain dilipat ke dalam), tepi lain halus
+    f = np.nonzero(abs(s) <= half + 0.004)[0]
+    tali(P[f, 0], 0.0017, kain, "Kelim tudung muka")
+    for ij in ([(i, 0) for i in range(f[-1], nu)], [(nu - 1, j) for j in range(nv)], [(i, nv - 1) for i in range(nu)],
+               [(0, j) for j in range(nv)], [(i, 0) for i in range(f[0] + 1)]):
+        kelim(ij)
+    U = d["anak"].astype(float)
+    L = np.linalg.norm(np.diff(U, axis=0, append=U[:1]), axis=2).mean(1).cumsum()
+    R = np.linalg.norm(np.diff(U, axis=1, prepend=U[:, :1]), axis=2).mean(0).cumsum()
+    grid(np.concatenate([U, U[:1]]), "Anak tudung", anak, np.stack(np.meshgrid(np.r_[0, L], R, indexing="ij"), 2))
+    tali(U[:, 0], 0.0010, anak, "Kelim anak", closed=True)
+    return o, P
+
+
+def pin_brooch(o, objs, x=-0.099, z=1.368):
+    """Kerongsang pemilik disematkan di tempat kain disangkut."""
+    P = [q.matrix_world @ Vector(c) for q in objs if q.name.startswith("Kerongsang") for c in q.bound_box]
+    mid = sum(P, Vector()) / len(P)
+    back = max(p.y for p in P)
+    o.data.calc_loop_triangles()
+    tree = BVHTree.FromPolygons([v.co for v in o.data.vertices], [t.vertices for t in o.data.loop_triangles])
+    look = Vector((0.45, 0.85, -0.25)).normalized()
+    side, up = look.cross(Vector((0, 0, 1))).normalized(), Vector((0, 0, 1))
+    at = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
+    q = [tree.ray_cast(at - look * 0.2 + side * a + up * b, look)[0] for a in (-0.018, 0, 0.018) for b in (-0.018, 0, 0.018)]
+    q = np.array([k for k in q if k is not None and (k - at).length < 0.05])
+    n = np.linalg.svd(q - q.mean(0))[2][2]
+    n = Vector(n if np.dot(n, look) < 0 else -n)
+    n = (n * 0.6 - look * 0.4).normalized()
+    top = Vector(q[np.argmax(q @ np.array(n))])
+    at = at + n * min(0.004, max(0.0, (top - at).dot(n) * 0.4))
+    turn = Vector((0, -1, 0)).rotation_difference(n).to_matrix().to_4x4()
+    m = Matrix.Translation(at) @ turn @ Matrix.Scale(0.80, 4) @ Matrix.Translation(-Vector((mid.x, back - 0.003, mid.z)))
+    for q in objs:
+        q.matrix_world = m @ q.matrix_world
+
+
+def bentuk(say):
+    brooch = kecilkan()
+    for o in list(bpy.data.objects):
+        if o.type in ("MESH", "CURVE") and o not in brooch and SERKUP.match(o.name):
+            bpy.data.objects.remove(o, do_unlink=True)
+    o, _ = pakaikan(say)
     pin_brooch(o, brooch)
     bpy.context.view_layer.update()
     return o

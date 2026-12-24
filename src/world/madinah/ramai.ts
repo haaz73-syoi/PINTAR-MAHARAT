@@ -15,11 +15,12 @@ import { groundHeight, HOUSE_OF_LEARNING, LAYOUT } from './layout'
  * Everyone is solid; walkers step aside for the traveller and for animals.
  */
 
-export type ModelId = 'imran' | 'maryam' | 'nabil' | 'sulaiman'
+/** Three women (black shawl; veiled; the older one in the ivory scarf) and three men. */
+export type ModelId = 'gading' | 'hitam' | 'imran' | 'nabil' | 'purdah' | 'sulaiman'
 export type Clip = 'Idle' | 'Walk' | 'Talk' | 'Fold' | 'Hoe' | 'Sort' | 'Carry'
 
-/** Half the height of each person in the owner's files (the models are 2 units tall). */
-export const SCALE: Record<ModelId, number> = { imran: 0.8918, maryam: 0.8279, nabil: 0.9122, sulaiman: 0.8627 }
+/** Half the height of each person (the models are 2 units tall). */
+export const SCALE: Record<ModelId, number> = { gading: 0.8272, hitam: 0.8273, imran: 0.8918, nabil: 0.9122, purdah: 0.8269, sulaiman: 0.8627 }
 /** Length of one walk cycle, in model units, and its frames. */
 export const STRIDE = 1.5
 export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120 }
@@ -208,8 +209,13 @@ function seeded(seed: number) {
 
 const MEN_ROBES = ['#a08e70', '#6a6b50', '#535c70', '#6e5442', '#cbbd9e', '#7a4c3e', '#7f786c', '#927650', '#52656a', '#b8a886', '#84604a']
 const MEN_CLOTHS = ['#cfc3aa', '#6f5b46', '#835644', '#5b6552', '#9c8762', '#626977', '#847d72']
-const WOMEN_ROBES = [undefined, '#3b3942', '#5b4552', '#5f4d3f', '#525b48', '#686670', '#77574b']
-const WOMEN_CLOTHS = [undefined, '#cdc0a8', '#9a766c', '#6d7c8c', '#998868', '#484651', '#76606f']
+type Tone = string | undefined
+/** Each woman's own colours come first; the veil is always the colour of the gown's family. */
+const WOMEN: Partial<Record<ModelId, { robe: Tone; cloth: Tone }[]>> = {
+  hitam: [{ robe: undefined, cloth: undefined }, { robe: '#4a3f45', cloth: undefined }, { robe: '#4d4438', cloth: '#35312f' }, { robe: '#46503f', cloth: undefined }, { robe: '#3b3942', cloth: '#4a3338' }],
+  purdah: [{ robe: undefined, cloth: undefined }, { robe: '#1f1f22', cloth: '#242427' }, { robe: '#2b3142', cloth: '#30374a' }, { robe: '#3d332b', cloth: '#453a31' }],
+  gading: [{ robe: undefined, cloth: undefined }, { robe: '#574650', cloth: '#d8c3a4' }, { robe: '#3b4a63', cloth: '#dcd8cc' }, { robe: '#6a4a3c', cloth: '#d6c6ac' }],
+}
 const SKINS = [1, 1, 0.9, 0.78, 0.66]
 
 /** Everyone in the town. Built once the solid things are known; the same people every time. */
@@ -222,11 +228,11 @@ export function standInTheWay(on: boolean) {
 
 export function person(model: ModelId, x: number, z: number, heading: number, clip: Clip, n: number, own = false): Person {
   const r = seeded(n * 97 + 13)
-  const woman = model === 'maryam'
   const pick = <T,>(list: T[]) => list[Math.floor(r() * list.length)]
+  const women = WOMEN[model]
   const p: Person = {
     model,
-    tones: own ? {} : { robe: pick(woman ? WOMEN_ROBES : MEN_ROBES), cloth: pick(woman ? WOMEN_CLOTHS : MEN_CLOTHS), skin: model === 'nabil' ? 1 : pick(SKINS) },
+    tones: own ? {} : women ? { ...pick(women), skin: pick(SKINS.slice(0, 3)) } : { robe: pick(MEN_ROBES), cloth: pick(MEN_CLOTHS), skin: model === 'nabil' ? 1 : pick(SKINS) },
     size: own ? 1 : 0.95 + r() * 0.07,
     pos: new THREE.Vector3(x, groundHeight(x, z), z),
     heading,
@@ -250,10 +256,10 @@ export const CHATS: { x: number; z: number; who: ModelId[]; turn: number }[] = [
   { x: -14, z: 169.6, who: ['nabil', 'imran', 'sulaiman'], turn: 0.4 },
   { x: 12.4, z: 157.8, who: ['imran', 'nabil'], turn: 1.2 },
   { x: -6.4, z: 139, who: ['sulaiman', 'nabil'], turn: 0.2 },
-  { x: 6.6, z: 78.4, who: ['maryam', 'maryam'], turn: 0.9 },
+  { x: 6.6, z: 78.4, who: ['gading', 'hitam'], turn: 0.9 },
   { x: LEARNING.maxX + 3.4, z: LEARNING.doorZ + 5.5, who: ['sulaiman', 'imran', 'nabil'], turn: 2 },
   { x: 58, z: 40.6, who: ['imran', 'sulaiman'], turn: 0.6 },
-  { x: 99.4, z: 14.6, who: ['maryam', 'maryam'], turn: 1.6 },
+  { x: 99.4, z: 14.6, who: ['purdah', 'gading'], turn: 1.6 },
 ]
 
 /** Shopkeepers without a part in the story, and people at the counters. The lane runs north and south; shops on both sides. */
@@ -264,11 +270,11 @@ export const MARKET: { x: number; z: number; face: number; model: ModelId; clip:
   { x: 5.9, z: 92.65, face: -HALF, model: 'imran', clip: 'Fold' },
   { x: -3, z: 98.1, face: -HALF, model: 'nabil', clip: 'Talk' },
   { x: -3, z: 97.1, face: -HALF - 0.15, model: 'imran', clip: 'Idle' },
-  { x: -3, z: 91.6, face: -HALF, model: 'maryam', clip: 'Idle' },
-  { x: -3, z: 92.6, face: -HALF, model: 'maryam', clip: 'Talk' },
+  { x: -3, z: 91.6, face: -HALF, model: 'purdah', clip: 'Idle' },
+  { x: -3, z: 92.6, face: -HALF, model: 'hitam', clip: 'Talk' },
   { x: -3, z: 103.2, face: -HALF, model: 'sulaiman', clip: 'Idle' },
-  { x: 3, z: 96.9, face: HALF, model: 'maryam', clip: 'Talk' },
-  { x: 3, z: 98.2, face: HALF, model: 'maryam', clip: 'Idle' },
+  { x: 3, z: 96.9, face: HALF, model: 'gading', clip: 'Talk' },
+  { x: 3, z: 98.2, face: HALF, model: 'hitam', clip: 'Idle' },
   { x: 3, z: 101.4, face: HALF, model: 'sulaiman', clip: 'Idle' },
   { x: 3, z: 102.7, face: HALF, model: 'imran', clip: 'Talk' },
   { x: 3, z: 92.4, face: HALF, model: 'nabil', clip: 'Idle' },
@@ -292,11 +298,11 @@ const STORY: { id: TargetId; model: ModelId; clip: Clip; tones?: Tones }[] = [
 
 /** Who walks the streets, part of the town by part of the town: most between the caravan ground and the market. */
 const WALKERS: { home: Home; who: ModelId[] }[] = [
-  { home: { x: 0, z: 100, r: 34 }, who: ['imran', 'maryam', 'nabil', 'sulaiman', 'maryam', 'nabil', 'imran'] },
+  { home: { x: 0, z: 100, r: 34 }, who: ['hitam', 'gading', 'purdah', 'imran', 'nabil', 'sulaiman', 'imran'] },
   { home: { x: 0, z: 158, r: 34 }, who: ['nabil', 'sulaiman', 'imran', 'nabil'] },
-  { home: { x: -30, z: 30, r: 62 }, who: ['sulaiman', 'imran', 'maryam', 'nabil'] },
-  { home: { x: 95, z: 15, r: 70 }, who: ['imran', 'maryam', 'nabil', 'sulaiman'] },
-  { home: { x: -25, z: -90, r: 75 }, who: ['nabil', 'imran', 'maryam'] },
+  { home: { x: -30, z: 30, r: 62 }, who: ['sulaiman', 'imran', 'hitam', 'nabil'] },
+  { home: { x: 95, z: 15, r: 70 }, who: ['imran', 'purdah', 'nabil', 'sulaiman'] },
+  { home: { x: -25, z: -90, r: 75 }, who: ['nabil', 'imran', 'gading'] },
 ]
 
 export function buildCrowd() {
@@ -328,7 +334,7 @@ export function buildCrowd() {
   }
   const streets = buildStreets()
   const part = mainPart(streets).filter((k) => streets[k].next.length)
-  let first = 4
+  let first = 6
   for (const { home, who } of WALKERS) {
     const near = part.filter((k) => Math.hypot(streets[k].x - home.x, streets[k].z - home.z) < home.r)
     who.forEach((m, i) => {
@@ -339,7 +345,7 @@ export function buildCrowd() {
       const a = streets[from]
       const b = streets[to]
       const heading = Math.atan2(b.x - a.x, b.z - a.z)
-      // The first four are the owner's characters just as they were made.
+      // The first six, one of each, wear their own colours.
       const p = person(m, a.x - Math.cos(heading) * lane, a.z + Math.sin(heading) * lane, heading, 'Walk', n++, first-- > 0)
       p.walk = { from, to, lane: 0.6 + random() * 1.8, pace: 0.95 + random() * 0.3, speed: 1, pause: 0, stuck: 0, random, home }
       people.push(p)
