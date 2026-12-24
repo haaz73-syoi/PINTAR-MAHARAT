@@ -37,5 +37,6 @@ sh tools/blender/npc/kemas.sh keluar imran public/models/npc gltf-transform pyth
 ```
 
 - `warga.py`: ±150 ribu segi tiga setiap orang → tiga bentuk (±45 ribu dekat, 9 ribu sederhana, 2 ribu jauh); janggut daripada helaian asal; rangka yang sama namanya dengan Hamzah + 10 tulang jubah + jari.
+- `tudung.py` (Maryam sahaja, permintaan pemilik 24 Dis 2026): bahu dan lengan ditirus; kain yang dililit diganti dengan satu tudung labuh yang bersambung dari serkup kepala asal. Fail Blender pemilik tidak diubah.
 - `warga_gerak.py`: berjalan dengan cara jalan Hamzah (`tools/blender/watak/animate_v2.py`, tidak diubah), jubah memberi laluan kepada kaki; juga berdiri, berbual, melipat, mencangkul, menyusun kurma dan memegang bakul.
 - Dalam permainan (`src/world/madinah/Ramai.tsx`) semua orang satu watak dilukis serentak oleh kad grafik.

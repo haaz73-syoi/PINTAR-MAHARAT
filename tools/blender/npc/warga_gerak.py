@@ -51,6 +51,22 @@ def leg_points():
     return out
 
 
+def shoe_samples():
+    """Titik sebenar kasut dan kaki seluar: (tulang, kedudukan rehat), supaya jubah dibuka mengikutnya."""
+    o = next(m for m in MESHES if m.name.startswith("L0"))
+    name = {g.index: g.name for g in o.vertex_groups}
+    m = rig.matrix_world.inverted() @ o.matrix_world
+    out = {}
+    for v in list(o.data.vertices)[::3]:
+        w = sorted(((g.weight, name[g.group]) for g in v.groups), reverse=True)
+        if w and w[0][1].startswith(("foot", "shin")):
+            out.setdefault(w[0][1], []).append((*(m @ v.co), 1.0))
+    return {k: np.array(p) for k, p in out.items()}
+
+
+SHOES = shoe_samples()
+
+
 def upright():
     """Pusingan pinggul keliling paksi tegak sahaja: kain jatuh lurus walaupun badan membongkok."""
     q = (pb["hips"].matrix @ rig.data.bones["hips"].matrix_local.inverted()).to_quaternion()
@@ -85,6 +101,20 @@ def openings():
             if gap > 0:
                 need = max(need, math.degrees(math.atan2(rr - 0.15 + gap, depth) - math.atan2(rr - 0.15, depth)))
         out.append(need)
+    # kasut dan kaki seluar yang sebenar: dua tulang jubah di kiri kanannya mesti terbuka cukup
+    P = np.concatenate([p @ np.array(pb[b].matrix @ rig.data.bones[b].matrix_local.inverted()).T for b, p in SHOES.items()])[:, :3]
+    q = P - np.array(hips @ Vector((0, BY, PIVOT)))
+    ok = (P[:, 2] > HEM - 0.03) & (-q[:, 2] > 0.12)
+    P, q = P[ok], q[ok]
+    r, az = np.hypot(q[:, 0], q[:, 1]) + 0.045, np.arctan2(q[:, 1], q[:, 0])
+    for k, d0 in enumerate(DIRS):
+        d = upright() @ d0
+        off = np.degrees(np.abs((az - math.atan2(d.y, d.x) + math.pi) % (2 * math.pi) - math.pi))
+        for i in np.nonzero(off < 60)[0]:
+            rr = rest_radius(k, P[i, 2])
+            gap = r[i] * (1 if off[i] <= 37 else 1 - ((off[i] - 37) / 23) ** 2 * 0.4) - rr
+            if gap > 0:
+                out[k] = max(out[k], math.degrees(math.atan2(rr - 0.15 + gap, -q[i, 2]) - math.atan2(rr - 0.15, -q[i, 2])))
     return out
 
 
@@ -97,7 +127,8 @@ def soften(A):
     ker /= ker.sum()
     T = sum(w * np.roll(peak, s, 0) for w, s in zip(ker, range(-4, 5))) if n > 9 else peak
     side = np.maximum(np.roll(T, 1, 1), np.roll(T, -1, 1))
-    return np.maximum(T, 0.55 * side + 0.25 * T)
+    T = np.maximum(T, 0.55 * side + 0.25 * T)
+    return np.maximum(T, A)
 
 
 def bake2(name, frames, params, poser=None, sway=0.0):

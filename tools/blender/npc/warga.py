@@ -11,6 +11,7 @@ Guna: python -I warga.py Imran.blend keluar/ [saiz tekstur, lalai 2048]
 Output: keluar/<nama>-rangka.glb (L0, L1, L2 + rangka, 2 unit tinggi seperti Hamzah), <nama>-topeng.png
 """
 import heapq
+import importlib.util
 import json
 import math
 import os
@@ -43,6 +44,7 @@ base = lambda n: re.sub(r"\.\d{3}$", "", n)  # noqa: E731
 PARTS = [
     (r"Wajah dan leher", "kepala", 5200), (r"Mata • iris", "mata", 420), (r"Kening, misai", "rambut", 0),
     (r"Kopiah", "serban", 520), (r"Lilitan \d+", "serban", 640), (r"Ekor serban", "serban", 640),
+    (r"Tudung", "serban", 7200), (r"Kelim tudung", "serban", 420),
     (r"Khimar", "serban", 2600), (r"Selubung", "serban", 3200), (r"Jumbai", "serban", 14),
     (r"Tepi serban|Sulam hujung|Sulam kopiah|Tenunan tepi", "serban", 0),
     (r"Jubah •", "jubah", 6000), (r"Kolar", "jubah", 320), (r"Lapik dalam", "", -1),
@@ -78,6 +80,11 @@ def part_of(o):
 for o in list(bpy.data.objects):
     if o.type in ("CAMERA", "LIGHT") or "studio" in o.name:
         bpy.data.objects.remove(o, do_unlink=True)
+if NAME == "maryam":  # bahu lebih kecil dan tudung labuh (permintaan pemilik)
+    spec = importlib.util.spec_from_file_location("tudung", os.path.join(os.path.dirname(os.path.abspath(__file__)), "tudung.py"))
+    tudung = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tudung)
+    tudung.bentuk(say)
 high = []
 for o in list(bpy.data.objects):
     if o.type not in ("MESH", "CURVE"):
@@ -784,6 +791,13 @@ def weigh(o, c, mid):
         r = 1 - h
         t = w["chest"] + w["neck"] or 1
         return {"head": h, "neck": r * w["neck"] / t, "chest": r * w["chest"] / t}
+    if n.startswith(("Tudung", "Kelim tudung")) or (g == "barang" and NAME == "maryam" and mid.z > 1.2):
+        # kepala menoleh di dalam kain: dari dagu ke bahu gerakannya beransur hilang; di sisi, kain mengikut lengan
+        p = mid if g == "barang" else c
+        up = ss(NECK_Z - 0.03, HEAD_Z + 0.03, p.z)
+        w = {"head": up, "neck": (1 - up) * ss(NECK_Z - 0.10, NECK_Z + 0.02, p.z) * 0.5}
+        w["chest"] = 1 - w["head"] - w["neck"]
+        return over_arm(w, p, 0.62)
     if n.startswith(("Khimar", "Selubung", "Ekor serban", "Jumbai")):
         w = neck_w(c, NECK_Z + (0.02 if n.startswith("Khimar") else 0.0), HEAD_Z)
         return over_arm(w, c, 0.35) if n.startswith(("Selubung", "Jumbai")) else w
