@@ -82,6 +82,18 @@
   scrollbar-color: rgb(198 161 91 / 0.6) transparent;
 }
 
+/* Two short parts stand side by side, so a map or a list needs no scrolling. */
+@media (min-width: 700px) {
+  .tasmi__badan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(24 * var(--u));
+  }
+
+  .tasmi__badan > :not([data-separuh]) {
+    grid-column: 1 / -1;
+  }
+}
+
 .tasmi__arah {
   margin: 0;
   font: 700 calc(24 * var(--t) * var(--u)) / 1.4 var(--font-body);
@@ -111,6 +123,7 @@
 
 .tbahagian {
   display: grid;
+  align-content: start;
   gap: calc(12 * var(--u));
 }
 

@@ -236,7 +236,7 @@ function GosokMain({ p, s, act, kilau }: MainProps<Gosok>) {
     const t = new THREE.CanvasTexture(canvas)
     return { canvas, t, segar: () => void (t.needsUpdate = true) }
   }, [])
-  const tutup: Benda = { ...p.helai, id: `${p.helai.id}-tutup`, t: undefined, k: p.alat === 'berus' ? 'tua' : 'tua,tanda' }
+  const tutup: Benda = { ...p.helai, id: `${p.helai.id}-tutup`, t: undefined, k: p.kotor ?? 'tua,tanda' }
   const rata = kedai.rata(tutup)
   const material = useMemo(() => {
     const m = rata.material.clone()

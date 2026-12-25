@@ -54,6 +54,7 @@
     "kurang": "Kurangkan {{benda}}",
     "tambah": "Tambah {{benda}}",
     "bayar": "Serahkan dompet dan ambil barang",
+    "bawa": "Bawa barang ini",
     "senduk": "Tambah satu senduk",
     "cawan": "Tambah satu cawan kecil",
     "keluarkan": "Keluarkan satu cawan kecil",
@@ -233,7 +234,10 @@
     "ibnAbiTaybah": "Ibn Abi Taybah",
     "khalaf": "Khalaf bin Hisham al-Bazzar",
     "khalafPendek": "Khalaf",
-    "sulaym": "Sulaym"
+    "sulaym": "Sulaym",
+    "zayyat": "al-Zayyat",
+    "sulami": "Abu ‘Abd al-Rahman al-Sulami",
+    "zirr": "Zirr bin Hubaysh"
   },
   "benda": {
     "kain": "kain",

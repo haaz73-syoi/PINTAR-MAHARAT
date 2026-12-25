@@ -739,6 +739,12 @@ def pasak():
 
 
 @barang
+def panah():
+    """Kepingan kayu berbentuk anak panah."""
+    return {"": [prism([(-0.06, -0.012), (0.014, -0.012), (0.014, -0.030), (0.06, 0), (0.014, 0.030), (0.014, 0.012), (-0.06, 0.012)], 0.011, "kayu", KAYU_MUDA, 0.002)]}
+
+
+@barang
 def siku():
     """Penguat bucu papan: bentuk L dengan dua paku."""
     shape = [(0, 0), (0.085, 0), (0.085, 0.020), (0.030, 0.024), (0.024, 0.030), (0.020, 0.085), (0, 0.085)]
@@ -868,8 +874,8 @@ def buku_guru():
 
 @barang
 def serambi():
-    """Teduhan guru di Madinah: tiang kayu, alang, kain bergaris yang melendut, dua pelita gantung (10.5 × 3.4 m)."""
-    L, D, H = 10.5, 3.4, 2.75
+    """Teduhan guru di Madinah: tiang kayu, alang, kain bergaris yang melendut, dua pelita gantung (8.3 × 3.4 m, muat antara dua tiang lampu masjid)."""
+    L, D, H = 8.3, 3.4, 2.75
     out = []
     for i in range(4):
         x = -L / 2 + 0.12 + i * (L - 0.24) / 3
@@ -877,7 +883,7 @@ def serambi():
         out.append(box(0.09, D, 0.10, col=KAYU, bevel=0.012, cuts=2).move(x, 0, H - 0.12))
         out += [box(0.055, 0.055, 0.62, col=KAYU, bevel=0.01).turn(s * 42, "Y").move(x + s * 0.20, -D / 2 + 0.1, H - 0.62) for s in (-1, 1) if (i, s) not in ((0, -1), (3, 1))]
     out += [box(L, 0.10, 0.12, col=KAYU_TUA, bevel=0.012, cuts=3).move(0, y, H - 0.02) for y in (-D / 2 + 0.1, D / 2 - 0.08)]
-    n = 14
+    n = 11
     for k in range(n):
         x0, x1 = -L / 2 - 0.1 + k * (L + 0.2) / n, -L / 2 - 0.1 + (k + 1) * (L + 0.2) / n
         def f(u, v, x, y, x0=x0, x1=x1):

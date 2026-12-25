@@ -123,9 +123,9 @@ export function bahanMeja(tex: Partial<MejaTex>) {
   const bayang = new THREE.MeshBasicMaterial({ color: '#0d0603', transparent: true, opacity: 0.5 })
   semua.push(bayang)
   const PERMUKAAN = {
-    meja: { r: { corak: tex.papan, kali: 0.95, kuat: 1, normal: tex.papanN, dalam: 0.8, kasar: 0.6 }, w: '#8a5c38' },
-    lantai: { r: { corak: tex.papan, kali: 0.8, kuat: 0.9, normal: tex.papanN, dalam: 0.8, kasar: 0.75 }, w: '#7a5233' },
-    dinding: { r: { corak: tex.dinding, kali: 0.55, kuat: 0.9, normal: tex.dindingN, dalam: 0.7, kasar: 0.95 }, w: '#c9a878' },
+    meja: { r: { corak: tex.papan, kali: 0.95, kuat: 1, normal: tex.papanN, dalam: 0.8, kasar: 0.6 }, w: '#7d5a3e' },
+    lantai: { r: { corak: tex.papan, kali: 0.8, kuat: 0.9, normal: tex.papanN, dalam: 0.8, kasar: 0.75 }, w: '#75563f' },
+    dinding: { r: { corak: tex.dinding, kali: 0.55, kuat: 0.9, normal: tex.dindingN, dalam: 0.7, kasar: 0.95 }, w: '#d6c7ac' },
     pasir: { r: { normal: tex.pasirN, kali: 1.6, dalam: 0.8, kasar: 0.98 }, w: '#d3b07c' },
   }
   const luas = new Map<string, THREE.MeshStandardMaterial>()

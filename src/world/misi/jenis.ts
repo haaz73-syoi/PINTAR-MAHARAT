@@ -70,6 +70,8 @@ export interface Gosok extends Asas {
   petak: [number, number]
   /** What is held: a cloth for rubbing, a brush. */
   alat: string
+  /** How the sheet looks before it is rubbed (a pattern of meja/lukis.ts): dust, chalk. */
+  kotor?: string
 }
 /** Touch points: folds, latches, straps, ties. In order, or any. `tali`: a cord follows the finger. */
 export interface Tekan extends Asas {
@@ -98,6 +100,8 @@ export interface Ambil extends Asas {
   jenis: 'ambil'
   barang: Benda[]
   senarai: Record<string, number>
+  /** From a tray, not from a shop: nothing is paid. */
+  percuma?: boolean
 }
 export type Peringkat = Cari | Padan | Geser | Gosok | Tekan | Isi | Tolak | Ambil
 

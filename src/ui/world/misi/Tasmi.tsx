@@ -198,6 +198,8 @@ function AsingBahagian({ b, s, set, salah, baca, label, M }: Alat<Asing>) {
 /* ------------------------------------------------------------------ names joined by lines */
 
 const TALI: Record<Hubungan, string> = { ajar: '#a8691c', kerabat: '#1f6b57', ganti: '#9b3a24', nama: '#3f5573' }
+/** Cords of different kinds between the same two names bow apart. */
+const LENTUR: Record<Hubungan, number> = { ajar: 1, kerabat: -2.6, ganti: -2.6, nama: 3 }
 
 function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
   const { m } = M
@@ -274,7 +276,7 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
           {g.map((q) => {
             const { a, c, jenis } = urai(q)
             const [[x1, y1], [x2, y2]] = [di(a), di(c)]
-            const [mx, my] = [(x1 + x2) / 2 + (y2 - y1) * 0.07, (y1 + y2) / 2 - (x2 - x1) * 0.05]
+            const [mx, my] = [(x1 + x2) / 2 + (y2 - y1) * 0.07 * LENTUR[jenis], (y1 + y2) / 2 - (x2 - x1) * 0.05 * LENTUR[jenis]]
             return <path key={q} d={`M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}`} stroke={salah.includes(q) ? '#c0402a' : TALI[jenis]} data-jenis={jenis} vectorEffect="non-scaling-stroke" />
           })}
         </svg>
@@ -283,7 +285,7 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
           const { a, c, jenis } = urai(q)
           const [[x1, y1], [x2, y2]] = [di(a), di(c)]
           return (
-            <button key={q} className="trajah__anak" style={{ left: `${(x1 + x2) / 2 + (y2 - y1) * 0.035}%`, top: `${(y1 + y2) / 2 - (x2 - x1) * 0.025}%`, '--dx': x2 - x1, '--dy': y2 - y1, color: salah.includes(q) ? '#c0402a' : TALI[jenis] } as CSSProperties} disabled={baca} onClick={() => buang(q)} aria-label={m('ui.buangGaris', { a: label(a), b: label(c) })}>
+            <button key={q} className="trajah__anak" style={{ left: `${(x1 + x2) / 2 + (y2 - y1) * 0.035 * LENTUR[jenis]}%`, top: `${(y1 + y2) / 2 - (x2 - x1) * 0.025 * LENTUR[jenis]}%`, '--dx': x2 - x1, '--dy': y2 - y1, color: salah.includes(q) ? '#c0402a' : TALI[jenis] } as CSSProperties} disabled={baca} onClick={() => buang(q)} aria-label={m('ui.buangGaris', { a: label(a), b: label(c) })}>
               <svg viewBox="-10 -10 20 20" style={{ transform: `rotate(${(Math.atan2((y2 - y1) * NISBAH, x2 - x1) * 180) / Math.PI}deg)` }}>
                 {/* Kinship runs both ways: a knot, not an arrow. */}
                 <path d={jenis === 'kerabat' ? 'M-6 0L0-6L6 0L0 6Z' : 'M-7-7L8 0L-7 7L-3 0Z'} />
@@ -460,7 +462,7 @@ function HalamanBahagian({ b, s, set, salah, baca, label, M }: Alat<Halaman>) {
 
 /* ------------------------------------------------------------------ one part, whichever it is */
 
-export function BahagianPapar({ misi, permainan, b, s, set, salah, baca }: { misi: string; permainan: 1 | 2; b: Bahagian; s: Susunan; set: (s: Susunan) => void; salah: string[]; baca: boolean }) {
+export function BahagianPapar({ misi, permainan, b, s, set, salah, baca, separuh = false }: { misi: string; permainan: 1 | 2; b: Bahagian; s: Susunan; set: (s: Susunan) => void; salah: string[]; baca: boolean; separuh?: boolean }) {
   const { t } = useTranslation()
   const M = useM()
   const { m, senarai, ada } = M
@@ -494,7 +496,7 @@ export function BahagianPapar({ misi, permainan, b, s, set, salah, baca }: { mis
     }
   }
   return (
-    <section className="tbahagian" data-jenis={b.jenis}>
+    <section className="tbahagian" data-jenis={b.jenis} data-separuh={separuh || undefined}>
       {x('arah') && <h3>{x('arah')}</h3>}
       {isi()}
     </section>
@@ -504,6 +506,18 @@ export function BahagianPapar({ misi, permainan, b, s, set, salah, baca }: { mis
 /* ------------------------------------------------------------------ the session */
 
 const KOSONG: Record<string, Susunan> = {}
+
+/** Parts that need the whole width of the table; the others stand two by two. */
+const PENUH = ['rajah', 'halaman', 'isi']
+function separuhan(bahagian: Bahagian[]) {
+  const dua: Record<string, boolean> = {}
+  for (let i = 0; i < bahagian.length - 1; i++) {
+    if (PENUH.includes(bahagian[i].jenis) || PENUH.includes(bahagian[i + 1].jenis)) continue
+    dua[bahagian[i].id] = dua[bahagian[i + 1].id] = true
+    i++
+  }
+  return dua
+}
 
 /** Test builds only: lets a script lay out what the sources say, or something else (tools/uji). */
 function UntukUjian({ isi }: { isi: object }) {
@@ -543,6 +557,7 @@ export function TasmiPanel({ misi, latih = false }: { misi: string; latih?: bool
   }
   const letakSemua = (isi: Record<string, Susunan>) => (latih ? setLatihan((q) => ({ ...q, [kunci]: isi })) : act((g) => keep(g, kunci, isi), true))
   const guru = m(`orang.${GURU[kota]}`)
+  const dua = separuhan(game.bahagian)
   const ada = !!keputusan && Object.values(keputusan).some((q) => q.salah.length || q.kurang)
   const hantar = () => {
     const hasil = Object.fromEntries(game.bahagian.map((b) => [b.id, semak(b, susOf(b))]))
@@ -616,7 +631,7 @@ export function TasmiPanel({ misi, latih = false }: { misi: string; latih?: bool
           </div>
         )}
         {game.bahagian.map((b) => (
-          <BahagianPapar key={b.id} misi={misi} permainan={n} b={b} s={susOf(b)} set={(s) => set(b, s)} salah={keputusan?.[b.id]?.salah ?? []} baca={false} />
+          <BahagianPapar key={b.id} misi={misi} permainan={n} b={b} s={susOf(b)} set={(s) => set(b, s)} salah={keputusan?.[b.id]?.salah ?? []} baca={false} separuh={dua[b.id]} />
         ))}
       </div>
       <footer className="tasmi__kaki">

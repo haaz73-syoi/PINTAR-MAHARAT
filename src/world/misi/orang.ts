@@ -58,10 +58,10 @@ interface DiKota extends Letakan {
 const HALF = Math.PI / 2
 const GURU_JUBAH: Tones = { robe: '#e4dac4', cloth: '#f0eadb', skin: 1.02 }
 
-/** The teacher's awning by the outer west wall of the Prophet's Mosque: its middle, open to the west. */
-export const SERAMBI = { x: -47.72, z: 14, turn: -HALF, l: 10.5, d: 3.4 }
+/** The teacher's awning by the outer west wall of the Prophet's Mosque, between two of its lamp posts: its middle, open to the west. */
+export const SERAMBI = { x: -47.72, z: 17.8, turn: -HALF, l: 8.3, d: 3.4 }
 /** The awning's posts, in the open. */
-export const TIANG = [-5.13, -1.71, 1.71, 5.13].map((v) => ({ x: SERAMBI.x - 1.6, z: SERAMBI.z + v }))
+export const TIANG = [-4.03, -1.34, 1.34, 4.03].map((v) => ({ x: SERAMBI.x - 1.6, z: SERAMBI.z + v }))
 
 const MADINAH: (Letakan & { x: number; z: number; face: number })[] = [
   { id: 'MD1', x: 4.4, z: 107.2, face: -HALF, model: 'sulaiman', tones: { robe: '#7a4c3e', cloth: '#cfc3aa' }, sudut: 'rak' },
@@ -69,8 +69,8 @@ const MADINAH: (Letakan & { x: number; z: number; face: number })[] = [
   { id: 'MD3', x: -74, z: -26.4, face: 0, model: 'imran', tones: { robe: '#535c70', cloth: '#d8cbb0' }, sudut: 'rak' },
   { id: 'MD4', x: 4.5, z: 81.8, face: -HALF, model: 'imran', tones: { robe: '#6a6b50', cloth: '#9c8762', skin: 0.9 }, sudut: 'rak' },
   { id: 'MD5', x: -8.6, z: 172.6, face: 1.01, model: 'nabil', tones: { robe: '#927650', cloth: '#835644' }, sudut: 'tiada' },
-  { id: 'MD6', x: -47.3, z: 17.5, face: -HALF, model: 'sulaiman', tones: { robe: '#6e5442', cloth: '#e0d6bf', skin: 0.9 }, sudut: 'rak' },
-  { id: 'T_MD', x: -46.95, z: 14, face: -HALF, model: 'nabil', tones: GURU_JUBAH, sudut: 'guru' },
+  { id: 'MD6', x: -47.3, z: 19.7, face: -HALF, model: 'sulaiman', tones: { robe: '#6e5442', cloth: '#e0d6bf', skin: 0.9 }, sudut: 'rak' },
+  { id: 'T_MD', x: -46.95, z: 16.3, face: -HALF, model: 'nabil', tones: GURU_JUBAH, sudut: 'guru' },
 ]
 
 const KOTA: Record<KotaId, DiKota[]> = {
@@ -96,7 +96,7 @@ function perabotDari(o: { x: number; z: number; face: number }, sudut: Sudut, al
   const atas = MEJA.tinggi
   const meja = [
     letak('meja_tulis', 0, MEJA.jauh, 0, MEJA.s),
-    letak('rihal', 0, MEJA.jauh, atas, 1, Math.PI),
+    letak('kitab_buka', 0, MEJA.jauh, atas, 1.05, Math.PI),
     letak('buku_guru', 0.4, MEJA.jauh + 0.04, atas, 1, Math.PI),
     letak('pelita', -0.42, MEJA.jauh + 0.05, atas, 1.2),
   ]

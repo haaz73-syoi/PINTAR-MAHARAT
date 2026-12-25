@@ -16,6 +16,7 @@ export const TULISAN: Record<string, string> = {
   asim: 'عاصم بن أبي النجود',
   hamzah: 'حمزة بن حبيب الزيات',
   abuUmarah: 'أبو عمارة',
+  zayyat: 'الزيات',
   kisai: 'علي بن حمزة الكسائي',
   ibnkathir: 'عبد الله بن كثير المكي',
   mujahid: 'مجاهد',

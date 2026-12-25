@@ -247,7 +247,7 @@ function Kawalan({ p, s, act, pilih, setPilih, M }: { p: Peringkat; s: Kerja; ac
             })}
           </ul>
           <Butang utama onClick={() => act({ buat: 'tekan', id: 'bayar' })}>
-            {m('ui.bayar')}
+            {m(p.percuma ? 'ui.bawa' : 'ui.bayar')}
           </Butang>
         </>
       )

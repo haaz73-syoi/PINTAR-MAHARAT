@@ -6,7 +6,7 @@ import type { Benda, Peringkat, V3 } from '../jenis'
 import type { Kerja, Tindakan } from '../langkah'
 import { Barang } from './Barang'
 import { MEJA_TEX, bahanMeja } from './bahan'
-import { KedaiMeja, bukaKedai, useKedai } from './kedai'
+import { KedaiMeja, bukaKedai, useKedai, type Kedai } from './kedai'
 import { khatam, tulisanSedia } from './lukis'
 import { Main } from './Main'
 
@@ -40,25 +40,29 @@ export interface MejaProps {
 
 /* ------------------------------------------------------------------ what there is to see, for the camera */
 
-const titikBenda = (b: Benda, jejari = 0.08): V3[] => {
+type Titik = (b: Benda) => V3[]
+/** The corners of what a thing takes up, as it lies there. */
+const titikBenda = (kedai: Kedai): Titik => (b) => {
   const s = b.s ?? 1
-  const [x, y, z] = b.at
-  const [w, d] = b.u ? [b.u[0] / 2, b.u[1] / 2] : [jejari * s, jejari * s]
-  return [[x - w, y, z - d], [x + w, y, z + d], [x, y + jejari * s, z]]
+  const k = b.u ? null : kedai.bentuk(b.m)?.kotak
+  const [x0, x1, z0, z1, h] = b.u ? [-b.u[0] / 2, b.u[0] / 2, -b.u[1] / 2, b.u[1] / 2, 0] : k ? [k.min.x * s, k.max.x * s, k.min.z * s, k.max.z * s, k.max.y * s] : [-0.05, 0.05, -0.05, 0.05, 0.02]
+  const r = ((b.r ?? 0) * Math.PI) / 180
+  const [c, i] = [Math.cos(r), Math.sin(r)]
+  return [0, h].flatMap((y) => [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].map(([x, q]): V3 => [b.at[0] + x * c + q * i, b.at[1] + y, b.at[2] - x * i + q * c]))
 }
-function titikPeringkat(p: Peringkat): V3[] {
-  const bilik = p.latar === 'bilik'
+function titikPeringkat(p: Peringkat, titik: Titik): V3[] {
+  const di = (at: V3, r: number): V3[] => [[at[0] - r, at[1], at[2] - r], [at[0] + r, at[1], at[2] + r]]
   switch (p.jenis) {
     case 'cari':
-      return [...p.tempat.flatMap((t) => titikBenda(t.benda, bilik ? 0.26 : 0.15)), ...(bilik ? ([[-0.45, 0, 0.78], [0.45, 0, 0.78]] as V3[]) : ([[-0.3, 0, 0.38], [0.3, 0, 0.38]] as V3[]))]
+      return [...p.tempat.flatMap((t) => titik(t.benda)), ...(p.latar === 'bilik' ? ([[-0.45, 0, 0.78], [0.45, 0, 0.78]] as V3[]) : ([[-0.3, 0, 0.38], [0.3, 0, 0.38]] as V3[]))]
     case 'padan':
-      return [...p.keping.flatMap((b) => titikBenda(b, 0.1)), ...p.slot.flatMap((q) => titikBenda({ ...(q.rupa ?? { id: '', m: '' }), at: q.rupa?.at ?? q.at } as Benda, 0.11))]
+      return [...p.keping.flatMap(titik), ...p.slot.flatMap((q) => [...di(q.at, 0.05), ...(q.rupa ? titik(q.rupa) : [])])]
     case 'geser':
-      return p.benda.flatMap((g) => [g.dari, g.ke].flatMap((at) => titikBenda({ ...g.benda, at }, 0.09)))
+      return p.benda.flatMap((g) => [g.dari, g.ke].flatMap((at) => (g.benda.m === 'tali' ? di(at, 0.03) : titik({ ...g.benda, at }))))
     case 'gosok':
-      return [...titikBenda(p.helai), [p.helai.at[0] + 0.28, 0, p.helai.at[2] + 0.1], [p.helai.at[0] - 0.24, 0, p.helai.at[2]]]
+      return [...titik(p.helai), [p.helai.at[0] + 0.28, 0, p.helai.at[2] + 0.1], [p.helai.at[0] - 0.24, 0, p.helai.at[2]]]
     case 'tekan':
-      return p.titik.flatMap((t) => [...titikBenda({ id: '', m: '', at: t.at }, 0.05), ...(t.benda ? titikBenda(t.benda, 0.1) : [])])
+      return p.titik.flatMap((t) => [...di(t.at, 0.05), ...(t.benda ? titik(t.benda) : []), ...(t.jadi ? titik(t.jadi) : [])])
     case 'isi':
       return [[-0.36, 0, 0.22], [0.42, 0, 0.24], [0, 0.26, -0.16]]
     case 'tolak': {
@@ -66,7 +70,7 @@ function titikPeringkat(p: Peringkat): V3[] {
       return [[-w, 0, -d - 0.02], [w, 0, d - 0.02], [0, 0.12, -d]]
     }
     case 'ambil':
-      return [...p.barang.flatMap((b) => titikBenda(b, 0.12)), [-0.16, 0, 0.36], [0.16, 0.22, 0.2]]
+      return [...p.barang.flatMap(titik), [-0.16, 0, 0.36], [0.16, 0.22, 0.2]]
   }
 }
 
@@ -80,7 +84,8 @@ function Bingkai({ p, ruang }: { p: Peringkat; ruang: Ruang }) {
   const kini = useRef<number[] | null>(null)
   const hajat = useMemo(() => {
     const arah = new THREE.Vector3(...HALA[p.latar ?? 'meja']).normalize()
-    const titik = [...titikPeringkat(p), ...(p.hias ?? []).flatMap((b) => titikBenda(b, 0.06))].map((v) => new THREE.Vector3(...v))
+    const sudut = titikBenda(kedai)
+    const titik = [...titikPeringkat(p, sudut), ...(p.hias ?? []).flatMap(sudut)].map((v) => new THREE.Vector3(...v))
     const kotak = new THREE.Box3().setFromPoints(titik)
     const c = kotak.getCenter(new THREE.Vector3()).setY(0.02)
     const [bw, bh] = [Math.max(120, size.width - ruang.kiri - ruang.kanan), Math.max(120, size.height - ruang.atas - ruang.bawah)]
@@ -110,7 +115,7 @@ function Bingkai({ p, ruang }: { p: Peringkat; ruang: Ruang }) {
     }
     const b = ukur(z)
     return [c.x, c.z, z, (b[0] + b[1]) / 2 - (ruang.kiri + bw / 2), (b[2] + b[3]) / 2 - (ruang.atas + bh / 2)]
-  }, [p, ruang, size, camera.fov])
+  }, [p, ruang, size, camera.fov, kedai])
   // Test builds only: where a point of the table is on the screen.
   useEffect(() => {
     if (import.meta.env.VITE_USE_EMULATORS !== '1') return
@@ -207,8 +212,8 @@ function Alas({ w = 1.16, d = 0.72, z = 0 }: { w?: number; d?: number; z?: numbe
 
 function bentukPermukaan() {
   const g = {
-    meja: papan(2.1, 1.16, 0.05),
-    kaki: papan(1.9, 0.9, 0.16),
+    // Wider than the eye goes at any size of screen.
+    meja: papan(4.4, 2.8, 0.05),
     lantai: papan(5, 3.6, 0.04),
     dinding: new THREE.PlaneGeometry(6, 2.6).translate(0, 1.3, 0),
     kaki_dinding: papan(6, 0.05, 0.12),
@@ -270,8 +275,7 @@ function Permukaan({ latar }: { latar: NonNullable<Peringkat['latar']> }) {
     )
   return (
     <>
-      <mesh geometry={g.meja} material={permukaan('meja')} castShadow receiveShadow />
-      <mesh geometry={g.kaki} material={permukaan('meja')} position-y={-0.065} />
+      <mesh geometry={g.meja} material={permukaan('meja')} receiveShadow />
       <Alas />
     </>
   )
@@ -283,11 +287,11 @@ function Cahaya({ bilik }: { bilik: boolean }) {
   const m = bilik ? 1.9 : 1
   return (
     <>
-      <hemisphereLight args={['#ffe9c8', '#3a2413', 0.85]} />
+      <hemisphereLight args={['#fff0dc', '#3b2a1c', 0.9]} />
       <directionalLight
         position={[-0.9 * m, 1.9 * m, 0.75 * m]}
         intensity={2.7}
-        color="#ffdfb0"
+        color="#ffe8c6"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}

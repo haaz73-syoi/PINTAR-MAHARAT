@@ -54,6 +54,7 @@
     "kurang": "One less: {{benda}}",
     "tambah": "One more: {{benda}}",
     "bayar": "Hand over the purse and take the goods",
+    "bawa": "Take these",
     "senduk": "Add a ladle",
     "cawan": "Add a small cup",
     "keluarkan": "Take out a small cup",
@@ -233,7 +234,10 @@
     "ibnAbiTaybah": "Ibn Abi Taybah",
     "khalaf": "Khalaf ibn Hisham al-Bazzar",
     "khalafPendek": "Khalaf",
-    "sulaym": "Sulaym"
+    "sulaym": "Sulaym",
+    "zayyat": "al-Zayyat",
+    "sulami": "Abu ‘Abd al-Rahman al-Sulami",
+    "zirr": "Zirr ibn Hubaysh"
   },
   "benda": {
     "kain": "cloth",

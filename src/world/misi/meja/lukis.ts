@@ -6,9 +6,11 @@ import { kotakBentuk, koyakan, type Titik } from './bentuk'
  * Flat things on the mission table, painted here: sheets and slips of paper with names in ink, torn
  * pieces, dashed places, marks, ribbons. Models of these names are not in barang.glb:
  *
- *   helai   a sheet            k: baris, tajuk, tanda, lipat, bingkai, surih, tua, peta, cap, motif
+ *   helai   a sheet            k: baris, tajuk, tanda, lipat, bingkai, surih, tua, peta, cap, motif,
+ *                              emas (gold on leather), debu, basah, kapur (chalk), anyam (a woven mat),
+ *                              and a printed sign: sudut:daun, tengah:ombak, bawah:tiga … (see `cop`)
  *   cebis   a torn piece       k: "1/3" (which of how many), then as helai
- *   rangka  a dashed place     k: kotak, bulat, bintang, cebis:1/3
+ *   rangka  a dashed place     k: kotak, bulat, bintang, panah, cebis:1/3
  *   alur    a groove cut in the wood
  *   tanda   a printed mark, for lining up
  *   nombor  a brass plate with a number      k: the number
@@ -81,10 +83,10 @@ function kertas(ctx: Ctx, W: number, H: number, warna: string, tua: boolean, ben
 }
 
 /** Lines of a hand from far off: strokes and dots, no letters. */
-function baris(ctx: Ctx, x0: number, x1: number, y0: number, y1: number, tinggi: number, benih: number) {
+function baris(ctx: Ctx, x0: number, x1: number, y0: number, y1: number, tinggi: number, benih: number, warna = 'rgb(62 40 22 / 0.72)') {
   const r = acak(benih)
-  ctx.strokeStyle = 'rgb(62 40 22 / 0.72)'
-  ctx.fillStyle = 'rgb(62 40 22 / 0.72)'
+  ctx.strokeStyle = warna
+  ctx.fillStyle = warna
   ctx.lineCap = 'round'
   for (let y = y0; y <= y1; y += tinggi) {
     let x = x1
@@ -153,6 +155,45 @@ export function khatam(ctx: Ctx, x: number, y: number, r: number, k = 0.7654, n 
   ctx.closePath()
 }
 
+const PANAH: Titik[] = [[-1, -0.2], [0.24, -0.2], [0.24, -0.5], [1, 0], [0.24, 0.5], [0.24, 0.2], [-1, 0.2]]
+/** A sign by its shape alone, never only by its colour. */
+function cop(ctx: Ctx, jenis: string, x: number, y: number, r: number, warna: string) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.fillStyle = ctx.strokeStyle = warna
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.lineWidth = r * 0.2
+  ctx.beginPath()
+  if (jenis === 'bulat') ctx.arc(0, 0, r * 0.86, 0, 7)
+  else if (jenis === 'petak') ctx.roundRect(-r * 0.78, -r * 0.78, r * 1.56, r * 1.56, r * 0.12)
+  else if (jenis === 'tiga') for (const a of [-90, 30, 150]) ctx.lineTo(r * Math.cos((a * Math.PI) / 180), r * 0.16 + r * Math.sin((a * Math.PI) / 180))
+  else if (jenis === 'panah') for (const [a, b] of PANAH) ctx.lineTo(a * r, b * r)
+  else if (jenis === 'daun') {
+    ctx.moveTo(-r, r * 0.5)
+    ctx.quadraticCurveTo(-r * 0.7, -r * 0.85, r, -r * 0.6)
+    ctx.quadraticCurveTo(r * 0.6, r * 0.95, -r, r * 0.5)
+  } else if (jenis === 'ombak') {
+    for (const h of [-0.5, 0, 0.5]) {
+      ctx.moveTo(-r, h * r)
+      for (let i = 0; i < 2; i++) ctx.bezierCurveTo((i - 1 + 0.3) * r, (h - 0.42) * r, (i - 1 + 0.6) * r, (h + 0.42) * r, i * r, h * r)
+    }
+    ctx.stroke()
+    ctx.restore()
+    return
+  } else khatam(ctx, 0, 0, r)
+  ctx.closePath()
+  ctx.fill()
+  if (jenis === 'daun') {
+    ctx.strokeStyle = 'rgb(255 244 214 / 0.75)'
+    ctx.lineWidth = r * 0.09
+    ctx.beginPath()
+    ctx.moveTo(-r * 0.8, r * 0.38)
+    ctx.quadraticCurveTo(0, -r * 0.1, r * 0.8, -r * 0.46)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 /** What is written or printed on a sheet. */
 function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
   const m = Math.min(W, H)
@@ -167,6 +208,16 @@ function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
     ctx.strokeRect(m * 0.082, m * 0.082, W - m * 0.164, H - m * 0.164)
   }
   if (ada('peta')) peta(ctx, W, H, benih)
+  if (ada('anyam')) {
+    // A palm mat: strips over and under, with a red band near each end.
+    const s = m * 0.055
+    for (let y = 0; y < H / s; y++)
+      for (let x = 0; x < W / s; x++) {
+        const merah = [2, 3].includes(x) || [2, 3].includes(Math.floor(W / s) - x)
+        ctx.fillStyle = (x + y) % 2 ? (merah ? 'rgb(140 46 28 / 0.75)' : 'rgb(96 62 24 / 0.32)') : 'rgb(255 236 190 / 0.2)'
+        ctx.fillRect(x * s + 1, y * s + 1, s - 2, s - 2)
+      }
+  }
   const atas = b.t ? 0.52 : ada('tajuk') ? 0.27 : 0.13
   if (ada('tajuk') && !b.t) {
     ctx.fillStyle = RED
@@ -177,7 +228,26 @@ function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
     }
   }
   if (ada('baris')) baris(ctx, W * 0.13, W * 0.87, H * (b.t ? 0.6 : atas), H * 0.88, Math.max(9, H * (W > H ? 0.085 : 0.055)), benih)
-  if (b.t) nama(ctx, b.t, W / 2, ada('baris') ? H * 0.31 : H / 2, W * 0.82, ada('baris') ? H * 0.46 : H * 0.94)
+  if (ada('kapur')) for (const [x0, x1, y0, y1] of [[0.12, 0.6, 0.24, 0.5], [0.45, 0.9, 0.62, 0.84]]) baris(ctx, W * x0, W * x1, H * y0, H * y1, H * 0.13, benih + y0 * 90, 'rgb(236 234 224 / 0.78)')
+  if (b.t) nama(ctx, b.t, W / 2, ada('baris') ? H * 0.31 : H / 2, W * 0.82, ada('baris') ? H * 0.46 : H * 0.94, ada('emas') ? '#e9c275' : INK)
+  const warna = ada('emas') ? '#dcae58' : RED
+  for (const q of pola) {
+    const [di, jenis] = q.split(':')
+    if (di === 'sudut') for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) cop(ctx, jenis, x ? W - m * 0.16 : m * 0.16, y ? H - m * 0.16 : m * 0.16, m * 0.085, warna)
+    else if (di === 'tengah') cop(ctx, jenis, W / 2, H / 2, m * 0.25, warna)
+    else if (di === 'bawah') cop(ctx, jenis, W / 2, H - m * 0.2, m * 0.12, warna)
+  }
+  if (ada('debu') || ada('basah')) {
+    const r = acak(benih + 3)
+    for (let i = 0; i < (ada('debu') ? 60 : 9); i++) {
+      const [x, y, q] = [r() * W, r() * H, m * (ada('debu') ? 0.1 + r() * 0.45 : 0.1 + r() * 0.2)]
+      const g = ctx.createRadialGradient(x, y, ada('debu') ? 0 : q * 0.75, x, y, q)
+      g.addColorStop(0, ada('debu') ? 'rgb(214 196 160 / 0.34)' : 'rgb(70 62 52 / 0.34)')
+      g.addColorStop(1, 'rgb(120 100 74 / 0)')
+      ctx.fillStyle = g
+      ctx.fillRect(x - q, y - q, q * 2, q * 2)
+    }
+  }
   if (ada('tanda')) for (const [x, y] of [[0.09, 0.12], [0.91, 0.88]]) tandaDaftar(ctx, W * x, H * y, m * 0.062)
   if (ada('lipat')) {
     ctx.setLineDash([m * 0.03, m * 0.022])
@@ -315,6 +385,11 @@ export function lukis(b: Benda): Lukisan {
       ctx.beginPath()
       ctx.ellipse(W / 2, H / 2, (w0 / 2) * s, (d0 / 2) * s, 0, 0, 7)
     } else if (jenis === 'bintang') khatam(ctx, W / 2, H / 2, (Math.min(w0, d0) / 2) * s)
+    else if (jenis === 'panah') {
+      ctx.beginPath()
+      for (const [x, y] of PANAH) ctx.lineTo(W / 2 + (x * w0 * s) / 2, H / 2 + y * d0 * s)
+      ctx.closePath()
+    }
     else {
       ctx.beginPath()
       ctx.roundRect(0.004 * s, 0.004 * s, w0 * s, d0 * s, 0.006 * s)

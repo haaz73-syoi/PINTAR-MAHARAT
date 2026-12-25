@@ -13,6 +13,7 @@ export interface Bentuk {
   /** Radius on the table and height, metres. */
   jejari: number
   tinggi: number
+  kotak: THREE.Box3
 }
 export interface Rata {
   geometry: THREE.BufferGeometry
@@ -60,7 +61,7 @@ export function bukaKedai(models: THREE.Object3D[], bahan: Bahan, tenang: boolea
         bahagian.push({ geometry: g, bahan: (mesh.material as THREE.Material).name })
       })
       box.getSize(lapis)
-      const b = { bahagian, jejari: Math.hypot(lapis.x, lapis.z) / 2, tinggi: box.max.y }
+      const b = { bahagian, jejari: Math.hypot(lapis.x, lapis.z) / 2, tinggi: box.max.y, kotak: box }
       bentuk.set(nama, b)
       return b
     },
