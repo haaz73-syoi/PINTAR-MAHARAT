@@ -34,6 +34,9 @@ interface Floor extends Solid {
 const DROPPED = new Set(['limit', 'hill', 'stone'])
 const SEE_PAST = new Set(['tree', 'post', 'bollard', 'jar', 'rail', 'edge', 'bank', 'hay', 'trough', 'shelf', 'counter', 'desk', 'bed', 'supply', 'oil', 'water', 'well', 'Hijr'])
 
+/** A book case as tall as a boy stops the camera like a wall, or it would look out from among the books. */
+const TALL = 1.35
+
 const key = (i: number, j: number) => (i + 128) * 512 + j + 128
 
 export class Fizik {
@@ -43,7 +46,7 @@ export class Fizik {
   constructor(data: KotaData) {
     for (const [role, cx, cy, cz, sx, sy, sz, yaw, rise, tag] of data.boxes) {
       if (DROPPED.has(tag)) continue
-      const b = { cx, cy, cz, hx: sx / 2, hy: sy / 2, hz: sz / 2, c: Math.cos(yaw), s: Math.sin(yaw), tag, thin: SEE_PAST.has(tag) || (sx < 1.1 && sz < 1.1) || sy < 1.2 }
+      const b = { cx, cy, cz, hx: sx / 2, hy: sy / 2, hz: sz / 2, c: Math.cos(yaw), s: Math.sin(yaw), tag, thin: (SEE_PAST.has(tag) && !(tag === 'shelf' && sy > TALL)) || (sx < 1.1 && sz < 1.1) || sy < 1.2 }
       // The pack's one great floor under everything: here the land itself (medan.ts) is the ground.
       if (role === 1 && Math.max(sx, sz) > 100) continue
       if (role === 1) this.floors.push({ ...b, rise })

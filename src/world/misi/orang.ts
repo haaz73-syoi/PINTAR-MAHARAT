@@ -174,16 +174,28 @@ function diKota(city: City): Penduduk[] {
     const [mx, mz] = [m[0] + (l.geser?.[0] ?? 0), m[2] + (l.geser?.[1] ?? 0)]
     const bilik = here.room(mx, mz)
     const bebas = (x: number, z: number) => standsFree(x, z, 0.62) && here.room(x, z) === bilik && land.toWater(x, z) > 1.2 && !out.some((q) => Math.hypot(q.x - x, q.z - z) < 2.4)
+    // Turned to where people come from: the marker, when it is a step or more away; or, where that is taken
+    // up by a book case, to the middle of the place; or whichever way there is room for somebody to stand.
+    const tengah = p.markers.visit ?? m
+    const lapang = (x: number, z: number, f: number) => [1.2, 1.7].every((d) => standsFree(x + Math.sin(f) * d, z + Math.cos(f) * d, 0.42))
+    const hadap = (x: number, z: number) => {
+      if (l.face !== undefined) return l.face
+      const ke = Math.atan2(tengah[0] - x, tengah[2] - z)
+      const arah = [Math.hypot(m[0] - x, m[2] - z) > 0.8 ? Math.atan2(m[0] - x, m[2] - z) : 0, ke]
+      for (let i = 1; i <= 8; i++) arah.push(ke + i * 0.3927, ke - i * 0.3927)
+      return arah.find((f) => lapang(x, z, f))
+    }
     let at = { x: mx, z: mz }
+    let face = l.face ?? 0
     cari: for (let r = 0; r < 12; r += 0.6)
       for (let k = 0; k < (r ? 16 : 1); k++) {
         const q = { x: mx + Math.cos(k * 0.3927) * r, z: mz + Math.sin(k * 0.3927) * r }
-        if (!bebas(q.x, q.z)) continue
+        const f = bebas(q.x, q.z) ? hadap(q.x, q.z) : undefined
+        if (f === undefined) continue
         at = q
+        face = f
         break cari
       }
-    // Turned to where people come from: the marker, when it is a step or more away.
-    const face = l.face ?? (Math.hypot(m[0] - at.x, m[2] - at.z) > 0.8 ? Math.atan2(m[0] - at.x, m[2] - at.z) : 0)
     out.push(penuh(l, { ...at, face }))
   }
   return out

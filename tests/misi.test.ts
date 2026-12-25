@@ -431,6 +431,8 @@ describe('misi: orang', () => {
     for (const id of perlu) if (!ada.some((o) => o.id === id)) salah.push(`${id} is nowhere`)
     for (const o of ada) if (!perlu.has(o.id) && !sejarahOrang(o.id).length) salah.push(`${o.id} has nothing to do`)
     for (const o of ada) if (!o.duduk && !standsFree(o.x, o.z, 0.42)) salah.push(`${o.id} stands in something at ${o.x.toFixed(1)},${o.z.toFixed(1)}`)
+    // Nobody has to squeeze between them and a wall or a book case to talk to them.
+    for (const o of ada) if (!o.duduk) for (const d of [1.2, 1.7]) if (!standsFree(o.x + Math.sin(o.face) * d, o.z + Math.cos(o.face) * d, 0.42)) salah.push(`${o.id} has no room ${d} m in front (${o.x.toFixed(1)},${o.z.toFixed(1)} facing ${o.face.toFixed(2)})`)
     // And the town's people keep clear of them.
     buildCrowd({ ...(city ? cityCrowd(city) : madinahCrowd()), misi: () => orangMisi(city) })
     const kami = new Set(ada.map((o) => `${o.x},${o.z}`))
