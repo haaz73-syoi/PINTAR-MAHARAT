@@ -1,9 +1,8 @@
 import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgress } from '@react-three/drei'
-import { settingsOpen, useSetting, useSettings } from '../../app/settings'
+import { covered, useSetting, useSettings } from '../../app/settings'
 import { useAppStore } from '../../app/store'
-import { useMusic } from '../../audio/music'
 import { input, setPaused, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
@@ -12,6 +11,8 @@ import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
 import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
+import { useSolat } from '../../solat/solat'
+import { AskPlace } from '../solat/AskPlace'
 import { Minimap } from './Minimap'
 import '../kit/kit.css'
 import './WorldScreen.css'
@@ -284,25 +285,28 @@ export function WorldScreen() {
   useBab1Keys()
 
   const settings = useSettings((s) => s.page !== null)
+  const prayer = useSolat((s) => s.call !== null)
   const { compass, quest, controlHint, hudSize, hudAlpha } = useSettings((s) => s.now)
 
   // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it leaves.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || settingsOpen()) return
+      if (e.key !== 'Escape' || covered()) return
       if (useWorldReady.getState().opened) useSettings.getState().open()
       else showMenu()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [showMenu])
-  // The traveller waits while the settings are read, and afterwards for whatever was open before.
+  // The traveller waits while the settings are read, and while a prayer that has come in is spoken of.
   useEffect(() => {
-    if (!settings) return
-    setPaused(true)
-    return () => setPaused(useBab1.getState().panel !== null)
+    setPaused(settings, 'settings')
+    return () => setPaused(false, 'settings')
   }, [settings])
-  useEffect(() => useMusic.getState().enterCity('madinah'), [])
+  useEffect(() => {
+    setPaused(prayer, 'prayer')
+    return () => setPaused(false, 'prayer')
+  }, [prayer])
   // The controls are told for nine seconds, counted from when the city can be seen.
   useEffect(() => {
     if (!opened) return
@@ -354,6 +358,7 @@ export function WorldScreen() {
         <SleepFade />
       </div>
       <Loading />
+      <AskPlace />
       {assetError && <Problem message={t('world.assetError')} />}
     </div>
   )

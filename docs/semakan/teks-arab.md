@@ -427,7 +427,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.about.graphics` | Pilih kualiti yang sesuai dengan peranti anda. Jika permainan tersekat-sekat, pilih Rendah. | <span dir="rtl">اختر الجودة المناسبة لجهازك. إذا تقطّعت اللعبة فاختر «منخفضة».</span> | menunggu semakan |  |
 | `settings.about.controls` | Laraskan cara kamera bergerak, dan lihat semua kawalan di satu tempat. | <span dir="rtl">اضبط حركة الكاميرا، واطّلع على جميع وسائل التحكم في مكان واحد.</span> | menunggu semakan |  |
 | `settings.about.hud` | Pilih apa yang dipaparkan semasa anda mengembara. | <span dir="rtl">اختر ما يظهر على الشاشة أثناء رحلتك.</span> | menunggu semakan |  |
-| `settings.about.game` | Pilihan umum, dan jalan pulang ke menu utama. | <span dir="rtl">خيارات عامة، وطريق العودة إلى القائمة الرئيسية.</span> | menunggu semakan |  |
+| `settings.about.game` | Pilihan umum, waktu solat, dan jalan pulang ke menu utama. | <span dir="rtl">خيارات عامة وأوقات الصلاة، وطريق العودة إلى القائمة الرئيسية.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.about.learning` | Pilih berapa banyak bantuan yang anda mahu semasa mencari ilmu. | <span dir="rtl">اختر مقدار المساعدة التي تريدها في طلب العلم.</span> | menunggu semakan |  |
 | `settings.about.language` | Tukar bahasa pada bila-bila masa. Bahasa Arab dibaca dari kanan ke kiri. | <span dir="rtl">غيّر اللغة متى شئت. تُقرأ العربية من اليمين إلى اليسار.</span> | menunggu semakan |  |
 | `settings.about.access` | Pilihan supaya permainan lebih selesa dilihat dan dibaca. | <span dir="rtl">خيارات تجعل اللعبة أريح للنظر والقراءة.</span> | menunggu semakan |  |
@@ -454,7 +454,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.volume.main.label` | Kelantangan Utama | <span dir="rtl">الصوت الرئيسي</span> | menunggu semakan |  |
 | `settings.volume.main.info` | Mengawal semua bunyi dalam permainan serentak. | <span dir="rtl">يتحكم في جميع أصوات اللعبة معًا.</span> | menunggu semakan |  |
 | `settings.volume.music.label` | Muzik Latar | <span dir="rtl">الموسيقى الخلفية</span> | menunggu semakan |  |
-| `settings.volume.music.info` | Laraskan kelantangan muzik sepanjang pengembaraan anda di dunia RAWI. | <span dir="rtl">اضبط مستوى الموسيقى طوال رحلتك في عالم راوي.</span> | menunggu semakan |  |
+| `settings.volume.music.info` | Laraskan kelantangan lagu di menu utama, semasa memilih watak dan semasa memuat. | <span dir="rtl">اضبط مستوى الموسيقى في القائمة الرئيسية وعند اختيار الشخصية وأثناء التحميل.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.volume.npc.label` | Suara NPC | <span dir="rtl">أصوات الشخصيات</span> | menunggu semakan |  |
 | `settings.volume.npc.info` | Suara orang yang anda temui di kota, dan riuh perlahan di pasar. | <span dir="rtl">أصوات الناس الذين تلقاهم في المدينة، وهمهمة السوق.</span> | menunggu semakan | Diubah 25 Dis: bunyi pasar kini wujud |
 | `settings.volume.nature.label` | Bunyi Persekitaran | <span dir="rtl">أصوات البيئة</span> | menunggu semakan |  |
@@ -463,26 +463,20 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.volume.effects.info` | Pintu, langkah kaki, haiwan dan barang yang diangkat. | <span dir="rtl">الأبواب والخطوات والحيوانات والأشياء التي تحملها.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.volume.ui.label` | Bunyi Antara Muka | <span dir="rtl">أصوات الواجهة</span> | menunggu semakan |  |
 | `settings.volume.ui.info` | Sentuhan lembut apabila butang ditekan. Gerakkan untuk mendengar contohnya. | <span dir="rtl">نقرة خفيفة عند الضغط على زر. حرّك المؤشر لتسمع مثالًا.</span> | menunggu semakan |  |
-| `settings.volume.quran.label` | Audio Bacaan Al-Quran | <span dir="rtl">صوت تلاوة القرآن</span> | menunggu semakan |  |
-| `settings.volume.quran.info` | Kelantangan bacaan Al-Quran, berasingan daripada bunyi lain. | <span dir="rtl">مستوى صوت تلاوة القرآن، منفصل عن بقية الأصوات.</span> | menunggu semakan |  |
+| `settings.volume.quran.label` | Azan dan Al-Quran | <span dir="rtl">الأذان وتلاوة القرآن</span> | menunggu semakan | Diubah 25 Dis |
+| `settings.volume.quran.info` | Kelantangan azan dan bacaan Al-Quran, berasingan daripada bunyi lain. | <span dir="rtl">مستوى صوت الأذان وتلاوة القرآن، منفصل عن بقية الأصوات.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.mute` | Senyapkan {{name}} | <span dir="rtl">كتم {{name}}</span> | menunggu semakan |  |
 | `settings.unmute` | Bunyikan {{name}} | <span dir="rtl">إلغاء كتم {{name}}</span> | menunggu semakan |  |
 | `settings.item.music.label` | Muzik Latar | <span dir="rtl">الموسيقى الخلفية</span> | menunggu semakan |  |
-| `settings.item.music.info` | Hidupkan atau matikan muzik latar sepenuhnya. | <span dir="rtl">تشغيل الموسيقى الخلفية أو إيقافها كليًّا.</span> | menunggu semakan |  |
+| `settings.item.music.info` | Lagu di menu utama, semasa memilih watak dan semasa memuat. Di dalam kota hanya bunyi tempat itu sendiri. | <span dir="rtl">موسيقى القائمة الرئيسية واختيار الشخصية والتحميل. أما داخل المدينة فلا تُسمع إلا أصوات المكان نفسه.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.item.natureSound.label` | Bunyi Alam Semula Jadi | <span dir="rtl">أصوات الطبيعة</span> | menunggu semakan |  |
 | `settings.item.natureSound.info` | Bunyi angin, burung dan air di sekeliling anda. | <span dir="rtl">أصوات الريح والطيور والماء من حولك.</span> | menunggu semakan |  |
 | `settings.item.steps.label` | Bunyi Langkah Kaki | <span dir="rtl">صوت الخطوات</span> | menunggu semakan |  |
 | `settings.item.steps.info` | Bunyi tapak kaki di atas pasir, batu dan permaidani. | <span dir="rtl">وقع الأقدام على الرمل والحجر والسجاد.</span> | menunggu semakan |  |
 | `settings.item.animals.label` | Bunyi Haiwan dan Tunggangan | <span dir="rtl">أصوات الحيوانات والركوب</span> | menunggu semakan |  |
 | `settings.item.animals.info` | Bunyi kuda dan unta, termasuk derap semasa menunggang. | <span dir="rtl">أصوات الخيل والإبل، ووقع حوافرها أثناء الركوب.</span> | menunggu semakan |  |
-| `settings.item.musicInTalk.label` | Muzik Semasa Dialog | <span dir="rtl">الموسيقى أثناء الحوار</span> | menunggu semakan |  |
-| `settings.item.musicInTalk.info` | Jika dimatikan, muzik berhenti sementara apabila anda berbual. | <span dir="rtl">عند التعطيل تتوقف الموسيقى مؤقتًا أثناء الحديث.</span> | menunggu semakan |  |
-| `settings.item.hushForQuran.label` | Jeda Muzik Semasa Bacaan Al-Quran | <span dir="rtl">إيقاف الموسيقى أثناء تلاوة القرآن</span> | menunggu semakan |  |
-| `settings.item.hushForQuran.info` | Muzik berhenti sendiri apabila bacaan Al-Quran dimainkan. | <span dir="rtl">تتوقف الموسيقى تلقائيًّا عند تشغيل تلاوة القرآن.</span> | menunggu semakan |  |
 | `settings.item.silent.label` | Mod Senyap | <span dir="rtl">الوضع الصامت</span> | menunggu semakan |  |
 | `settings.item.silent.info` | Senyapkan semua bunyi tanpa mengubah tahap kelantangan anda. | <span dir="rtl">كتم جميع الأصوات دون تغيير مستوياتك.</span> | menunggu semakan |  |
-| `settings.item.cityMusic.label` | Muzik Mengikut Kota | <span dir="rtl">الموسيقى حسب المدينة</span> | menunggu semakan |  |
-| `settings.item.cityMusic.info` | Lagu bertukar sendiri mengikut kota yang anda masuki. | <span dir="rtl">تتغير المقطوعة تلقائيًّا بحسب المدينة التي تدخلها.</span> | menunggu semakan |  |
 | `settings.item.quality.label` | Kualiti | <span dir="rtl">الجودة</span> | menunggu semakan |  |
 | `settings.item.quality.info` | Tinggi: bayang, cahaya dan bulu haiwan yang halus. Rendah: lebih laju pada telefon dan komputer biasa. Auto memilih ikut peranti anda. | <span dir="rtl">عالية: ظلال وإضاءة وشعر دقيق للحيوانات. منخفضة: أسرع على الهواتف والحواسيب العادية. تلقائي: يختار ما يناسب جهازك.</span> | menunggu semakan |  |
 | `settings.item.quality.auto` | Auto | <span dir="rtl">تلقائي</span> | menunggu semakan |  |
@@ -533,11 +527,6 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.item.bigText.info` | Besarkan tulisan pada menu, panel dan dialog. | <span dir="rtl">تكبير الكلمات في القوائم واللوحات والحوارات.</span> | menunggu semakan |  |
 | `settings.item.contrast.label` | Kontras Tinggi | <span dir="rtl">تباين عالٍ</span> | menunggu semakan |  |
 | `settings.item.contrast.info` | Latar lebih gelap dan tulisan lebih cerah supaya mudah dibaca. | <span dir="rtl">خلفيات أغمق وكلمات أوضح لتسهيل القراءة.</span> | menunggu semakan |  |
-| `settings.track.senja` | Senja di Madinah | <span dir="rtl">غروب في المدينة</span> | menunggu semakan |  |
-| `settings.track.kafilah` | Jalan Kafilah | <span dir="rtl">طريق القوافل</span> | menunggu semakan |  |
-| `settings.track.kebun` | Angin Kebun Kurma | <span dir="rtl">نسيم بستان النخيل</span> | menunggu semakan |  |
-| `settings.track.pasar` | Pagi di Pasar | <span dir="rtl">صباح في السوق</span> | menunggu semakan |  |
-| `settings.track.malam` | Malam Berbintang | <span dir="rtl">ليلة النجوم</span> | menunggu semakan |  |
 | `settings.player.by` | RAWI Original Soundtrack | <span dir="rtl">RAWI Original Soundtrack</span> | menunggu semakan |  |
 | `settings.player.pick` | Pilih Lagu | <span dir="rtl">اختر مقطوعة</span> | menunggu semakan |  |
 | `settings.player.play` | Mainkan | <span dir="rtl">تشغيل</span> | menunggu semakan |  |
@@ -547,7 +536,6 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.player.shuffle` | Main rawak | <span dir="rtl">ترتيب عشوائي</span> | menunggu semakan |  |
 | `settings.player.repeat` | Ulang senarai | <span dir="rtl">تكرار القائمة</span> | menunggu semakan |  |
 | `settings.player.seek` | Kedudukan lagu | <span dir="rtl">الموضع في المقطوعة</span> | menunggu semakan |  |
-| `settings.player.missing` | Lagu ini belum ada lagi. | <span dir="rtl">هذه المقطوعة لم تُضف بعد.</span> | menunggu semakan | Diubah 25 Dis. Keluar bila lagu yang belum digubah dipilih |
 | `settings.key.walk` | Berjalan | <span dir="rtl">المشي</span> | menunggu semakan |  |
 | `settings.key.run` | Berlari | <span dir="rtl">الجري</span> | menunggu semakan |  |
 | `settings.key.look` | Lihat sekeliling | <span dir="rtl">النظر حولك</span> | menunggu semakan |  |
@@ -585,7 +573,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.account.later` | Dimuat apabila anda masuk ke kota | <span dir="rtl">يُحمَّل عند دخولك المدينة</span> | menunggu semakan |  |
 | `settings.account.register` | Daftar akaun | <span dir="rtl">إنشاء حساب</span> | menunggu semakan |  |
 | `settings.kept.device` | Dalam peranti ini | <span dir="rtl">في هذا الجهاز</span> | menunggu semakan |  |
-| `settings.kept.deviceList` | Bahasa, waktu, kualiti dan semua tetapan di skrin ini. | <span dir="rtl">اللغة والوقت والجودة وجميع إعدادات هذه الشاشة.</span> | menunggu semakan |  |
+| `settings.kept.deviceList` | Bahasa, waktu, kualiti, kawasan waktu solat dan semua tetapan di skrin ini. | <span dir="rtl">اللغة والوقت والجودة ومنطقة أوقات الصلاة وجميع إعدادات هذه الشاشة.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.kept.cloud` | Dalam akaun anda | <span dir="rtl">في حسابك</span> | menunggu semakan |  |
 | `settings.kept.cloudList` | Nama penuh, tingkatan, nama kelas, watak dan kemajuan permainan. Tiada nombor kad pengenalan disimpan. | <span dir="rtl">الاسم الكامل والصف الدراسي واسم الفصل والشخصيات والتقدّم في اللعبة. لا يُحفَظ رقم الهوية.</span> | menunggu semakan |  |
 | `settings.resetAll.label` | Pulihkan semua tetapan asal | <span dir="rtl">استعادة جميع الإعدادات الأصلية</span> | menunggu semakan |  |
@@ -602,6 +590,49 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.ask.save` | Simpan dan keluar | <span dir="rtl">حفظ وخروج</span> | menunggu semakan |  |
 | `settings.ask.drop` | Buang perubahan | <span dir="rtl">تجاهل التغييرات</span> | menunggu semakan |  |
 | `settings.ask.stay` | Terus menyunting | <span dir="rtl">متابعة التعديل</span> | menunggu semakan |  |
+
+## Azan ikut waktu setempat (25 Dis 2026, draf Claude)
+
+Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama lagu baharu. `{{prayer}}` diganti dengan nama waktu, `{{area}}` dengan nama kawasan (nama kawasan kekal dalam tulisan rumi, seperti dalam jadual JAKIM).
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `settings.section.prayer` | Waktu Solat | <span dir="rtl">أوقات الصلاة</span> | menunggu semakan |  |
+| `settings.item.prayer.label` | Azan Apabila Masuk Waktu | <span dir="rtl">الأذان عند دخول الوقت</span> | menunggu semakan |  |
+| `settings.item.prayer.info` | Azan berkumandang apabila masuk waktu solat di tempat anda. Lokasi hanya digunakan dalam peranti ini. | <span dir="rtl">يُرفع الأذان عند دخول وقت الصلاة في مكانك. يُستخدم الموقع في هذا الجهاز فقط.</span> | menunggu semakan |  |
+| `settings.track.menuju` | Menuju Madinah | <span dir="rtl">إلى المدينة</span> | menunggu semakan |  |
+| `solat.name.subuh` | Subuh | <span dir="rtl">الفجر</span> | menunggu semakan |  |
+| `solat.name.zohor` | Zohor | <span dir="rtl">الظهر</span> | menunggu semakan |  |
+| `solat.name.asar` | Asar | <span dir="rtl">العصر</span> | menunggu semakan |  |
+| `solat.name.maghrib` | Maghrib | <span dir="rtl">المغرب</span> | menunggu semakan |  |
+| `solat.name.isyak` | Isyak | <span dir="rtl">العشاء</span> | menunggu semakan |  |
+| `solat.call.title` | Telah masuk waktu solat {{prayer}} | <span dir="rtl">حان الآن وقت صلاة {{prayer}}</span> | menunggu semakan |  |
+| `solat.call.area` | bagi {{area}} dan kawasan yang sewaktu dengannya | <span dir="rtl">في {{area}} وما وافقها في التوقيت</span> | menunggu semakan |  |
+| `solat.call.here` | bagi tempat anda | <span dir="rtl">في مكانك</span> | menunggu semakan |  |
+| `solat.call.pray` | Solat dahulu | <span dir="rtl">الصلاة أولًا</span> | menunggu semakan |  |
+| `solat.call.play` | Sambung main | <span dir="rtl">متابعة اللعب</span> | menunggu semakan |  |
+| `solat.call.hush` | Senyapkan azan | <span dir="rtl">كتم الأذان</span> | menunggu semakan |  |
+| `solat.call.sound` | Bunyikan azan | <span dir="rtl">تشغيل الأذان</span> | menunggu semakan |  |
+| `solat.pray.title` | Selamat menunaikan solat {{prayer}} | <span dir="rtl">تقبّل الله صلاة {{prayer}}</span> | menunggu semakan |  |
+| `solat.pray.body` | Permainan menunggu di sini sehingga anda kembali. | <span dir="rtl">تنتظرك اللعبة هنا حتى تعود.</span> | menunggu semakan |  |
+| `solat.pray.back` | Saya sudah solat | <span dir="rtl">صلّيتُ، لنتابع</span> | menunggu semakan |  |
+| `solat.ask.title` | Azan ikut waktu tempat anda | <span dir="rtl">الأذان بحسب التوقيت في مكانك</span> | menunggu semakan |  |
+| `solat.ask.body` | Apabila masuk waktu solat di tempat anda, azan berkumandang dan permainan berhenti seketika. | <span dir="rtl">عند دخول وقت الصلاة في مكانك يُرفع الأذان وتتوقف اللعبة قليلًا.</span> | menunggu semakan |  |
+| `solat.ask.private` | Lokasi hanya digunakan dalam peranti ini. Ia tidak dihantar kepada sesiapa. | <span dir="rtl">يُستخدم الموقع في هذا الجهاز فقط، ولا يُرسَل إلى أحد.</span> | menunggu semakan |  |
+| `solat.ask.locate` | Guna lokasi saya | <span dir="rtl">استخدم موقعي</span> | menunggu semakan |  |
+| `solat.ask.later` | Tidak perlu | <span dir="rtl">لا حاجة</span> | menunggu semakan |  |
+| `solat.ask.known` | Waktu solat hari ini bagi {{area}} | <span dir="rtl">مواقيت الصلاة اليوم في {{area}}</span> | menunggu semakan |  |
+| `solat.ask.knownHere` | Waktu solat hari ini di tempat anda | <span dir="rtl">مواقيت الصلاة اليوم في مكانك</span> | menunggu semakan |  |
+| `solat.ask.go` | Teruskan | <span dir="rtl">متابعة</span> | menunggu semakan |  |
+| `solat.place.label` | Kawasan | <span dir="rtl">المنطقة</span> | menunggu semakan |  |
+| `solat.place.pick` | Pilih kawasan sendiri | <span dir="rtl">اختر المنطقة بنفسك</span> | menunggu semakan |  |
+| `solat.place.here` | Tempat anda | <span dir="rtl">مكانك</span> | menunggu semakan |  |
+| `solat.place.locate` | Cari lokasi | <span dir="rtl">حدّد موقعي</span> | menunggu semakan |  |
+| `solat.place.busy` | Mencari lokasi… | <span dir="rtl">جارٍ تحديد الموقع…</span> | menunggu semakan |  |
+| `solat.place.denied` | Lokasi tidak dibenarkan. Pilih kawasan anda di sini. | <span dir="rtl">لم يُسمح بالموقع. اختر منطقتك هنا.</span> | menunggu semakan |  |
+| `solat.place.failed` | Lokasi tidak dapat dicari. Pilih kawasan anda di sini. | <span dir="rtl">تعذّر تحديد الموقع. اختر منطقتك هنا.</span> | menunggu semakan |  |
+| `solat.source.jakim` | Waktu rasmi JAKIM (e-Solat) | <span dir="rtl">المواقيت الرسمية من جاكيم، ماليزيا (e-Solat)</span> | menunggu semakan |  |
+| `solat.source.sun` | Anggaran kiraan. Ikut waktu masjid setempat. | <span dir="rtl">مواقيت تقريبية بالحساب. اتّبع توقيت مسجدك.</span> | menunggu semakan |  |
 
 ## Teks lama yang belum pernah disenaraikan (24 Dis 2026)
 

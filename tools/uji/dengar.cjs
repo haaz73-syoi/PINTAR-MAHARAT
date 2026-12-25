@@ -104,6 +104,8 @@ const URL = process.env.URL || 'http://127.0.0.1:4190/'
       gerbang: async () => { const d = door('bab'); go(d.centre.x + 2, d.centre.z); await rest(0.6); bunyi.doorSound(d, 'opens'); await rest(3.4); bunyi.doorSound(d, 'shuts'); await rest(2.6) },
       kebun: async () => { const c = kebun.CHANNELS[0]; go((c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2 + 1.5); await rest(9) },
       pasar: async () => { go(0, 97); await rest(8) },
+      // Up the lane and out again, at a walk: the murmur, and the sellers calling.
+      peniaga: async () => { go(0.4, 124); const step = walk(2, 1.6); move = (dt) => { step(dt); me.z -= 2 * dt * 0.8 }; await rest(25); still() },
       kemah: async () => { phase = 'night'; go(tent[0] + 1.5, tent[1] + 1); await rest(8); phase = 'day' },
       masjid: async () => { go(0, -10); await rest(7) },
       kerja: async () => { go(30, 186); bunyi.workSound('ceduk'); await rest(2.6); bunyi.workSound('tuang'); await rest(3); bunyi.workSound('duit'); await rest(1.6) },

@@ -12,6 +12,7 @@ Semuanya dibuat oleh Claude untuk RAWI dengan Blender, three.js dan kod. Tiada g
 | `k-*.webp`, `butang-main`, `tombol`, `pembahagi`, `penjuru`, `kota` | Butang pemuzik, tombol pelaras, hiasan dan gambar kota di panel kanan | `tools/blender/hud/ikon_tetapan.py` |
 | `perkamen.webp` | Kertas perkamen | `tools/blender/hud/perkamen.py` |
 | `latar-tetapan.webp`, `album-senja.webp` | Pasar dan masjid waktu senja, diambil di dalam game kemudian dikaburkan atau dipotong | `tools/blender/hud/latar_tetapan.py` |
+| `masjid-siang.webp`, `masjid-senja.webp`, `masjid-malam.webp` | Masjid Nabawi dalam game sendiri dilihat melalui gerbang emas, untuk pop-up waktu solat (siang, Maghrib, malam) | `tools/blender/hud/ikon_tetapan.py` (gerbang), `gerbang_waktu.py` |
 | `corak.svg` | Garis corak bintang | ditulis dalam kod |
 
 Semua kepingan emas dipotong dan dimampatkan oleh `tools/blender/hud/kemas.py`.

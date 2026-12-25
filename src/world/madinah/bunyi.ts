@@ -8,7 +8,7 @@ import { HOUSE_OF_LEARNING, LAYOUT, groundHeight, insideHouse, insideMosque, onS
 import { HERD, ride, type Animal } from './mounts'
 import { input } from './input'
 import { playerGait, playerLevel, playerPosition } from './playerState'
-import { MINDED } from './ramai'
+import { MARKET as SHOPS, MINDED } from './ramai'
 import { useShoes } from './shoes'
 import { TROUGH } from './bab1/places'
 import { V2_SITES, v2Mosque, v2Quiet } from './tapakV2'
@@ -20,12 +20,12 @@ import type { Phase } from './worldStore'
  * running water in the garden, the hearths of the camp, and the murmur of the market.
  *
  * In every mosque, in Jannatul Baqi' and in the house of learning the town falls away: no market, no
- * animals, only a trace of the wind and birds (owner, 25 Dec 2026). Nobody speaks words, and nothing
- * here is ever a call to prayer or a recitation.
+ * animals, only a trace of the wind and birds (owner, 25 Dec 2026). The sellers' calls in the market are
+ * blurred until no word is left, and nothing here is ever a call to prayer or a recitation.
  */
 
-/** A calm place: the music stops there too (WorldSound.tsx). */
-export function calmPlace(x: number, z: number) {
+/** A mosque, Baqi' or the House of Learning: only a trace of the world is heard there. */
+function calmPlace(x: number, z: number) {
   const L = HOUSE_OF_LEARNING
   return insideMosque(x, z) || v2Mosque(x, z) || v2Quiet(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)
 }
@@ -47,10 +47,10 @@ function side(x: number, z: number) {
 /** 0 in the open … 1 in a calm place, eased. */
 let calm = 0
 
-/** A short sound at a place in the world. */
-function at(id: SoundId, x: number, z: number, gain: number, full: number, gone: number, group: 'nature' | 'effects' = 'effects', rate = 1) {
+/** A short sound at a place in the world; whether it was near enough to be heard. */
+function at(id: SoundId, x: number, z: number, gain: number, full: number, gone: number, group: 'nature' | 'effects' | 'npc' = 'effects', rate = 1) {
   const n = nearness(Math.hypot(x - playerPosition.x, z - playerPosition.z), full, gone)
-  if (n > 0) play(id, { group, gain: gain * n * (1 - 0.8 * calm), pan: side(x, z), rate })
+  return n > 0 && play(id, { group, gain: gain * n * (1 - 0.8 * calm), pan: side(x, z), rate })
 }
 
 /* ------------------------------------------------------------------ underfoot */
@@ -172,7 +172,10 @@ const DOVES: [number, number][] = [
   ...V2_SITES.filter((s) => !s.shared && !s.grid && !s.quiet).map((s): [number, number] => [s.x, s.z]),
 ]
 
-const wait = { bird: 4, dove: 8, goat: 30 }
+/** Behind the counters, where the sellers call from. */
+const COUNTERS = SHOPS.filter((s) => Math.abs(s.x) > 5).map((s): [number, number] => [s.x, s.z])
+
+const wait = { bird: 4, dove: 8, goat: 30, seller: 3 }
 let since = 0
 
 /** The hearths of the camp: all burn in the evening, by day only the one somebody minds. */
@@ -206,7 +209,14 @@ function around(dt: number, phase: Phase) {
   }
   hum('api', 'nature', fire ? 0.7 * nearness(fd, 1.5, 14) : 0, fire ? side(fire[0], fire[1]) : 0)
   const md = toRect(x, z, MARKET.x, MARKET.z, MARKET.hx, MARKET.hz)
-  hum('pasar', 'npc', (day ? 0.42 : phase === 'dusk' ? 0.3 : 0.12) * nearness(md, 2, 46) * (insideHouse(x, z) ? 0.35 : 1) * (1 - calm) * (calling() ? 0.2 : 1), side(MARKET.x, MARKET.z) * Math.min(1, md / 10))
+  hum('pasar', 'npc', (day ? 0.32 : phase === 'dusk' ? 0.28 : 0.12) * nearness(md, 2, 46) * (insideHouse(x, z) ? 0.35 : 1) * (1 - calm) * (calling() ? 0.2 : 1), side(MARKET.x, MARKET.z) * Math.min(1, md / 10))
+  // By day the sellers call out now and then, one here, one there, and are still during the prayer call.
+  wait.seller -= dt
+  if (wait.seller < 0) {
+    const [sx, sz] = COUNTERS[Math.floor(Math.random() * COUNTERS.length)]
+    const heard = day && !calling() && at('jual', sx, sz, between(0.85, 1.25) * (insideHouse(x, z) ? 0.3 : 1), 3, 46, 'npc', between(0.94, 1.04))
+    wait.seller = heard ? between(5, 11) : 1.5
+  }
   tidyLoops(dt)
 
   if (!s.natureSound) return

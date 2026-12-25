@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useSession } from '../../app/session'
-import { settingsOpen, useSettings } from '../../app/settings'
+import { covered, useSettings } from '../../app/settings'
 import { useBab1, watchEnergy } from '../../world/madinah/bab1/store'
 
 /** Loads Bab 1 for the character being played, and saves on the way out. */
@@ -19,7 +19,7 @@ export function useBab1Session() {
 export function useBab1Keys() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (settingsOpen()) return
+      if (covered()) return
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
       const st = useBab1.getState()

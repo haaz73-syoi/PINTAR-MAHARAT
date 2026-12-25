@@ -1,39 +1,26 @@
 /*
- * The music of the journey, and the player of the Audio page.
+ * The music of the game, and the player of the Audio page.
  *
- * In the world it plays by itself: it swells in when the city can be seen, and dies away in the calm
- * places, while someone is spoken to and during a recitation (src/world/madinah/WorldSound.tsx says
- * when). A piece is heard once its `src` is filled in; until then the player says plainly that the
- * piece is not there yet (docs/TETAPAN-spesifikasi.md). How they are made: tools/muzik.
+ * It belongs to the screens before the world: the main menu, choosing a character, the opening story
+ * and the loading screen. As the city opens it dies away, and from then on only the place itself is
+ * heard (the owner, 25 December 2026). How it is made: tools/muzik.
  */
 import { create } from 'zustand'
 import { useSettings } from '../app/settings'
-import { into } from './mixer'
+import { atNextTouch, into, whenAllowed } from './mixer'
 
 export interface Track {
   /** Its title is settings.track.<id> in the language files. */
-  id: 'senja' | 'kafilah' | 'kebun' | 'pasar' | 'malam'
-  /** Seconds; for a piece still to come, the length it is meant to have. */
+  id: 'menuju'
+  /** Seconds. */
   length: number
-  src?: string
+  src: string
 }
 
-export const TRACKS: Track[] = [
-  { id: 'senja', length: 222 },
-  { id: 'kafilah', length: 198 },
-  { id: 'kebun', length: 246 },
-  { id: 'pasar', length: 184 },
-  { id: 'malam', length: 271 },
-]
+export const TRACKS: Track[] = [{ id: 'menuju', length: 126, src: '/audio/menuju.mp3' }]
 
-/** With "Muzik Mengikut Kota" each city brings its own piece. */
-const CITY: Record<'madinah', Track['id']> = { madinah: 'senja' }
-
-/** What the music waits for: a calm place, someone speaking, a recitation. */
-type Wait = 'calm' | 'talk' | 'quran'
-
-/** Seconds of quiet between two pieces: music that never rests is soon not heard any more. */
-const REST = 28
+/** Seconds of quiet before a piece begins again. */
+const REST = 5
 /** Swelled in fully: with every fader up, the loudest moment of a piece just stays clean. */
 const FULL = 1.2
 
@@ -47,18 +34,16 @@ interface MusicStore {
   playing: boolean
   shuffle: boolean
   repeat: boolean
-  /** The piece chosen has no file yet. */
-  missing: boolean
   choose: (id: Track['id']) => void
   step: (by: 1 | -1) => void
   toggle: () => void
   seek: (at: number) => void
   setShuffle: (on: boolean) => void
   setRepeat: (on: boolean) => void
-  enterCity: (city: keyof typeof CITY) => void
-  /** The traveller is in the world (music plays by itself), or has left it. */
-  travel: (on: boolean) => void
-  hold: (why: Wait, on: boolean) => void
+  /** A screen before the world is showing: music plays by itself. */
+  atFront: (on: boolean) => void
+  /** The azan is being heard: silence. */
+  hold: (on: boolean) => void
 }
 
 const trackOf = (id: Track['id']) => TRACKS.find((t) => t.id === id)!
@@ -66,9 +51,9 @@ const trackOf = (id: Track['id']) => TRACKS.find((t) => t.id === id)!
 function load(): Pick<MusicStore, 'id' | 'shuffle' | 'repeat'> {
   try {
     const s = JSON.parse(localStorage.getItem(STORE) ?? '{}')
-    return { id: TRACKS.some((t) => t.id === s.id) ? s.id : 'senja', shuffle: s.shuffle === true, repeat: s.repeat !== false }
+    return { id: TRACKS.some((t) => t.id === s.id) ? s.id : TRACKS[0].id, shuffle: s.shuffle === true, repeat: s.repeat !== false }
   } catch {
-    return { id: 'senja', shuffle: false, repeat: true }
+    return { id: TRACKS[0].id, shuffle: false, repeat: true }
   }
 }
 
@@ -78,10 +63,10 @@ let swell: GainNode | null = null
 
 /** The player has not stopped it by hand. */
 let wanted = true
-let travelling = false
-/** Play was pressed in Tetapan: heard there, wherever the traveller stands. */
+let front = false
+/** Play was pressed in Tetapan: heard for as long as Tetapan is open. */
 let asked = false
-const waits = new Set<Wait>()
+let held = false
 let pausing = 0
 let resting = 0
 /** Another piece was chosen since the player last ran: it starts from its own beginning. */
@@ -111,16 +96,15 @@ export const useMusic = create<MusicStore>((set, get) => {
     el.addEventListener('pause', () => set({ playing: false }))
     el.addEventListener('ended', () => {
       set({ playing: false })
-      const ready = TRACKS.filter((t) => t.src)
-      const i = ready.findIndex((t) => t.id === get().id)
+      const i = TRACKS.findIndex((t) => t.id === get().id)
       const { repeat, shuffle } = get()
-      if (!repeat && !shuffle && i === ready.length - 1) {
+      if (!repeat && !shuffle && i === TRACKS.length - 1) {
         wanted = false
         return
       }
-      const others = ready.length - 1
+      const others = TRACKS.length - 1
       const to = shuffle && others ? i + 1 + Math.floor(Math.random() * others) : i + 1
-      put(ready[to % ready.length].id)
+      put(TRACKS[to % TRACKS.length].id)
       resting = window.setTimeout(() => {
         resting = 0
         settle()
@@ -147,12 +131,11 @@ export const useMusic = create<MusicStore>((set, get) => {
   function settle() {
     const s = useSettings.getState().now
     const { src } = trackOf(get().id)
-    const waiting = waits.has('calm') || (waits.has('talk') && !s.musicInTalk) || (waits.has('quran') && s.hushForQuran)
-    const may = asked || (travelling && !waiting)
-    if (!wanted || !may || !src || !s.music || s.silent || resting || document.visibilityState === 'hidden') {
-      hush(asked || !travelling || !wanted ? 0.5 : 2.6)
+    if (!wanted || held || !(front || asked) || !s.music || s.silent || resting || document.visibilityState === 'hidden') {
+      hush(asked || !wanted || held ? 0.5 : 4)
       return
     }
+    if (!whenAllowed()) return atNextTouch(settle)
     const el = deck()
     window.clearTimeout(pausing)
     pausing = 0
@@ -171,15 +154,7 @@ export const useMusic = create<MusicStore>((set, get) => {
     void el.play().catch((e: unknown) => {
       set({ playing: false })
       // Some phones let music start only from a touch: the next one will do.
-      if (e instanceof DOMException && e.name === 'NotAllowedError') {
-        const again = () => {
-          window.removeEventListener('pointerup', again)
-          window.removeEventListener('keydown', again)
-          settle()
-        }
-        window.addEventListener('pointerup', again)
-        window.addEventListener('keydown', again)
-      }
+      if (e instanceof DOMException && e.name === 'NotAllowedError') atNextTouch(settle)
     })
   }
 
@@ -187,7 +162,7 @@ export const useMusic = create<MusicStore>((set, get) => {
     window.clearTimeout(resting)
     resting = 0
     fresh = true
-    set({ id, at: 0, length: trackOf(id).length, missing: !trackOf(id).src })
+    set({ id, at: 0, length: trackOf(id).length })
     keep()
   }
 
@@ -203,7 +178,6 @@ export const useMusic = create<MusicStore>((set, get) => {
     at: 0,
     length: trackOf(saved.id).length,
     playing: false,
-    missing: !trackOf(saved.id).src,
     choose: (id) => {
       const on = get().playing
       if (id === get().id) return
@@ -231,7 +205,7 @@ export const useMusic = create<MusicStore>((set, get) => {
     },
     seek: (at) => {
       set({ at })
-      if (player && !fresh && trackOf(get().id).src) player.currentTime = at
+      if (player && !fresh) player.currentTime = at
     },
     setShuffle: (shuffle) => {
       set({ shuffle })
@@ -241,19 +215,13 @@ export const useMusic = create<MusicStore>((set, get) => {
       set({ repeat })
       keep()
     },
-    enterCity: (city) => {
-      if (useSettings.getState().now.cityMusic) get().choose(CITY[city])
-    },
-    travel: (on) => {
-      travelling = on
-      if (on) wanted = true
-      else waits.clear()
+    atFront: (on) => {
+      if (on && !front) wanted = true
+      front = on
       settle()
     },
-    hold: (why, on) => {
-      if (waits.has(why) === on) return
-      if (on) waits.add(why)
-      else waits.delete(why)
+    hold: (on) => {
+      held = on
       settle()
     },
   }

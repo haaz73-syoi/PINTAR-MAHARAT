@@ -37,18 +37,38 @@ Nombor ID ialah nombor rakaman di Freesound (`https://freesound.org/s/<ID>/`).
 | `pasar.mp3` | Riuh pasar: tiga rakaman orang ramai disatukan dan dikaburkan sehingga tiada satu perkataan pun jelas | 266191 | chattering crowd.wav | cognito perceptu |
 |  |  | 399070 | Crowd Waiting Menin Gate 2016.wav | Stitlown |
 |  |  | 340968 | Crowd noise at parade | SoundsAreGr8 |
+| `jual.mp3` | Peniaga memanggil pembeli di pasar, dari jauh: suara direndahkan, diredupkan dan dipantulkan di lorong sehingga tiada satu perkataan pun jelas | 210734 | 'Gas' seller screaming in Mexico City | felix.blume |
+|  |  | 13647 | foodmarket_1.aif | Heigh-hoo |
+|  |  | 364897 | Japan_Tokyo_Shinjuku_Street_Promoter_Yelling_City.wav | RutgerMuller |
 
 Bukan rakaman:
 - `angin.mp3` (angin) dan sentuhan butang dibentuk sepenuhnya oleh kod (`tools/bunyi/dunia.py`, `src/audio/mixer.ts`).
 
 ## Lagu
 
-Belum ada lagu dalam permainan. Cubaan pertama, "Senja di Madinah" (dengung suara lelaki, `tools/muzik/`), ditarik balik kerana tidak kena (pemilik, 25 Dis 2026). Lagu penggantinya hanya untuk skrin sebelum masuk ke dunia: menu utama, pilih watak dan skrin memuat. Di dalam dunia tiada lagu, hanya bunyi tempat.
+`menuju.mp3`, **"Menuju Madinah"**: lagu asli untuk RAWI dalam gaya *hida'*, nyanyian penunggang unta di jalan. Seorang lelaki mendengungkan satu baris, yang lain menyahut, di atas dengung rendah dan rentak langkah unta. Suara sahaja: tiada perkataan, tiada alat muzik, tiada gendang. Rentaknya tetap dari awal hingga akhir dan tiada seruan panjang, supaya tidak disangka azan atau bacaan. Lagu, susunan dan bunyinya ditulis dalam kod (`tools/muzik/menuju.py`, `suara.py`); warna suaranya daripada lima potongan rakaman CC0 (FSD50K) seorang menyanyi satu nada:
+
+| ID | Tajuk asal | Pembuat |
+|---|---|---|
+| 84913 | test.aif | emilpetersen |
+| 156554 | Singing one note II | davidkyoku |
+| 213260 | Man sings "Lololo" | maurolupo |
+| 213258 | Man Sings "Looo" | maurolupo |
+
+Ia dimainkan hanya di skrin sebelum masuk ke dunia: menu utama, pilih watak dan skrin memuat (pemilik, 25 Dis 2026). Di dalam dunia tiada lagu, hanya bunyi tempat. Cubaan pertama, "Senja di Madinah" (`tools/muzik/senja.py`), ditarik balik kerana tidak kena.
+
+## Azan dan bacaan al-Quran
+
+**Tidak sekali-kali dijana oleh komputer** (keputusan pemilik, 25 Dis 2026): hanya rakaman suara manusia yang ada izin.
+
+Azan berkumandang apabila masuk waktu solat di tempat pemain (`src/solat/`, `src/audio/azan.ts`). Rakamannya ialah `public/audio/azan.mp3`. **Fail itu belum ada dalam repo.** Permainan yang dibina tanpanya tetap memaparkan pop-up waktu solat, tetapi senyap.
+
+Rakaman yang pemilik berikan (25 Dis 2026): "Adzan Madinah Al-Munawwarah - Syaikh Muhammad Marwan Qassas (Full Version)", https://www.youtube.com/watch?v=UUbdzFWd6r4. Tiada izin atau lesen dinyatakan di situ. Repo dan laman ini terbuka kepada umum, jadi ia hanya dimasukkan selepas pemilik memutuskannya. Apabila dimasukkan, catat izinnya di sini.
+
+Subuh hanya diberitahu tanpa bunyi: azan Subuh ada tambahan "الصلاة خير من النوم", jadi ia memerlukan rakaman sendiri.
 
 ## Yang sengaja tidak ada
 
-- **Azan dan bacaan al-Quran.** Tidak sekali-kali dijana oleh komputer. Permainan senyap di bahagian ini sehingga ada rakaman suara manusia yang ada izin (keputusan pemilik, 25 Dis 2026).
-  Bila rakaman itu ada: letak sebagai `public/audio/azan.mp3`, isi `AZAN.src` dalam `src/audio/azan.ts`, dan catat di sini siapa yang melaungkannya serta izinnya. Ia berbunyi sekali setiap lawatan, ketika siang bertukar senja; muzik berhenti dan pasar merendahkan suara sepanjang azan.
 - Laman yang tidak membenarkan muat turun automatik (BigSoundBank, Kenney, OpenGameArt, Freesound secara terus) tidak digunakan.
 
 ## Cara dihasilkan semula
@@ -56,6 +76,7 @@ Belum ada lagu dalam permainan. Cubaan pertama, "Senja di Madinah" (dengung suar
 ```bash
 python -I tools/bunyi/dunia.py <folder rakaman .wav> <folder .wav> src/audio/klip.json
 bash tools/bunyi/mampat.sh <folder .wav> public/audio
-python -I tools/muzik/senja.py <folder suara .wav> <folder keluar>
+python -I tools/muzik/menuju.py <folder suara .wav> <folder keluar>
+ffmpeg -i <folder keluar>/menuju.wav -codec:a libmp3lame -b:a 80k -map_metadata -1 public/audio/menuju.mp3
 ```
-Fail rakaman dinamakan `<dev|eval>-<ID>.wav`.
+Fail rakaman dinamakan `<dev|eval>-<ID>.wav`. Selepas lagu ditukar, betulkan panjangnya dalam `TRACKS` (`src/audio/music.ts`).

@@ -13,7 +13,8 @@ export function levels(s: Settings): Record<VolumeId, number> {
   const up = (id: VolumeId, on = true) => (s.muted[id] || !on ? 0 : (s.volume[id] / 100) ** 2)
   return {
     main: up('main', !s.silent),
-    music: up('music', s.music),
+    // The music is heard alone, before the world: at the owner's 40% it is a soft voice, not a whisper (-24 LUFS).
+    music: up('music', s.music) ** 0.7,
     npc: up('npc'),
     nature: up('nature', s.natureSound),
     effects: up('effects'),
@@ -30,6 +31,18 @@ export function whenAllowed() {
   }
   return navigator.userActivation?.hasBeenActive ?? true
 }
+
+/** Sounds that were asked for before the page may make any. */
+const waiting = new Set<() => void>()
+function touched() {
+  const all = [...waiting]
+  waiting.clear()
+  for (const begin of all) begin()
+}
+for (const e of ['pointerup', 'click', 'keydown']) window.addEventListener(e, touched)
+
+/** Runs `begin` at the next touch, click or key. */
+export const atNextTouch = (begin: () => void) => void waiting.add(begin)
 
 let ctx: AudioContext | null = null
 let faders: Record<VolumeId, GainNode> | null = null

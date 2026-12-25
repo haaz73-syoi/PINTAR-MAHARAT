@@ -4,6 +4,10 @@ import { Dialogs } from '../ui/Dialogs'
 import { MENU_ART, MenuArt } from '../ui/MenuArt'
 import { RotateDevice } from '../ui/RotateDevice'
 import { attachTaps } from '../audio/mixer'
+import { useMusic } from '../audio/music'
+import { startWatch } from '../solat/solat'
+import { CallToPrayer } from '../ui/solat/CallToPrayer'
+import { useWorldReady } from '../world/madinah/ready'
 import { useSettings } from './settings'
 import { useAppStore } from './store'
 import './App.css'
@@ -37,7 +41,11 @@ export function App() {
   const screen = useAppStore((s) => s.screen)
   const prologueHero = useAppStore((s) => s.prologueHero)
   const settings = useSettings((s) => s.page !== null)
+  // The song belongs to the screens before the world; as Madinah opens it dies away.
+  const front = useWorldReady((s) => !s.opened) || screen !== 'world'
   useEffect(() => attachTaps(), [])
+  useEffect(() => startWatch(), [])
+  useEffect(() => useMusic.getState().atFront(front), [front])
   return (
     <div className="app">
       {/* Under Tetapan nothing can be reached, by pointer, key or screen reader. */}
@@ -63,6 +71,7 @@ export function App() {
       </div>
       <Suspense fallback={null}>{settings && <Settings />}</Suspense>
       <Dialogs />
+      <CallToPrayer />
       <RotateDevice />
     </div>
   )

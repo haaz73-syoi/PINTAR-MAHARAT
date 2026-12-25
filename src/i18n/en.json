@@ -588,7 +588,7 @@
       "graphics": "Choose the quality that suits your device. If the game stutters, choose Low.",
       "controls": "Adjust how the camera moves, and see every control in one place.",
       "hud": "Choose what is shown while you travel.",
-      "game": "General choices, and the way back to the main menu.",
+      "game": "General choices, prayer times, and the way back to the main menu.",
       "learning": "Choose how much help you want in your search for knowledge.",
       "language": "Change the language at any time. Arabic is read from right to left.",
       "access": "Choices that make the game more comfortable to see and read.",
@@ -613,7 +613,8 @@
       "access": "Sight and motion",
       "account": "Account",
       "kept": "What is saved",
-      "reset": "Reset"
+      "reset": "Reset",
+      "prayer": "Prayer Times"
     },
     "volume": {
       "main": {
@@ -622,7 +623,7 @@
       },
       "music": {
         "label": "Background Music",
-        "info": "Adjust the loudness of the music along your journey through the world of RAWI."
+        "info": "Adjust the loudness of the music in the main menu, while you choose a character and while the world loads."
       },
       "npc": {
         "label": "NPC Voices",
@@ -641,8 +642,8 @@
         "info": "A soft touch when a button is pressed. Move it to hear one."
       },
       "quran": {
-        "label": "Quran Recitation",
-        "info": "The loudness of Quran recitation, separate from every other sound."
+        "label": "Azan and Quran",
+        "info": "The loudness of the azan and of Quran recitation, separate from every other sound."
       }
     },
     "mute": "Mute {{name}}",
@@ -650,7 +651,7 @@
     "item": {
       "music": {
         "label": "Background Music",
-        "info": "Turn the background music on or off altogether."
+        "info": "Music in the main menu, while you choose a character and while the world loads. In the city only the place itself is heard."
       },
       "natureSound": {
         "label": "Sounds of Nature",
@@ -664,21 +665,9 @@
         "label": "Animals and Riding",
         "info": "The sounds of horses and camels, and of their hooves as you ride."
       },
-      "musicInTalk": {
-        "label": "Music During Dialogue",
-        "info": "When this is off, the music pauses while you talk."
-      },
-      "hushForQuran": {
-        "label": "Pause Music During Quran Recitation",
-        "info": "The music stops by itself while the Quran is recited."
-      },
       "silent": {
         "label": "Silent Mode",
         "info": "Silence every sound without changing your levels."
-      },
-      "cityMusic": {
-        "label": "Music Follows the City",
-        "info": "The piece changes by itself with the city you enter."
       },
       "quality": {
         "label": "Quality",
@@ -769,14 +758,14 @@
       "contrast": {
         "label": "High Contrast",
         "info": "Darker backgrounds and brighter words, easier to read."
+      },
+      "prayer": {
+        "label": "Azan When a Prayer Comes In",
+        "info": "The azan is heard when a prayer comes in where you are. Your location is used on this device only."
       }
     },
     "track": {
-      "senja": "Dusk in Madinah",
-      "kafilah": "The Caravan Road",
-      "kebun": "Wind in the Date Garden",
-      "pasar": "Morning at the Market",
-      "malam": "A Night of Stars"
+      "menuju": "Towards Madinah"
     },
     "player": {
       "by": "RAWI Original Soundtrack",
@@ -787,8 +776,7 @@
       "next": "Next track",
       "shuffle": "Shuffle",
       "repeat": "Repeat the list",
-      "seek": "Place in the track",
-      "missing": "This piece is not here yet."
+      "seek": "Place in the track"
     },
     "key": {
       "walk": "Walk",
@@ -834,7 +822,7 @@
     },
     "kept": {
       "device": "On this device",
-      "deviceList": "Language, time of day, quality and every setting on this screen.",
+      "deviceList": "Language, time of day, quality, the area for prayer times and every setting on this screen.",
       "cloud": "In your account",
       "cloudList": "Full name, form, class name, characters and game progress. No identity card number is stored."
     },
@@ -859,6 +847,52 @@
       "save": "Save and leave",
       "drop": "Discard changes",
       "stay": "Keep editing"
+    }
+  },
+  "solat": {
+    "name": {
+      "subuh": "Fajr",
+      "zohor": "Dhuhr",
+      "asar": "Asr",
+      "maghrib": "Maghrib",
+      "isyak": "Isha"
+    },
+    "call": {
+      "title": "It is time for {{prayer}} prayer",
+      "area": "in {{area}} and the places that share its time",
+      "here": "where you are",
+      "pray": "Pray first",
+      "play": "Keep playing",
+      "hush": "Silence the azan",
+      "sound": "Let the azan be heard"
+    },
+    "pray": {
+      "title": "Have a peaceful {{prayer}} prayer",
+      "body": "The game waits here until you are back.",
+      "back": "I have prayed"
+    },
+    "ask": {
+      "title": "The azan, at the time where you are",
+      "body": "When a prayer comes in where you are, the azan is heard and the game pauses for a while.",
+      "private": "Your location is used on this device only. It is not sent to anyone.",
+      "locate": "Use my location",
+      "later": "No, thank you",
+      "known": "Today's prayer times for {{area}}",
+      "knownHere": "Today's prayer times where you are",
+      "go": "Continue"
+    },
+    "place": {
+      "label": "Area",
+      "pick": "Choose an area yourself",
+      "here": "Where you are",
+      "locate": "Find me",
+      "busy": "Finding you…",
+      "denied": "The location was not allowed. Choose your area here.",
+      "failed": "The location could not be found. Choose your area here."
+    },
+    "source": {
+      "jakim": "Official times of JAKIM, Malaysia (e-Solat)",
+      "sun": "Worked out, so approximate. Follow your local mosque."
     }
   }
 }

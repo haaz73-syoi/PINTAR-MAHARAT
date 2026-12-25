@@ -8,6 +8,7 @@ import { CATEGORIES, hasDefaults, isDirty, lessMotion, toOpener, useSettings, ty
 import { Piece } from '../kit/Piece'
 import { About } from './about'
 import { Page } from './pages'
+import { Leather } from '../kit/Leather'
 import '../kit/kit.css'
 import './Settings.css'
 
@@ -136,12 +137,7 @@ export function Settings() {
       }}
     >
       <div className="settings__panel" inert={ask !== null}>
-        <span className="settings__leather" aria-hidden="true">
-          <Piece name="penjuru" />
-          <Piece name="penjuru" />
-          <Piece name="penjuru" />
-          <Piece name="penjuru" />
-        </span>
+        <Leather />
 
         <header className="settings__head">
           <span className="settings__logo">

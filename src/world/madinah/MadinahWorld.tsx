@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import { DuskSky, type SkyPalette } from '../DuskSky'
-import { useSetting, useSettings } from '../../app/settings'
+import { useSetting } from '../../app/settings'
 import { HORIZON_COLOR, MOON_DIRECTION, SUN_DIRECTION } from '../atmosphere'
 import { Bab1World } from './bab1/Bab1World'
 import { Buildings } from './Buildings'
@@ -30,6 +30,7 @@ import { Serak } from './Serak'
 import { Teduh } from './Teduh'
 import { WorldSound } from './WorldSound'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
+import { useStill } from './still'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
 
 // High quality only, so its code is not part of the menu's or the light version's download.
@@ -300,7 +301,7 @@ export default function MadinahWorld() {
   const dust = useMemo(() => dustColor(light), [light])
   const wrap = useRef<HTMLDivElement>(null)
   // Behind the settings the city waits, undrawn: nothing moves, and the device rests.
-  const reading = useSettings((s) => s.page !== null)
+  const still = useStill()
   const opened = useWorldReady((s) => s.opened)
 
   useEffect(() => attachKeyboard(), [])
@@ -311,7 +312,7 @@ export default function MadinahWorld() {
   return (
     <div ref={wrap} className="world__canvas" data-phase={phase} data-quality={low ? 'low' : 'high'}>
       <Canvas
-        frameloop={reading && opened ? 'never' : 'always'}
+        frameloop={still && opened ? 'never' : 'always'}
         shadows={!low}
         dpr={sharp.dpr}
         // Opaque: the soft edges of hair must not let the page's dark blue background through.

@@ -1,0 +1,326 @@
+/*
+ * A prayer has come in, and the card that asks where the player is: dark leather with Masjid Nabawi
+ * seen through a golden arch, in the finish of ../kit/kit.css. The city stays behind it; for
+ * "Solat dahulu" the city gives way to a quiet page.
+ */
+.prayer {
+  --u: max(0.62px, min(100vw / 1400, 100vh / 790));
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--hud-ivory);
+  font: 500 calc(22 * var(--t) * var(--u)) / 1.42 var(--font-display);
+  font-variant-numeric: lining-nums;
+  background: radial-gradient(ellipse at 50% 46%, rgb(24 12 5 / 0.42), rgb(18 9 4 / 0.72));
+  animation: prayer-in 0.5s ease-out;
+  user-select: none;
+}
+
+.prayer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.prayer::backdrop {
+  background: none;
+}
+
+/* The quiet page: the market at sunset, darkened. */
+.prayer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgb(24 12 5 / 0.5), rgb(18 9 4 / 0.82)),
+    url('/hud/latar-tetapan.webp') center / cover #2a170b;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.prayer[data-praying='true']::before {
+  opacity: 1;
+}
+
+@keyframes prayer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes prayer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(16 * var(--u)));
+  }
+}
+
+.prayer__panel {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: calc(960 * var(--u));
+  display: grid;
+  grid-template-columns: calc(300 * var(--u)) minmax(0, 1fr);
+  align-items: center;
+  gap: calc(46 * var(--u));
+  padding: calc(44 * var(--u)) calc(54 * var(--u));
+  filter: drop-shadow(0 calc(16 * var(--u)) calc(34 * var(--u)) rgb(10 4 1 / 0.6));
+  animation: prayer-rise 0.6s var(--ease-out);
+}
+
+/* Nothing written behind it may shine through its words. */
+.prayer__panel .leather::before {
+  opacity: 1;
+}
+
+/* A sheet this size carries smaller corners than Tetapan. */
+.prayer__panel .leather img {
+  width: calc(84 * var(--u));
+  height: calc(84 * var(--u));
+}
+
+.arch {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(5 * var(--u)) calc(10 * var(--u)) rgb(12 5 1 / 0.6));
+}
+
+.prayer__words {
+  min-width: 0;
+  display: grid;
+  gap: calc(12 * var(--u));
+  animation: prayer-rise 0.6s var(--ease-out);
+}
+
+.prayer h2 {
+  font: 700 calc(42 * var(--t) * var(--u)) / 1.14 var(--font-display);
+  text-wrap: balance;
+  /* Every line shines alike. */
+  background-size: 100% 1lh;
+}
+
+:root[lang='ar'] .prayer h2 {
+  line-height: 1.5;
+}
+
+.prayer p {
+  color: #ecdcb8;
+  text-shadow: 0 1px 2px rgb(20 10 4 / 0.9);
+  text-wrap: pretty;
+}
+
+.prayer .prayer__clock {
+  font: 700 calc(58 * var(--t) * var(--u)) / 1.05 var(--font-display);
+  font-variant-numeric: lining-nums;
+  color: #fff3d3;
+}
+
+.prayer .prayer__note {
+  font-size: 0.86em;
+  color: var(--hud-dim);
+}
+
+.prayer__answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(14 * var(--u));
+  margin-top: calc(10 * var(--u));
+}
+
+.prayer .foot-button {
+  height: calc(54 * var(--u));
+  padding-inline: calc(28 * var(--u));
+}
+
+/* The azan heard or silenced. */
+.prayer__hush {
+  margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: calc(54 * var(--u));
+  height: calc(54 * var(--u));
+  transition: filter 0.16s ease, transform 0.1s ease;
+}
+
+.prayer__hush img {
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  filter: drop-shadow(0 1px 2px rgb(16 7 2 / 0.8));
+}
+
+.prayer__hush:dir(rtl) img {
+  transform: scaleX(-1);
+}
+
+.prayer__hush:hover {
+  filter: brightness(1.25);
+}
+
+.prayer__hush:active {
+  transform: scale(0.94);
+}
+
+.prayer :focus-visible {
+  outline: calc(2 * var(--u)) solid var(--hud-gold-lit);
+  outline-offset: calc(2 * var(--u));
+}
+
+/* ---------------------------------------------------------------- choosing an area */
+.place {
+  position: relative;
+  display: grid;
+  align-items: center;
+  flex: 0 1 calc(330 * var(--u));
+  min-width: 0;
+}
+
+.place select {
+  appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(44 * var(--u));
+  padding-inline: calc(16 * var(--u)) calc(42 * var(--u));
+  font: 500 calc(20 * var(--t) * var(--u)) / 1.3 var(--font-display);
+  text-overflow: ellipsis;
+  color: #f4e4be;
+  cursor: pointer;
+  border: calc(1.4 * var(--u)) solid transparent;
+  border-radius: calc(5 * var(--u));
+  background: linear-gradient(180deg, rgb(74 46 26 / 0.95), rgb(38 21 10 / 0.95)) padding-box, linear-gradient(180deg, #e3bd6f, #8b6127) border-box;
+}
+
+.place select:hover {
+  filter: brightness(1.2);
+}
+
+/* The open list is the device's own, on parchment. */
+.place optgroup,
+.place option {
+  color: #24160c;
+  background: #f3e6c6;
+}
+
+.place img {
+  position: absolute;
+  inset-inline-end: calc(8 * var(--u));
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- today's five */
+.times {
+  display: grid;
+  gap: calc(8 * var(--u));
+  min-width: 0;
+}
+
+.row + .times,
+.settings__note + .times {
+  margin-top: calc(9 * var(--u));
+}
+
+.times dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(8 * var(--u));
+}
+
+.times dl > div {
+  display: grid;
+  justify-items: center;
+  gap: calc(2 * var(--u));
+  padding: calc(9 * var(--u)) calc(2 * var(--u)) calc(8 * var(--u));
+  border: calc(1.2 * var(--u)) solid rgb(198 161 91 / 0.42);
+  border-radius: calc(6 * var(--u));
+  background: rgb(24 12 5 / 0.5);
+}
+
+.times dt {
+  font-size: calc(17 * var(--t) * var(--u));
+  line-height: 1.2;
+  color: var(--hud-dim);
+}
+
+.times dd {
+  margin: 0;
+  font-size: calc(20 * var(--t) * var(--u));
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fbeccb;
+}
+
+/* The one that comes next. */
+.times div[data-next='true'] {
+  border-color: var(--hud-gold-lit);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 50%, rgb(0 14 9 / 0.35)), url('/hud/zamrud.webp') center / cover;
+}
+
+.times div[data-next='true'] dt {
+  color: #e9f0d8;
+}
+
+.times p {
+  font-size: calc(17 * var(--t) * var(--u));
+  color: var(--hud-dim);
+}
+
+/* ---------------------------------------------------------------- phones held sideways */
+@media (max-height: 500px) {
+  .prayer {
+    --u: max(0.58px, min(100vw / 1080, 100vh / 545));
+  }
+
+  .prayer__panel {
+    padding: calc(34 * var(--u)) calc(44 * var(--u));
+    gap: calc(34 * var(--u));
+  }
+
+  .prayer__words {
+    gap: calc(9 * var(--u));
+  }
+
+  .prayer h2 {
+    font-size: calc(36 * var(--t) * var(--u));
+  }
+
+  .prayer .foot-button,
+  .place select {
+    height: calc(60 * var(--u));
+  }
+
+  .prayer__hush {
+    width: calc(60 * var(--u));
+    height: calc(60 * var(--u));
+  }
+}
+
+/* Upright, the phone first asks to be turned (RotateDevice.css); the azan is heard meanwhile. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .prayer[open] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prayer,
+  .prayer__panel,
+  .prayer__words {
+    animation: none;
+  }
+
+  .prayer::before {
+    transition: none;
+  }
+}

@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '../../app/session'
-import { settingsOpen, useSetting, useSettings } from '../../app/settings'
+import { covered, useSetting, useSettings } from '../../app/settings'
 import { inHand, objective, timeline } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
 import { activeHint, hintMark, useBab1, type Panel } from '../../world/madinah/bab1/store'
@@ -303,7 +303,7 @@ export function QuickBar() {
       const el = e.target as HTMLElement | null
       if (e.repeat || (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'))) return
       const n = /^(?:Digit|Numpad)([1-5])$/.exec(e.code)
-      if (n && !settingsOpen() && !document.querySelector('.bigmap')) pressSlot(Number(n[1]))
+      if (n && !covered() && !document.querySelector('.bigmap')) pressSlot(Number(n[1]))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

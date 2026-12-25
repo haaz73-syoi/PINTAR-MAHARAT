@@ -515,18 +515,28 @@ def kota(gold):
     D.slab([D.path("M-14 107.4 C-14 116 -22 126 -32 139 H32 C22 126 14 116 14 107.4 Z")[0]], 1.0, gold, z=4.6, bevel=0.3)
     D.slab(camel(31, -76, 134), 2.0, gold, z=4.8, bevel=0.16)
     D.slab(camel(28, 78, 133, flip=True), 2.0, gold, z=4.8, bevel=0.16)
-    # Bingkai gerbang.
+    _frame(gold, dk, w, top, spring, base)
+    return 258, 294
+
+
+def _frame(gold, dk, w, top, spring, base):
+    """Bingkai gerbang: alur gelap di antara dua garis emas, dengan butir di puncak."""
     D.slab([keel(w, top, spring, base, -3.2), keel(w, top, spring, base, 4.6)], 6.0, dk, z=6.0, bevel=0.3)
     D.tube([keel(w, top, spring, base, -0.6)], 2.4, gold, z=13.0)
     D.tube([keel(w, top, spring, base, 4.4)], 0.9, gold, z=12.4)
     D.dome(2.6, 2.4, gold, y=top - 3.4, z=13)
+
+
+def gerbang(gold):
+    """Bingkai yang sama, kosong: gambar dunia dilihat melaluinya (waktu solat)."""
+    _frame(gold, dark(), 246, -139, -34, 139)
     return 258, 294
 
 
 PIECES = {f.__name__.replace("_", "-"): f for f in (
     i_audio, i_grafik, i_kawalan, i_hud, i_permainan, i_pembelajaran, i_bahasa, i_capaian, i_simpanan,
     k_suara, k_senyap, k_sebelum, k_seterusnya, k_main, k_jeda, k_rawak, k_ulang, k_pilih, k_betul,
-    tombol, butang_main, pembahagi, penjuru, kota)}
+    tombol, butang_main, pembahagi, penjuru, kota, gerbang)}
 
 for name in ONLY or PIECES:
     sc = D.stage(20 if FAST else 112)

@@ -14,6 +14,7 @@ import { Piece } from '../kit/Piece'
 import { useAbout } from './about'
 import { Choice, Measure, Section, Toggle, Volume } from './controls'
 import { MusicPlayer } from './MusicPlayer'
+import { PrayerTimes } from './PrayerTimes'
 
 function Audio() {
   const { t } = useTranslation()
@@ -28,7 +29,7 @@ function Audio() {
         ))}
       </Section>
       <Section title={t('settings.section.more')}>
-        {(['music', 'natureSound', 'steps', 'animals', 'musicInTalk', 'hushForQuran', 'silent'] as const).map((k) => (
+        {(['music', 'natureSound', 'steps', 'animals', 'silent'] as const).map((k) => (
           <Toggle key={k} of={k} />
         ))}
       </Section>
@@ -141,6 +142,9 @@ function Game({ leave }: { leave: (then: () => void) => void }) {
       <Section title={t('settings.section.words')}>
         <Toggle of="areaNames" />
         <Toggle of="controlHint" />
+      </Section>
+      <Section title={t('settings.section.prayer')}>
+        <PrayerTimes />
       </Section>
       {(inWorld || hero) && (
         <Section title={t('settings.section.leave')} plain>

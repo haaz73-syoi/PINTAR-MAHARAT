@@ -258,7 +258,39 @@ def put(name, groups):
     return clips
 
 
-info = {"mark": MARK, "extra": EXTRA, "sheets": {"kesan": put("kesan", sheet), "burung": put("burung", birds)}, "loops": {}}
+# Seruan peniaga: tiga orang yang benar-benar berjual di jalan. Suaranya direndahkan, diredupkan dan dipantulkan di
+# lorong kedai, supaya terdengar seperti orang memanggil pembeli dari jauh dan tiada perkataan yang jelas.
+def lane(x, seed):
+    """Dari hujung lorong: huruf tajam hilang, dinding memantulkan suara, dan setiap bunyi dilebur 40 ms."""
+    q = np.random.default_rng(seed)
+    x = np.concatenate([lp(hp(x, 190), 1250), np.zeros(int(0.75 * R))])
+    n = int(0.7 * R)
+    t = np.arange(n) / R
+    air = q.standard_normal(n) * np.exp(-t / 0.13) * np.minimum(1, t / 0.012)
+    air = lp(air / np.sqrt((air ** 2).sum()), 1100)
+    blur = q.standard_normal(int(0.04 * R)) * np.hanning(int(0.04 * R))
+    blur /= np.sqrt((blur ** 2).sum())
+    near = 0.35 * x + 0.75 * np.convolve(x, blur)[: len(x)]
+    for wait, g in ((0.031, 0.5), (0.057, 0.42), (0.094, 0.3)):
+        d = int(wait * R)
+        near[d:] += g * x[:-d]
+    return near + 0.9 * np.convolve(x, air)[: len(x)]
+
+
+gas, fish, street = load("eval-210734"), load("eval-13647"), load("dev-364897")
+fish = clean(fish, fish[int(9.6 * R): int(10.6 * R)], keep=0.03, over=2.0)
+street = clean(street, street[int(6.0 * R): int(7.3 * R)], keep=0.03, over=2.0)
+sellers = {
+    "jual": [
+        level(fade(lane(fade(speed(x[int(a * R): int(b * R)], k), 0.06, 0.2), 40 + i), 0.05, 0.5), -21)
+        for i, (x, a, b, k) in enumerate([
+            (gas, 0.02, 1.56, 0.84), (gas, 4.45, 5.58, 0.80), (gas, 6.08, 7.18, 0.93),
+            (fish, 0.0, 2.35, 0.90), (fish, 7.1, 9.3, 0.82), (street, 2.4, 3.9, 0.86), (street, 4.3, 5.7, 0.80),
+        ])
+    ]
+}
+
+info = {"mark": MARK, "extra": EXTRA, "sheets": {"kesan": put("kesan", sheet), "burung": put("burung", birds), "jual": put("jual", sellers)}, "loops": {}}
 
 
 # ------------------------------------------------------------------ gelung

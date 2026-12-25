@@ -588,7 +588,7 @@
       "graphics": "Pilih kualiti yang sesuai dengan peranti anda. Jika permainan tersekat-sekat, pilih Rendah.",
       "controls": "Laraskan cara kamera bergerak, dan lihat semua kawalan di satu tempat.",
       "hud": "Pilih apa yang dipaparkan semasa anda mengembara.",
-      "game": "Pilihan umum, dan jalan pulang ke menu utama.",
+      "game": "Pilihan umum, waktu solat, dan jalan pulang ke menu utama.",
       "learning": "Pilih berapa banyak bantuan yang anda mahu semasa mencari ilmu.",
       "language": "Tukar bahasa pada bila-bila masa. Bahasa Arab dibaca dari kanan ke kiri.",
       "access": "Pilihan supaya permainan lebih selesa dilihat dan dibaca.",
@@ -613,7 +613,8 @@
       "access": "Penglihatan dan gerakan",
       "account": "Akaun",
       "kept": "Apa yang disimpan",
-      "reset": "Set semula"
+      "reset": "Set semula",
+      "prayer": "Waktu Solat"
     },
     "volume": {
       "main": {
@@ -622,7 +623,7 @@
       },
       "music": {
         "label": "Muzik Latar",
-        "info": "Laraskan kelantangan muzik sepanjang pengembaraan anda di dunia RAWI."
+        "info": "Laraskan kelantangan lagu di menu utama, semasa memilih watak dan semasa memuat."
       },
       "npc": {
         "label": "Suara NPC",
@@ -641,8 +642,8 @@
         "info": "Sentuhan lembut apabila butang ditekan. Gerakkan untuk mendengar contohnya."
       },
       "quran": {
-        "label": "Audio Bacaan Al-Quran",
-        "info": "Kelantangan bacaan Al-Quran, berasingan daripada bunyi lain."
+        "label": "Azan dan Al-Quran",
+        "info": "Kelantangan azan dan bacaan Al-Quran, berasingan daripada bunyi lain."
       }
     },
     "mute": "Senyapkan {{name}}",
@@ -650,7 +651,7 @@
     "item": {
       "music": {
         "label": "Muzik Latar",
-        "info": "Hidupkan atau matikan muzik latar sepenuhnya."
+        "info": "Lagu di menu utama, semasa memilih watak dan semasa memuat. Di dalam kota hanya bunyi tempat itu sendiri."
       },
       "natureSound": {
         "label": "Bunyi Alam Semula Jadi",
@@ -664,21 +665,9 @@
         "label": "Bunyi Haiwan dan Tunggangan",
         "info": "Bunyi kuda dan unta, termasuk derap semasa menunggang."
       },
-      "musicInTalk": {
-        "label": "Muzik Semasa Dialog",
-        "info": "Jika dimatikan, muzik berhenti sementara apabila anda berbual."
-      },
-      "hushForQuran": {
-        "label": "Jeda Muzik Semasa Bacaan Al-Quran",
-        "info": "Muzik berhenti sendiri apabila bacaan Al-Quran dimainkan."
-      },
       "silent": {
         "label": "Mod Senyap",
         "info": "Senyapkan semua bunyi tanpa mengubah tahap kelantangan anda."
-      },
-      "cityMusic": {
-        "label": "Muzik Mengikut Kota",
-        "info": "Lagu bertukar sendiri mengikut kota yang anda masuki."
       },
       "quality": {
         "label": "Kualiti",
@@ -769,14 +758,14 @@
       "contrast": {
         "label": "Kontras Tinggi",
         "info": "Latar lebih gelap dan tulisan lebih cerah supaya mudah dibaca."
+      },
+      "prayer": {
+        "label": "Azan Apabila Masuk Waktu",
+        "info": "Azan berkumandang apabila masuk waktu solat di tempat anda. Lokasi hanya digunakan dalam peranti ini."
       }
     },
     "track": {
-      "senja": "Senja di Madinah",
-      "kafilah": "Jalan Kafilah",
-      "kebun": "Angin Kebun Kurma",
-      "pasar": "Pagi di Pasar",
-      "malam": "Malam Berbintang"
+      "menuju": "Menuju Madinah"
     },
     "player": {
       "by": "RAWI Original Soundtrack",
@@ -787,8 +776,7 @@
       "next": "Lagu seterusnya",
       "shuffle": "Main rawak",
       "repeat": "Ulang senarai",
-      "seek": "Kedudukan lagu",
-      "missing": "Lagu ini belum ada lagi."
+      "seek": "Kedudukan lagu"
     },
     "key": {
       "walk": "Berjalan",
@@ -834,7 +822,7 @@
     },
     "kept": {
       "device": "Dalam peranti ini",
-      "deviceList": "Bahasa, waktu, kualiti dan semua tetapan di skrin ini.",
+      "deviceList": "Bahasa, waktu, kualiti, kawasan waktu solat dan semua tetapan di skrin ini.",
       "cloud": "Dalam akaun anda",
       "cloudList": "Nama penuh, tingkatan, nama kelas, watak dan kemajuan permainan. Tiada nombor kad pengenalan disimpan."
     },
@@ -859,6 +847,52 @@
       "save": "Simpan dan keluar",
       "drop": "Buang perubahan",
       "stay": "Terus menyunting"
+    }
+  },
+  "solat": {
+    "name": {
+      "subuh": "Subuh",
+      "zohor": "Zohor",
+      "asar": "Asar",
+      "maghrib": "Maghrib",
+      "isyak": "Isyak"
+    },
+    "call": {
+      "title": "Telah masuk waktu solat {{prayer}}",
+      "area": "bagi {{area}} dan kawasan yang sewaktu dengannya",
+      "here": "bagi tempat anda",
+      "pray": "Solat dahulu",
+      "play": "Sambung main",
+      "hush": "Senyapkan azan",
+      "sound": "Bunyikan azan"
+    },
+    "pray": {
+      "title": "Selamat menunaikan solat {{prayer}}",
+      "body": "Permainan menunggu di sini sehingga anda kembali.",
+      "back": "Saya sudah solat"
+    },
+    "ask": {
+      "title": "Azan ikut waktu tempat anda",
+      "body": "Apabila masuk waktu solat di tempat anda, azan berkumandang dan permainan berhenti seketika.",
+      "private": "Lokasi hanya digunakan dalam peranti ini. Ia tidak dihantar kepada sesiapa.",
+      "locate": "Guna lokasi saya",
+      "later": "Tidak perlu",
+      "known": "Waktu solat hari ini bagi {{area}}",
+      "knownHere": "Waktu solat hari ini di tempat anda",
+      "go": "Teruskan"
+    },
+    "place": {
+      "label": "Kawasan",
+      "pick": "Pilih kawasan sendiri",
+      "here": "Tempat anda",
+      "locate": "Cari lokasi",
+      "busy": "Mencari lokasi…",
+      "denied": "Lokasi tidak dibenarkan. Pilih kawasan anda di sini.",
+      "failed": "Lokasi tidak dapat dicari. Pilih kawasan anda di sini."
+    },
+    "source": {
+      "jakim": "Waktu rasmi JAKIM (e-Solat)",
+      "sun": "Anggaran kiraan. Ikut waktu masjid setempat."
     }
   }
 }

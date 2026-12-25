@@ -22,7 +22,7 @@ export const input = {
   stickRun: false,
   /** Interaction requested (E key or the tap button); consumed by the world. */
   interact: false,
-  /** True while a map, a panel or the settings are open: the traveller stands still. */
+  /** True while something is open over the world: the traveller stands still. */
   paused: false,
 }
 
@@ -57,8 +57,14 @@ export function setStick(x: number, y: number) {
   sync()
 }
 
-export function setPaused(on: boolean) {
-  input.paused = on
+/** What the traveller waits for. Each may come while another is still open. */
+type Wait = 'panel' | 'settings' | 'prayer' | 'ask'
+const waits = new Set<Wait>()
+
+export function setPaused(on: boolean, why: Wait = 'panel') {
+  if (on) waits.add(why)
+  else waits.delete(why)
+  input.paused = waits.size > 0
   sync()
 }
 

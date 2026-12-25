@@ -25,10 +25,7 @@ export interface Settings {
   natureSound: boolean
   steps: boolean
   animals: boolean
-  musicInTalk: boolean
-  hushForQuran: boolean
   silent: boolean
-  cityMusic: boolean
 
   quality: Quality
   /** auto drops to plain pixels when the game slows down; plain and fine stay as chosen. */
@@ -71,10 +68,7 @@ const DEFAULTS: Settings = {
   natureSound: true,
   steps: true,
   animals: true,
-  musicInTalk: false,
-  hushForQuran: true,
   silent: false,
-  cityMusic: true,
   quality: 'auto',
   sharp: 'auto',
   glow: true,
@@ -102,7 +96,7 @@ type Key = keyof Settings
 
 /** What "Tetapan Asal" puts back on each page. The language is a choice, not a default. */
 const PAGE: Record<Category, Key[]> = {
-  audio: ['volume', 'muted', 'music', 'natureSound', 'steps', 'animals', 'musicInTalk', 'hushForQuran', 'silent', 'cityMusic'],
+  audio: ['volume', 'muted', 'music', 'natureSound', 'steps', 'animals', 'silent'],
   graphics: ['quality', 'sharp', 'glow', 'time'],
   controls: ['look', 'invertY'],
   hud: ['compass', 'map', 'quest', 'quick', 'hudSize', 'hudAlpha', 'northUp'],
@@ -251,8 +245,8 @@ const same = (a: Settings, b: Settings) => a === b || JSON.stringify(a) === JSON
 /** Something was changed and not kept yet. */
 export const isDirty = (s: Pick<SettingsStore, 'now' | 'kept'>) => !same(s.now, s.kept)
 
-/** For the keys of the game, which must rest while the screen is open. */
-export const settingsOpen = () => useSettings.getState().page !== null
+/** Something lies over the game: Tetapan, or a dialog such as the call to prayer. Its keys must rest then. */
+export const covered = () => useSettings.getState().page !== null || document.querySelector('dialog[open]') !== null
 
 /** One setting, followed. */
 export const useSetting = <K extends Key>(key: K): Settings[K] => useSettings((s) => s.now[key])

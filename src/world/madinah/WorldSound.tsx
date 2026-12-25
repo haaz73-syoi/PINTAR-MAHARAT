@@ -1,52 +1,33 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { openWorld, prepareWorld, worldSoundState } from '../../audio/world'
 import { useMusic } from '../../audio/music'
-import { AZAN, calling, callToPrayer, endCall, pauseCall } from '../../audio/azan'
-import { useSettings } from '../../app/settings'
+import { calling } from '../../audio/azan'
 import { useBab1 } from './bab1/store'
-import { calmPlace, workSound, worldSounds } from './bunyi'
-import { playerPosition } from './playerState'
+import { workSound, worldSounds } from './bunyi'
 import { useWorldReady } from './ready'
+import { useStill } from './still'
 import type { Phase } from './worldStore'
 
 /**
  * The ears of the world: it is heard from the moment the loading screen lifts until the traveller
- * leaves, and falls silent while Tetapan is open (nothing moves then). The music follows the same
- * traveller: it stops in the calm places and, unless Tetapan says otherwise, while someone is spoken to.
+ * leaves, and falls silent while nothing moves in it (Tetapan is open, or a prayer has come in).
+ * No music here: only the place itself.
  */
 export function WorldSound({ phase }: { phase: Phase }) {
   const opened = useWorldReady((s) => s.opened)
-  const reading = useSettings((s) => s.page !== null)
-  const talking = useBab1((s) => s.panel === 'talk')
+  const still = useStill()
 
   // Tests ask what is loaded and heard.
   useEffect(() => {
-    if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiSound?: object }).__rawiSound = { state: worldSoundState, music: useMusic, azan: AZAN, calling }
+    if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiSound?: object }).__rawiSound = { state: worldSoundState, music: useMusic, calling }
   }, [])
 
   useEffect(() => {
-    openWorld(opened && !reading)
+    openWorld(opened && !still)
     if (opened) prepareWorld()
     return () => openWorld(false)
-  }, [opened, reading])
-
-  useEffect(() => {
-    if (!opened) return
-    const music = useMusic.getState()
-    music.travel(true)
-    return () => music.travel(false)
-  }, [opened])
-  useEffect(() => useMusic.getState().hold('talk', talking), [talking])
-
-  // Sunset brings the call to prayer, once there is a recording of one.
-  const was = useRef(phase)
-  useEffect(() => {
-    if (opened && was.current === 'day' && phase === 'dusk') callToPrayer()
-    was.current = phase
-  }, [opened, phase])
-  useEffect(() => pauseCall(reading), [reading])
-  useEffect(() => endCall, [])
+  }, [opened, still])
 
   // Work of the hands: water drawn and poured, money changing hands.
   useEffect(
@@ -63,9 +44,7 @@ export function WorldSound({ phase }: { phase: Phase }) {
 
   useFrame((_, raw) => {
     if (!opened) return
-    const dt = Math.min(raw, 0.25)
-    worldSounds(dt, phase)
-    useMusic.getState().hold('calm', calling() || calmPlace(playerPosition.x, playerPosition.z))
+    worldSounds(Math.min(raw, 0.25), phase)
   })
   return null
 }

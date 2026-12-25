@@ -193,21 +193,22 @@ Dibina dalam `src/ui/settings/`, disimpan oleh `src/app/settings.ts`. Buka dari 
 
 | Halaman | Apa yang benar-benar berubah |
 |---|---|
-| Audio | Semua pelaras, butang senyap dan suis disimpan dan mengawal meja bunyi permainan (`src/audio/mixer.ts`). Sejak 25 Dis semuanya ada bunyi sebenar kecuali Audio Bacaan Al-Quran: bunyi dunia (`src/audio/world.ts`, `src/world/madinah/bunyi.ts`), lagu "Senja di Madinah" (`src/audio/music.ts`) dan sentuhan butang yang lembut |
+| Audio | Semua pelaras, butang senyap dan suis disimpan dan mengawal meja bunyi permainan (`src/audio/mixer.ts`). Bunyi dunia (`src/audio/world.ts`, `src/world/madinah/bunyi.ts`), lagu "Menuju Madinah" pada skrin sebelum dunia (`src/audio/music.ts`), azan (`src/audio/azan.ts`) dan sentuhan butang yang lembut |
 | Grafik | Kualiti, ketajaman, bayang lembut dan cahaya, waktu langit |
 | Kawalan | Kelajuan kamera, songsangkan atas dan bawah, senarai kekunci atau sentuhan |
 | Paparan HUD | Tunjuk atau sembunyi kompas, peta kecil, tugasan dan akses pantas; saiz HUD 80–110%; kelegapan panel; utara sentiasa di atas |
-| Permainan | Nama kawasan, panduan kawalan, kembali ke menu utama, tukar watak |
+| Permainan | Waktu Solat (azan apabila masuk waktu, kawasan, lima waktu hari ini), nama kawasan, panduan kawalan, kembali ke menu utama, tukar watak |
 | Pembelajaran | Petunjuk tugasan, penunjuk arah pada kompas |
 | Bahasa | BM, Inggeris, Arab (RTL penuh) |
 | Kebolehcapaian | Kurangkan gerakan, teks besar, kontras tinggi |
 | Simpanan & Data | Siapa yang log masuk, apa yang disimpan dan di mana, pulihkan semua tetapan asal |
 
+**Dibuang (25 Dis, pemilik: lagu hanya sebelum masuk ke dunia):** suis Muzik Semasa Dialog, Jeda Muzik Semasa Bacaan Al-Quran dan Muzik Mengikut Kota, kerana di dalam dunia tiada lagu lagi. Senarai lagu, rawak dan butang lagu seterusnya muncul semula sendiri apabila ada lebih daripada satu lagu.
+
 **Menunggu**
 
-- **Empat lagu lagi** (Jalan Kafilah, Angin Kebun Kurma, Pagi di Pasar, Malam Berbintang). Digubah selepas pemilik mendengar lagu pertama. Sementara itu pemuzik memberitahu dengan jujur bahawa lagu itu belum ada. Apabila siap: isi `src` dalam `src/audio/music.ts`.
-- **Azan dan bacaan Al-Quran:** senyap sehingga ada rakaman manusia yang dibenarkan. Tidak sekali-kali dijana komputer (keputusan pemilik, 25 Dis).
-- Suara NPC: hanya riuh perlahan di pasar, tanpa perkataan yang jelas. Tiada dialog bersuara.
+- **Rakaman azan:** kodnya siap; failnya menunggu keputusan pemilik tentang izin (`public/audio/SUMBER.md`). Rakaman azan Subuh dan bacaan Al-Quran belum ada. Tidak sekali-kali dijana komputer (keputusan pemilik, 25 Dis).
+- Suara NPC: hanya riuh perlahan dan peniaga memanggil dari jauh di pasar, tanpa perkataan yang jelas. Tiada dialog bersuara.
 - Tahap kuiz di halaman Pembelajaran, selepas kuiz dibina.
 - Semakan pemilik untuk teks Arab (`docs/semakan/teks-arab.md`).
 - Ujian pada peranti sebenar.

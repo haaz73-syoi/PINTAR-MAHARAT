@@ -12,7 +12,7 @@ import { into, whenAllowed } from './mixer'
 type Group = 'nature' | 'effects' | 'npc'
 type SheetId = keyof typeof clips.sheets
 export type LoopId = keyof typeof clips.loops
-export type SoundId = keyof typeof clips.sheets.kesan | keyof typeof clips.sheets.burung
+export type SoundId = { [K in SheetId]: keyof (typeof clips.sheets)[K] }[SheetId]
 
 interface Sheet {
   buffer: AudioBuffer
@@ -21,7 +21,8 @@ interface Sheet {
 }
 
 const file = (name: string) => `/audio/${name}.mp3`
-const sheetOf = (id: SoundId): SheetId => (id in clips.sheets.kesan ? 'kesan' : 'burung')
+const SHEETS = Object.keys(clips.sheets) as SheetId[]
+const sheetOf = (id: SoundId): SheetId => SHEETS.find((s) => id in clips.sheets[s])!
 const cuts = (id: SoundId) => (clips.sheets[sheetOf(id)] as Record<string, number[][]>)[id]
 
 const loading = new Map<string, Promise<AudioBuffer | null>>()
@@ -97,12 +98,12 @@ interface How {
   rate?: number
 }
 
-/** Play one of the cuts of a sound. The first time only fetches it. */
-export function play(id: SoundId, { group, gain = 1, pan = 0, rate = 1 }: How) {
-  if (!open || gain < 0.004 || sounding >= MOST || !whenAllowed()) return
+/** Play one of the cuts of a sound; whether it was. The first time only fetches it. */
+export function play(id: SoundId, { group, gain = 1, pan = 0, rate = 1 }: How): boolean {
+  if (!open || gain < 0.004 || sounding >= MOST || !whenAllowed()) return false
   const { ctx, out } = gate(group)
   const s = sheet(sheetOf(id), ctx)
-  if (!s) return
+  if (!s) return false
   const list = cuts(id)
   let k = Math.floor(Math.random() * list.length)
   if (list.length > 1 && k === last.get(id)) k = (k + 1) % list.length
@@ -125,6 +126,7 @@ export function play(id: SoundId, { group, gain = 1, pan = 0, rate = 1 }: How) {
     g.disconnect()
   }
   src.start(0, Math.max(0, from + s.shift), long)
+  return true
 }
 
 /* ------------------------------------------------------------------ loops */

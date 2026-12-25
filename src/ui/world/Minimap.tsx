@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { settingsOpen, useSetting, useSettings } from '../../app/settings'
+import { covered, useSetting, useSettings } from '../../app/settings'
 import { input, setPaused } from '../../world/madinah/input'
 import { BOUNDS, LAYOUT } from '../../world/madinah/layout'
 import { GUESTHOUSE } from '../../world/madinah/bab1/places'
@@ -451,7 +451,7 @@ export function Minimap() {
   useEffect(() => {
     setPaused(open)
     const onKey = (e: KeyboardEvent) => {
-      if (settingsOpen()) return
+      if (covered()) return
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return
       if (e.code === 'KeyM') setOpen((o) => !o)
