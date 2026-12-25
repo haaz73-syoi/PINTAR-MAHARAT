@@ -13,7 +13,7 @@ import { Ramai } from '../madinah/Ramai'
 import { Serak } from '../madinah/Serak'
 import { WorldSound } from '../madinah/WorldSound'
 import { attachKeyboard, attachLook } from '../madinah/input'
-import { useStill } from '../madinah/still'
+import { useUndrawn } from '../madinah/still'
 import { MisiWorld } from '../misi/MisiWorld'
 import { boardOf } from '../misi/tempat'
 import { useWorldReady } from '../madinah/ready'
@@ -49,7 +49,7 @@ export default function KotaWorld({ city }: { city: City }) {
   const sharp = useSharpness(low)
   const dust = useMemo(() => dustColor(light), [light])
   const wrap = useRef<HTMLDivElement>(null)
-  const still = useStill()
+  const still = useUndrawn()
   const opened = useWorldReady((s) => s.opened)
 
   useEffect(() => attachKeyboard(), [])

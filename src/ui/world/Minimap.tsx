@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
 import { covered, useSetting, useSettings } from '../../app/settings'
 import { input, setPaused } from '../../world/madinah/input'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
-import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
+import { tanda } from '../../world/misi/tanda'
 import { usePlace } from '../../app/place'
 import type { City } from '../../world/kota/masuk'
 import { CloseIcon } from '../icons'
@@ -133,11 +132,11 @@ function gem(ctx: CanvasRenderingContext2D, x: number, y: number) {
 }
 
 /**
- * Bab 1's hint: a dashed circle round the area (first hint) or a pin on the target (second).
+ * The next step: a dashed circle round the area it is in, or a pin on the very target.
  * Off the minimap, the gem waits on the rim and shows which way to go.
  */
 function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
-  const mark = hintMark(useBab1.getState())
+  const mark = tanda()
   if (!mark) return
   const k = view.pxPerM * scale
   const dx = (mark.x - playerPosition.x) * k
@@ -300,7 +299,7 @@ function Mini({ map, icons, onOpen }: { map: Picture; icons: HTMLImageElement; o
       radius += ((out ? COUNTRY_RADIUS_M : MINI_RADIUS_M) - radius) * 0.06
       // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up, or leave north there.
       const turn = useSettings.getState().now.northUp ? 0 : input.yaw
-      const mark = hintMark(useBab1.getState())
+      const mark = tanda()
       // Standing still and looking the same way: the last drawing is still true.
       const now = [size, radius.toFixed(1), turn.toFixed(4), playerHeading.value.toFixed(3), playerPosition.x.toFixed(2), playerPosition.z.toFixed(2), mark ? `${mark.x},${mark.z},${mark.pin}` : '', Object.keys(SURFACES).length].join()
       if (now === was || size === 0) return
@@ -350,10 +349,10 @@ function Mini({ map, icons, onOpen }: { map: Picture; icons: HTMLImageElement; o
   )
 }
 
-/** Bab 1's hint on the whole map: the area circled, or the target pinned. */
+/** The next step on the whole map: the area circled, or the target pinned. */
 function HintOnMap() {
-  // hintMark makes a new object each time: compared by its values, or it would draw without end.
-  const mark = useBab1(useShallow(hintMark))
+  // (The map is opened standing still: where things are now is where they stay.)
+  const [mark] = useState(tanda)
   if (!mark) return null
   const size = mark.pin ? undefined : `${((mark.r * 2) / (view.sheet.bounds.x1 - view.sheet.bounds.x0)) * 100}%`
   const [left, top] = pct(mark.x, mark.z)

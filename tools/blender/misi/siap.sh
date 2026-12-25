@@ -6,8 +6,8 @@
 set -euo pipefail
 PY=$1; GT=$2; W=${3:-$(mktemp -d)}; DIR=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$DIR/../../.." && pwd)
 OUT=$REPO/public/models/misi; mkdir -p "$OUT" "$W"
-DUNIA="tempat_baca meja_tulis rak kusyen buku_guru rihal kitab_buka serambi pelita"
-MEJA=$(grep -A1 '^@barang' "$DIR/barang.py" | sed -n 's/^def \([a-z_]*\)().*/\1/p' | grep -v -x -e tempat_baca -e meja_tulis -e rak -e kusyen -e buku_guru -e serambi | tr '\n' ' ')
+DUNIA="tempat_baca meja_tulis rak kusyen bangku buku_guru rihal kitab_buka serambi pelita"
+MEJA=$(grep -A1 '^@barang' "$DIR/barang.py" | sed -n 's/^def \([a-z_]*\)().*/\1/p' | grep -v -x -e tempat_baca -e meja_tulis -e rak -e kusyen -e bangku -e buku_guru -e serambi | tr '\n' ' ')
 (cd "$W" && "$PY" "$DIR/barang.py" -- "$W/meja.glb" $MEJA > "$W/meja.txt" 2>&1) &
 (cd "$W" && "$PY" "$DIR/barang.py" -- "$W/dunia.glb" $DUNIA > "$W/dunia.txt" 2>&1) &
 wait

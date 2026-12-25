@@ -5,6 +5,7 @@ import { AssetBoundary, Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from '.
 import { LIGHTS, dustColor, usePhase, useSharpness } from './cahaya'
 import { Bab1World } from './bab1/Bab1World'
 import { MisiWorld } from '../misi/MisiWorld'
+import { orangMisi } from '../misi/orang'
 import { Buildings } from './Buildings'
 import { Doors } from './Doors'
 import { Dust } from './Dust'
@@ -22,12 +23,13 @@ import { MasjidLamps } from './MasjidLamps'
 import { Gates, MasjidModel } from './Masjid'
 import { ShoeRacks } from './ShoeRacks'
 import { Ramai } from './Ramai'
+import { madinahCrowd } from './ramai'
 import { Pasar } from './Pasar'
 import { Serak } from './Serak'
 import { Teduh } from './Teduh'
 import { WorldSound } from './WorldSound'
 import { useLowQuality } from './worldStore'
-import { useStill } from './still'
+import { useUndrawn } from './still'
 import { useWorldReady } from './ready'
 
 // High quality only, so its code is not part of the menu's or the light version's download.
@@ -38,6 +40,9 @@ const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects
  * Light follows the device's clock unless the player picks a time.
  */
 
+/** The townspeople, and with them the residents and the teacher of the missions. */
+const people = () => ({ ...madinahCrowd(), misi: () => orangMisi(null) })
+
 export default function MadinahWorld() {
   const phase = usePhase()
   const low = useLowQuality()
@@ -46,7 +51,7 @@ export default function MadinahWorld() {
   const dust = useMemo(() => dustColor(light), [light])
   const wrap = useRef<HTMLDivElement>(null)
   // Behind the settings the city waits, undrawn: nothing moves, and the device rests.
-  const still = useStill()
+  const still = useUndrawn()
   const opened = useWorldReady((s) => s.opened)
 
   useEffect(() => attachKeyboard(), [])
@@ -111,7 +116,7 @@ export default function MadinahWorld() {
         </AssetBoundary>
         {/* After whatever moves: steps and hooves are heard as they land. */}
         <WorldSound phase={phase} />
-        <Ramai fill={light.fill} />
+        <Ramai fill={light.fill} plan={people} />
         {!low && (
           <Suspense fallback={null}>
             <Effects full={sharp.effects} />

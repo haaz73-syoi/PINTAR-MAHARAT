@@ -245,6 +245,8 @@ export interface CrowdPlan {
   seated: (n: number) => Person[]
   /** People of a story: their solid posts belong to the story. */
   story: () => Person[]
+  /** Residents and the teacher of the missions (misi/orang.ts), where they always are. */
+  misi?: () => Person[]
   streets: Line[]
   walkers: { home: Home; who: ModelId[] }[]
   errands: Errand[]
@@ -449,7 +451,7 @@ export function buildCrowd(plan: CrowdPlan = madinahCrowd()) {
     if (m.bare) p.bare = true
     people.push(p)
   }
-  const seated = plan.seated(400)
+  const seated = [...plan.seated(400), ...(plan.misi?.() ?? [])]
   people.push(...seated)
   const solid = people.length
   const story = plan.story()

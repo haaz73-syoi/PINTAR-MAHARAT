@@ -50,6 +50,12 @@ class Part:
 
     def __init__(self, bm, material, col, smooth=32, grain=None):
         self.bm, self.material, self.col, self.smooth, self.grain = bm, material, col, smooth, grain
+        # Ink and the like lie flat: they throw no shade on what is round them.
+        self.flat = False
+
+    def ink(self):
+        self.flat = True
+        return self
 
     def move(self, x=0, y=0, z=0):
         bmesh.ops.translate(self.bm, verts=self.bm.verts, vec=(x, y, z))
@@ -421,7 +427,7 @@ def pages(w, d, h, lines=True):
                     u = (x0 + l / 2) / w
                     z = 0.0056 + h * (0.12 + 0.88 * math.sin(min(1, u * 1.9) * math.pi / 2) ** 0.8) * (1 - 0.42 * u ** 2.2)
                     slope = math.degrees(math.atan2(-h * 0.7 * u, w * 0.8)) * s if u > 0.5 else 0
-                    out.append(box(l, 0.0022, 0.0004, "kertas", "#3a2a1c", 0).turn(-slope if s < 0 else -slope, "Y").move(s * (x0 + l / 2), y, z))
+                    out.append(box(l, 0.0022, 0.0004, "kertas", "#3a2a1c", 0).turn(-slope, "Y").move(s * (x0 + l / 2), y, z).ink())
                     x0 += l + rng.uniform(0.003, 0.006)
     return out
 
@@ -835,6 +841,23 @@ def kusyen():
 
 
 @barang
+def bangku():
+    """Bangku rendah guru, 30 cm; kusyen diletak di atasnya. Empat sisinya bertelaga."""
+    w, d, h = 0.68, 0.58, 0.305
+    out = [box(w, d, 0.03, col=KAYU, bevel=0.008, seg=3, cuts=3).move(z=h - 0.03)]
+    out += [box(0.06, 0.06, h - 0.03, col=KAYU_TUA, bevel=0.007).move(sx * (w / 2 - 0.045), sy * (d / 2 - 0.045)) for sx in (-1, 1) for sy in (-1, 1)]
+
+    def bidang(L):
+        n = 16
+        lengkung = [(-L / 2 + L * i / n, -0.13 + 0.09 * math.sin(math.pi * i / n) ** 0.7) for i in range(n + 1)]
+        return prism([(-L / 2, 0), *lengkung, (L / 2, 0)], 0.016, "kayu", KAYU, 0.002).turn(90, "X")
+    out += [bidang(w - 0.12).move(0, s * (d / 2 - 0.045) + 0.008, h - 0.03) for s in (-1, 1)]
+    out += [bidang(d - 0.12).move(0, 0.008).turn(90).move(s * (w / 2 - 0.045), 0, h - 0.03) for s in (-1, 1)]
+    out += [prism(bintang(0.026), 0.003, "logam", EMAS, 0.0006).turn(90, "X").move(0, -(d / 2 - 0.045) - 0.008, h - 0.062)]
+    return {"": out}
+
+
+@barang
 def buku_guru():
     """Susunan kecil di meja guru: dua kitab bertindih dan bekas pena."""
     out = [p.move(-0.02) for p in book(0.18, 0.24, 0.04, KULIT_HIJAU)] + [p.turn(9).move(-0.015, 0.004, 0.041) for p in book(0.15, 0.21, 0.03, KULIT_MERAH)]
@@ -896,6 +919,7 @@ def build(name, parts):
     col = bm.loops.layers.float_color.new("Color")
     uv = bm.loops.layers.uv.new("UVMap")
     ob_mats = []
+    solid = []
     for k, part in enumerate(parts):
         b = part.bm
         b.normal_update()
@@ -918,6 +942,8 @@ def build(name, parts):
                 continue
             nf.material_index = mi
             nf.smooth = True
+            if not part.flat:
+                solid.append(nf)
             n = f.normal
             axis = max(range(3), key=lambda i: abs(n[i]))
             ua, va = [(1, 2), (0, 2), (0, 1)][axis]
@@ -935,7 +961,8 @@ def build(name, parts):
                     ne.smooth = False
         b.free()
     bm.normal_update()
-    tree = BVHTree.FromBMesh(bm)
+    bm.verts.index_update()
+    tree = BVHTree.FromPolygons([v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in solid])
     zs = [v.co.z for v in bm.verts]
     xs = [v.co.x for v in bm.verts]
     reach = max(0.02, min(0.12, 0.35 * max(max(xs) - min(xs), max(zs) - min(zs))))

@@ -1,0 +1,370 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { GURU } from '../src/world/misi/alir'
+import { BUKTI, IMAM } from '../src/world/misi/bukti'
+import type { Bahagian, Benda, KandunganKota, Misi, Peringkat } from '../src/world/misi/jenis'
+import { JOURNEY, MISSIONS, missionsOf } from '../src/world/misi/keadaan'
+import { langkah, mula, seterusnya, siap } from '../src/world/misi/langkah'
+import { penduduk } from '../src/world/misi/orang'
+import { SEJARAH } from '../src/world/misi/sejarah'
+import { contoh, lulus, semak, type Susunan } from '../src/world/misi/tasmi'
+import { rehal } from '../src/world/misi/tempat'
+import { TULISAN } from '../src/world/misi/tulisan'
+import { enter, type City } from '../src/world/kota/masuk'
+import { PLACE_IDS, type PlaceId } from '../src/world/kota/kota'
+import { buildHouses } from '../src/world/madinah/houses'
+import { buildCrowd, CROWD, madinahCrowd, standsFree } from '../src/world/madinah/ramai'
+import { cityCrowd } from '../src/world/kota/warga'
+import { orangMisi } from '../src/world/misi/orang'
+
+/*
+ * The missions as data: every table can be finished, every game of Tasmi' accepts what the sources say and
+ * nothing else, every word is there in three languages, and everyone stands where one can walk up to them.
+ */
+const BAHASA = ['ms', 'en', 'ar'] as const
+type Teks = { [k: string]: Teks | string | string[] | undefined }
+const baca = (nama: string) => JSON.parse(readFileSync(new URL(`../src/content/misi/${nama}.json`, import.meta.url), 'utf8')) as Teks
+const ambil = (t: Teks, kunci: string) => kunci.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Teks)[k] : undefined), t)
+const FAIL = import.meta.glob<KandunganKota>('../src/world/misi/kandungan/*.ts', { eager: true })
+const KANDUNGAN = Object.fromEntries(Object.entries(FAIL).map(([p, k]) => [/(\w+)\.ts$/.exec(p)![1], k.misi])) as Partial<Record<PlaceId, Record<string, Misi>>>
+const KOTA = JOURNEY.filter((c) => KANDUNGAN[c])
+const semuaMisi = KOTA.flatMap((c) => Object.entries(KANDUNGAN[c]!).map(([id, m]) => ({ kota: c, id, m })))
+const peringkatOf = (m: Misi) => (['a', 'b', 'bantu'] as const).flatMap((l) => m[l].peringkat.map((p, i) => ({ l, i, p })))
+const bahagianOf = (m: Misi) => m.tasmi.flatMap((t, n) => t.bahagian.map((b) => ({ n: n + 1, b })))
+
+const MODEL = (() => {
+  const b = readFileSync(new URL('../public/models/misi/barang.glb', import.meta.url))
+  const json = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')) as { nodes: { name: string }[] }
+  return new Set(json.nodes.map((n) => n.name))
+})()
+const PERABOT_JUGA = new Set(['meja_tulis', 'rak', 'kusyen'])
+const RATA = new Set(['helai', 'cebis', 'rangka', 'alur', 'tanda', 'nombor', 'jalur', 'label', 'tali', 'petak'])
+
+/** Everything that lies on a table. */
+function benda(p: Peringkat): Benda[] {
+  const out = [...(p.hias ?? []), ...(p.akhir ?? [])]
+  switch (p.jenis) {
+    case 'cari':
+      p.tempat.forEach((t) => out.push(t.benda, ...(t.isi ? [t.isi] : [])))
+      break
+    case 'padan':
+      out.push(...p.keping)
+      p.slot.forEach((s) => s.rupa && out.push(s.rupa))
+      break
+    case 'geser':
+      p.benda.forEach((g) => out.push(g.benda))
+      break
+    case 'gosok':
+      out.push(p.helai)
+      break
+    case 'tekan':
+      p.titik.forEach((t) => out.push(...[t.benda, t.jadi].filter((b): b is Benda => !!b)))
+      break
+    case 'ambil':
+      out.push(...p.barang)
+  }
+  return out
+}
+/** What the buttons beside the table name. */
+function dinamakan(p: Peringkat): string[] {
+  switch (p.jenis) {
+    case 'cari':
+      return p.tempat.flatMap((t) => [t.id, ...(t.isi ? [t.isi.id] : [])])
+    case 'padan':
+      return [...p.keping.map((k) => k.id), ...p.slot.map((s) => s.id)]
+    case 'geser':
+      return p.benda.map((g) => g.id)
+    case 'tekan':
+      return p.titik.map((t) => t.id)
+    case 'ambil':
+      return p.barang.map((b) => b.id)
+    default:
+      return []
+  }
+}
+
+describe('misi: meja', () => {
+  it('every city met so far has its three missions', () => {
+    for (const c of KOTA) expect(Object.keys(KANDUNGAN[c]!)).toEqual(missionsOf(c))
+  })
+
+  it('every table can be finished, starts unfinished, and only uses things that exist', () => {
+    const salah: string[] = []
+    for (const { id, m } of semuaMisi)
+      for (const { l, i, p } of peringkatOf(m)) {
+        const di = `${id}.${l}.${i} ${p.jenis}`
+        let s = mula(p)
+        if (siap(p, s)) salah.push(`${di}: done before it begins`)
+        for (let n = 0; n < 400 && !siap(p, s); n++) {
+          const a = seterusnya(p, s)
+          if (!a) break
+          const ke = langkah(p, s, a)
+          if (ke === s) break
+          s = ke
+        }
+        if (!siap(p, s)) salah.push(`${di}: cannot be finished`)
+        if (s.silap) salah.push(`${di}: the way shown makes mistakes`)
+        for (const b of benda(p)) if (!MODEL.has(b.m) && !RATA.has(b.m) && !PERABOT_JUGA.has(b.m)) salah.push(`${di}: no model ${b.m}`)
+        for (const b of benda(p)) for (const t of (b.t ?? '').split('|').filter(Boolean)) if (!TULISAN[t]) salah.push(`${di}: no writing ${t}`)
+        const nama = p.jenis === 'padan' ? [...p.keping, ...p.slot].map((q) => q.id) : dinamakan(p)
+        if (new Set(nama).size !== nama.length) salah.push(`${di}: a name used twice`)
+      }
+    expect(salah).toEqual([])
+  })
+})
+
+/** Some way to spoil each part: what a pupil could hand in that no source supports, or that leaves something out. */
+function rosak(b: Bahagian): [string, Susunan][] {
+  const c = contoh(b)
+  const out: [string, Susunan][] = [['empty', b.jenis === 'rajah' && b.mula ? { g: [...b.mula] } : {}]]
+  const g = c.g ?? []
+  switch (b.jenis) {
+    case 'isi':
+      for (const r of Object.keys(b.ruang)) {
+        out.push([`gap ${r} left`, { p: Object.fromEntries(Object.entries(c.p!).filter(([k]) => k !== r)) }])
+        for (const j of new Set(b.jubin)) if (!b.ruang[r].includes(j)) out.push([`gap ${r} = ${j}`, { p: { ...c.p, [r]: j } }])
+      }
+      break
+    case 'pasang':
+    case 'asing':
+    case 'peta':
+      for (const k of b.kad) {
+        if (b.lebih?.includes(k)) {
+          for (const t of b.bekas) out.push([`${k} belongs nowhere, put in ${t}`, { p: { ...c.p, [k]: t } }])
+          continue
+        }
+        out.push([`${k} left out`, { p: Object.fromEntries(Object.entries(c.p!).filter(([q]) => q !== k)) }])
+        for (const t of b.bekas) if (!b.jawab[k].includes(t)) out.push([`${k} in ${t}`, { p: { ...c.p, [k]: t } }])
+      }
+      break
+    case 'rajah':
+      for (const q of b.jawab) {
+        out.push([`${q} missing`, { g: g.filter((x) => x !== q) }])
+        const [ab, jenis] = q.split(':')
+        const [a, z] = ab.split('>')
+        if (jenis !== 'kerabat') out.push([`${q} turned round`, { g: [...g.filter((x) => x !== q), `${z}>${a}:${jenis}`] }])
+        for (const lain of b.garis) if (lain !== jenis && !b.jawab.includes(`${ab}:${lain}`)) out.push([`${q} as ${lain}`, { g: [...g.filter((x) => x !== q), `${ab}:${lain}`] }])
+      }
+      break
+    case 'garis':
+      for (const t of b.teks)
+        for (let n = 0; n < t.frasa; n++) {
+          const q = `${t.id}.${n}`
+          if (t.jawab.includes(n)) out.push([`${q} not marked`, { g: g.filter((x) => x !== q) }])
+          else if (!t.boleh?.includes(n)) out.push([`${q} marked as well`, { g: [...g, q] }])
+        }
+      break
+    case 'halaman':
+      for (const t of b.tajuk) if (!b.tajukBetul.includes(t)) out.push([`title ${t}`, { ...c, t }])
+      out.push(['no title', { ...c, t: undefined }], ['nothing in it', { ...c, g: [] }])
+      for (const q of b.salah) out.push([`with ${q}`, { ...c, g: [...g, q] }])
+      break
+    default:
+      for (const q of b.kad) if (!b.jawab.includes(q) && !b.boleh?.includes(q)) out.push([`with ${q}`, { g: b.satu ? [q] : [...g, q] }])
+      if (!b.satu) for (const q of b.jawab) out.push([`without ${q}`, { g: g.filter((x) => x !== q) }])
+  }
+  return out
+}
+
+describe('misi: Tasmi‘', () => {
+  it('two games each; what the sources say passes, anything else does not', () => {
+    const salah: string[] = []
+    for (const { id, m } of semuaMisi) {
+      if (m.tasmi.length !== 2) salah.push(`${id}: ${m.tasmi.length} games`)
+      m.tasmi.forEach((t, n) => {
+        if (!lulus(t, Object.fromEntries(t.bahagian.map((b) => [b.id, contoh(b)])))) salah.push(`${id}.${n + 1}: the model answer is refused`)
+        if (new Set(t.bahagian.map((b) => b.id)).size !== t.bahagian.length) salah.push(`${id}.${n + 1}: two parts with one name`)
+      })
+      for (const { n, b } of bahagianOf(m)) {
+        const ujian = rosak(b)
+        if (ujian.length < 2) salah.push(`${id}.${n}.${b.id}: nothing can go wrong in it`)
+        for (const [apa, s] of ujian) if (semak(b, s).ok) salah.push(`${id}.${n}.${b.id}: accepted: ${apa}`)
+        if ('kad' in b && new Set(b.kad).size !== b.kad.length) salah.push(`${id}.${n}.${b.id}: a card twice`)
+        if ('kad' in b && 'jawab' in b && Array.isArray(b.jawab) && b.jenis !== 'rajah') for (const q of b.jawab) if (!b.kad.includes(q)) salah.push(`${id}.${n}.${b.id}: answer ${q} is no card`)
+        if (b.jenis === 'rajah') for (const q of [...b.jawab, ...(b.mula ?? [])]) for (const nama of q.split(':')[0].split('>')) if (!b.kad.includes(nama)) salah.push(`${id}.${n}.${b.id}: ${nama} is no card`)
+        if (b.jenis === 'isi') for (const [r, t] of Object.entries(b.ruang)) for (const j of t) if (!b.jubin.includes(j)) salah.push(`${id}.${n}.${b.id}: no tile ${j} for gap ${r}`)
+      }
+    }
+    expect(salah).toEqual([])
+  })
+
+  it('every statement used is in the register, and what is asked for has been taught', () => {
+    const salah: string[] = []
+    for (const { id, m } of semuaMisi) {
+      const diajar = new Set([...m.a.bukti, ...m.b.bukti, ...m.ajar])
+      for (const k of diajar) if (!BUKTI[k]) salah.push(`${id}: ${k}`)
+      if (!m.ajar.length) salah.push(`${id}: lesson without statements`)
+      for (const { n, b } of bahagianOf(m)) if (b.jenis === 'bukti' || b.jenis === 'asing' || b.jenis === 'pilih') for (const q of Array.isArray(b.jawab) ? b.jawab : b.kad) if (BUKTI[q] && !diajar.has(q)) salah.push(`${id}.${n}.${b.id}: ${q} asked before it is taught`)
+    }
+    for (const i of IMAM) for (const k of [...i.bukti, ...(i.bawah ?? []).flatMap((q) => q.bukti)]) if (!BUKTI[k]) salah.push(`profile ${i.id}: ${k}`)
+    expect(salah).toEqual([])
+  })
+})
+
+describe('misi: teks', () => {
+  const daun = (t: unknown, kunci = ''): string[] => (typeof t === 'string' ? [kunci] : Array.isArray(t) ? t.map((_, i) => `${kunci}[${i}]`) : Object.entries(t as Teks).flatMap(([k, v]) => daun(v, kunci ? `${kunci}.${k}` : k)))
+  const nama = [...new Set(readdirSync(new URL('../src/content/misi/', import.meta.url)).map((f) => f.split('.')[0]))]
+
+  it('the same words in three languages, none of them empty', () => {
+    const salah: string[] = []
+    for (const f of nama) {
+      const [ms, ...lain] = BAHASA.map((b) => baca(`${f}.${b}`))
+      const asal = new Set(daun(ms))
+      lain.forEach((t, i) => {
+        const ada = new Set(daun(t))
+        for (const k of asal) if (!ada.has(k)) salah.push(`${f}.${BAHASA[i + 1]} lacks ${k}`)
+        for (const k of ada) if (!asal.has(k)) salah.push(`${f}.${BAHASA[i + 1]} has more: ${k}`)
+      })
+      for (const b of BAHASA) {
+        const t = baca(`${f}.${b}`)
+        const kosong = (v: unknown, k: string): void => {
+          if (typeof v === 'string') {
+            if (!v.trim()) salah.push(`${f}.${b}: ${k} is empty`)
+            if (/[A-Za-z]{3}/.test(v.replace(/\{\{\w+\}\}/g, '')) && b === 'ar' && !/Enter|Esc|RAWI/.test(v)) salah.push(`${f}.ar: Latin letters in ${k}: ${v.slice(0, 40)}`)
+            if (/[\u0600-\u06ff]/.test(v) && b !== 'ar') salah.push(`${f}.${b}: Arabic letters in ${k}`)
+            if (/['"]/.test(v)) salah.push(`${f}.${b}: straight quote in ${k}: ${v.slice(0, 50)}`)
+          } else Object.entries((v ?? {}) as object).forEach(([q, w]) => kosong(w, `${k}.${q}`))
+        }
+        kosong(t, f)
+        // The same blanks to fill in.
+        const isi = (v: unknown): string[] => (typeof v === 'string' ? [...v.matchAll(/\{\{(\w+)\}\}/g)].map((q) => q[1]).sort() : [])
+        for (const k of asal) {
+          const jalan = k.replace(/\[(\d+)\]/g, '.$1')
+          if (isi(ambil(t, jalan)).join() !== isi(ambil(ms, jalan)).join()) salah.push(`${f}.${b}: ${k} has other blanks`)
+        }
+      }
+    }
+    expect(salah).toEqual([])
+  })
+
+  it('every line the missions, the tables and the games call for is there', () => {
+    const salah: string[] = []
+    for (const b of BAHASA) {
+      const umum = baca(`umum.${b}`)
+      const dunia = JSON.parse(readFileSync(new URL(`../src/i18n/${b}.json`, import.meta.url), 'utf8')) as Teks
+      for (const { kota, id, m } of semuaMisi) {
+        const t = baca(`${kota}.${b}`)
+        const perlu = (k: string) => {
+          const v = ambil(t, k)
+          if (!v || (Array.isArray(v) && !v.length)) salah.push(`${b} ${k}`)
+          return v
+        }
+        const senarai = (k: string): string[] => {
+          const v = perlu(k)
+          return Array.isArray(v) ? (v as string[]) : v ? [v as string] : []
+        }
+        perlu(`${id}.tajuk`)
+        for (const l of ['a', 'b'] as const) {
+          for (const k of ['arah', 'soal', 'kata', 'siap', 'nota.tajuk', 'nota.isi']) perlu(`${id}.${l}.${k}`)
+          perlu(`orang.${m[l].siapa}`)
+          perlu(`tempat.${m[l].siapa}`)
+          perlu(`salam.${m[l].siapa}`)
+        }
+        perlu(`${id}.b.awal`)
+        for (const k of ['kata', 'siap']) perlu(`${id}.bantu.${k}`)
+        if (m.bantu.di) for (const k of ['bantu.arah2', 'bantu.kedai']) perlu(`${id}.${k}`)
+        for (const q of ['orang', 'tempat', 'salam']) perlu(`${q}.${GURU[kota]}`)
+        for (const l of ['a', 'b', 'bantu'] as const) {
+          const n = m[l].peringkat.length
+          for (const k of ['buat', 'pet', 'antara']) if (senarai(`${id}.${l}.${k}`).length !== n) salah.push(`${b} ${id}.${l}.${k}: not one for each of ${n} tables`)
+        }
+        for (const { l, i, p } of peringkatOf(m))
+          for (const q of dinamakan(p)) {
+            const asas = /^(.*?)-?(\d*)$/.exec(q)![1]
+            if (![q, asas].some((k) => ambil(t, `benda.${k}`) || ambil(umum, `benda.${k}`))) salah.push(`${b} ${id}.${l}.${i}: thing without a name: ${q}`)
+          }
+        perlu(`${id}.ajar.isi`)
+        for (const k of ['kata', 'petunjuk', 'hasil', '1.tajuk', '1.arah', '2.tajuk', '2.arah']) perlu(`${id}.t.${k}`)
+        for (const { n, b: q } of bahagianOf(m)) {
+          const akar = `${id}.t.${n}.${q.id}`
+          const label = (k: string, jenis: string) => {
+            const v = ambil(t, `${akar}.${jenis}.${k}`) ?? ambil(t, `${akar}.kad.${k}`) ?? (BUKTI[k] ? ambil(umum, `bukti.${k}`) : undefined) ?? ambil(umum, `nama.${k}`) ?? ambil(dunia, `world.cities.${k}`)
+            if (typeof v !== 'string' || !v) salah.push(`${b} ${akar}: card without words: ${k}`)
+          }
+          if (q.jenis === 'isi') {
+            q.jubin.forEach((k) => label(k, 'kad'))
+            const ruang = senarai(`${akar}.ayat`).join(' ').match(/\[(\w+)\]/g) ?? []
+            if ([...ruang].sort().join() !== Object.keys(q.ruang).map((r) => `[${r}]`).sort().join()) salah.push(`${b} ${akar}: gaps ${ruang.join()} are not ${Object.keys(q.ruang).join()}`)
+          } else if (q.jenis === 'garis')
+            for (const s of q.teks) {
+              const f = senarai(`${akar}.${s.id}.teks`)
+              if (f.length !== s.frasa) salah.push(`${b} ${akar}.${s.id}: ${f.length} phrases, not ${s.frasa}`)
+            }
+          else if (q.jenis === 'halaman') [...q.tajuk, ...q.isi].forEach((k) => label(k, 'kad'))
+          else {
+            q.kad.forEach((k) => label(k, 'kad'))
+            if ('bekas' in q) q.bekas.forEach((k) => label(k, 'bekas'))
+          }
+        }
+      }
+      for (const k of Object.keys(BUKTI)) if (!ambil(umum, `bukti.${k}`)) salah.push(`${b} bukti.${k}`)
+      for (const i of IMAM) for (const k of [i.id, ...(i.bawah ?? []).map((q) => q.id)]) if (!ambil(umum, `nama.${k}`)) salah.push(`${b} nama.${k}`)
+    }
+    expect(salah).toEqual([])
+  })
+
+  it('names are written on the table as they are in the Arabic words', () => {
+    const ar = baca('umum.ar').nama as Teks
+    for (const [k, v] of Object.entries(TULISAN)) expect([k, ar[k]]).toEqual([k, v])
+  })
+
+  it('every shared word the screens ask for exists', () => {
+    const umum = baca('umum.ms')
+    const kod = ['src/ui/world/misi', 'src/ui/world', 'src/world/misi'].flatMap((d) => readdirSync(new URL(`../${d}/`, import.meta.url)).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(new URL(`../${d}/${f}`, import.meta.url), 'utf8')))
+    const salah = new Set<string>()
+    for (const q of kod) for (const [, k] of q.matchAll(/['"`](ui\.[A-Za-z0-9.]+)['"`]/g)) if (ambil(umum, k) === undefined) salah.add(k)
+    for (const q of kod) for (const [, k] of q.matchAll(/`(ui\.[A-Za-z0-9.]+)\.\$\{/g)) if (typeof ambil(umum, k) !== 'object') salah.add(`${k}.*`)
+    expect([...salah]).toEqual([])
+  })
+})
+
+describe('misi: orang', () => {
+  const bandar = new Map<PlaceId, City | null>()
+  beforeAll(async () => {
+    buildHouses()
+    for (const c of PLACE_IDS) bandar.set(c, await enter(c))
+  })
+
+  it.each(KOTA)('%s: whoever the missions send one to is there, on free ground', async (c) => {
+    const city = await enter(c)
+    const ada = penduduk(city)
+    const salah: string[] = []
+    const perlu = new Set([GURU[c], ...Object.values(KANDUNGAN[c]!).flatMap((m) => [m.a.siapa, m.b.siapa, ...(m.bantu.di ? [m.bantu.di] : [])])])
+    for (const id of perlu) if (!ada.some((o) => o.id === id)) salah.push(`${id} is nowhere`)
+    for (const o of ada) if (!perlu.has(o.id)) salah.push(`${o.id} has nothing to do`)
+    for (const o of ada) if (!o.duduk && !standsFree(o.x, o.z, 0.42)) salah.push(`${o.id} stands in something at ${o.x.toFixed(1)},${o.z.toFixed(1)}`)
+    // And the town's people keep clear of them.
+    buildCrowd({ ...(city ? cityCrowd(city) : madinahCrowd()), misi: () => orangMisi(city) })
+    const kami = new Set(ada.map((o) => `${o.x},${o.z}`))
+    for (const p of CROWD.people) {
+      if (kami.has(`${p.pos.x},${p.pos.z}`)) continue
+      for (const o of ada) if (Math.hypot(p.pos.x - o.x, p.pos.z - o.z) < 0.75) salah.push(`${o.id} has ${p.model} (${p.clip}) on top at ${p.pos.x.toFixed(1)},${p.pos.z.toFixed(1)}`)
+      for (const o of ada) for (const q of o.perabot) if (q.y < 0.2 && q.m !== 'kusyen' && Math.hypot(p.pos.x - q.x, p.pos.z - q.z) < 0.6) salah.push(`${p.model} stands in the ${q.m} of ${o.id}`)
+    }
+    expect(salah).toEqual([])
+  })
+
+  it('the histories, when they are all there: forty-eight, each once, each with its stand', () => {
+    if (!SEJARAH.length) return
+    expect(SEJARAH.map((s) => s.id)).toEqual(Array.from({ length: 48 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`))
+    const teks = BAHASA.map((b) => baca(`sejarah.${b}`))
+    const salah: string[] = []
+    for (const s of SEJARAH) {
+      teks.forEach((t, i) => ['tajuk', 'isi'].forEach((k) => ambil(t, `sejarah.${s.id}.${k}`) || salah.push(`${BAHASA[i]} ${s.id}.${k}`)))
+      for (const q of s.sumber) if (!ambil(teks[0], `sumber.${q}`)) salah.push(`${s.id}: source ${q}`)
+    }
+    for (const [c, city] of bandar) {
+      const mahu = SEJARAH.filter((s) => s.kota === c).map((s) => s.id)
+      expect(rehal(city).map((r) => r.id).sort()).toEqual(mahu.sort())
+    }
+    expect(salah).toEqual([])
+  })
+})
+
+describe('misi: lengkap', () => {
+  it('twenty-one missions, forty-two games', () => {
+    if (KOTA.length < JOURNEY.length) return
+    expect(semuaMisi.map((q) => q.id)).toEqual(MISSIONS)
+    expect(semuaMisi.flatMap((q) => q.m.tasmi).length).toBe(42)
+  })
+})

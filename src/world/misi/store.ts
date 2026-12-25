@@ -18,7 +18,22 @@ import { cityOpen, newState, type MisiState } from './keadaan'
  */
 export const PREVIEW = new URLSearchParams(window.location.search).get('buka') === 'semua'
 
-export type Panel = { kind: 'rantau' }
+export type Panel =
+  | { kind: 'rantau' }
+  /** Talk with a resident; on a topic straight away when one is given. */
+  | { kind: 'bual'; siapa: string }
+  /** The table: a discovery, the teacher's request, or an order at a stall. */
+  | { kind: 'meja'; misi: string; langkah: 'a' | 'b' | 'bantu'; siapa: string }
+  /** What was found: just handed over (`baru`), or read again. */
+  | { kind: 'nota'; misi: string; langkah: 'a' | 'b'; baru: boolean }
+  | { kind: 'guru'; kata?: string }
+  | { kind: 'ajar'; misi: string }
+  | { kind: 'tasmi'; misi: string; latih?: boolean }
+  /** The teacher has accepted a mission. */
+  | { kind: 'hasil'; misi: string }
+  | { kind: 'sejarah'; id: string }
+  | { kind: 'jurnal'; tab?: string }
+  | { kind: 'bayyinah' }
 
 interface MisiStore {
   /** local: played without saving (no account, no connection, or a preview). */
@@ -30,6 +45,12 @@ interface MisiStore {
   /** What E would do here: a target's id, or null. */
   prompt: string | null
   panel: Panel | null
+  /** The way to the next step shows on the compass and the maps ("Jejak di Peta"). */
+  jejak: boolean
+  /** Steps of help asked for since the last thing done: the lead again, its place, the very person. */
+  bantuan: number
+  /** Which story the card follows in Madinah while both are unfinished: the player's choice, if any. */
+  kad: 'bab1' | 'misi' | null
   start: (uid: string | null, hero: HeroId) => Promise<void>
   stop: () => void
   /** Changes the journey by a rule; written at once, or `later` (when the hands have been still). */
@@ -39,6 +60,9 @@ interface MisiStore {
   use: (id: string) => void
   open: (panel: Panel) => void
   close: () => void
+  setJejak: (on: boolean) => void
+  mintaBantuan: () => void
+  setKad: (kad: 'bab1' | 'misi') => void
 }
 
 /** Hands still for this long: what lies on the table is written. */
@@ -91,12 +115,15 @@ export const useMisi = create<MisiStore>((set, get) => {
     rev: 0,
     prompt: null,
     panel: null,
+    jejak: true,
+    bantuan: 0,
+    kad: null,
 
     start: async (uid, hero) => {
       const mine = ++session
       saving = false
       dirty = false
-      set({ status: 'loading', uid, hero, state: newState(), rev: 0, prompt: null, panel: null })
+      set({ status: 'loading', uid, hero, state: newState(), rev: 0, prompt: null, panel: null, bantuan: 0, kad: null })
       if (!uid || PREVIEW) {
         set({ status: 'local' })
         return
@@ -122,7 +149,7 @@ export const useMisi = create<MisiStore>((set, get) => {
       if (status !== 'ready' && status !== 'local') return
       const next = rule(state)
       if (next === state) return
-      set({ state: next })
+      set({ state: next, ...(next.steps.length !== state.steps.length && { bantuan: 0, jejak: true }) })
       if (!later) return void flush()
       window.clearTimeout(timer)
       timer = window.setTimeout(() => void flush(), STILL_MS)
@@ -132,7 +159,11 @@ export const useMisi = create<MisiStore>((set, get) => {
       if (get().prompt !== prompt) set({ prompt })
     },
     use: (id) => {
-      if (id === 'papan') get().open({ kind: 'rantau' })
+      const [jenis, siapa] = id.split(':')
+      if (jenis === 'papan') get().open({ kind: 'rantau' })
+      else if (jenis === 'guru') get().open({ kind: 'guru' })
+      else if (jenis === 'orang') get().open({ kind: 'bual', siapa })
+      else if (jenis === 'sejarah') get().open({ kind: 'sejarah', id: siapa })
     },
     open: (panel) => {
       setPaused(true, 'misi')
@@ -145,6 +176,9 @@ export const useMisi = create<MisiStore>((set, get) => {
       if (timer) void flush()
       set({ panel: null })
     },
+    setJejak: (jejak) => set({ jejak }),
+    mintaBantuan: () => set((s) => ({ bantuan: Math.min(3, s.bantuan + 1) })),
+    setKad: (kad) => set({ kad }),
   }
 })
 

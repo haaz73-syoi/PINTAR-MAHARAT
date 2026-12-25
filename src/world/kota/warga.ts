@@ -1,3 +1,4 @@
+import { orangMisi, penduduk } from '../misi/orang'
 import { person, standsFree, type Chat, type CrowdPlan, type Line, type ModelId, type Person } from '../madinah/ramai'
 import type { City } from './masuk'
 
@@ -8,6 +9,8 @@ import type { City } from './masuk'
  */
 const MEN: ModelId[] = ['sulaiman', 'imran', 'nabil']
 const WOMEN: ModelId[] = ['gading', 'hitam', 'purdah']
+/** Those with a seated shape (Ramai.tsx). */
+const WOMEN_SEATED: ModelId[] = ['gading', 'purdah']
 /** The top of the rugs in rings and tents, where feet rest (tools/kota/bina.py: cushions 40 cm above it). */
 const RUG = 0.1
 
@@ -15,7 +18,7 @@ type Spot = { x: number; z: number }
 
 export function cityCrowd(city: City): CrowdPlan {
   const { data, here, land } = city
-  const taken: Spot[] = [{ x: here.spawn.x, z: here.spawn.z }]
+  const taken: Spot[] = [{ x: here.spawn.x, z: here.spawn.z }, ...penduduk(city)]
   /** Free ground near a wished place: out of rooms, tents and water, off the streets unless told, away from others. */
   const near = (x: number, z: number, room: number, street = false): Spot | null => {
     for (let r = 0; r < 14; r += 1.1)
@@ -80,19 +83,19 @@ export function cityCrowd(city: City): CrowdPlan {
     }
     // Rings of students, one place left empty.
     data.seats.forEach((s, k) => {
-      const list = /Wanita/.test(s.zone) ? WOMEN : MEN
+      const list = /Wanita/.test(s.zone) ? WOMEN_SEATED : MEN
       const [cx, , cz] = s.at
-      talk(s.ring.slice(0, -1).map(([x, , z], i) => sit(x, z, Math.atan2(cx - x, cz - z), list[(i + k) % 3], i ? 'Rest' : 'Chat')))
+      talk(s.ring.slice(0, -1).map(([x, , z], i) => sit(x, z, Math.atan2(cx - x, cz - z), list[(i + k) % list.length], i ? 'Rest' : 'Chat')))
     })
     // In the tents, two or three on the cushions along the back; one tent is the women's.
     data.awnings
       .filter((a) => a.tent)
       .forEach((t, k) => {
-        const list = k === 1 ? WOMEN : MEN
+        const list = k === 1 ? WOMEN_SEATED : MEN
         const c = Math.cos(t.turn)
         const s = Math.sin(t.turn)
         const spots = [[-2, -0.7, 0.7], [-0.7, 0.7], [-2, 0.7, 2]][k % 3]
-        talk(spots.map((x, i) => sit(t.at[0] + x * c - 1.38 * s, t.at[1] - x * s - 1.38 * c, t.turn + (x > 0 ? -0.25 : 0.25), list[(i + k) % 3], i === 0 ? 'Chat' : i === 1 && list === MEN ? 'Sip' : 'Rest')))
+        talk(spots.map((x, i) => sit(t.at[0] + x * c - 1.38 * s, t.at[1] - x * s - 1.38 * c, t.turn + (x > 0 ? -0.25 : 0.25), list[(i + k) % list.length], i === 0 ? 'Chat' : i === 1 && list === MEN ? 'Sip' : 'Rest')))
       })
     return out
   }
@@ -118,7 +121,7 @@ export function cityCrowd(city: City): CrowdPlan {
     { home: { x: 0, z: 0, r: 60 }, who: ['imran', 'gading', 'sulaiman', 'hitam'] },
     { home: { x: city.gate.x, z: city.gate.z, r: 44 }, who: ['nabil', 'imran', 'purdah'] },
   ]
-  return { chats, posts, seated, story: () => [], streets, walkers, errands: data.stalls.map((s) => ({ x: s.at[0], z: s.at[2], clip: 'Talk' as const })) }
+  return { chats, posts, seated, story: () => [], misi: () => orangMisi(city), streets, walkers, errands: data.stalls.map((s) => ({ x: s.at[0], z: s.at[2], clip: 'Talk' as const })) }
 }
 
 /** The streets as lines to walk: straight, joined where they cross, and cut where a mosque stands. */

@@ -155,7 +155,8 @@ export function kiraan(p: Peringkat, s: Kerja): [number, number] {
       return [semua.filter((t) => s.ok.includes(t.isi!.id)).length, semua.length]
     }
     case 'padan':
-      return [s.ok.length, p.slot.length]
+      // A place that takes nothing is only there to be told apart.
+      return [s.ok.length, p.slot.filter((q) => q.terima.length).length]
     case 'geser':
       return [s.ok.length, p.benda.length]
     case 'gosok': {
@@ -193,7 +194,7 @@ export function seterusnya(p: Peringkat, s: Kerja): Tindakan | null {
       return { buat: 'tekan', id: s.ok.includes(ada.id) ? ada.isi!.id : ada.id }
     }
     case 'padan': {
-      const slot = p.slot.find((q) => !isiSlot(s, q.id))!
+      const slot = p.slot.find((q) => q.terima.length && !isiSlot(s, q.id))!
       const id = slot.terima.find((k) => !letakDi(s, k))
       if (!id) return null
       return p.putar && (s.n[id] ?? 0) ? { buat: 'putar', id } : { buat: 'letak', id, ke: slot.id }

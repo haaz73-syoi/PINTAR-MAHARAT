@@ -389,6 +389,63 @@
   font-variant-numeric: lining-nums;
 }
 
+.quest__small {
+  margin-top: calc(9 * var(--u));
+  font: 600 calc(17.5 * var(--t) * var(--u)) / 1.25 var(--font-body);
+  color: var(--hud-gold-lit);
+  text-shadow: var(--text-shade);
+}
+
+.quest--misi .quest__goal {
+  padding-top: calc(3 * var(--u));
+  font-size: calc(21.5 * var(--t) * var(--u));
+}
+
+.quest__count {
+  margin-top: calc(5 * var(--u));
+  font: 600 calc(16.5 * var(--t) * var(--u)) / 1.2 var(--font-body);
+  font-variant-numeric: lining-nums;
+  color: var(--hud-dim);
+  text-shadow: var(--text-shade);
+}
+
+/* Lay this story aside for the other one. */
+.quest__swap {
+  pointer-events: auto;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  margin-inline-start: auto;
+  padding: 0;
+  color: var(--hud-gold-lit);
+  background: rgb(20 9 3 / 0.35);
+  border: 1px solid rgb(198 161 91 / 0.5);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.quest__swap::after {
+  content: '';
+  position: absolute;
+  inset: calc(-7 * var(--u));
+}
+
+.quest__swap svg {
+  width: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quest__swap:hover {
+  background: rgb(255 226 170 / 0.18);
+}
+
 .quest__held {
   margin-top: calc(-5 * var(--u));
   padding-bottom: calc(8 * var(--u));
@@ -520,6 +577,7 @@
 .purse__gear:focus-visible,
 .dial:focus-visible,
 .quest__hint:focus-visible,
+.quest__swap:focus-visible,
 .slot:focus-visible {
   outline: 2px solid var(--hud-gold-lit);
   outline-offset: 3px;

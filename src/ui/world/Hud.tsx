@@ -11,11 +11,14 @@ import { usePlace } from '../../app/place'
 import { covered, useSetting, useSettings } from '../../app/settings'
 import { inHand, objective, timeline } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
-import { activeHint, hintMark, useBab1, type Panel } from '../../world/madinah/bab1/store'
+import { activeHint, useBab1, type Panel } from '../../world/madinah/bab1/store'
 import { input } from '../../world/madinah/input'
 import { playerPosition } from '../../world/madinah/playerState'
+import { useMisi } from '../../world/misi/store'
+import { misiDahulu, tanda, useKad } from '../../world/misi/tanda'
 import { phaseFromClock, useWorld, type Phase, type TimeMode } from '../../world/madinah/worldStore'
 import { Piece } from '../kit/Piece'
+import { MisiKad, TukarKad } from './MisiHud'
 import './Hud.css'
 
 const usePlaying = () => useBab1((s) => s.status === 'ready' || s.status === 'local')
@@ -77,7 +80,7 @@ export function Compass() {
       raf = requestAnimationFrame(tick)
       // The camera looks along (-sin yaw, -cos yaw); north is -z.
       const look = (-input.yaw * 180) / Math.PI
-      const mark = useSettings.getState().now.pointer ? hintMark(useBab1.getState()) : null
+      const mark = useSettings.getState().now.pointer ? tanda() : null
       const dx = mark ? mark.x - playerPosition.x : 0
       const dz = mark ? mark.z - playerPosition.z : 0
       const far = Math.hypot(dx, dz)
@@ -214,14 +217,17 @@ export function Purse() {
 /* ---------------------------------------------------------------- the task */
 
 export function Quest() {
+  return useKad() === 'misi' ? <MisiKad /> : <Bab1Kad />
+}
+
+function Bab1Kad() {
   const { t } = useTranslation()
-  const place = usePlace((s) => s.place)
   const state = useBab1((s) => s.state)
   const panel = useBab1((s) => s.panel)
   const hint = useBab1((s) => activeHint(s).level)
   const hints = useSetting('hints')
   const playing = usePlaying()
-  if (!playing || place !== 'madinah') return null
+  if (!playing) return null
   const goal = objective(state)
   const steps = timeline(state)
   const done = steps.filter((s) => s.state === 'done').length
@@ -231,6 +237,7 @@ export function Quest() {
       <header>
         <Piece name="kitab-emas" />
         <h3 className="gilt">{t('bab1.title')}</h3>
+        <TukarKad ke="misi" />
       </header>
       <p className="quest__goal" aria-live="polite">
         {goal ? t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) : t('bab1.goal.finished')}
@@ -267,6 +274,8 @@ const PANELS: { icon: string; name: 'barang' | 'kitab' | 'tugasan'; panel: Exclu
 function pressSlot(n: number) {
   const st = useBab1.getState()
   const playing = st.status === 'ready' || st.status === 'local'
+  // The book and the scroll belong to the story the card tells.
+  if ((n === 2 || n === 3) && misiDahulu()) return useMisi.getState().open(n === 2 ? { kind: 'jurnal' } : { kind: 'bayyinah' })
   if (n === 4) {
     if (st.panel) return
     if (useWorld.getState().mount !== null) input.interact = true
@@ -295,6 +304,7 @@ function Slot({ n, icon, label, hint, on, idle }: { n: number; icon: string; lab
 export function QuickBar() {
   const { t } = useTranslation()
   const panel = useBab1((s) => s.panel)
+  const page = useMisi((s) => s.panel !== null)
   const water = useBab1((s) => inHand(s.state))
   const mount = useWorld((s) => s.mount)
   const playing = usePlaying()
@@ -314,7 +324,7 @@ export function QuickBar() {
 
   if (!shown) return null
   return (
-    <nav className="quick" aria-label={t('world.quick.label')} data-panel={panel !== null} onPointerDown={(e) => e.stopPropagation()}>
+    <nav className="quick" aria-label={t('world.quick.label')} data-panel={panel !== null || page} onPointerDown={(e) => e.stopPropagation()}>
       {playing && PANELS.map((p, i) => <Slot key={p.name} n={i + 1} icon={p.icon} label={t(`world.quick.${p.name}`)} hint={p.key} on={panel === p.panel} />)}
       <Slot n={4} icon="kuda" label={t('world.quick.tunggangan')} hint="E" on={mount !== null} idle={mount === null} />
       {playing && <Slot n={5} icon="kendi" label={carrying ? t(`bab1.hand.${water}`) : t('world.quick.air')} on={water === 'full'} idle={!carrying} />}

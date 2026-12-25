@@ -20,6 +20,8 @@ export interface Semakan {
   kurang: boolean
 }
 
+/** Kinship is the same read from either end. */
+const samaArah = (q: string) => (q.endsWith(':kerabat') ? `${q.slice(0, -8).split('>').sort().join('>')}:kerabat` : q)
 export const susunanAwal = (b: Bahagian): Susunan => (b.jenis === 'rajah' ? { g: [...(b.mula ?? [])] } : {})
 /** Own words: kept, never judged. */
 export const HAD_TULIS = 240
@@ -41,12 +43,14 @@ export function semak(b: Bahagian, s: Susunan): Semakan {
     }
     case 'rajah': {
       const g = s.g ?? []
-      return hasil(g.filter((q) => !b.jawab.includes(q)), b.jawab.some((q) => !g.includes(q)))
+      const [ada, perlu] = [g.map(samaArah), b.jawab.map(samaArah)]
+      return hasil(g.filter((_, i) => !perlu.includes(ada[i])), perlu.some((q) => !ada.includes(q)))
     }
     case 'garis': {
       const g = s.g ?? []
       const perlu = b.teks.flatMap((t) => t.jawab.map((n) => `${t.id}.${n}`))
-      return hasil(g.filter((q) => !perlu.includes(q)), perlu.some((q) => !g.includes(q)))
+      const boleh = b.teks.flatMap((t) => (t.boleh ?? []).map((n) => `${t.id}.${n}`))
+      return hasil(g.filter((q) => !perlu.includes(q) && !boleh.includes(q)), perlu.some((q) => !g.includes(q)))
     }
     case 'bukti':
     case 'sebab':
@@ -129,4 +133,16 @@ export function contoh(b: Bahagian): Susunan {
     default:
       return { g: b.satu ? [b.jawab[0]] : [...b.jawab] }
   }
+}
+
+/** The same mixed order every time, so that a table left half done looks the same later. */
+export function kocok<T>(senarai: readonly T[], benih: string): T[] {
+  let h = [...benih].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381)
+  const out = [...senarai]
+  for (let i = out.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) >>> 0
+    const j = Math.floor((h / 4294967296) * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
 }

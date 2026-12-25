@@ -38,6 +38,8 @@ interface Asas {
   latar?: 'meja' | 'bilik' | 'perahu' | 'pasir'
   /** Things that only stand there. */
   hias?: Benda[]
+  /** What shows once the stage is done: the page made whole, the paper under the cover. */
+  akhir?: Benda[]
 }
 
 /** Look behind things: open or move each, then pick up what was under it. */
@@ -137,7 +139,7 @@ export interface Rajah extends Inti {
 export interface Garis extends Inti {
   jenis: 'garis'
   /** How each text is cut: how many phrases, and which are to be marked. */
-  teks: { id: string; frasa: number; jawab: number[] }[]
+  teks: { id: string; frasa: number; jawab: number[]; /** true of them as well, but not asked for */ boleh?: number[] }[]
 }
 /** Choose cards: evidence that supports, or the reason. */
 export interface Pilih extends Inti {

@@ -1,0 +1,190 @@
+{
+  "orang": { "MD1": "Penjaga manuskrip", "MD2": "Penjaga buku di Quba’", "MD3": "Pustakawan", "MD4": "Penulis kedai kertas", "MD5": "Utusan kafilah", "MD6": "Penjaga manuskrip serambi", "T_MD": "Guru Madinah" },
+  "tempat": { "MD1": "Pasar Madinah", "MD2": "Masjid Quba’", "MD3": "Rumah Ilmu", "MD4": "kedai kertas, Pasar Madinah", "MD5": "Ketibaan Kafilah", "MD6": "serambi luar Masjid Nabawi", "T_MD": "serambi luar Masjid Nabawi" },
+  "salam": {
+    "MD1": "Assalamualaikum. Hati-hati, ada helaian yang masih basah di sini.",
+    "MD2": "Assalamualaikum. Selamat datang ke Quba’.",
+    "MD3": "Assalamualaikum. Bacalah dengan tenang; setiap helaian ada tempatnya.",
+    "MD4": "Assalamualaikum. Kertas, dakwat, atau salinan nama?",
+    "MD5": "Assalamualaikum. Baru sahaja sampai, dan esok berangkat lagi.",
+    "MD6": "Assalamualaikum. Helaian yang koyak pun ada ceritanya.",
+    "T_MD": "Assalamualaikum. Duduklah. Setiap nama ada gurunya, dan setiap guru ada muridnya."
+  },
+  "benda": {
+    "kes-bintang": "kes bintang", "kes-daun": "kes daun", "kes-ombak": "kes ombak",
+    "bungkus-besar": "bungkusan besar", "bungkus-kecil": "bungkusan kecil", "bungkus-sederhana": "bungkusan sederhana",
+    "poket-kecil": "ruang sempit", "poket-sederhana": "ruang tengah", "poket-besar": "ruang luas"
+  },
+  "MD-1": {
+    "tajuk": "Nama yang Pudar",
+    "a": {
+      "arah": "Tanya penjaga manuskrip di Pasar Madinah tentang berkas yang rosak.",
+      "soal": "Penjual kurma kata tuan jumpa sehelai kertas yang ada nama. Boleh saya tengok?",
+      "kata": ["Boleh, sebaik sahaja saya keringkan. Tetapi pena buluh, kunci gangsa dan gelendong benang saya hilang. Boleh tolong cari di bilik stor?"],
+      "buat": ["Cari tiga alat: pena buluh, kunci gangsa dan gelendong benang."],
+      "pet": [["Semuanya masih dalam bilik ini. Lihat di bawah, di belakang dan di dalam barang.", "Angkat kain di meja tulis, alihkan bakul kosong, dan buka laci paling bawah."]],
+      "antara": ["Ketiga-tiga alat sudah dijumpai. Pulangkan kepada penjaga manuskrip."],
+      "siap": ["Terima kasih. Tulisannya sudah jelas sekarang. Lihat nama ini."],
+      "lepas": "Penjaga buku di Quba’ menyimpan salinan kedua. Minta senarai murid daripadanya.",
+      "nota": { "tajuk": "Nama pada berkas lama", "isi": "Nama pada helaian itu ialah Yazid bin al-Qa‘qa‘. Dia dikenali sebagai Abu Ja‘far." }
+    },
+    "b": {
+      "arah": "Minta senarai murid daripada penjaga buku di Quba’.",
+      "soal": "Boleh saya lihat senarai murid?",
+      "kata": ["Senarai itu dalam salah satu daripada tiga kes di rak. Ambil token kayu ini. Kes yang betul mempunyai corak yang sama.", "Pulangkan token itu selepas kamu membacanya."],
+      "awal": "Kamu sampai lebih awal daripada berita dari pasar. Tidak mengapa, kita mula di sini.",
+      "buat": ["Padankan token dengan kes yang sama coraknya.", "Alihkan selak, buka penutup, angkat kain, kemudian pulangkan token."],
+      "pet": [["Lihat ukiran pada token, kemudian bandingkan dengan penutup setiap kes."], ["Mula dengan selak di hadapan kes. Token yang terakhir."]],
+      "antara": ["Corak daun. Inilah kesnya.", "Senarai murid sudah terbuka."],
+      "siap": ["Baca baris ini: Nafi‘ membaca kepada Abu Ja‘far."],
+      "nota": { "tajuk": "Senarai murid", "isi": "Nafi‘ membaca kepada Abu Ja‘far. Maksudnya, Nafi‘ muridnya dan Abu Ja‘far gurunya." }
+    },
+    "bantu": {
+      "arah2": "Bawa senarai guru kepada penulis kedai kertas di Pasar Madinah.",
+      "kata": ["Kita perlukan dua gulung kertas dan sebotol kecil dakwat untuk menyalin nama-nama ini. Bawa dompet ini ke kedai kertas di pasar."],
+      "kedai": "Mari saya lihat. Dua gulung kertas, sebotol dakwat. Masukkan ke dalam bakul, kemudian semak dengan senarai kamu.",
+      "buat": ["Masukkan barang ikut senarai: dua gulung kertas dan satu botol dakwat."],
+      "pet": [["Kira semula ikut senarai. Pena dan benang tidak diminta."]],
+      "antara": ["Barang sudah cukup dan sudah dibayar. Bawa kepada guru."],
+      "siap": "Cukup, dan betul bilangannya. Terima kasih. Sekarang kita boleh menyalin nama-nama ini."
+    },
+    "ajar": {
+      "isi": [
+        "Kita tulis dua nama ini dengan kertas dan dakwat yang kamu bawa. Yazid bin al-Qa‘qa‘ dikenali sebagai Abu Ja‘far. Abu Ruwaym pula ialah kunyah Nafi‘ bin ‘Abd al-Rahman.",
+        "Kunyah ialah panggilan yang bermula dengan ‘Abu’ atau ‘Umm’. Seorang tokoh boleh disebut dengan nama penuhnya di satu helaian, dan dengan kunyahnya di helaian yang lain.",
+        "Nafi‘ membaca kepada Abu Ja‘far. Kemudian Nafi‘ sendiri memimpin pengajaran bacaan di Madinah."
+      ]
+    },
+    "t": {
+      "kata": "Bantu saya melabel dua halaman ini. Kemudian lengkapkan ayat tentang murid dan gurunya.",
+      "petunjuk": "Untuk pasangan nama, lihat dua label pada kertas. Untuk ayat, mulakan dengan orang yang membaca kepada gurunya.",
+      "hasil": "Label pertama sudah pulih. Sekarang pergi ke Rumah Ilmu dan cari cabang-cabang yang hilang.",
+      "1": {
+        "tajuk": "Pasangan nama dan kota", "arah": "Padankan dua nama, kemudian letakkan penanda pada peta.",
+        "nama": { "arah": "Siapakah nama penuh bagi setiap panggilan ini?" },
+        "kota": { "arah": "Di manakah Nafi‘ memimpin pengajaran bacaan?", "kad": { "tandaNafi": "Nafi‘ mengajar di sini" } }
+      },
+      "2": {
+        "tajuk": "Isi tempat kosong", "arah": "Lengkapkan ayat ini. Baca semula sebelum menyemaknya.",
+        "ayat": { "ayat": ["[1] membaca kepada [2] sebagai muridnya."] }
+      }
+    }
+  },
+  "MD-2": {
+    "tajuk": "Dua Pembaca Bernama ‘Isa",
+    "a": {
+      "arah": "Minta helaian pengajaran Nafi‘ daripada pustakawan di Rumah Ilmu.",
+      "soal": "Boleh saya lihat helaian pengajaran Nafi‘?",
+      "kata": ["Ini helaiannya, tetapi tulisan di bawahnya sudah tertutup. Letakkan kertas surih tepat pada kedua-dua tandanya, kemudian gosok perlahan-lahan."],
+      "buat": ["Luncurkan kertas surih sehingga kedua-dua tandanya bertindih dengan tanda pada helaian.", "Gosok ruang kosong itu sehingga tulisannya muncul."],
+      "pet": [["Cari tanda kecil di penjuru helaian dan di penjuru kertas surih.", "Bawa kertas surih ke tengah meja, kemudian ke bawah sedikit."], ["Gosok dari atas ke bawah sehingga seluruh bingkai terisi."]],
+      "antara": ["Tepat. Sekarang munculkan tulisannya.", "Nama-nama itu sudah muncul. Tunjukkan kepada pustakawan."],
+      "siap": ["Qalun dan Warsy. Kedua-duanya disenaraikan antara mereka yang meriwayatkan bacaan Nafi‘."],
+      "lepas": "Bawa surihan ini kepada penulis kedai kertas di pasar. Dia ada dua label yang mengelirukan.",
+      "nota": { "tajuk": "Helaian pengajaran Nafi‘", "isi": "Qalun dan Warsy meriwayatkan bacaan Nafi‘. Dua nama, dua cabang yang berasingan." }
+    },
+    "b": {
+      "arah": "Tunjukkan surihan kepada penulis kedai kertas dan minta kedua-dua label ‘Isa.",
+      "soal": "Boleh saya lihat kedua-dua label ‘Isa?",
+      "kata": ["Ramai yang tersilap antara dua label ini. Masukkan kedua-dua slip ke bawah bingkai, buka bidainya, dan baca setiap baris sampai habis."],
+      "awal": "Surihan dari Rumah Ilmu belum sampai? Tidak mengapa, saya ada salinannya.",
+      "buat": ["Luncurkan kedua-dua slip ke bawah bingkai.", "Buka kedua-dua bidai sehingga setiap baris kelihatan penuh."],
+      "pet": [["Bawa slip dari kiri dan kanan ke tengah bingkai."], ["Tarik bidai kiri ke kiri dan bidai kanan ke kanan."]],
+      "antara": ["Kedua-dua slip sudah di tempatnya.", "Setiap baris sudah boleh dibaca."],
+      "siap": ["‘Isa bin Wardan murid Abu Ja‘far. ‘Isa bin Mina pula ialah Qalun, murid Nafi‘. Simpanlah kedua-dua slip ini."],
+      "nota": { "tajuk": "Dua label ‘Isa", "isi": "‘Isa bin Wardan membaca kepada Abu Ja‘far. ‘Isa bin Mina dikenali sebagai Qalun, dan dia belajar daripada Nafi‘." }
+    },
+    "bantu": {
+      "kata": ["Rajah kita perlukan tiga utas tali. Potong benang ini supaya sama panjang dengan alur contoh."],
+      "buat": ["Tarik setiap tali sehingga sama panjang dengan alurnya.", "Potong lebihan di hujung setiap tali."],
+      "pet": [["Berhenti apabila hujung tali sampai ke hujung alur."], ["Ketik hujung setiap tali."]],
+      "antara": ["Ukurannya tepat.", "Tiga utas tali sudah siap."],
+      "siap": "Tepat ukurannya. Saya tambah satu cabang pendek, untuk label ‘Isa yang satu lagi."
+    },
+    "ajar": {
+      "isi": [
+        "Perhatikan perkataan ‘mengajarkan bacaan kepada’. Anak panahnya bermula pada guru dan berakhir pada murid.",
+        "Abu Ja‘far mengajarkan bacaan kepada Nafi‘. Nafi‘ mengajarkan bacaan kepada Qalun, dan juga kepada Warsy.",
+        "Nama yang sama boleh menyembunyikan dua orang yang berbeza. Lihat nama selepas ‘bin’, dan lihat gurunya: ‘Isa bin Wardan bukan ‘Isa bin Mina."
+      ]
+    },
+    "t": {
+      "kata": "Pulihkan rajah pengajaran ini. Penjilid melihat nama ‘Isa dua kali. Tunjukkan di mana setiap label sepatutnya berada.",
+      "petunjuk": "Baca nama selepas ‘bin’ pada kedua-dua slip. Semak guru yang disebut di sebelahnya.",
+      "hasil": "Manuskrip ini sudah ada cabangnya semula. Seorang utusan kafilah baru tiba membawa versi yang lebih pendek bagi rekod yang sama. Jumpalah dia.",
+      "1": {
+        "tajuk": "Bina cabang", "arah": "Susun empat nama ini, kemudian sambungkan dengan tali.",
+        "cabang": { "arah": "Setiap anak panah bermaksud ‘mengajarkan bacaan kepada’." }
+      },
+      "2": {
+        "tajuk": "Dua nama yang serupa", "arah": "Letakkan kedua-dua label ‘Isa, kemudian tunjukkan apa yang membezakannya.",
+        "label": { "arah": "Ke manakah setiap label pergi?", "bekas": { "murid": "Murid Abu Ja‘far", "alias": "Nama sebenar Qalun" } },
+        "bukti": {
+          "arah": "Gariskan nama dan guru yang membezakan mereka.",
+          "wardan": { "nama": "Label pertama", "teks": ["‘Isa", "bin Wardan", "membaca kepada", "Abu Ja‘far"] },
+          "mina": { "nama": "Label kedua", "teks": ["‘Isa", "bin Mina", "yang dikenali sebagai Qalun", "membaca kepada", "Nafi‘"] }
+        }
+      }
+    }
+  },
+  "MD-3": {
+    "tajuk": "Guru yang Hilang",
+    "a": {
+      "arah": "Jumpa utusan kafilah dan minta catatan tentang Warsy.",
+      "soal": "Boleh saya lihat catatan tentang Warsy?",
+      "kata": ["Boleh, sebaik sahaja beg ini siap. Tolong susun tiga bungkusan ikut saiznya, kemudian ikat kedua-dua talinya."],
+      "buat": ["Masukkan tiga bungkusan ke ruang yang sesuai dengan saiznya.", "Ikat kedua-dua tali beg."],
+      "pet": [["Bungkusan kecil untuk ruang yang sempit, bungkusan besar untuk ruang yang luas."], ["Ketik kedua-dua tali di hadapan beg."]],
+      "antara": ["Ketiga-tiganya muat.", "Beg sudah kemas. Utusan menghulurkan catatannya."],
+      "siap": ["Ini catatannya. Warsy datang dari Mesir untuk membaca kepada Nafi‘.", "Saya titipkan juga satu draf penyalin yang masih bermeterai. Jangan dibuka dahulu."],
+      "lepas": "Bawa bungkusan ini kepada penjaga manuskrip di serambi luar Masjid Nabawi.",
+      "nota": { "tajuk": "Catatan perjalanan", "isi": "Warsy datang dari Mesir ke Madinah untuk membaca kepada Nafi‘." }
+    },
+    "b": {
+      "arah": "Bawa bungkusan itu kepada penjaga manuskrip di serambi luar Masjid Nabawi.",
+      "soal": "Boleh saya bantu mencantumkan halaman yang koyak itu?",
+      "kata": ["Silakan. Halaman ini koyak tiga. Jangan cari tulisannya dahulu, ikut bentuk tepinya sahaja."],
+      "awal": "Bungkusan daripada utusan belum sampai, tetapi halaman ini sudah ada pada saya.",
+      "buat": ["Pusingkan tiga cebisan dan padankan tepinya di dalam bingkai."],
+      "pet": [["Tepi yang lurus duduk di sebelah luar. Tepi yang koyak bertemu tepi yang koyak.", "Pilih satu cebisan, pusingkan sehingga bentuknya sama dengan garis di papan, kemudian letakkan."]],
+      "antara": ["Halaman itu utuh semula, dan tulisannya muncul."],
+      "siap": ["Sekarang jelas. Nafi‘ membaca kepada Abu Ja‘far. Qalun dan Warsy pula membaca kepada Nafi‘."],
+      "nota": { "tajuk": "Halaman yang dicantumkan", "isi": "Abu Ja‘far guru Nafi‘. Nafi‘ pula guru kepada Qalun dan Warsy." }
+    },
+    "bantu": {
+      "kata": ["Tolong sediakan satu folio kosong untuk kafilah."],
+      "buat": ["Lipat kertas pada kedua-dua garis panduannya.", "Masukkan helaian ke dalam kulitnya.", "Jahit tulang folio dari atas ke bawah."],
+      "pet": [["Lipat sebelah kiri dahulu, kemudian sebelah kanan."], ["Letakkan helaian di sebelah kanan kulit."], ["Ikut lubang satu demi satu, dari atas."]],
+      "antara": ["Lipatannya kemas.", "Helaian sudah muat.", "Folio sudah siap dijahit."],
+      "siap": "Folio yang kemas. Halamannya masih kosong, menunggu tulisan kamu."
+    },
+    "ajar": {
+      "isi": [
+        "Rekod kita menyebut dua perkara. Nafi‘ membaca kepada Abu Ja‘far. Warsy datang dari Mesir untuk membaca kepada Nafi‘.",
+        "Bezakan perkara yang disebut oleh rekod dengan perkara yang kita agak sendiri. Apabila rekod diam, kita juga diam: kita tidak kata ia berlaku, dan kita tidak kata ia mustahil.",
+        "Sebelum menulis satu garis, tanya: rekod mana yang menyebutnya? Siapakah yang berada di antara dua nama itu?"
+      ]
+    },
+    "t": {
+      "kata": "Sekarang barulah kita buka draf itu. Penyalin membuang nama Nafi‘ dan menulis Abu Ja‘far → Warsy. Putuskan sama ada rekod kita menyokong jalan pintas itu, kemudian tinggalkan halaman yang betul untuk murid seterusnya.",
+      "petunjuk": "Baca nama yang muncul pada kedua-dua helaian. Apakah yang akan hilang jika nama itu dipadam?",
+      "hasil": "Halaman kamu sudah dijilid ke dalam jurnal, dan Madinah selesai. Bawalah halaman ini bersama-sama kamu; kita akan memerlukannya di Fustat.",
+      "1": {
+        "tajuk": "Mata rantai yang hilang", "arah": "Tandakan baris yang dipertikaikan, sematkan dua bukti, kemudian pilih sebabnya.",
+        "anak": { "arah": "Baris manakah dalam draf ini yang tidak disokong oleh rekod kita?", "kad": { "b1": "Yazid bin al-Qa‘qa‘ dikenali sebagai Abu Ja‘far.", "b2": "Abu Ja‘far → Warsy", "b3": "‘Uthman bin Sa‘id dikenali sebagai Warsy." } },
+        "bukti": { "arah": "Sematkan dua petikan yang menunjukkan siapa yang berada di antara mereka." },
+        "sebab": { "arah": "Mengapakah baris itu tidak boleh kekal?", "kad": { "betul": "Rekod kita menyebut Nafi‘ di antara mereka, dan tidak satu pun menyebut hubungan terus.", "mustahil": "Mereka berdua mustahil pernah bertemu.", "bukan": "Warsy bukan seorang pembaca al-Quran." } }
+      },
+      "2": {
+        "tajuk": "Siapkan satu halaman", "arah": "Pilih tajuk, susun nama dan cabangnya, kemudian serahkan kepada guru.",
+        "halaman": {
+          "arah": "Halaman ini mesti menyebut kedua-dua imam Madinah, arah pengajarannya, dan dua murid Nafi‘.",
+          "kad": {
+            "dua": "Dua Imam Madinah: Abu Ja‘far dan Nafi‘", "generasi": "Dua Generasi di Madinah: Abu Ja‘far dan Nafi‘", "mesir": "Perjalanan Warsy dari Mesir",
+            "guru": "Abu Ja‘far → Nafi‘", "cabang": "Nafi‘ → Qalun · Nafi‘ → Warsy", "kisah": "Nafi‘ belajar bacaan daripada Abu Ja‘far. Qalun dan Warsy kemudian membaca kepada Nafi‘.", "pintas": "Abu Ja‘far → Warsy"
+          }
+        }
+      }
+    }
+  }
+}
