@@ -79,7 +79,7 @@ const DAMP = /* glsl */ `
   diffuseColor.rgb *= texture2D(tTownColor, vGround / 2.6).rgb * vec3(1.16, 1.06, 0.94) * mix(0.8, 1.08, townN.b);
 `
 
-function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'harrah' | 'wet') {
+function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'harrah' | 'wet', trodden = '#d9d6d2') {
   for (const t of Object.values(tex)) {
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = low ? 4 : 16
@@ -89,7 +89,7 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: kind === 'ground' })
   if (kind === 'road') {
     // Trodden earth: a little darker, fading into the sand at a ragged edge.
-    m.color.set('#d9d6d2')
+    m.color.set(trodden)
     m.transparent = true
     m.depthWrite = false
     m.polygonOffset = true
@@ -156,11 +156,12 @@ function sandMaterial(tex: SandTex, low: boolean, kind: 'ground' | 'road' | 'har
 
 const cache = new Map<string, Record<'ground' | 'road' | 'harrah' | 'wet', THREE.MeshStandardMaterial>>()
 
-export function sandMaterials(tex: SandTex, low: boolean) {
-  const key = `${tex.town.uuid}${low}`
+/** `trodden`: the tone of the roads (paler in the six cities, as in the pack's pictures). */
+export function sandMaterials(tex: SandTex, low: boolean, trodden?: string) {
+  const key = `${tex.town.uuid}${low}${trodden}`
   let known = cache.get(key)
   if (!known) {
-    known = { ground: sandMaterial(tex, low, 'ground'), road: sandMaterial(tex, low, 'road'), harrah: sandMaterial(tex, low, 'harrah'), wet: sandMaterial(tex, low, 'wet') }
+    known = { ground: sandMaterial(tex, low, 'ground'), road: sandMaterial(tex, low, 'road', trodden), harrah: sandMaterial(tex, low, 'harrah'), wet: sandMaterial(tex, low, 'wet') }
     cache.set(key, known)
   }
   return known

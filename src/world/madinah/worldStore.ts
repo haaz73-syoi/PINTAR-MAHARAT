@@ -39,7 +39,6 @@ export function phaseFromClock(date = new Date()): Phase {
 
 interface WorldState {
   zone: ZoneId | null
-  nearPortal: boolean
   /** The door within reach, if any, and whether it stands open. */
   door: 'open' | 'closed' | null
   /** When that door is a mosque gate: which one (world.gate.* in the language files). */
@@ -55,7 +54,6 @@ interface WorldState {
   time: TimeMode
   quality: Quality
   setZone: (zone: ZoneId | null) => void
-  setNearPortal: (near: boolean) => void
   setDoor: (door: 'open' | 'closed' | null, name?: GateId | null) => void
   setMount: (mount: 'board' | 'leave' | null, kind?: AnimalKind) => void
   flashNotice: (key: 'mustDismount' | 'tied' | 'loose', animal: AnimalKind) => void
@@ -68,7 +66,6 @@ const initial = load()
 
 export const useWorld = create<WorldState>((set, get) => ({
   zone: null,
-  nearPortal: false,
   door: null,
   doorName: null,
   mount: null,
@@ -79,9 +76,6 @@ export const useWorld = create<WorldState>((set, get) => ({
   quality: initial.quality,
   setZone: (zone) => {
     if (get().zone !== zone) set({ zone })
-  },
-  setNearPortal: (nearPortal) => {
-    if (get().nearPortal !== nearPortal) set({ nearPortal })
   },
   setDoor: (door, name = null) => {
     if (get().door !== door || get().doorName !== name) set({ door, doorName: name })

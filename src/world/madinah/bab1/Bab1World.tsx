@@ -572,9 +572,9 @@ function Reach() {
     const hit = on ? nearest() : null
     // A little ahead of an animal at the same distance: the caravan's people and the trough
     // stand among the camels and the horse, and should not be hard to reach.
-    questNear.dist = hit ? hit.dist * QUEST_BIAS : Infinity
+    questNear.bab1 = hit ? hit.dist * QUEST_BIAS : Infinity
     // One prompt at a time: shown only when this beats a door or an animal nearby.
-    const wins = hit !== null && questWins()
+    const wins = hit !== null && questWins('bab1')
     st.setPrompt(wins ? hit.place.id : null)
     if (wins && input.interact) {
       input.interact = false
@@ -595,7 +595,7 @@ export function Bab1World() {
         const i = EXTRA_SOLIDS.indexOf(b)
         if (i >= 0) EXTRA_SOLIDS.splice(i, 1)
       }
-      questNear.dist = Infinity
+      questNear.bab1 = Infinity
     }
   }, [])
 

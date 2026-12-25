@@ -164,6 +164,78 @@ service cloud.firestore {
           allow delete: if false;
         }
 
+        // ---------- The journey through the seven cities: one document ----------
+        // Where the traveller is, the steps taken, the missions accepted, the place histories
+        // read, and what lies half done. Same revision rule as Bab 1. The road's order is kept
+        // here too: nothing of a city is accepted, and nobody stands in it, before the one
+        // before it is complete. Guests travel no further than Madinah.
+        match /misi/{docId} {
+          function doneOf(code) {
+            return data().done.hasAll([code + '-1', code + '-2', code + '-3']);
+          }
+
+          function anyOf(code) {
+            return data().done.hasAny([code + '-1', code + '-2', code + '-3']);
+          }
+
+          // A city's work counts only when the city before it is complete.
+          function inOrder() {
+            return (!anyOf('KF') || doneOf('MD'))
+              && (!anyOf('MK') || doneOf('KF'))
+              && (!anyOf('BS') || doneOf('MK'))
+              && (!anyOf('DS') || doneOf('BS'))
+              && (!anyOf('FS') || doneOf('DS'))
+              && (!anyOf('BG') || doneOf('FS'));
+          }
+
+          function cityOpened() {
+            return data().city == 'madinah'
+              || (data().city == 'kufah' && doneOf('MD'))
+              || (data().city == 'makkah' && doneOf('KF'))
+              || (data().city == 'basrah' && doneOf('MK'))
+              || (data().city == 'damsyik' && doneOf('BS'))
+              || (data().city == 'fustat' && doneOf('DS'))
+              || (data().city == 'baghdad' && doneOf('FS'));
+          }
+
+          function validMisi() {
+            return docId == 'qiraat'
+              && hasExactly(['rev', 'city', 'steps', 'done', 'stories', 'draft', 'works', 'updatedAt'])
+              && data().rev is int && data().rev >= 1 && data().rev <= 1000000
+              && smallIdList(data().steps, 126)
+              && smallIdList(data().done, 21)
+              && smallIdList(data().stories, 48)
+              && data().steps.join(',').matches('^((MD|KF|MK|BS|DS|FS|BG)-[1-3][.](a|b|bantu|ajar|1|2)(,|$))*$')
+              && data().done.join(',').matches('^((MD|KF|MK|BS|DS|FS|BG)-[1-3](,|$))*$')
+              && data().stories.join(',').matches('^(H[0-4][0-9](,|$))*$')
+              && textBetween(data().draft, 2, 4000)
+              && textBetween(data().works, 2, 12000)
+              && inOrder()
+              && cityOpened()
+              && (isMember()
+                  || (data().city == 'madinah'
+                      && data().steps.join(',').matches('^(MD-[1-3][.](a|b|bantu|ajar|1|2)(,|$))*$')
+                      && data().done.join(',').matches('^(MD-[1-3](,|$))*$')))
+              && isNow(data().updatedAt);
+          }
+
+          allow get: if isOwner(uid);
+          // (A guest's Madinah may be carried into an account: up to three missions at once.)
+          allow create: if isOwner(uid) && knownHero() && heroExists() && validMisi()
+            && data().rev == 1
+            && data().city == 'madinah'
+            && data().done.size() <= 3;
+          // What has been done stays done. Another city must first be fetched from the network,
+          // so no single write can hold more than one city's three missions.
+          allow update: if isOwner(uid) && knownHero() && validMisi()
+            && data().rev == resource.data.rev + 1
+            && data().steps.hasAll(resource.data.steps)
+            && data().done.hasAll(resource.data.done)
+            && data().stories.hasAll(resource.data.stories)
+            && data().done.size() <= resource.data.done.size() + 3;
+          allow delete: if false;
+        }
+
         // ---------- quiz attempts: a permanent record, written once ----------
         match /attempts/{attemptId} {
           function validAttempt() {

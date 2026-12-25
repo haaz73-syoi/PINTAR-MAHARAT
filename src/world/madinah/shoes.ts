@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { GATES, GATE_CODE, masjidFloor, type GateId } from './masjid'
 import { SOLIDS } from './layout'
+import { kini } from '../kota/kini'
 
 /*
  * Shoes and Masjid Nabawi (owner, 23 Dec 2026): shoes come off at a numbered rack before going in,
@@ -69,6 +70,7 @@ for (const r of RACKS) {
 
 /** The rack in front of the player (within reach of its face), if any. */
 export function rackAt(x: number, z: number): { rack: ShoeRack; dist: number } | null {
+  if (kini.kota) return null
   let best: { rack: ShoeRack; dist: number } | null = null
   for (const rack of RACKS) {
     const dx = x - rack.x
@@ -88,7 +90,7 @@ export function rackAt(x: number, z: number): { rack: ShoeRack; dist: number } |
 
 /** Past the gates' doors, where no shoes are worn (the gate passages up to the doors are not). */
 export function shoesForbidden(x: number, z: number) {
-  return x > -40.9 && x < 40.9 && z > -54.9 && z < 19
+  return !kini.kota && x > -40.9 && x < 40.9 && z > -54.9 && z < 19
 }
 
 export type ShoeNotice = 'takeOff' | 'stored' | 'worn' | 'left'

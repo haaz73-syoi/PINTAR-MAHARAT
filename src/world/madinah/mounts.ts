@@ -5,6 +5,7 @@ import { v2Quiet, v2Raised } from './tapakV2'
 import { CIRCLES, PEOPLE, ROUNDS } from './collide'
 import { playerPosition } from './playerState'
 import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
+import { kini } from '../kota/kini'
 
 /*
  * Animals the traveller can ride (every camel, the caravan's laden ones too, and the two horses)
@@ -124,9 +125,9 @@ export interface Animal {
   view?: AnimalView
 }
 
-function tied(id: string, kind: AnimalKind, post: Post, angle: number, { load = false, lies = false, model = SPECS[kind].model } = {}): Animal {
+export function tied(id: string, kind: AnimalKind, post: Post, angle: number, { load = false, lies = false, model = SPECS[kind].model } = {}): Animal {
   // Stands a little way from its post, facing it (the halter rope runs from post to head).
-  const pos = new THREE.Vector3(post.x + Math.sin(angle) * 2.3, 0, post.z + Math.cos(angle) * 2.3)
+  const pos = new THREE.Vector3(post.x + Math.sin(angle) * 2.3, post.y ?? 0, post.z + Math.cos(angle) * 2.3)
   return {
     id,
     kind,
@@ -158,6 +159,30 @@ export const HERD: Animal[] = [
   tied('unta-muatan-3', 'unta', POSTS[3], 1.9, { load: true, lies: true }),
 ]
 
+/** The animals and posts of Madinah, kept while the traveller is in another city. */
+const MADINAH = { herd: [] as Animal[], posts: [] as Post[] }
+
+/**
+ * Another place, another herd: HERD and POSTS always hold those of the place the traveller is in.
+ * Without a list: back to Madinah's own, as they were left.
+ */
+export function putHerd(there: { herd: Animal[]; posts: Post[] } | null) {
+  if (there && !MADINAH.herd.length) {
+    MADINAH.herd = [...HERD]
+    MADINAH.posts = [...POSTS]
+  }
+  const { herd, posts } = there ?? (MADINAH.herd.length ? MADINAH : { herd: [...HERD], posts: [...POSTS] })
+  HERD.splice(0, HERD.length, ...herd)
+  POSTS.splice(0, POSTS.length, ...posts)
+  if (!there) MADINAH.herd = []
+  ride.phase = 'none'
+  ride.animal = null
+  ride.near = null
+  ride.nearDist = Infinity
+  for (const a of HERD) a.busy = false
+  refreshCircles()
+}
+
 /** The ride now in progress, shared by the player (who drives it) and the herd. */
 export type RidePhase = 'none' | 'approach' | 'climbOn' | 'rise' | 'riding' | 'stopping' | 'kneelOff' | 'climbOff'
 export const ride = {
@@ -180,7 +205,14 @@ export const doorNear = { dist: Infinity }
  * Bab 1's nearest person or thing to use (bab1/Bab1World.tsx), and whether the hands are full
  * (a traveller carrying water or a sack does not get on an animal).
  */
-export const questNear = { dist: Infinity, handsFull: false }
+export const questNear = {
+  bab1: Infinity,
+  misi: Infinity,
+  handsFull: false,
+  get dist() {
+    return Math.min(this.bab1, this.misi)
+  },
+}
 
 /** The nearest shoe rack within reach (Player.tsx). */
 export const rackNear = { dist: Infinity }
@@ -190,8 +222,9 @@ export function mountWins() {
   return ride.phase !== 'none' || (ride.near !== null && ride.nearDist <= doorNear.dist && ride.nearDist <= questNear.dist && ride.nearDist <= rackNear.dist)
 }
 
-/** Bab 1's target is nearer than any door and any animal (and the traveller is on foot). */
-export function questWins() {
+/** A person or thing of the story is nearer than any door and any animal (and the traveller is on foot). */
+export function questWins(whose?: 'bab1' | 'misi') {
+  if (whose && questNear[whose] > questNear.dist) return false
   return ride.phase === 'none' && questNear.dist < Infinity && questNear.dist < doorNear.dist && questNear.dist < rackNear.dist && !(ride.near !== null && ride.nearDist <= questNear.dist)
 }
 
@@ -202,6 +235,7 @@ export function rackWins() {
 
 /** Places no animal may enter: the mosque, every house, the house of learning. */
 export function forbidden(x: number, z: number) {
+  if (kini.kota) return kini.kota.indoors(x, z) || kini.kota.quiet(x, z)
   const L = HOUSE_OF_LEARNING
   if (insideMosque(x, z) || insideHouse(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)) return true
   if (insideTent(x, z)) return true

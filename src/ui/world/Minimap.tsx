@@ -1,57 +1,45 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { covered, useSetting, useSettings } from '../../app/settings'
 import { input, setPaused } from '../../world/madinah/input'
-import { BOUNDS, LAYOUT } from '../../world/madinah/layout'
-import { GUESTHOUSE } from '../../world/madinah/bab1/places'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
 import { hintMark, useBab1 } from '../../world/madinah/bab1/store'
+import { usePlace } from '../../app/place'
+import type { City } from '../../world/kota/masuk'
 import { CloseIcon } from '../icons'
 import { Piece } from '../kit/Piece'
+import { CELLS, MADINAH_SHEET, citySheet, drawCity, type MapSheet } from './peta'
 import './Minimap.css'
 
 /*
- * The approved top-view map (tools/peta/madinah_peta.py --game), drawn without words so
- * that the names can follow the chosen language. It covers the whole world (BOUNDS, 1240 x 800 m):
- * the town, the other masjids round it and Jannatul Baqi' to the east. Its scale comes from the
- * picture itself, so a sharper or smaller copy needs no change here.
+ * The minimap and the whole map of the place one is in (peta.ts says what is on them). Madinah has
+ * the approved top-view picture (tools/peta/madinah_peta.py --game), drawn without words so that the
+ * names can follow the chosen language; the other cities are drawn from their own plans. The scale
+ * comes from the picture itself, so a sharper or smaller copy needs no change here.
  */
 const MAP_SRC = '/peta/madinah.webp'
-const W = BOUNDS.x1 - BOUNDS.x0
-const H = BOUNDS.z1 - BOUNDS.z0
+const ICONS_SRC = '/hud/ikon-peta.webp'
 /** Metres from the centre to the rim of the minimap. */
 const MINI_RADIUS_M = 85
 /** Out in the dunes and on the mountains it shows more, or it would be all sand. */
 const COUNTRY_RADIUS_M = 420
 
-/** Picture pixels per metre (set when the picture has loaded). */
-let pxPerM = 1
-const toMap = (x: number, z: number) => [(x - BOUNDS.x0) * pxPerM, (z - BOUNDS.z0) * pxPerM] as const
+/** The map in use: what it shows, its picture pixels per metre, and the city it is of (null: Madinah). */
+let view: { sheet: MapSheet; pxPerM: number; city: City | null } = { sheet: MADINAH_SHEET, pxPerM: 1, city: null }
+const toMap = (x: number, z: number) => [(x - view.sheet.bounds.x0) * view.pxPerM, (z - view.sheet.bounds.z0) * view.pxPerM] as const
 /** Where a world point sits on the whole map, in percent of its width and height. */
-const pct = (x: number, z: number) => [((x - BOUNDS.x0) / W) * 100, ((z - BOUNDS.z0) / H) * 100] as const
-
-/**
- * Places worth finding again, as dark silhouettes (tools/peta/ikon_peta.py): one strip of square
- * cells, in this order. `size` is a share of the map's width.
- */
-const ICONS_SRC = '/hud/ikon-peta.webp'
-const CELLS = ['masjid', 'pasar', 'unta', 'rumah', 'kuda', 'ilmu', 'telaga'] as const
-const Z = LAYOUT.zones
-const MARKS: { x: number; z: number; icon: (typeof CELLS)[number]; size: number }[] = [
-  { x: Z.masjid.x, z: Z.masjid.z, icon: 'masjid', size: 0.27 },
-  ...([[60, 300], [-245, 110], [-305, 66], [-307, -28], [-226, -105], [-252, -160], [-250, -192], [-322, -210], [85, -322], [-305, 280]] as const).map(
-    ([x, z]) => ({ x, z, icon: 'masjid' as const, size: 0.2 }),
-  ),
-  { x: Z.pasar.x, z: Z.pasar.z, icon: 'pasar', size: 0.19 },
-  { x: GUESTHOUSE.x, z: GUESTHOUSE.z, icon: 'rumah', size: 0.17 },
-  // The caravan ground: camels to the east of the road, the horses' post and trough to the west.
-  { x: Z.karavan.x + 30, z: Z.karavan.z - 6, icon: 'unta', size: 0.18 },
-  { x: Z.karavan.x - 30, z: Z.karavan.z + 2, icon: 'kuda', size: 0.19 },
-  { x: Z.rumah_ilmu.x, z: Z.rumah_ilmu.z, icon: 'ilmu', size: 0.17 },
-  { x: LAYOUT.well[0], z: LAYOUT.well[1], icon: 'telaga', size: 0.16 },
-]
+const pct = (x: number, z: number) => {
+  const { x0, x1, z0, z1 } = view.sheet.bounds
+  return [((x - x0) / (x1 - x0)) * 100, ((z - z0) / (z1 - z0)) * 100] as const
+}
+/** Beyond the edge of the picture. */
+const outside = (x: number, z: number) => {
+  if (!view.city) return inCountry(x, z)
+  const { x0, x1, z0, z1 } = view.sheet.bounds
+  return x < x0 || x > x1 || z < z0 || z > z1
+}
 
 /** Bare parchment under a silhouette, as if the houses had been left out for it. */
 let bare: HTMLCanvasElement | null = null
@@ -70,11 +58,11 @@ function barePatch() {
 }
 
 function drawMarks(ctx: CanvasRenderingContext2D, icons: HTMLImageElement, w: number, scale: number, turn: number) {
-  const k = pxPerM * scale
+  const k = view.pxPerM * scale
   const c = Math.cos(turn)
   const s = Math.sin(turn)
   const cell = icons.naturalHeight
-  for (const m of MARKS) {
+  for (const m of view.sheet.marks) {
     const dx = (m.x - playerPosition.x) * k
     const dy = (m.z - playerPosition.z) * k
     const far = Math.hypot(dx, dy) / w
@@ -151,7 +139,7 @@ function gem(ctx: CanvasRenderingContext2D, x: number, y: number) {
 function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
   const mark = hintMark(useBab1.getState())
   if (!mark) return
-  const k = pxPerM * scale
+  const k = view.pxPerM * scale
   const dx = (mark.x - playerPosition.x) * k
   const dy = (mark.z - playerPosition.z) * k
   const c = Math.cos(turn)
@@ -193,11 +181,14 @@ function drawHint(ctx: CanvasRenderingContext2D, w: number, scale: number, turn:
  */
 const PATCH = 72
 const PATCH_M = 1400
-let patch: { canvas: HTMLCanvasElement; x: number; z: number; known: number } | null = null
+let patch: { canvas: HTMLCanvasElement; x: number; z: number; known: number; city: City | null } | null = null
 function countryPatch() {
-  const known = Object.keys(SURFACES).length
+  const { city } = view
+  const known = city ? 0 : Object.keys(SURFACES).length
+  const land = city?.land
+  const height = (px: number, pz: number) => (land ? land.at(px, pz) : (countryHeight(px, pz) ?? 0))
   const [x, z] = [playerPosition.x, playerPosition.z]
-  if (patch && patch.known === known && Math.hypot(x - patch.x, z - patch.z) < 120) return patch
+  if (patch && patch.known === known && patch.city === city && Math.hypot(x - patch.x, z - patch.z) < 120) return patch
   const canvas = patch?.canvas ?? document.createElement('canvas')
   canvas.width = canvas.height = PATCH
   const ctx = canvas.getContext('2d')!
@@ -205,7 +196,7 @@ function countryPatch() {
   const step = PATCH_M / PATCH
   const high = new Float32Array((PATCH + 1) ** 2)
   for (let j = 0; j <= PATCH; j++)
-    for (let i = 0; i <= PATCH; i++) high[j * (PATCH + 1) + i] = countryHeight(x + (i - 0.5) * step - PATCH_M / 2, z + (j - 0.5) * step - PATCH_M / 2) ?? 0
+    for (let i = 0; i <= PATCH; i++) high[j * (PATCH + 1) + i] = height(x + (i - 0.5) * step - PATCH_M / 2, z + (j - 0.5) * step - PATCH_M / 2)
   for (let j = 0; j < PATCH; j++)
     for (let i = 0; i < PATCH; i++) {
       const h = high[(j + 1) * (PATCH + 1) + i + 1]
@@ -213,13 +204,14 @@ function countryPatch() {
       const light = Math.max(0.5, Math.min(1.25, 0.95 + rise * 0.7))
       const rock = Math.max(0, Math.min(1, (h - 9) / 14))
       const k = (j * PATCH + i) * 4
-      out.data[k] = (228 + (172 - 228) * rock) * light
-      out.data[k + 1] = (206 + (138 - 206) * rock) * light
-      out.data[k + 2] = (160 + (98 - 160) * rock) * light
+      const wet = land && land.toWater(x + (i + 0.5) * step - PATCH_M / 2, z + (j + 0.5) * step - PATCH_M / 2) < 0
+      out.data[k] = wet ? 104 : (228 + (172 - 228) * rock) * light
+      out.data[k + 1] = wet ? 146 : (206 + (138 - 206) * rock) * light
+      out.data[k + 2] = wet ? 146 : (160 + (98 - 160) * rock) * light
       out.data[k + 3] = 255
     }
   ctx.putImageData(out, 0, 0)
-  patch = { canvas, x, z, known }
+  patch = { canvas, x, z, known, city }
   return patch
 }
 
@@ -246,9 +238,21 @@ function drawHome(ctx: CanvasRenderingContext2D, w: number, turn: number) {
 /** Heading on the map: the character moves along (sin h, cos h) in x/z, and +z is down. */
 const arrowAngle = (h: number) => Math.PI - h
 
-function useMapImages() {
-  const [imgs, setImgs] = useState<{ map: HTMLImageElement; icons: HTMLImageElement } | null>(null)
+type Picture = HTMLImageElement | HTMLCanvasElement
+interface Sheets {
+  map: Picture
+  icons: HTMLImageElement
+  sheet: MapSheet
+}
+
+/** The picture of the place one is in, and the silhouettes; null while they are on their way. */
+function useMapImages(): Sheets | null {
+  const place = usePlace((s) => s.place)
+  const city = usePlace((s) => s.city)
+  const [sheets, setSheets] = useState<(Sheets & { of: string }) | null>(null)
   useEffect(() => {
+    // On the way to another city: there is nothing to draw yet.
+    if (place !== 'madinah' && !city) return
     let here = true
     const load = (src: string) =>
       new Promise<HTMLImageElement>((done, fail) => {
@@ -258,22 +262,26 @@ function useMapImages() {
         i.onerror = fail
         i.src = src
       })
-    Promise.all([load(MAP_SRC), load(ICONS_SRC)]).then(
-      ([map, icons]) => {
-        pxPerM = map.naturalHeight / H
-        if (here) setImgs({ map, icons })
+    Promise.all([city ? null : load(MAP_SRC), load(ICONS_SRC)]).then(
+      ([picture, icons]) => {
+        if (!here) return
+        const sheet = city ? citySheet(city) : MADINAH_SHEET
+        const map: Picture = city ? drawCity(city) : picture!
+        const tall = map instanceof HTMLImageElement ? map.naturalHeight : map.height
+        view = { sheet, city, pxPerM: tall / (sheet.bounds.z1 - sheet.bounds.z0) }
+        setSheets({ map, icons, sheet, of: place })
       },
       () => {},
     )
     return () => {
       here = false
     }
-  }, [])
-  return imgs
+  }, [place, city])
+  return sheets && sheets.of === place ? sheets : null
 }
 
 /** Round map in the corner. It turns with the camera, so "up" is where you look (or north, if Tetapan says so). */
-function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageElement; onOpen: () => void }) {
+function Mini({ map, icons, onOpen }: { map: Picture; icons: HTMLImageElement; onOpen: () => void }) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const rose = useRef<HTMLSpanElement>(null)
@@ -288,7 +296,7 @@ function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageE
       if (!c) return
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       const size = Math.round(c.clientWidth * dpr)
-      const out = inCountry(playerPosition.x, playerPosition.z)
+      const out = outside(playerPosition.x, playerPosition.z)
       radius += ((out ? COUNTRY_RADIUS_M : MINI_RADIUS_M) - radius) * 0.06
       // Turn the map so the camera's forward direction (-sin yaw, -cos yaw) points up, or leave north there.
       const turn = useSettings.getState().now.northUp ? 0 : input.yaw
@@ -300,7 +308,7 @@ function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageE
       if (c.width !== size) c.width = c.height = size
       const ctx = c.getContext('2d')!
       const w = size
-      const scale = w / 2 / (radius * pxPerM)
+      const scale = w / 2 / (radius * view.pxPerM)
       const [px, py] = toMap(playerPosition.x, playerPosition.z)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.imageSmoothingQuality = 'high'
@@ -311,8 +319,8 @@ function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageE
       ctx.scale(scale, scale)
       if (out || radius > MINI_RADIUS_M + 5) {
         const p = countryPatch()
-        const wide = PATCH_M * pxPerM
-        ctx.drawImage(p.canvas, (p.x - playerPosition.x) * pxPerM - wide / 2, (p.z - playerPosition.z) * pxPerM - wide / 2, wide, wide)
+        const wide = PATCH_M * view.pxPerM
+        ctx.drawImage(p.canvas, (p.x - playerPosition.x) * view.pxPerM - wide / 2, (p.z - playerPosition.z) * view.pxPerM - wide / 2, wide, wide)
       }
       ctx.drawImage(map, -px, -py)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -342,34 +350,12 @@ function Mini({ map, icons, onOpen }: { map: HTMLImageElement; icons: HTMLImageE
   )
 }
 
-/** Area names: id, x, z, and where the name sits against that point (it ends there near the east edge, starts there near the west). */
-const LABELS = [
-  ['karavan', 0, 134, 'mid'],
-  ['pasar', 26, 95, 'mid'],
-  ['masjid', 0, -66, 'mid'],
-  ['rumah_ilmu', -82, -40, 'mid'],
-  ['kebun', 178, -84, 'end'],
-  ['portal', 0, -374, 'mid'],
-  ['quba', 60, 252, 'mid'],
-  ['birali', -362, 212, 'start'],
-  ['ghamamah', -245, 88, 'mid'],
-  ['abubakar', -322, 46, 'start'],
-  ['ali', -334, -56, 'start'],
-  ['khandaq', -200, -100, 'start'],
-  ['salman', -232, -160, 'start'],
-  ['fath', -250, -226, 'mid'],
-  ['qiblatain', -362, -260, 'start'],
-  ['pemanah', 92, -224, 'mid'],
-  ['syuhada', 140, -322, 'start'],
-  ['baqi', 480, 60, 'mid'],
-] as const
-
 /** Bab 1's hint on the whole map: the area circled, or the target pinned. */
 function HintOnMap() {
   // hintMark makes a new object each time: compared by its values, or it would draw without end.
   const mark = useBab1(useShallow(hintMark))
   if (!mark) return null
-  const size = mark.pin ? undefined : `${((mark.r * 2) / W) * 100}%`
+  const size = mark.pin ? undefined : `${((mark.r * 2) / (view.sheet.bounds.x1 - view.sheet.bounds.x0)) * 100}%`
   const [left, top] = pct(mark.x, mark.z)
   return (
     <span
@@ -382,8 +368,11 @@ function HintOnMap() {
 }
 
 /** Whole map, north up, with the area names in the chosen language. */
-function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) {
+function Full({ map, sheet, onClose }: { map: Picture; sheet: MapSheet; onClose: () => void }) {
   const { t } = useTranslation()
+  const place = usePlace((s) => s.place)
+  const city = t(`world.cities.${place}`)
+  const title = t('world.map.title', { city })
   const dialog = useRef<HTMLDivElement>(null)
   const me = useRef<HTMLSpanElement>(null)
   const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false)
@@ -405,18 +394,18 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
   }, [])
 
   return (
-    <div className="bigmap" role="dialog" aria-modal="true" aria-label={t('world.map.title')} onPointerDown={(e) => e.stopPropagation()}>
+    <div className="bigmap" role="dialog" aria-modal="true" aria-label={title} onPointerDown={(e) => e.stopPropagation()}>
       <div className="bigmap__panel sheet" ref={dialog} tabIndex={-1}>
         <header className="bigmap__head">
-          <h2>{t('world.map.title')}</h2>
+          <h2>{title}</h2>
           <button className="world__chip" onClick={onClose} aria-label={t('world.map.close')}>
             <CloseIcon />
             <span>{t('world.map.close')}</span>
           </button>
         </header>
-        <div className="bigmap__sheet">
-          <img src={img.src} alt="" draggable={false} />
-          {LABELS.map(([id, x, z, align], i) => (
+        <div className="bigmap__sheet" style={{ '--map-w': sheet.bounds.x1 - sheet.bounds.x0, '--map-h': sheet.bounds.z1 - sheet.bounds.z0 } as CSSProperties}>
+          {map instanceof HTMLImageElement ? <img src={map.src} alt="" draggable={false} /> : <div className="bigmap__drawn" ref={(el) => void el?.replaceChildren(map)} />}
+          {sheet.labels.map(([id, x, z, align], i) => (
             <span key={id} className="bigmap__label" data-align={align} style={{ left: `${pct(x, z)[0]}%`, top: `${pct(x, z)[1]}%` }}>
               <b>{i + 1}</b>
               {t(`world.areas.${id}`)}
@@ -436,7 +425,7 @@ function Full({ img, onClose }: { img: HTMLImageElement; onClose: () => void }) 
             <Piece name="bintang-utara" />
           </span>
         </div>
-        <p className="bigmap__note">{t(touch ? 'world.map.noteTouch' : 'world.map.note')}</p>
+        <p className="bigmap__note">{t('world.map.note', { city })} {t(touch ? 'world.map.shutTouch' : 'world.map.shut')}</p>
       </div>
     </div>
   )
@@ -470,8 +459,8 @@ export function Minimap() {
   if (!imgs) return null
   return (
     <>
-      {shown && <Mini {...imgs} onOpen={() => setOpen(true)} />}
-      {open && <Full img={imgs.map} onClose={() => setOpen(false)} />}
+      {shown && <Mini map={imgs.map} icons={imgs.icons} onOpen={() => setOpen(true)} />}
+      {open && <Full map={imgs.map} sheet={imgs.sheet} onClose={() => setOpen(false)} />}
     </>
   )
 }

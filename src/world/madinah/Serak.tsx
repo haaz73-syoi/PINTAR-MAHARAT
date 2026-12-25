@@ -10,6 +10,7 @@ import { landmarkAt } from './aset'
 import { HOUSES, HOUSE_OF_LEARNING, LAYOUT, PORTAL, groundHeight, insideMosque, worldToHouse } from './layout'
 import { inCountry, valueNoise } from './medan'
 import { insidePasar } from './pasar'
+import { kini } from '../kota/kini'
 import { nearTent } from './khemah'
 import { playerPosition } from './playerState'
 import { useLowQuality } from './worldStore'
@@ -42,6 +43,7 @@ for (const [pts, w] of [[LAYOUT.road, 11], [LAYOUT.roadEast, 7], ...LAYOUT.roads
 
 /** Metres from the nearest road's edge (below zero on it). */
 function toRoad(x: number, z: number) {
+  if (kini.kota) return kini.kota.toRoad(x, z)
   let best = 99
   for (const r of ROADS) {
     const dx = r.bx - r.ax
@@ -54,6 +56,7 @@ function toRoad(x: number, z: number) {
 
 /** Floors, rooms and cared-for ground, where nothing is strewn. */
 function swept(x: number, z: number) {
+  if (kini.kota) return kini.kota.swept(x, z)
   if (inCountry(x, z) || insideMosque(x, z) || insidePasar(x, z) || landmarkAt(x, z) || nearTent(x, z, 0)) return true
   if (x > GARDEN.x0 - 1 && x < GARDEN.x1 + 1 && z > GARDEN.z0 - 1 && z < GARDEN.z1 + 1) return true
   const h = HOUSE_OF_LEARNING
@@ -71,6 +74,8 @@ function swept(x: number, z: number) {
 const STONE = ['#b99b72', '#a58a65', '#c4a77f', '#8d7862', '#a08d76'].map((c) => new THREE.Color(c))
 const GRASS = ['#dcc07c', '#cdb670', '#b7ac68', '#e6cd8f'].map((c) => new THREE.Color(c))
 const BUSH = ['#a5a868', '#b3ad72', '#94995f', '#beb27e'].map((c) => new THREE.Color(c))
+/** Where a river or canal feeds the ground. */
+const MEADOW = ['#8fa35a', '#a2b066', '#7f9650', '#b3b56e'].map((c) => new THREE.Color(c))
 const o = new THREE.Object3D()
 
 function strew(i: number, j: number): Piece[] {
@@ -115,8 +120,9 @@ function strew(i: number, j: number): Piece[] {
     if (toRoad(x, z) < 0.4) continue
     const byWall = builtOn(x, z, 0.75)
     const patch = valueNoise(x / 9 + 31, z / 9 + 3)
-    if (r() > (byWall ? 0.8 : Math.max(0, patch - 0.55) * 0.95) || !free(x, z, 0.12)) continue
-    put('tuft', x, z, 0.17 + r() * 0.23, 1 + r() * 0.4, GRASS)
+    const lush = kini.kota ? kini.kota.green(x, z) : 0
+    if (r() > Math.max(byWall ? 0.8 : Math.max(0, patch - 0.55) * 0.95, lush * (0.25 + patch * 0.6)) || !free(x, z, 0.12)) continue
+    put('tuft', x, z, 0.17 + r() * 0.23, 1 + r() * 0.4, r() < lush * 1.4 ? MEADOW : GRASS)
   }
   // Bushes of the open desert, never in the lanes.
   if (r() < 0.75) {

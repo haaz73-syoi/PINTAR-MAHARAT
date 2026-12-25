@@ -9,7 +9,7 @@ import { useMadinahPbr } from './pbr'
 import { playerPosition } from './playerState'
 import { ride } from './mounts'
 import { useWorldReady } from './ready'
-import { buildCrowd, CAMP, CROWD, FRAMES, moveCrowd, SCALE, SEATED, STANDING, standInTheWay, type Clip, type ModelId, type Person, type Traveller } from './ramai'
+import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
 
 /*
@@ -537,21 +537,21 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
   )
 }
 
-function Crowd({ onShown, fill: lit }: { onShown: () => void; fill: number }) {
+function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number; plan: () => CrowdPlan }) {
   const low = useLowQuality()
   const gltfs = useGLTF(MODELS.map(url))
   const masks = useTexture(MODELS.map(maskUrl))
   const get = useThree((s) => s.get)
   const [small] = useState(low)
   const casts = useMemo(() => {
-    buildCrowd()
+    buildCrowd(plan())
     return MODELS.map((m, i) => {
       const mask = masks[i].clone()
       mask.flipY = false
       mask.needsUpdate = true
       return new Cast(m, gltfs[i], mask, small)
     })
-  }, [gltfs, masks, small])
+  }, [gltfs, masks, small, plan])
   useEffect(() => {
     standInTheWay(true)
     onShown()
@@ -600,7 +600,7 @@ class Quiet extends Component<{ onFail: () => void; children: ReactNode }, { fai
 }
 
 /** Fetched only once the loading screen has gone (it stays up while anything is being fetched), so nobody waits longer. */
-export function Ramai({ fill }: { fill: number }) {
+export function Ramai({ fill, plan = madinahCrowd }: { fill: number; plan?: () => CrowdPlan }) {
   const opened = useWorldReady((s) => s.opened)
   const [handlers] = useState(() => ({
     shown: () => useWorldReady.getState().setPeople('shown'),
@@ -610,7 +610,7 @@ export function Ramai({ fill }: { fill: number }) {
   return (
     <Quiet onFail={handlers.fail}>
       <Suspense fallback={null}>
-        <Crowd onShown={handlers.shown} fill={fill} />
+        <Crowd onShown={handlers.shown} fill={fill} plan={plan} />
       </Suspense>
     </Quiet>
   )

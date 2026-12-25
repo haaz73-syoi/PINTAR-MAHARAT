@@ -8,6 +8,7 @@ import { landmarkSolids } from './aset'
 import { v2Collide } from './tapakV2'
 import { tentCollide } from './khemah'
 import { keepInCountry } from './medan'
+import { kini } from '../kota/kini'
 
 /**
  * Everything solid now on a floor (0 the ground, 1 upstairs in a two-storey house):
@@ -21,6 +22,8 @@ export const EXTRA_SOLIDS: Box[] = []
  * point is at (or within `reach` of) their place; without one they are left out.
  */
 export function* solids(level: number, x?: number, z?: number, reach = 2) {
+  // Another city has solid things of its own (kota/fizik.ts).
+  if (kini.kota) return
   if (level === 0) {
     yield* SOLIDS
     yield* FURNITURE
@@ -87,6 +90,7 @@ function nearby(level: number, x: number, z: number): Entry[] {
 const probe = new THREE.Vector3()
 /** Does anything that never moves stand within r of a point on the ground? (For strewing stones and grass.) */
 export function builtOn(x: number, z: number, r: number) {
+  if (kini.kota) return kini.kota.built(x, z, r)
   for (const { box: b } of nearby(0, x, z)) if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true
   for (const b of landmarkSolids(x, z, r + 1)) if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return true
   probe.set(x, 0, z)
@@ -111,8 +115,17 @@ export const PEOPLE: typeof CIRCLES = { list: [] }
  * `above`: the thing is held this high (a horse's head), so lower things and other animals pass under it.
  */
 export function collide(p: THREE.Vector3, level: number, radius: number, ignore?: unknown, above = 0) {
+  const here = kini.kota
   for (let pass = 0; pass < 2; pass++) {
     const { x, z } = p
+    if (here) {
+      p.y += above
+      here.collide(p, radius)
+      p.y -= above
+      if (!above) pushOutOfOthers(p, radius, ignore)
+      if (p.x === x && p.z === z) break
+      continue
+    }
     for (const e of nearby(level, p.x, p.z)) {
       if (e.box.height <= above || (e.prop && !HOUSE_PROPS.shown) || (e.door && ease(e.door.t) >= 0.55)) continue
       if (e.round) pushOutOfRound(p, (e.box.minX + e.box.maxX) / 2, (e.box.minZ + e.box.maxZ) / 2, radius + e.round)
@@ -127,15 +140,20 @@ export function collide(p: THREE.Vector3, level: number, radius: number, ignore?
       p.y -= above
       tentCollide(p, radius)
       // Another animal's body is low: a head passes over it.
-      if (!above) for (const c of CIRCLES.list) {
-        if (ignore !== undefined && c.owner === ignore) continue
-        pushOutOfRound(p, c.x, c.z, radius + c.r)
-      }
+      if (!above) pushOutOfOthers(p, radius, ignore)
     }
     // Nothing in the way: no need to look again.
     if (p.x === x && p.z === z) break
   }
   keepInCountry(p)
+}
+
+/** Whoever else is about: animals, posts, townspeople. */
+function pushOutOfOthers(p: THREE.Vector3, radius: number, ignore: unknown) {
+  for (const c of CIRCLES.list) {
+    if (ignore !== undefined && c.owner === ignore) continue
+    pushOutOfRound(p, c.x, c.z, radius + c.r)
+  }
 }
 
 function pushOutOfRound(p: THREE.Vector3, x: number, z: number, min: number) {

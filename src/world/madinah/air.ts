@@ -13,6 +13,11 @@ import * as THREE from 'three'
 export const waterTime = { value: 0 }
 /** Where the spout falls into the basin (world x, z). */
 export const spoutAt = { value: new THREE.Vector2(1e6, 1e6) }
+/**
+ * A river or a canal, seen from afar: long waves go on where the ripples are too fine to see, and the
+ * water gives back the sky it lies under, the horizon at a low angle and the height above it closer by.
+ */
+export const openWater = { on: { value: 0 }, horizon: { value: new THREE.Color() }, high: { value: new THREE.Color() } }
 
 const WAVES = /* glsl */ `
 uniform float uTime;
@@ -47,7 +52,7 @@ vec3 waves(vec2 p, float rough) {
 function build() {
   const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.09, metalness: 0, side: THREE.DoubleSide })
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uTime: waterTime, uSpout: spoutAt })
+    Object.assign(sh.uniforms, { uTime: waterTime, uSpout: spoutAt, uOpen: openWater.on, uHorizon: openWater.horizon, uHigh: openWater.high })
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 flow;\n${WAVES}`)
       .replace(
@@ -59,7 +64,7 @@ function build() {
         transformed.y += (waves(vWater - flow.xy * uTime, flow.z).x - 0.008) * flow.z * 1.6;`,
       )
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${WAVES}`)
+      .replace('#include <common>', `#include <common>\nuniform float uOpen;\nuniform vec3 uHorizon, uHigh;\n${WAVES}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -73,7 +78,13 @@ function build() {
       )
       .replace(
         '#include <normal_fragment_maps>',
-        `normal = normalize((viewMatrix * vec4(normalize(vUp - vec3(wave.y, 0.0, wave.z) * seen), 0.0)).xyz);`,
+        `vec2 slope = wave.yz * seen;
+        if (uOpen > 0.0) {
+          vec2 at = vWater - vFlow.xy * uTime;
+          float away = length(vViewPosition);
+          slope += (waves(at * vec2(0.21, 0.17), 1.0).yz * 0.5 + waves(at.yx * 0.055 + 9.0, 1.0).zy * 0.35) * uOpen * (1.0 - 0.7 * smoothstep(60.0, 320.0, away));
+        }
+        normal = normalize((viewMatrix * vec4(normalize(vUp - vec3(slope.x, 0.0, slope.y)), 0.0)).xyz);`,
       )
       .replace(
         '#include <opaque_fragment>',
@@ -84,7 +95,12 @@ function build() {
           #if NUM_HEMI_LIGHTS > 0
             sky = hemisphereLights[0].skyColor;
           #endif
-          outgoingLight = mix(outgoingLight, sky * 0.55, min(glance, 0.8));
+          vec3 mirror = sky * 0.55;
+          if (uOpen > 0.0) {
+            float up = dot(reflect(-eye, normal), (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+            mirror = mix(mirror, mix(uHorizon, uHigh, smoothstep(0.02, 0.42, abs(up))), uOpen);
+          }
+          outgoingLight = mix(outgoingLight, mirror, min(glance, 0.8));
           // White where the water is thrown about.
           outgoingLight += sky * 0.28 * smoothstep(0.66, 1.0, crest) * vFlow.z * seen;
         }

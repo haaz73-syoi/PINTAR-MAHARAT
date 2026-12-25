@@ -12,7 +12,9 @@ import {
 } from 'firebase/firestore'
 import { db } from './services'
 import { adoptGuestBab, loadBab } from './bab1'
+import { adoptGuestMisi, loadMisi } from './misi'
 import type { BabState } from '../world/madinah/bab1/state'
+import type { MisiState } from '../world/misi/keadaan'
 
 export const HERO_IDS = ['hamzah', 'idris', 'umar', 'asiah'] as const
 export type HeroId = (typeof HERO_IDS)[number]
@@ -110,6 +112,8 @@ export interface GuestHero {
   progress: Progress | null
   /** Madinah, Bab 1 (money, items, notes), if the guest reached it. */
   bab: BabState | null
+  /** The journey's missions (a guest's are all in Madinah). */
+  misi: MisiState | null
 }
 
 /** What a guest has done with each character, read before they switch accounts. */
@@ -121,8 +125,8 @@ export async function readGuestHeroes(uid: string): Promise<GuestHero[]> {
       .map(async (d) => {
         const data = d.data() as HeroDoc
         const id = d.id as HeroId
-        const bab = await loadBab(uid, id).catch(() => null)
-        return { id, unlocked: data.unlocked, outfit: data.outfit, progress: await readProgress(uid, id, GUEST_CITY), bab: bab?.state ?? null }
+        const [bab, misi, progress] = await Promise.all([loadBab(uid, id).catch(() => null), loadMisi(uid, id).catch(() => null), readProgress(uid, id, GUEST_CITY)])
+        return { id, unlocked: data.unlocked, outfit: data.outfit, progress, bab: bab?.state ?? null, misi: misi?.state ?? null }
       }),
   )
 }
@@ -140,6 +144,7 @@ export async function mergeGuestHeroes(uid: string, guest: GuestHero[] | null) {
       lastPlayedAt: serverTimestamp(),
     })
     await adoptGuestBab(uid, g.id, g.bab ?? null)
+    await adoptGuestMisi(uid, g.id, g.misi ?? null)
     if (!g.progress) continue
     const have = await readProgress(uid, g.id, GUEST_CITY)
     await setDoc(progressRef(uid, g.id, GUEST_CITY), {

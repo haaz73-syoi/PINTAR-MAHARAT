@@ -8,6 +8,8 @@ export type Dialog = 'none' | 'howTo' | 'comingSoon' | 'auth' | 'verify' | 'prof
 interface AppState {
   screen: Screen
   dialog: Dialog
+  /** The world has been seen since the last menu: from here on its own sounds are heard, not the song. */
+  entered: boolean
   /** The character whose prologue is showing. */
   prologueHero: HeroId | null
   openDialog: (dialog: Dialog) => void
@@ -16,16 +18,19 @@ interface AppState {
   showPrologue: (hero: HeroId) => void
   showMenu: () => void
   showWorld: () => void
+  enter: () => void
 }
 
 export const useAppStore = create<AppState>((set) => ({
   screen: 'menu',
   dialog: 'none',
+  entered: false,
   prologueHero: null,
   openDialog: (dialog) => set({ dialog }),
   closeDialog: () => set({ dialog: 'none' }),
   showHeroes: () => set({ screen: 'heroes', dialog: 'none' }),
   showPrologue: (hero) => set({ screen: 'prologue', prologueHero: hero, dialog: 'none' }),
-  showMenu: () => set({ screen: 'menu', prologueHero: null }),
+  showMenu: () => set({ screen: 'menu', prologueHero: null, entered: false }),
   showWorld: () => set({ screen: 'world', prologueHero: null, dialog: 'none' }),
+  enter: () => set({ entered: true }),
 }))

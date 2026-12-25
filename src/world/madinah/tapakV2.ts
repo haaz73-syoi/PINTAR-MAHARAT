@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import DATA from './tapak-v2.json'
 import type { LandmarkId } from './aset'
 import type { Door } from './doors'
+import { kini } from '../kota/kini'
 
 /*
  * Places from the owner's RAWI-Madinah-V2 pack (21 Dec 2026), starting with Masjid Quba'. Each one
@@ -312,6 +313,7 @@ export function v2SiteAt(x: number, z: number, margin = 0): V2Site | null {
 
 /** Inside the walls of a calm place (Jannatul Baqi'): no riding there. */
 export function v2Quiet(x: number, z: number) {
+  if (kini.kota) return kini.kota.quiet(x, z)
   for (const site of WALKED) {
     if (!site.quiet || !site.boundary) continue
     const p = local(site, x, z)
@@ -325,6 +327,7 @@ export function v2Quiet(x: number, z: number) {
  * the yard or the stairs outside. No running there (owner, 22 Dec 2026), as in Masjid Nabawi.
  */
 export function v2Mosque(x: number, z: number) {
+  if (kini.kota) return false
   for (const site of WALKED) {
     // The washrooms, the hill and the cemetery are no mosques.
     if (site.shared || site.grid || site.quiet) continue
@@ -408,12 +411,14 @@ function gridHeight(g: V2Grid, lx: number, lz: number): number | null {
 
 /** A raised floor of a building (stairs, terraces, halls) under the point: no animal goes there. */
 export function v2Raised(x: number, z: number) {
+  if (kini.kota) return false
   const site = v2SiteAt(x, z)
   return !!site && !site.grid && (v2Ground(x, z) ?? 0) > 0.4
 }
 
 /** Would stepping here mean climbing more than a step (a platform's edge, a ramp's side)? */
 export function v2Ledge(x: number, z: number, feet: number): boolean {
+  if (kini.kota) return false
   const site = v2SiteAt(x, z)
   if (!site) return false
   const p = local(site, x, z)
@@ -527,6 +532,7 @@ const rd = new THREE.Vector3()
 
 /** Distance along a ray (world) to the first tall solid of a V2 place, or Infinity. */
 export function v2RayHit(origin: THREE.Vector3, dir: THREE.Vector3, max: number) {
+  if (kini.kota) return kini.kota.ray(origin, dir, max)
   let best = Infinity
   for (const site of WALKED) {
     const q = local(site, origin.x, origin.z)

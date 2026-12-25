@@ -316,3 +316,122 @@ describe('bab 1', () => {
     await assertFails(deleteDoc(doc(aisyah(), BAB)))
   })
 })
+
+// ------------------------------------------------------------------ the journey through seven cities
+const misi = (over: Record<string, unknown> = {}) => ({
+  rev: 1,
+  city: 'madinah',
+  steps: [],
+  done: [],
+  stories: [],
+  draft: '{}',
+  works: '{}',
+  updatedAt: serverTimestamp(),
+  ...over,
+})
+const three = (...codes: string[]) => codes.flatMap((c) => [`${c}-1`, `${c}-2`, `${c}-3`])
+
+describe('misi', () => {
+  const at = (db: ReturnType<typeof aisyah>, uid: string, hero = 'hamzah', id = 'qiraat') => doc(db, 'users', uid, 'heroes', hero, 'misi', id)
+  /** A journey already under way, put there past the rules. */
+  const under = (uid: string, over: Record<string, unknown>) =>
+    env.withSecurityRulesDisabled((c) => setDoc(at(c.firestore() as never, uid), { ...misi(over), updatedAt: Timestamp.now() }))
+
+  it('a journey begins in Madinah; only its owner reads it', async () => {
+    const db = aisyah()
+    await assertSucceeds(setDoc(doc(db, 'users/aisyah/heroes/hamzah'), hero()))
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi()))
+    await assertSucceeds(getDoc(at(db, 'aisyah')))
+    await assertFails(getDoc(at(bilal(), 'aisyah')))
+    await assertFails(getDoc(at(stranger() as never, 'aisyah')))
+  })
+
+  it('needs a started character and the one known document', async () => {
+    const db = aisyah()
+    await assertFails(setDoc(at(db, 'aisyah'), misi()))
+    await setDoc(doc(db, 'users/aisyah/heroes/hamzah'), hero())
+    await assertFails(setDoc(at(db, 'aisyah', 'hamzah', 'lain'), misi()))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 2 })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ city: 'kufah' })))
+  })
+
+  it('discoveries may be gathered early, step by step', async () => {
+    const db = aisyah()
+    await setDoc(doc(db, 'users/aisyah/heroes/hamzah'), hero())
+    await setDoc(at(db, 'aisyah'), misi())
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: 2, steps: ['MD-3.a', 'MD-1.b'], stories: ['H02'], draft: '{"MD-1.a":[1,2]}' })))
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: 3, steps: ['MD-3.a', 'MD-1.b', 'MD-1.a', 'MD-1.bantu', 'MD-1.ajar', 'MD-1.1', 'MD-1.2'], done: ['MD-1'], stories: ['H02'] })))
+  })
+
+  it('a stale write, and one that forgets what was done, are refused', async () => {
+    const db = aisyah()
+    await under('aisyah', { rev: 5, steps: ['MD-1.a', 'MD-1.b'], done: ['MD-1'], stories: ['H01'] })
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 5, steps: ['MD-1.a', 'MD-1.b'], done: ['MD-1'], stories: ['H01'] })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 6, steps: ['MD-1.a'], done: ['MD-1'], stories: ['H01'] })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 6, steps: ['MD-1.a', 'MD-1.b'], stories: ['H01'] })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 6, steps: ['MD-1.a', 'MD-1.b'], done: ['MD-1'] })))
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: 6, steps: ['MD-1.a', 'MD-1.b'], done: ['MD-1'], stories: ['H01'] })))
+  })
+
+  it('a city opens only when the one before it is complete', async () => {
+    const db = aisyah()
+    await under('aisyah', { done: ['MD-1', 'MD-2'] })
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 2, city: 'kufah', done: ['MD-1', 'MD-2'] })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 2, done: ['MD-1', 'MD-2', 'KF-1'] })))
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: 2, city: 'kufah', done: three('MD') })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 3, city: 'makkah', done: three('MD') })))
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 3, city: 'kufah', done: [...three('MD'), 'MK-1'] })))
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: 3, city: 'makkah', done: three('MD', 'KF') })))
+    // No more than one city's work in a single write.
+    await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 4, city: 'damsyik', done: three('MD', 'KF', 'MK', 'BS') })))
+  })
+
+  it('the whole road can be walked to its end, and back', async () => {
+    const db = aisyah()
+    const road = [['MD', 'kufah'], ['KF', 'makkah'], ['MK', 'basrah'], ['BS', 'damsyik'], ['DS', 'fustat'], ['FS', 'baghdad'], ['BG', 'madinah']]
+    await under('aisyah', {})
+    const steps: string[] = []
+    const codes: string[] = []
+    for (const [i, [code, next]] of road.entries()) {
+      codes.push(code)
+      for (const m of three(code)) for (const s of ['a', 'b', 'bantu', 'ajar', '1', '2']) steps.push(`${m}.${s}`)
+      await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ rev: i + 2, city: next, steps: [...steps], done: three(...codes) })))
+    }
+  })
+
+  it('guests stay in Madinah', async () => {
+    const db = guest()
+    await setDoc(doc(db, 'users/tetamu/heroes/hamzah'), hero())
+    await assertSucceeds(setDoc(at(db, 'tetamu'), misi()))
+    await assertSucceeds(setDoc(at(db, 'tetamu'), misi({ rev: 2, steps: ['MD-1.a'], done: three('MD') })))
+    await assertFails(setDoc(at(db, 'tetamu'), misi({ rev: 3, steps: ['MD-1.a'], done: three('MD'), city: 'kufah' })))
+    await assertFails(setDoc(at(db, 'tetamu'), misi({ rev: 3, steps: ['MD-1.a', 'KF-1.a'], done: three('MD') })))
+  })
+
+  it("a guest's Madinah may be carried into an account", async () => {
+    const db = aisyah()
+    await setDoc(doc(db, 'users/aisyah/heroes/hamzah'), hero())
+    await assertSucceeds(setDoc(at(db, 'aisyah'), misi({ done: three('MD'), steps: ['MD-1.a'], works: '{"MD-1":[2,1]}' })))
+  })
+
+  it('unknown fields, odd ids and over-long drafts are refused; nothing is deleted', async () => {
+    const db = aisyah()
+    await under('aisyah', {})
+    const odd: Record<string, unknown>[] = [
+      { hint: 'x' },
+      { steps: ['MD-4.a'] },
+      { steps: ['MD-1.a.b'] },
+      { steps: ['MD-1.z'] },
+      { done: ['XX-1'] },
+      { stories: ['H99'] },
+      { stories: ['bebas'] },
+      { draft: 'x'.repeat(4001) },
+      { works: 'x'.repeat(12001) },
+      { draft: { a: 1 } },
+      { city: 'sanaa' },
+      { steps: 'MD-1.a' },
+    ]
+    for (const o of odd) await assertFails(setDoc(at(db, 'aisyah'), misi({ rev: 2, ...o })))
+    await assertFails(deleteDoc(at(db, 'aisyah')))
+  })
+})

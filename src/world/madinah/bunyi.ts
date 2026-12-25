@@ -6,6 +6,7 @@ import { BASIN, CHANNELS, GARDEN } from './kebun'
 import { TENTS, insideTent, tentFloor } from './khemah'
 import { HOUSE_OF_LEARNING, LAYOUT, groundHeight, insideHouse, insideMosque, onSand } from './layout'
 import { HERD, ride, type Animal } from './mounts'
+import { kini, type Surroundings } from '../kota/kini'
 import { input } from './input'
 import { playerGait, playerLevel, playerPosition } from './playerState'
 import { MARKET as SHOPS, MINDED } from './ramai'
@@ -26,6 +27,7 @@ import type { Phase } from './worldStore'
 
 /** A mosque, Baqi' or the House of Learning: only a trace of the world is heard there. */
 function calmPlace(x: number, z: number) {
+  if (kini.kota) return kini.kota.mosque(x, z) || kini.kota.quiet(x, z)
   const L = HOUSE_OF_LEARNING
   return insideMosque(x, z) || v2Mosque(x, z) || v2Quiet(x, z) || (x > L.minX && x < L.maxX && z > L.minZ && z < L.maxZ)
 }
@@ -147,8 +149,6 @@ export function workSound(what: 'ceduk' | 'tuang' | 'duit') {
 
 /* ------------------------------------------------------------------ all around */
 
-/** The market lane, where people stand at the shops: middle and half sizes. */
-const MARKET = { x: 0, z: 97, hx: 7, hz: 9 }
 const toRect = (x: number, z: number, cx: number, cz: number, hx: number, hz: number) => Math.hypot(Math.max(0, Math.abs(x - cx) - hx), Math.max(0, Math.abs(z - cz) - hz))
 
 /** The nearest running water: channels and basin of the garden, the horses' trough. */
@@ -166,23 +166,25 @@ function water(x: number, z: number): [number, number, number] {
   return t < best[0] ? [t, TROUGH.x, TROUGH.z] : best
 }
 
-/** Doves live about the mosques. */
-const DOVES: [number, number][] = [
-  [LAYOUT.zones.masjid.x, LAYOUT.zones.masjid.z],
-  ...V2_SITES.filter((s) => !s.shared && !s.grid && !s.quiet).map((s): [number, number] => [s.x, s.z]),
-]
-
-/** Behind the counters, where the sellers call from. */
-const COUNTERS = SHOPS.filter((s) => Math.abs(s.x) > 5).map((s): [number, number] => [s.x, s.z])
+/** What there is to hear in Madinah (each city of the pack brings its own: kota/suara.ts). */
+const MADINAH: Surroundings = {
+  // The market lane, where people stand at the shops.
+  markets: [{ x: 0, z: 97, hx: 7, hz: 9 }],
+  counters: SHOPS.filter((s) => Math.abs(s.x) > 5).map((s): [number, number] => [s.x, s.z]),
+  water,
+  doves: [[LAYOUT.zones.masjid.x, LAYOUT.zones.masjid.z], ...V2_SITES.filter((s) => !s.shared && !s.grid && !s.quiet).map((s): [number, number] => [s.x, s.z])],
+  hearths: TENTS.map((t) => t.fire),
+  minded: MINDED,
+  grove: (x, z) => nearness(toRect(x, z, (GARDEN.x0 + GARDEN.x1) / 2, 0, (GARDEN.x1 - GARDEN.x0) / 2 - 8, GARDEN.z1 - 8), 0, 42),
+  goats: { x: 0, z: LAYOUT.zones.karavan.z },
+}
 
 const wait = { bird: 4, dove: 8, goat: 30, seller: 3 }
 let since = 0
 
-/** The hearths of the camp: all burn in the evening, by day only the one somebody minds. */
-const HEARTHS = TENTS.map((t) => t.fire)
-
 function around(dt: number, phase: Phase) {
   const { x, z } = playerPosition
+  const place = kini.kota?.sounds ?? MADINAH
   const s = useSettings.getState().now
   const quiet = calmPlace(x, z)
   calm += ((quiet ? 1 : 0) - calm) * (1 - Math.exp(-dt * 1.6))
@@ -193,14 +195,15 @@ function around(dt: number, phase: Phase) {
   // Higher and further out there is more wind.
   const high = Math.min(0.5, Math.max(0, groundHeight(x, z)) / 24)
   hum('angin', 'nature', (day ? 0.34 : 0.4) * (1 + high) * roof * open)
-  const grove = nearness(toRect(x, z, (GARDEN.x0 + GARDEN.x1) / 2, 0, (GARDEN.x1 - GARDEN.x0) / 2 - 8, GARDEN.z1 - 8), 0, 42)
+  const grove = place.grove(x, z)
   hum('daun', 'nature', 0.28 * grove)
   hum('cengkerik', 'nature', (phase === 'night' ? 0.5 : phase === 'dusk' ? 0.16 : 0) * (0.55 + 0.45 * grove) * roof * open)
-  const [wd, wx, wz] = water(x, z)
+  const [wd, wx, wz] = place.water(x, z)
   hum('air', 'nature', 0.48 * nearness(wd, 1.5, 15) * open, side(wx, wz))
   let fire: [number, number] | null = null
   let fd = 14
-  for (const f of day ? MINDED : HEARTHS) {
+  // By day only the fires somebody minds; in the evening all burn.
+  for (const f of day ? place.minded : place.hearths) {
     const d = Math.hypot(x - f[0], z - f[1])
     if (d < fd) {
       fd = d
@@ -208,12 +211,17 @@ function around(dt: number, phase: Phase) {
     }
   }
   hum('api', 'nature', fire ? 0.7 * nearness(fd, 1.5, 14) : 0, fire ? side(fire[0], fire[1]) : 0)
-  const md = toRect(x, z, MARKET.x, MARKET.z, MARKET.hx, MARKET.hz)
-  hum('pasar', 'npc', (day ? 0.32 : phase === 'dusk' ? 0.28 : 0.12) * nearness(md, 2, 46) * (insideHouse(x, z) ? 0.35 : 1) * (1 - calm) * (calling() ? 0.2 : 1), side(MARKET.x, MARKET.z) * Math.min(1, md / 10))
+  let md = 99
+  let market = place.markets[0]
+  for (const m of place.markets) {
+    const d = toRect(x, z, m.x, m.z, m.hx, m.hz)
+    if (d < md) [md, market] = [d, m]
+  }
+  hum('pasar', 'npc', (day ? 0.32 : phase === 'dusk' ? 0.28 : 0.12) * nearness(md, 2, 46) * (insideHouse(x, z) ? 0.35 : 1) * (1 - calm) * (calling() ? 0.2 : 1), market ? side(market.x, market.z) * Math.min(1, md / 10) : 0)
   // By day the sellers call out now and then, one here, one there, and are still during the prayer call.
   wait.seller -= dt
-  if (wait.seller < 0) {
-    const [sx, sz] = COUNTERS[Math.floor(Math.random() * COUNTERS.length)]
+  if (wait.seller < 0 && place.counters.length) {
+    const [sx, sz] = place.counters[Math.floor(Math.random() * place.counters.length)]
     const heard = day && !calling() && at('jual', sx, sz, between(0.85, 1.25) * (insideHouse(x, z) ? 0.3 : 1), 3, 46, 'npc', between(0.94, 1.04))
     wait.seller = heard ? between(5, 11) : 1.5
   }
@@ -230,14 +238,14 @@ function around(dt: number, phase: Phase) {
   wait.dove -= dt
   if (wait.dove < 0) {
     wait.dove = between(7, 18)
-    const d = Math.min(...DOVES.map(([dx, dz]) => Math.hypot(x - dx, z - dz)))
+    const d = Math.min(99, ...place.doves.map(([dx, dz]) => Math.hypot(x - dx, z - dz)))
     if (phase !== 'night') play('merpati', { group: 'nature', gain: between(0.12, 0.24) * nearness(d, 30, 90), pan: between(-0.7, 0.7) })
   }
   // A goat somewhere beyond the tents. (There is none to be seen yet: it stays far off.)
   wait.goat -= dt
   if (wait.goat < 0) {
     wait.goat = between(35, 90)
-    const d = Math.hypot(x, z - LAYOUT.zones.karavan.z)
+    const d = place.goats ? Math.hypot(x - place.goats.x, z - place.goats.z) : 999
     if (s.animals && phase !== 'night') play('kambing', { group: 'effects', gain: between(0.03, 0.07) * nearness(d, 30, 110) * (1 - calm), pan: between(-0.9, 0.9), rate: between(0.94, 1.04) })
   }
 }

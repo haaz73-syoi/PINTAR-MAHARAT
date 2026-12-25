@@ -5,8 +5,6 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import {
   HOUSE_ROOMS,
-  PORTAL,
-  SPAWN,
   UPPER_H,
   UPPER_SOLIDS,
   houseAt,
@@ -22,6 +20,7 @@ import {
   zoneAt,
   type Box,
 } from './layout'
+import { kini } from '../kota/kini'
 import { insideTent, tentRayHit } from './khemah'
 import { moveOnFoot } from './badan'
 import { collide, solids } from './collide'
@@ -40,6 +39,7 @@ import { addBareFeet } from './bareFeet'
 import { addRobe } from './robe'
 import { CHANGE_SECONDS, change, rackAt, shoesForbidden, useShoes } from './shoes'
 import {
+  arrival,
   cameraOverride,
   playerGait,
   playerHand,
@@ -112,6 +112,7 @@ function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
 }
 
 function underRoof(x: number, z: number) {
+  if (kini.kota) return kini.kota.roofed(x, z)
   if (insideMosque(x, z)) return masjidRoofed(x, z)
   if (insideTent(x, z)) return true
   return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
@@ -547,12 +548,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   const rider = useMemo(() => makeRiderPose(model), [model])
   const setZone = useWorld((s) => s.setZone)
   const setMount = useWorld((s) => s.setMount)
-  const setNearPortal = useWorld((s) => s.setNearPortal)
 
   const stateRef = useRef({
-    pos: new THREE.Vector3(SPAWN.x, 0, SPAWN.z),
+    pos: new THREE.Vector3(arrival().x, 0, arrival().z),
     level: 0,
-    heading: SPAWN.heading,
+    heading: arrival().heading,
     speed: 0,
     lean: 0,
     gait: 1, // 1 = may run, 0 = walking legs only (eased)
@@ -594,7 +594,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     brisk?.setEffectiveWeight(0)
     run?.setEffectiveWeight(0)
     rig.current = { mixer, idle, walk, brisk, run, phase: 0 }
-    input.yaw = 0
+    // The camera looks the way the traveller faces.
+    input.yaw = arrival().heading + Math.PI
     input.pitch = 0.32
     // Test builds only: jump to a spot for screenshots.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {
@@ -879,7 +880,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     const blockers = (function* () {
       yield* solids(s.level, s.pos.x, s.pos.z, 14)
       // From the lanes, the upper storeys stop the camera too.
-      if (s.level === 0) yield* UPPER_SOLIDS
+      if (s.level === 0 && !kini.kota) yield* UPPER_SOLIDS
     })()
     for (const b of blockers) {
       if (b.seeThrough || b.height - (b.base ?? 0) < 1.2) continue
@@ -928,7 +929,6 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     }
 
     setZone(zoneAt(s.pos.x, s.pos.z))
-    setNearPortal(Math.hypot(s.pos.x - PORTAL.x, s.pos.z - PORTAL.z) < 9)
     playerPosition.copy(s.pos)
     playerLevel.value = s.level
     playerHeading.value = s.heading

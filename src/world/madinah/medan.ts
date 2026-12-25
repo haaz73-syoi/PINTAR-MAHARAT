@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import raw from './layout.json'
+import { kini } from '../kota/kini'
 
 /*
  * The open country round the town: dunes, the low hills on the horizon, Jabal Uhud and Jabal Sila'
@@ -223,6 +224,7 @@ export function countryHeight(x: number, z: number): number | null {
 
 /** Keeps a traveller within the country, and off Uhud and Sila' until their models are there to stand on. */
 export function keepInCountry(p: { x: number; z: number }) {
+  if (kini.kota) return kini.kota.keep(p)
   p.x = Math.max(SURFACES.sila ? COUNTRY.x0 : -430, Math.min(COUNTRY.x1, p.x))
   p.z = Math.max(SURFACES.uhud ? COUNTRY.z0 : -640, Math.min(COUNTRY.z1, p.z))
 }

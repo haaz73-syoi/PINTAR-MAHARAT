@@ -1,10 +1,14 @@
 import * as THREE from 'three'
 import { CHARACTERS } from './characters'
 import { SPAWN } from './layout'
+import { kini } from '../kota/kini'
 
 /** Where the player stands and faces, for the shadow camera and the minimap. */
 export const playerPosition = new THREE.Vector3(SPAWN.x, 0, SPAWN.z)
 export const playerHeading = { value: SPAWN.heading }
+
+/** Where a traveller arrives: at the gate of Madinah, or in the caravan ground of another city. */
+export const arrival = () => kini.kota?.spawn ?? SPAWN
 
 /** Which floor the player is on: 0 the ground, 1 upstairs in a two-storey house. */
 export const playerLevel = { value: 0 }

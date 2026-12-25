@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '../../app/session'
+import { usePlace } from '../../app/place'
 import { covered, useSetting, useSettings } from '../../app/settings'
 import { inHand, objective, timeline } from '../../world/madinah/bab1/plan'
 import * as R from '../../world/madinah/bab1/state'
@@ -61,6 +62,7 @@ const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 /** Which way one looks, the way to the marked goal, and the name of the place. */
 export function Compass() {
   const { t } = useTranslation()
+  const place = usePlace((s) => s.place)
   const zone = useWorld((s) => s.zone)
   const letters = useRef<SVGGElement>(null)
   const ticks = useRef<SVGGElement>(null)
@@ -157,7 +159,7 @@ export function Compass() {
       </svg>
       <p className="compass__place">
         <Piece name="khatam" />
-        <span dir="auto">{zone ? t(`world.areas.${zone}`) : t('world.city')}</span>
+        <span dir="auto">{zone ? t(`world.areas.${zone}`) : t(`world.cities.${place}`)}</span>
         <Piece name="khatam" />
       </p>
       <span ref={metres} className="compass__metres" dir="auto" />
@@ -213,12 +215,13 @@ export function Purse() {
 
 export function Quest() {
   const { t } = useTranslation()
+  const place = usePlace((s) => s.place)
   const state = useBab1((s) => s.state)
   const panel = useBab1((s) => s.panel)
   const hint = useBab1((s) => activeHint(s).level)
   const hints = useSetting('hints')
   const playing = usePlaying()
-  if (!playing) return null
+  if (!playing || place !== 'madinah') return null
   const goal = objective(state)
   const steps = timeline(state)
   const done = steps.filter((s) => s.state === 'done').length

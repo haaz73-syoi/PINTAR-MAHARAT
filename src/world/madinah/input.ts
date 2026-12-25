@@ -58,7 +58,7 @@ export function setStick(x: number, y: number) {
 }
 
 /** What the traveller waits for. Each may come while another is still open. */
-type Wait = 'panel' | 'settings' | 'prayer' | 'ask'
+type Wait = 'panel' | 'misi' | 'settings' | 'prayer' | 'ask'
 const waits = new Set<Wait>()
 
 export function setPaused(on: boolean, why: Wait = 'panel') {

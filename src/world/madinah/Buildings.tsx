@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mudWall } from './adobe'
@@ -14,6 +14,8 @@ import { GROUND_EDGE, LINE_X, LINE_Z, dune, valueNoise } from './medan'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
 import { Kebun } from './Kebun'
+import { ribbon } from './jalan'
+import { Palms } from './Kurma'
 import {
   BOUNDS,
   HALF,
@@ -31,48 +33,6 @@ import { madinahMaterials } from './materials'
  */
 
 /* ---------- ground, roads, harrah ---------- */
-
-function ribbon(points: [number, number][], width: number) {
-  const pos: number[] = []
-  const uv: number[] = []
-  const wide: number[] = []
-  const idx: number[] = []
-  // Densify so corners are smooth.
-  const pts: THREE.Vector2[] = []
-  const curve = new THREE.SplineCurve(points.map(([x, z]) => new THREE.Vector2(x, z)))
-  const n = points.length * 12
-  for (let i = 0; i <= n; i++) pts.push(curve.getPoint(i / n))
-  let along = 0
-  pts.forEach((p, i) => {
-    const a = pts[Math.max(0, i - 1)]
-    const b = pts[Math.min(pts.length - 1, i + 1)]
-    const dir = new THREE.Vector2(b.x - a.x, b.y - a.y).normalize()
-    const nrm = new THREE.Vector2(-dir.y, dir.x)
-    if (i > 0) along += p.distanceTo(pts[i - 1])
-    pos.push(p.x + nrm.x * width / 2, 0.03, p.y + nrm.y * width / 2, p.x - nrm.x * width / 2, 0.03, p.y - nrm.y * width / 2)
-    uv.push(0, along, width, along)
-    wide.push(width, width)
-    if (i < pts.length - 1) {
-      const k = i * 2
-      idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3)
-    }
-  })
-  // Where a tight bend folds the strip, turn the folded triangles to face up again.
-  for (let t = 0; t < idx.length; t += 3) {
-    const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3]
-    const cross = (pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2])
-    if (cross < 0) [idx[t + 1], idx[t + 2]] = [idx[t + 2], idx[t + 1]]
-  }
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  // How wide the road is, so the material can fade its edges into the sand.
-  g.setAttribute('width', new THREE.Float32BufferAttribute(wide, 1))
-  g.setIndex(idx)
-  // Flat road: normals straight up, so tight bends that fold the strip never shade dark.
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3))
-  return g
-}
 
 function Ground() {
   const m = madinahMaterials()
@@ -268,166 +228,7 @@ function HouseOfLearning() {
 
 /* ---------- pasar, karavan, kebun ---------- */
 
-/*
- * Date palms: one model built in Blender from the owner's sketch (tools/blender/kurma/kurma.py),
- * drawn as instanced meshes. Every palm has a trunk and crown; some also carry date bunches.
- */
-const PALM_MODEL = '/models/alam/kurma-rendah.glb'
-/** The same palm with a third of the triangles, for those too far off to tell. */
-const PALM_FAR = '/models/alam/kurma-jauh.glb'
-const PALM_NEAR = { high: 36, low: 22 }
-const TEX = '/textures/madinah/'
-/** Palms that carry dates: about three in five, picked by position in the list. */
-const bearsFruit = (i: number) => (i * 7) % 5 < 3
-/** Date bunches are small: drawn only on palms this near the player (rechecked twice a second). */
-const FRUIT_SHOWN = { high: 34, low: 22 }
-/** Trunks and crowns are grouped by 60 m cells, so cells out of view (and out of the shadow) are skipped. */
-const PALM_CELL = 60
-const PALM_CELLS = (() => {
-  const cells = new Map<string, number[]>()
-  LAYOUT.palms.forEach(([x, z], i) => {
-    const key = `${Math.floor(x / PALM_CELL)},${Math.floor(z / PALM_CELL)}`
-    cells.set(key, [...(cells.get(key) ?? []), i])
-  })
-  return [...cells.values()]
-})()
-
-const PALM_TEX = {
-  bark: TEX + 'kurma_batang_diff.webp',
-  barkN: TEX + 'kurma_batang_nor_gl.webp',
-  barkA: TEX + 'kurma_batang_arm.webp',
-  frond: TEX + 'kurma_pelepah_diff.webp',
-}
-// Fetched with everything else when the world opens, not after the palms' turn comes.
-useGLTF.preload([PALM_MODEL, PALM_FAR])
-useTexture.preload(Object.values(PALM_TEX))
 useTexture.preload(Object.values(SAND_TEX))
-
-function Palms() {
-  const low = useLowQuality()
-  const [gltf, distant] = useGLTF([PALM_MODEL, PALM_FAR])
-  const tex = useTexture(PALM_TEX)
-  const parts = useMemo(() => {
-    const geo = (name: string) => (gltf.scene.getObjectByName(name) as THREE.Mesh).geometry
-    // Own copies of the loaded textures (sharing their images), set up for this model.
-    const setUp = (t: THREE.Texture, colour: boolean, wrap: boolean) => {
-      const c = t.clone()
-      if (wrap) c.wrapS = c.wrapT = THREE.RepeatWrapping
-      if (colour) c.colorSpace = THREE.SRGBColorSpace
-      c.anisotropy = 8
-      c.needsUpdate = true
-      return c
-    }
-    const barkA = setUp(tex.barkA, false, true)
-    const bark = new THREE.MeshStandardMaterial({
-      map: setUp(tex.bark, true, true),
-      normalMap: setUp(tex.barkN, false, true),
-      roughnessMap: barkA,
-      aoMap: barkA,
-      aoMapIntensity: 0.4,
-      color: new THREE.Color(1.3, 1.22, 1.12),
-      normalScale: new THREE.Vector2(1.3, 1.3),
-    })
-    // Alpha-tested leaflets, lit on both sides; the shadow follows the leaflets too.
-    // Toned down towards the grey-green of leaves that live in dust and sun.
-    const frond = new THREE.MeshStandardMaterial({ map: setUp(tex.frond, true, false), color: new THREE.Color(0.8, 0.74, 0.62), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.72 })
-    // The leaflet normals point up (set in Blender); keep them on the underside too, so fronds
-    // seen from below are lit like the sky-facing side instead of turning black.
-    frond.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace(
-        '#include <normal_fragment_begin>',
-        THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'),
-      )
-    }
-    // Golden dates as in the sketch; a little glow keeps them golden in the crown's shade.
-    const dates = new THREE.MeshStandardMaterial({ color: '#f2b334', emissive: '#a8620c', emissiveIntensity: 0.35, roughness: 0.4 })
-    return [
-      { geo: geo('batang'), mat: bark, fruit: false },
-      { geo: geo('pelepah'), mat: frond, fruit: false },
-      { geo: geo('tandan'), mat: frond, fruit: true },
-      { geo: geo('buah'), mat: dates, fruit: true },
-    ]
-  }, [gltf, tex])
-  const farGeo = useMemo(() => parts.map((_, k) => (k < 2 ? (distant.scene.getObjectByName(k ? 'pelepah' : 'batang') as THREE.Mesh).geometry : null)), [distant, parts])
-  const matrices = useMemo(() => {
-    const o = new THREE.Object3D()
-    return LAYOUT.palms.map(([x, z], i) => {
-      const s = 0.9 + ((i * 37) % 10) / 30
-      o.position.set(x, 0, z)
-      o.rotation.set(((i % 5) - 2) * 0.02, i * 1.7, ((i % 3) - 1) * 0.025)
-      o.scale.set(s, s * (0.95 + ((i * 13) % 7) / 40), s)
-      o.updateMatrix()
-      return o.matrix.clone()
-    })
-  }, [])
-  const refs = useRef<(THREE.InstancedMesh | null)[]>([])
-  /** Fills a part's instances with the palms that pass `keep`. */
-  const fill = (k: number, keep: (i: number) => boolean) => {
-    const mesh = refs.current[k]
-    if (!mesh) return
-    let n = 0
-    matrices.forEach((m, i) => {
-      if (keep(i)) mesh.setMatrixAt(n++, m)
-    })
-    mesh.count = n
-    mesh.instanceMatrix.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }
-  const cellRefs = useRef<(THREE.InstancedMesh | null)[]>([])
-  const nextCheck = useRef(0)
-  useFrame(({ clock }) => {
-    // The clock starts from nothing again when the world has waited behind the settings.
-    const wait = nextCheck.current - clock.elapsedTime
-    if (wait > 0 && wait <= 0.5) return
-    nextCheck.current = clock.elapsedTime + 0.5
-    const level = low ? 'low' : 'high'
-    const away = LAYOUT.palms.map(([x, z]) => Math.hypot(x - playerPosition.x, z - playerPosition.z))
-    parts.forEach((part, k) => {
-      if (part.fruit) return fill(k, (i) => bearsFruit(i) && away[i] < FRUIT_SHOWN[level])
-      // Near palms in full; the rest, cell by cell, as the lighter model.
-      fill(k, (i) => away[i] < PALM_NEAR[level])
-      PALM_CELLS.forEach((list, c) => {
-        const mesh = cellRefs.current[c * parts.length + k]
-        if (!mesh) return
-        let n = 0
-        for (const i of list) if (away[i] >= PALM_NEAR[level]) mesh.setMatrixAt(n++, matrices[i])
-        mesh.count = n
-        mesh.instanceMatrix.needsUpdate = true
-        mesh.computeBoundingSphere()
-      })
-    })
-  })
-  return (
-    <group>
-      {PALM_CELLS.map((list, c) =>
-        parts.map((part, k) =>
-          part.fruit ? null : (
-            <instancedMesh
-              key={`${c}-${k}`}
-              ref={(m) => {
-                cellRefs.current[c * parts.length + k] = m
-              }}
-              args={[farGeo[k]!, part.mat, list.length]}
-              castShadow
-              receiveShadow
-            />
-          ),
-        ),
-      )}
-      {parts.map((part, k) => (
-        <instancedMesh
-          key={k}
-          ref={(m) => {
-            refs.current[k] = m
-          }}
-          args={[part.geo, part.mat, LAYOUT.palms.length]}
-          castShadow={!part.fruit}
-          receiveShadow
-        />
-      ))}
-    </group>
-  )
-}
 
 /** The locked portal at the north end: a stone arch holding a dim golden veil. */
 function Portal() {
@@ -459,7 +260,7 @@ export function Buildings() {
       <Ground />
       <Houses />
       <HouseOfLearning />
-      <Palms />
+      <Palms list={LAYOUT.palms} />
       <Kebun />
       <Portal />
     </group>

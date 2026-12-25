@@ -12,7 +12,8 @@ export const MUD_TEX = {
   brick: '/textures/madinah/dinding_bata_nrm.webp',
 }
 
-const HEAD = /* glsl */ `
+/** Exported for the houses of the other cities (src/world/kota/bahan.ts). */
+export const MUD_HEAD = /* glsl */ `
 uniform sampler2D tMud;
 uniform sampler2D tBrick;
 varying vec2 vLay;
@@ -21,7 +22,7 @@ varying vec3 vMud;
 vec2 mudPush;
 `
 
-const COLOR = /* glsl */ `
+export const MUD_COLOR = /* glsl */ `
   float high = vMud.x;
   float below = vMud.y;
   float broad = vMud.z;
@@ -74,9 +75,9 @@ export function mudMaterial(pictures: Record<string, THREE.Texture>, low: boolea
       .replace('#include <common>', '#include <common>\nattribute vec2 mud;\nvarying vec2 vLay;\nvarying vec3 vMud;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLay = uv;\nvMud = vec3((modelMatrix * vec4(transformed, 1.0)).y, mud);')
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${HEAD}`)
+      .replace('#include <common>', `#include <common>\n${MUD_HEAD}`)
       // After the vertex colour, which is the house's own.
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${COLOR}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${MUD_COLOR}`)
       .replace(
         '#include <normal_fragment_maps>',
         `#ifdef MUD_HD

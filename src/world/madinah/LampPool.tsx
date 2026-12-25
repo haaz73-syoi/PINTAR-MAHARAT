@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { GATES, MASJID_LIGHTS } from './masjid'
+import { LANTERN_POWER, OLD_POWER } from './cahaya'
 import { OLD_LAMPS, type LampKind } from './pelita'
 import { playerPosition } from './playerState'
 import { V2_SITES } from './tapakV2'
@@ -14,25 +15,16 @@ import type { Phase } from './worldStore'
  * only the pool of light on the ground is local. A lamp that takes a light fades in.
  */
 
-/** Lanterns inside the masjid: a soft fill by day, the main light after sunset. */
-const LANTERN_POWER: Record<Phase, number> = { day: 16, dusk: 28, night: 42 }
 /**
  * Gate lamps, dark by day. Soft and local (owner, 17 Dec 2026: darker nights, gentler lamps):
  * a warm pool at the doors, not a floodlight.
  */
 const GATE_LAMP_POWER: Record<Phase, number> = { day: 0, dusk: 28, night: 46 }
-/** Old-style lamps (pelita.ts): torches, hanging lamps, braziers; dark by day. */
-const OLD_POWER: Record<LampKind, Record<Phase, number>> = {
-  obor: { day: 0, dusk: 9, night: 16 },
-  tiang: { day: 0, dusk: 12, night: 22 },
-  api: { day: 0, dusk: 18, night: 30 },
-  unggun: { day: 0, dusk: 20, night: 34 },
-}
 const OLD_REACH: Record<LampKind, number> = { obor: 8, tiang: 10, api: 13, unggun: 12 }
 /** Where a gate lamp's light falls from, in gate space (+z is outside): just before the doors. */
 const GATE_LIGHT = new THREE.Vector3(0, 4.6, 3)
 
-interface Lamp {
+export interface Lamp {
   pos: THREE.Vector3
   power: number
   distance: number
@@ -64,6 +56,11 @@ export function LampPool({ phase, low }: { phase: Phase; low: boolean }) {
     ]
     return list.filter((l) => l.power > 0)
   }, [phase])
+  return <LightPool lamps={lamps} low={low} />
+}
+
+/** The few real lights, at whichever of these lamps are nearest the traveller. */
+export function LightPool({ lamps, low }: { lamps: Lamp[]; low: boolean }) {
   const size = low ? POOL.low : POOL.high
   const lights = useRef<(THREE.PointLight | null)[]>([])
   const held = useRef<(Lamp | null)[]>([])

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import raw from './layout.json'
 import model from './khemah.json'
+import { kini } from '../kota/kini'
 
 /*
  * The tents of the caravan ground: where each stands and what is solid in it. The model is the owner's
@@ -56,6 +57,7 @@ const toLocal = (t: Tent, x: number, z: number) => {
 const under = (x: number, z: number, more = 0) => Math.abs(x) < HX + more && z < FRONT + more && z > -REAR - more
 
 export function nearTent(x: number, z: number, pad: number) {
+  if (kini.kota) return false
   return TENTS.some((t) => {
     const p = toLocal(t, x, z)
     return under(p.x, p.z, 2 + pad)
@@ -63,6 +65,7 @@ export function nearTent(x: number, z: number, pad: number) {
 }
 
 const within = (x: number, z: number, test: (x: number, z: number) => boolean) =>
+  !kini.kota &&
   TENTS.some((t) => {
     if (Math.abs(x - t.x) > REACH || Math.abs(z - t.z) > REACH) return false
     const p = toLocal(t, x, z)
@@ -108,6 +111,7 @@ export function tentCollide(p: THREE.Vector3, radius: number) {
 /** Distance along a ray (the camera's) to the first wall or roof of a tent, or Infinity. */
 export function tentRayHit(o: THREE.Vector3, d: THREE.Vector3) {
   let best = Infinity
+  if (kini.kota) return best
   for (const t of TENTS) {
     if (Math.abs(o.x - t.x) > 24 || Math.abs(o.z - t.z) > 24) continue
     const q = toLocal(t, o.x, o.z)

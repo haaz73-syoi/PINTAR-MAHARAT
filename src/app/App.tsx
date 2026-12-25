@@ -7,9 +7,9 @@ import { attachTaps } from '../audio/mixer'
 import { useMusic } from '../audio/music'
 import { startWatch } from '../solat/solat'
 import { CallToPrayer } from '../ui/solat/CallToPrayer'
-import { useWorldReady } from '../world/madinah/ready'
 import { useSettings } from './settings'
 import { useAppStore } from './store'
+import './place'
 import './App.css'
 
 // The 3D world is heavy; load it after the interface so the menu appears at once.
@@ -41,8 +41,8 @@ export function App() {
   const screen = useAppStore((s) => s.screen)
   const prologueHero = useAppStore((s) => s.prologueHero)
   const settings = useSettings((s) => s.page !== null)
-  // The song belongs to the screens before the world; as Madinah opens it dies away.
-  const front = useWorldReady((s) => !s.opened) || screen !== 'world'
+  // The song belongs to the screens before the world; as it opens the song dies away, and no journey brings it back.
+  const front = useAppStore((s) => !s.entered)
   useEffect(() => attachTaps(), [])
   useEffect(() => startWatch(), [])
   useEffect(() => useMusic.getState().atFront(front), [front])

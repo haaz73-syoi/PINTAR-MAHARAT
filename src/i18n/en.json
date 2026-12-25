@@ -175,8 +175,8 @@
     }
   },
   "world": {
-    "loading": "Loading Madinah…",
-    "loadingHint": "An imagined Madinah in the time of Imam Nafi'.",
+    "loading": "Loading {{city}}…",
+    "loadingHint": "An imagined {{city}} to learn in, not an exact replica of its time.",
     "back": "Menu",
     "areas": {
       "karavan": "Caravan Arrival",
@@ -198,13 +198,70 @@
       "birali": "Dhul Hulayfah Mosque (Bir Ali)",
       "uhud": "Mount Uhud",
       "sila": "Mount Sila'",
-      "baqi": "Al-Baqi' Cemetery"
+      "baqi": "Al-Baqi' Cemetery",
+      "kufah": {
+        "00": "Travellers' Rest",
+        "01": "Salim's Bookshop",
+        "02": "Great Mosque of Kufa",
+        "03": "Al-Kunasa Market",
+        "04": "Oil Stall",
+        "05": "Dar al-Imara",
+        "06": "Bank of the Euphrates",
+        "07": "Caravan Ground",
+        "08": "Language Class"
+      },
+      "makkah": {
+        "00": "Travellers' Rest",
+        "01": "Water House",
+        "02": "Al-Masjid al-Haram",
+        "03": "Zamzam",
+        "04": "Safa",
+        "05": "Marwah",
+        "06": "Guests' Lodging",
+        "07": "Women's Study Circle",
+        "08": "Hillside Quarter"
+      },
+      "basrah": {
+        "00": "Travellers' Rest",
+        "01": "Umar's Jetty",
+        "02": "Date Store",
+        "03": "Al-Ubulla Canal",
+        "04": "Grandfather's Mosque",
+        "05": "Great Mosque of Basra",
+        "06": "Al-Mirbad Market",
+        "07": "Gardens and Marsh"
+      },
+      "damsyik": {
+        "00": "Travellers' Rest",
+        "01": "Idris's Village",
+        "02": "Idris's Olive Trees",
+        "03": "Old City Gate",
+        "04": "Umayyad Mosque",
+        "05": "Barada Channel",
+        "06": "Ghouta Gardens",
+        "07": "Mount Qasiyun"
+      },
+      "fustat": {
+        "00": "Travellers' Rest",
+        "01": "Nile Jetty",
+        "02": "Bookbinder's Workshop",
+        "03": "Travellers' House",
+        "04": "Mosque of 'Amr ibn al-'As",
+        "05": "Travel Desk",
+        "06": "Potters' Lane"
+      },
+      "baghdad": {
+        "00": "Travellers' Rest",
+        "01": "Copying Desk",
+        "02": "Study Circle Room",
+        "03": "The Round City",
+        "04": "Bank of the Tigris"
+      }
     },
     "areaNote": {
       "masjid": "Walk calmly inside the mosque.",
       "baqi": "A cemetery: walk calmly and respectfully."
     },
-    "portalLocked": "The portal is locked. The next city opens after Madinah.",
     "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
     "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door · Ride/Get off button near a camel or horse",
     "run": "Run",
@@ -258,13 +315,14 @@
     "webglError": "This browser cannot run the 3D world (WebGL). Try another browser such as Chrome, or turn on hardware acceleration.",
     "retry": "Try again",
     "map": {
-      "title": "Map of Madinah",
+      "title": "Map of {{city}}",
       "open": "Open map (M)",
       "close": "Close",
       "you": "You are here",
       "north": "N",
-      "note": "RAWI's Madinah is inspired by Madinah, not an exact replica of Imam Nafi's time. Press M or Esc to close.",
-      "noteTouch": "RAWI's Madinah is inspired by Madinah, not an exact replica of Imam Nafi's time. Tap ✕ to close."
+      "note": "RAWI's {{city}} is imagined, not an exact replica of its time.",
+      "shut": "Press M or Esc to close.",
+      "shutTouch": "Tap ✕ to close."
     },
     "mount": "Ride",
     "dismount": "Get off",
@@ -296,7 +354,6 @@
       "tied": "The {{animal}} is tied to the post.",
       "loose": "The {{animal}} is not tied. It will wander nearby."
     },
-    "city": "Madinah",
     "compass": {
       "n": "N",
       "e": "E",
@@ -311,7 +368,42 @@
       "tunggangan": "Ride",
       "air": "Water"
     },
-    "metre": "m"
+    "metre": "m",
+    "cities": {
+      "madinah": "Madinah",
+      "kufah": "Kufa",
+      "makkah": "Makkah",
+      "basrah": "Basra",
+      "damsyik": "Damascus",
+      "fustat": "Fustat",
+      "baghdad": "Baghdad"
+    },
+    "cityNote": {
+      "madinah": "Where the journey begins",
+      "kufah": "The copyists' market and three study circles",
+      "makkah": "A valley in the service of its guests",
+      "basrah": "A city of canals and a letter for Grandfather",
+      "damsyik": "From the hills to the mosque courtyard",
+      "fustat": "Egypt and the journey of Warsh",
+      "baghdad": "A short chapter for the tenth imam"
+    },
+    "travel": {
+      "title": "Travel Map",
+      "prompt": "Open the travel map",
+      "touch": "Map",
+      "board": "Travel board",
+      "ask": "Travel to another city",
+      "here": "You are here",
+      "go": "Set out for {{city}}",
+      "stay": "Stay here",
+      "locked": "Complete the missions in {{city}} first.",
+      "optional": "Optional chapter",
+      "done": "Complete",
+      "progress": "Missions {{n}}/3",
+      "guest": "Guests can play in Madinah only. Register to travel to the other cities; your progress comes with you.",
+      "note": "A sketch map. Distances and roads are not to scale.",
+      "preview": "Preview: every city is open"
+    }
   },
   "rotate": {
     "title": "Please rotate your device",

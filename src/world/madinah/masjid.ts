@@ -1,5 +1,6 @@
 import DATA from './masjid-data.json'
 import type { Box } from './layout'
+import { kini } from '../kota/kini'
 
 /*
  * Masjid Nabawi: the owner's Blender model (RAWI-Masjid-Nabawi-90x78.blend) and gate
@@ -49,6 +50,7 @@ export function masjidFloor(x: number, z: number) {
 
 /** Under a roof (the hall, porticoes, gate passages, wuduk and toilets): the camera stays low. */
 export function masjidRoofed(x: number, z: number) {
+  if (kini.kota) return kini.kota.roofed(x, z)
   const k = cell(x, z)
   return k >= 0 && ROOF[k] === 1
 }

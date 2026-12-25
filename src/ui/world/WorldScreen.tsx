@@ -3,13 +3,18 @@ import { useTranslation } from 'react-i18next'
 import { useProgress } from '@react-three/drei'
 import { covered, useSetting, useSettings } from '../../app/settings'
 import { useAppStore } from '../../app/store'
+import { usePlace } from '../../app/place'
 import { input, setPaused, setStick, setStickRun } from '../../world/madinah/input'
 import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
-import { BackIcon, CamelIcon, HorseIcon, DoorIcon, LockIcon, RunIcon } from '../icons'
+import { isMosque } from '../../world/kota/kota'
+import { useMisi } from '../../world/misi/store'
+import { BackIcon, CamelIcon, HorseIcon, DoorIcon, RunIcon } from '../icons'
 import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
 import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
+import { MisiPanels, MisiPrompt } from './MisiHud'
+import { useMisiKeys, useMisiSession } from './misiHooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { useSolat } from '../../solat/solat'
 import { AskPlace } from '../solat/AskPlace'
@@ -20,6 +25,7 @@ import './WorldScreen.css'
 import { Compass, HeroPlate, Purse, Quest, QuickBar } from './Hud'
 
 const MadinahWorld = lazy(() => import('../../world/madinah/MadinahWorld'))
+const KotaWorld = lazy(() => import('../../world/kota/KotaWorld'))
 
 function hasWebGL() {
   try {
@@ -45,19 +51,9 @@ function AreaBanner() {
     <div key={zone} className="world__banner" aria-live="polite">
       <span className="world__banner-rule" aria-hidden="true" />
       <h2>{t(`world.areas.${zone}`)}</h2>
-      {(zone === 'masjid' || zone === 'baqi') && <p>{t(`world.areaNote.${zone}`)}</p>}
+      {(zone === 'masjid' || isMosque(zone)) && <p>{t('world.areaNote.masjid')}</p>}
+      {zone === 'baqi' && <p>{t('world.areaNote.baqi')}</p>}
       <span className="world__banner-rule" aria-hidden="true" />
-    </div>
-  )
-}
-
-function PortalNotice() {
-  const { t } = useTranslation()
-  const near = useWorld((s) => s.nearPortal)
-  return (
-    <div className="world__toast" data-show={near} role="status">
-      <LockIcon />
-      <span>{t('world.portalLocked')}</span>
     </div>
   )
 }
@@ -221,6 +217,8 @@ function RunButton() {
 
 function Loading() {
   const { t } = useTranslation()
+  const place = usePlace((s) => s.place)
+  const known = useMisi((s) => s.status === 'ready' || s.status === 'local')
   const { active, progress } = useProgress()
   // Stays up until the whole city is on screen (not merely until the first files arrive),
   // or until a load fails and the problem notice takes over.
@@ -237,6 +235,7 @@ function Loading() {
     const id = window.setTimeout(() => {
       setDone(true)
       useWorldReady.getState().setOpened()
+      useAppStore.getState().enter()
     }, 350)
     return () => window.clearTimeout(id)
   }, [finished])
@@ -244,11 +243,11 @@ function Loading() {
   return (
     <div className="world__loading" data-fading={finished}>
       <img src="/brand/rawi-logo.webp" alt="" />
-      <p className="world__loading-title">{t('world.loading')}</p>
+      <p className="world__loading-title">{known ? t('world.loading', { city: t(`world.cities.${place}`) }) : ' '}</p>
       <div className="world__bar" role="progressbar" aria-valuenow={Math.round(shown)} aria-valuemin={0} aria-valuemax={100}>
         <span style={{ transform: `scaleX(${shown / 100})` }} />
       </div>
-      <p className="world__loading-hint">{t('world.loadingHint')}</p>
+      <p className="world__loading-hint">{known ? t('world.loadingHint', { city: t(`world.cities.${place}`) }) : ' '}</p>
     </div>
   )
 }
@@ -281,12 +280,21 @@ export function WorldScreen() {
   const [hint, setHint] = useState(true)
   const opened = useWorldReady((s) => s.opened)
   const panel = useBab1((s) => s.panel)
+  useMisiSession()
   useBab1Session()
+  useMisiKeys()
   useBab1Keys()
+  const reading = useMisi((s) => s.panel !== null)
+  // Which city the character was in comes first; then that one world is fetched. Known once is known for
+  // good: reading the journey again (an account just made, say) does not take the world away.
+  const loaded = useMisi((s) => s.status === 'ready' || s.status === 'local')
+  const [known, setKnown] = useState(loaded)
+  if (loaded && !known) setKnown(true)
 
   const settings = useSettings((s) => s.page !== null)
   const prayer = useSolat((s) => s.call !== null)
   const { compass, quest, controlHint, hudSize, hudAlpha } = useSettings((s) => s.now)
+  const { open, city, visit, failed } = usePlace()
 
   // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it leaves.
   useEffect(() => {
@@ -325,7 +333,7 @@ export function WorldScreen() {
   return (
     <div className="world">
       <Suspense fallback={null}>
-        <MadinahWorld />
+        {open && known && (city ? <KotaWorld key={visit} city={city} /> : <MadinahWorld key={visit} />)}
       </Suspense>
       <div className="world__hud kit" style={{ '--hud-size': hudSize / 100, '--hud-alpha': hudAlpha / 100 } as CSSProperties}>
         <HeroPlate />
@@ -336,30 +344,31 @@ export function WorldScreen() {
         <QuickBar />
         <Minimap />
         <AreaBanner />
-        <PortalNotice />
         <DoorPrompt touch={touch} />
         <MountPrompt touch={touch} />
         <MountNotice />
         <ShoePrompt touch={touch} />
         <ShoeNotice />
         <Bab1Prompt touch={touch} />
+        <MisiPrompt touch={touch} />
         <Bab1Toast />
         <p className="world__hint" data-show={hint && controlHint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>
         {/* While a panel is open the traveller stands still: no joystick under it. */}
-        {touch && panel === null && (
+        {touch && panel === null && !reading && (
           <>
             <Joystick />
             <RunButton />
           </>
         )}
         <Bab1Panels />
+        <MisiPanels />
         <SleepFade />
       </div>
-      <Loading />
+      <Loading key={visit} />
       <AskPlace />
-      {assetError && <Problem message={t('world.assetError')} />}
+      {(assetError || failed) && <Problem message={t('world.assetError')} />}
     </div>
   )
 }

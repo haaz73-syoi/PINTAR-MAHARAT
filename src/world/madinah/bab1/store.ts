@@ -11,6 +11,7 @@
 import { create } from 'zustand'
 import { useSettings } from '../../../app/settings'
 import type { HeroId } from '../../../firebase/heroes'
+import { kini } from '../../kota/kini'
 import { questNear } from '../mounts'
 import { input, setPaused } from '../input'
 import { teleport } from '../playerState'
@@ -167,7 +168,7 @@ export const useBab1 = create<Bab1Store>((set, get) => {
         set({ status: 'ready', state, rev: saved?.rev ?? 0 })
         savedEnergy = state.energy
         syncLive(state, true)
-        if (state.spawn === 'rumah') teleport.to = wakeSpot()
+        if (state.spawn === 'rumah' && !kini.kota) teleport.to = wakeSpot()
         if (!saved || state !== loaded) void flush()
         if (state !== loaded) {
           const key = loaded.sack ? 'arrive.sack' : 'arrive.container'
@@ -192,7 +193,7 @@ export const useBab1 = create<Bab1Store>((set, get) => {
       live.active = false
       live.heavy = false
       questNear.handsFull = false
-      questNear.dist = Infinity
+      questNear.bab1 = Infinity
       if (get().panel) setPaused(false)
       set({ status: 'off', panel: null, target: null, prompt: null })
     },
@@ -312,7 +313,7 @@ export function activeHint(s: Pick<Bab1Store, 'state' | 'hint' | 'hintFor'>) {
  */
 export function hintMark(s: Pick<Bab1Store, 'state' | 'hint' | 'hintFor'>): { x: number; z: number; r: number; pin: boolean } | null {
   const { goal, level } = activeHint(s)
-  if (!goal || level === 0) return null
+  if (!goal || level === 0 || kini.kota) return null
   const p = placeOf(goal.target)
   if (level === 2) return { x: p.x, z: p.z, r: 0, pin: true }
   const zone = TARGET_ZONE[goal.target]

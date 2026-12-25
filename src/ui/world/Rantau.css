@@ -1,0 +1,319 @@
+/* The travel map: a parchment as large as the screen allows, and a leather card beside it. */
+.rantau {
+  --gap: clamp(0.6rem, 1.6vw, 1.6rem);
+  --card: clamp(13.5rem, 24vw, 22rem);
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: max(0.6rem, env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+  background: radial-gradient(circle at 42% 50%, rgb(30 18 8 / 0.5), rgb(10 6 3 / 0.86));
+  animation: rantau-in 0.35s var(--ease-out) both;
+}
+
+@keyframes rantau-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rantau__map {
+  position: relative;
+  flex: none;
+  width: min(calc(100vw - var(--card) - 3 * var(--gap)), calc((100vh - 1.8rem) * 1.5));
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  filter: drop-shadow(0 1.1rem 1.8rem rgb(0 0 0 / 0.55));
+  animation: rantau-map 0.5s var(--ease-out) both;
+}
+
+@keyframes rantau-map {
+  from {
+    transform: translateY(0.8rem) scale(0.985);
+  }
+}
+
+.rantau__paper,
+.rantau__paper canvas,
+.rantau__map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.35rem;
+}
+
+.rantau__map path {
+  fill: none;
+  stroke: #84341f;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1 13;
+  opacity: 0.45;
+}
+
+.rantau__map path[data-open='true'] {
+  stroke-dasharray: 16 12;
+  opacity: 0.92;
+}
+
+/* A city: a wax seal, and its name in ink on a slip of paper. */
+.rantau__city {
+  --seal: max(1.75rem, 4.5cqw);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--seal);
+  height: var(--seal);
+  margin: calc(var(--seal) / -2);
+  padding: 0;
+  color: #f7e8c2;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* A finger needs more than the seal itself. */
+.rantau__city::before {
+  content: '';
+  position: absolute;
+  inset: -0.55rem;
+  border-radius: 50%;
+}
+
+.rantau__city i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 700 calc(var(--seal) * 0.5) / 1 var(--font-body);
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 36% 30%, #c9543a, #96301d 58%, #6d1f12);
+  box-shadow: inset 0 0 0 calc(var(--seal) * 0.09) rgb(255 214 170 / 0.24), inset 0 -2px 4px rgb(40 8 2 / 0.5), 0 3px 6px rgb(50 25 8 / 0.5);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.rantau__city i img {
+  width: 62%;
+}
+
+.rantau__city i svg {
+  font-size: calc(var(--seal) * 0.46);
+}
+
+.rantau__city[data-done='true'] i {
+  background: radial-gradient(circle at 36% 30%, #2f9d62, #14573f 58%, #0b382a);
+}
+
+.rantau__city[data-open='false'] i {
+  background: radial-gradient(circle at 36% 30%, #a88c68, #78603f 58%, #564127);
+}
+
+.rantau__city span {
+  position: absolute;
+  padding: 0.12em 0.55em 0.16em;
+  font: 700 max(0.8rem, 2.05cqw) / 1.15 var(--font-display);
+  white-space: nowrap;
+  color: #40240f;
+  background: rgb(243 226 184 / 0.88);
+  border: 1px solid rgb(107 69 38 / 0.5);
+  border-radius: 0.2em;
+}
+
+.rantau__city[data-side='right'] span {
+  left: calc(100% + 0.35rem);
+  top: 50%;
+  translate: 0 -50%;
+}
+.rantau__city[data-side='left'] span {
+  right: calc(100% + 0.35rem);
+  top: 50%;
+  translate: 0 -50%;
+}
+.rantau__city[data-side='above'] span {
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+}
+.rantau__city[data-side='below'] span {
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.rantau__city:hover i {
+  transform: scale(1.08);
+}
+
+.rantau__city[aria-pressed='true'] {
+  z-index: 1;
+}
+
+.rantau__city[aria-pressed='true'] i {
+  transform: scale(1.16);
+  box-shadow: inset 0 0 0 calc(var(--seal) * 0.09) rgb(255 214 170 / 0.3), 0 0 0 3px #f3e2b8, 0 0 0 5px #8a5a2c, 0 5px 10px rgb(50 25 8 / 0.55);
+}
+
+.rantau__city[aria-pressed='true'] span {
+  color: #fbeecb;
+  background: #5b3216;
+  border-color: #d9ab59;
+}
+
+.rantau__city:focus-visible {
+  outline: none;
+}
+
+.rantau__city:focus-visible span {
+  outline: 3px solid #1c6a52;
+  outline-offset: 2px;
+}
+
+/* Where one is: a ring that opens and fades. */
+.rantau__city[data-here='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #1c6a52;
+  border-radius: 50%;
+  animation: rantau-here 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes rantau-here {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.rantau__card {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--card);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: clamp(0.9rem, 1.6vw, 1.6rem);
+}
+
+.rantau__card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.rantau__card h2 {
+  margin: 0;
+  font: 700 clamp(1.05rem, 1.75vw, 1.6rem) / 1.15 var(--font-display);
+}
+
+.rantau__about {
+  display: grid;
+  gap: 0.45rem;
+  min-height: clamp(7rem, 24vh, 13rem);
+  align-content: start;
+  animation: rantau-in 0.3s var(--ease-out) both;
+}
+
+.rantau__about h3 {
+  margin: 0;
+  font: 700 clamp(1.35rem, 2.5vw, 2.3rem) / 1.1 var(--font-display);
+  color: var(--hud-ivory);
+  text-shadow: var(--text-shade);
+}
+
+.rantau__about p {
+  margin: 0;
+  font-size: calc(clamp(0.85rem, 1.15vw, 1.05rem) * var(--t));
+  line-height: 1.45;
+}
+
+.rantau__theme {
+  color: var(--vellum-dim);
+}
+
+.rantau__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.rantau__state .badge {
+  position: static;
+  padding: 0.28em 0.7em;
+  font: 600 calc(0.82rem * var(--t)) / 1.2 var(--font-body);
+}
+
+.rantau__why {
+  padding: 0.5rem 0.65rem;
+  color: #f7dfc6;
+  background: rgb(20 10 4 / 0.42);
+  border-inline-start: 3px solid #c9785b;
+  border-radius: 0.2rem;
+}
+
+.rantau__go {
+  min-height: 2.9rem;
+  padding: 0.55rem 1rem;
+  font: 700 calc(clamp(0.95rem, 1.3vw, 1.15rem) * var(--t)) / 1.2 var(--font-display);
+  color: var(--hud-ink);
+  background: linear-gradient(180deg, #f8e2a4, #d9ab59 55%, #b9853a);
+  border: 1px solid #f9e8b8;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.35rem 0.8rem rgb(0 0 0 / 0.4);
+  cursor: pointer;
+  transition: filter 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+.rantau__go:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.rantau__go:focus-visible {
+  outline: 3px solid #fff3cf;
+  outline-offset: 2px;
+}
+
+.rantau__note {
+  margin: auto 0 0;
+  font-size: calc(0.76rem * var(--t));
+  line-height: 1.4;
+  color: var(--hud-dim);
+}
+
+@media (max-height: 500px) {
+  .rantau__card {
+    gap: 0.4rem;
+    padding: 0.8rem 0.9rem;
+  }
+  .rantau__about {
+    min-height: 0;
+    gap: 0.3rem;
+  }
+  .rantau__go {
+    min-height: 2.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rantau,
+  .rantau__map,
+  .rantau__about {
+    animation: none;
+  }
+  .rantau__city[data-here='true']::after {
+    animation: none;
+    transform: scale(1.3);
+  }
+}

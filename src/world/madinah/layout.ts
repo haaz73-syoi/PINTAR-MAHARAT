@@ -7,6 +7,8 @@ import { v2Ground, v2Hill } from './tapakV2'
 import { tentFloor } from './khemah'
 import { GARDEN_SOLIDS, gardenFloor } from './kebun'
 import { countryHeight, inCountry, mountainAt } from './medan'
+import { kini } from '../kota/kini'
+import type { KotaZone } from '../kota/kota'
 
 /*
  * Madinah, Peringkat 1: the layout drawn in docs/peta/madinah-pandangan-atas.svg.
@@ -16,7 +18,7 @@ import { countryHeight, inCountry, mountainAt } from './medan'
 
 /** The town's own areas (drawn as rectangles in layout.json). */
 export type TownZone = 'karavan' | 'pasar' | 'masjid' | 'rumah_ilmu' | 'kebun'
-export type ZoneId = TownZone | 'portal' | LandmarkId
+export type ZoneId = TownZone | 'portal' | LandmarkId | KotaZone
 
 export interface Rect {
   x: number
@@ -83,8 +85,9 @@ export interface Area {
 
 export const MOSQUE: Area = { minX: MASJID.minX, maxX: MASJID.maxX, minZ: MASJID.minZ, maxZ: MASJID.maxZ }
 
+/** In the masjid (in another city: in one of its mosques). Brisk steps, never a run. */
 export function insideMosque(x: number, z: number) {
-  return insideMasjid(x, z)
+  return kini.kota ? kini.kota.mosque(x, z) : insideMasjid(x, z)
 }
 
 /* ---------- Rumah ilmu: a courtyard house with its door facing the road (east) ---------- */
@@ -514,6 +517,7 @@ export const HOUSE_FLOOR = 0.03
  * porticoes, hall floor and carpets instead of sinking into them (the mosque's floor is measured from its model).
  */
 export function groundHeight(x: number, z: number, feet?: number): number {
+  if (kini.kota) return kini.kota.ground(x, z, feet)
   const country = countryHeight(x, z)
   if (country !== null) return country
   if (insideMosque(x, z)) return masjidFloor(x, z)
@@ -524,10 +528,10 @@ export function groundHeight(x: number, z: number, feet?: number): number {
 }
 
 /** Sand underfoot: not paving, carpet, a house's floor or the market's. */
-export const onSand = (x: number, z: number) => inCountry(x, z) || groundHeight(x, z) < 0.005
+export const onSand = (x: number, z: number) => (kini.kota ? kini.kota.sand(x, z) : inCountry(x, z) || groundHeight(x, z) < 0.005)
 
 /** Sloping ground: a hill, a mountain or the dunes. */
-export const onSlope = (x: number, z: number) => inCountry(x, z) || v2Hill(x, z)
+export const onSlope = (x: number, z: number) => (kini.kota ? kini.kota.slope(x, z) : inCountry(x, z) || v2Hill(x, z))
 
 /** How steeply the ground climbs in a direction (rise over run, below zero downhill); 0 in the town. */
 export function gradeAhead(x: number, z: number, heading: number, reach = 0.7) {
@@ -543,11 +547,13 @@ export function slopePace(grade: number) {
 }
 
 export function insideHouse(x: number, z: number) {
+  if (kini.kota) return kini.kota.room(x, z)
   return HOUSE_ROOMS.some((r) => Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2)
 }
 
 /** Which house the point is inside (its ground-floor rooms), or null. */
 export function houseAt(x: number, z: number): HousePlan | null {
+  if (kini.kota) return null
   for (let k = 0; k < HOUSES.length; k++) {
     const r = HOUSE_ROOMS[k]
     if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return HOUSES[k]
@@ -599,6 +605,7 @@ export const SOLIDS: Box[] = [
 
 /** Which area the player is standing in, for the name banner. */
 export function zoneAt(x: number, z: number): ZoneId | null {
+  if (kini.kota) return kini.kota.zone(x, z)
   if (inCountry(x, z)) return mountainAt(x, z)
   if (Math.hypot(x - PORTAL.x, z - PORTAL.z) < 14) return 'portal'
   if (insideMosque(x, z)) return 'masjid'

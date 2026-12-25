@@ -61,7 +61,7 @@ export interface Person {
   walk?: Walk
 }
 
-interface Chat {
+export interface Chat {
   /** Whose turn it is to speak. */
   members: Person[]
   speaker: number
@@ -85,13 +85,13 @@ interface Walk {
 }
 
 /** Something to stop for on the way: a shop's counter, the well. */
-interface Errand {
+export interface Errand {
   x: number
   z: number
   clip: Clip
 }
 
-interface Home {
+export interface Home {
   x: number
   z: number
   r: number
@@ -129,7 +129,7 @@ function lineFree(ax: number, az: number, bx: number, bz: number) {
   return true
 }
 
-type Line = [number, number][]
+export type Line = [number, number][]
 /** The streets people use: the town's main road, the road to the garden and on past the well, and paths across the caravan ground. */
 export const STREETS: Line[] = [
   LAYOUT.road,
@@ -234,7 +234,21 @@ const WOMEN: Partial<Record<ModelId, { robe: Tone; cloth: Tone }[]>> = {
 const SKINS = [1, 1, 0.9, 0.78, 0.66]
 
 /** Everyone in the town. Built once the solid things are known; the same people every time. */
-export const CROWD: { people: Person[]; streets: Node[]; solid: Person['circle'][] } = { people: [], streets: [], solid: [] }
+export const CROWD: { people: Person[]; streets: Node[]; solid: Person['circle'][]; errands: Errand[] } = { people: [], streets: [], solid: [], errands: [] }
+
+/** Who is in a place: those who stand, talk, work or sit there, and those who walk its streets. */
+export interface CrowdPlan {
+  chats: { x: number; z: number; who: ModelId[]; turn: number }[]
+  /** On their feet at one spot: sellers, buyers, workers. */
+  posts: { x: number; z: number; face: number; model: ModelId; clip: Clip; own?: boolean; holds?: Person['holds']; bare?: boolean }[]
+  /** The seated, already in their places (`n`: the number of the first). */
+  seated: (n: number) => Person[]
+  /** People of a story: their solid posts belong to the story. */
+  story: () => Person[]
+  streets: Line[]
+  walkers: { home: Home; who: ModelId[] }[]
+  errands: Errand[]
+}
 
 /** Whether the townspeople are in the way: only while they are drawn. */
 export function standInTheWay(on: boolean) {
@@ -399,10 +413,27 @@ function camp(n: number) {
 /** Legs of the seated: solid too, so nobody walks through their knees. */
 const knees = (p: Person): Person['circle'] => ({ x: p.pos.x + Math.sin(p.heading) * 0.42, z: p.pos.z + Math.cos(p.heading) * 0.42, r: 0.24, owner: p })
 
-export function buildCrowd() {
+/** The people of Madinah. */
+export const madinahCrowd = (): CrowdPlan => ({
+  chats: CHATS,
+  posts: [...MARKET, ...WORKERS.map((w) => ({ ...w, bare: true }))],
+  seated: camp,
+  story: () =>
+    STORY.map((q, i) => {
+      const { x, z, face } = placeOf(q.id)
+      const p = person(q.model, x, z, face ?? 0, q.clip, 200 + i, true)
+      p.tones = q.tones ?? {}
+      return p
+    }),
+  streets: STREETS,
+  walkers: WALKERS,
+  errands: ERRANDS,
+})
+
+export function buildCrowd(plan: CrowdPlan = madinahCrowd()) {
   const people: Person[] = []
   let n = 1
-  for (const c of CHATS) {
+  for (const c of plan.chats) {
     const members = c.who.map((m, i) => {
       const a = c.turn + (i * 2 * Math.PI) / c.who.length
       const r = c.who.length > 2 ? 0.72 : 0.6
@@ -412,27 +443,24 @@ export function buildCrowd() {
     for (const p of members) p.chat = chat
     people.push(...members)
   }
-  for (const m of MARKET) people.push(person(m.model, m.x, m.z, m.face, m.clip, n++, m.own))
-  for (const w of WORKERS) {
-    const p = person(w.model, w.x, w.z, w.face, w.clip, n++)
-    p.holds = w.holds
-    p.bare = true
+  for (const m of plan.posts) {
+    const p = person(m.model, m.x, m.z, m.face, m.clip, n++, m.own)
+    p.holds = m.holds
+    if (m.bare) p.bare = true
     people.push(p)
   }
-  const seated = camp(400)
+  const seated = plan.seated(400)
   people.push(...seated)
   const solid = people.length
-  for (const q of STORY) {
-    const { x, z, face } = placeOf(q.id)
-    const p = person(q.model, x, z, face ?? 0, q.clip, n++, true)
-    p.tones = q.tones ?? {}
-    people.push(p)
-  }
-  const streets = buildStreets()
+  const story = plan.story()
+  people.push(...story)
+  n += story.length
+  const streets = buildStreets(plan.streets)
   const part = mainPart(streets).filter((k) => streets[k].next.length)
   let first = 6
-  for (const { home, who } of WALKERS) {
+  for (const { home, who } of plan.walkers) {
     const near = part.filter((k) => Math.hypot(streets[k].x - home.x, streets[k].z - home.z) < home.r)
+    if (!near.length) continue
     who.forEach((m, i) => {
       const random = seeded(n * 31 + 7)
       const from = near[Math.floor(((i + 0.5) / who.length) * near.length)]
@@ -449,7 +477,8 @@ export function buildCrowd() {
   }
   CROWD.people = people
   CROWD.streets = streets
-  CROWD.solid = [...people.filter((_, i) => i < solid || i >= solid + STORY.length).map((p) => p.circle), ...seated.filter((p) => p.seat).map(knees)]
+  CROWD.errands = plan.errands
+  CROWD.solid = [...people.filter((_, i) => i < solid || i >= solid + story.length).map((p) => p.circle), ...seated.filter((p) => p.seat).map(knees)]
 }
 
 /* ------------------------------------------------------------------ each frame */
@@ -495,7 +524,7 @@ function choose(p: Person, w: Walk) {
   const back = w.from
   const e = on.length ? on[Math.floor(w.random() * on.length)] : (node.next.find((q) => q.to === back) ?? node.next[0])
   // Now and then they stop: at a shop or the well for something there, elsewhere for a breath.
-  w.errand = ERRANDS.find((q) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < 4.2)
+  w.errand = CROWD.errands.find((q) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < 4.2)
   if (w.random() < (w.errand ? 0.3 : 0.05)) w.pause = w.errand ? 6 + w.random() * 8 : 2 + w.random() * 5
   w.from = w.to
   w.to = e ? e.to : back
