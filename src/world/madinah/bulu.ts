@@ -153,9 +153,9 @@ function hairMaterial(from: THREE.MeshStandardMaterial, tex: CoatTextures, metre
     vertexColors: true,
     map: tex.strands,
     alphaTest: 0.4,
-    // Fine tips fade over the screen's samples instead of breaking into hard pixels.
-    // Not black hair: the page's blue would show through its half-covered tips.
-    alphaToCoverage: !black,
+    // The camels' fine tips fade over the screen's samples. Not the horses' full manes and tails: half-covered
+    // tips lying over one another speckle white hair, and let the page's blue through black hair.
+    alphaToCoverage: from.name.startsWith('Unta'),
     side: THREE.DoubleSide,
     roughness: 0.6,
   })

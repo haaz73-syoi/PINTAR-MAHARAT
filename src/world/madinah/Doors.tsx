@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DOORS, DOOR_STYLES, LEAF_MATS, doorDistance, ease, leafMatrix, leafMirrored, leafParts, mirrorX, type Door, type DoorStyle } from './doors'
+import { doorSound } from './bunyi'
 import { input } from './input'
 import { doorNear, mountWins, questWins, rackWins, ride } from './mounts'
 import { shoesForbidden, useShoes } from './shoes'
@@ -113,6 +114,8 @@ export function Doors() {
         const next = d.target > d.t ? Math.min(1, d.t + step) : Math.max(0, d.t - step)
         // Closing onto someone standing in the swing: the door waits (V2 doors).
         if (!(next < d.t && d.blocked?.(next))) {
+          if (d.t === 0) doorSound(d, 'opens')
+          else if (next === 0) doorSound(d, 'shuts')
           d.t = next
           place(i)
         }

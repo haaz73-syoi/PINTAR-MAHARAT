@@ -3,7 +3,8 @@
 | Fail | Sumber |
 |---|---|
 | `unta.glb` | Dibina oleh pemilik dalam Blender (`RAWI-Unta-Kafilah-V2.blend`); dirangka, dianimasi dan diringankan oleh Claude. |
-| `kuda.glb` | Dibina oleh pemilik dalam Blender (`RAWI-Kuda-Putih-Menjulang-Lengkap.blend`); dirangka, dianimasi dan diringankan oleh Claude. |
+| `kuda-putih.glb` | Kuda putih dalam permainan sejak 25 Dis 2026: badan, surai, ekor, pelana dan gerak yang sama dengan Barq (`RAWI-Barq.blend` milik pemilik), dengan bulu putih bersih. |
+| `kuda.glb` | Kuda putih yang lama. Dibina oleh pemilik dalam Blender (`RAWI-Kuda-Putih-Menjulang-Lengkap.blend`); dirangka, dianimasi dan diringankan oleh Claude. Disimpan, tetapi tidak lagi dimuat oleh permainan. |
 
 ## Cara dihasilkan semula
 
@@ -64,4 +65,9 @@ Tiada AI penjana model digunakan.
 ```bash
 python -I tools/blender/haiwan/barq.py -- RAWI-Barq.blend barq-mentah.glb
 npx gltf-transform meshopt barq-mentah.glb public/models/haiwan/barq.glb
+```
+- **Kuda putih** (25 Dis 2026, pilihan pemilik: "ikut style kuda coklat, warna putih kekal") dibina daripada fail Barq yang sama dengan pilihan `--putih`: bentuk, helaian surai dan ekor serta geraknya sama; hanya warna yang berlainan.
+
+```bash
+python -I tools/blender/haiwan/barq.py -- RAWI-Barq.blend keluar/kuda-putih.glb --putih
 ```

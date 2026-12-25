@@ -456,13 +456,13 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.volume.music.label` | Muzik Latar | <span dir="rtl">الموسيقى الخلفية</span> | menunggu semakan |  |
 | `settings.volume.music.info` | Laraskan kelantangan muzik sepanjang pengembaraan anda di dunia RAWI. | <span dir="rtl">اضبط مستوى الموسيقى طوال رحلتك في عالم راوي.</span> | menunggu semakan |  |
 | `settings.volume.npc.label` | Suara NPC | <span dir="rtl">أصوات الشخصيات</span> | menunggu semakan |  |
-| `settings.volume.npc.info` | Suara orang yang anda temui di kota. | <span dir="rtl">أصوات الناس الذين تلقاهم في المدينة.</span> | menunggu semakan |  |
+| `settings.volume.npc.info` | Suara orang yang anda temui di kota, dan riuh perlahan di pasar. | <span dir="rtl">أصوات الناس الذين تلقاهم في المدينة، وهمهمة السوق.</span> | menunggu semakan | Diubah 25 Dis: bunyi pasar kini wujud |
 | `settings.volume.nature.label` | Bunyi Persekitaran | <span dir="rtl">أصوات البيئة</span> | menunggu semakan |  |
-| `settings.volume.nature.info` | Angin, air telaga dan suasana pasar. | <span dir="rtl">الريح وماء البئر وأجواء السوق.</span> | menunggu semakan |  |
+| `settings.volume.nature.info` | Angin, burung, air telaga dan api. | <span dir="rtl">الريح والطيور وماء البئر والنار.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.volume.effects.label` | Kesan Bunyi | <span dir="rtl">المؤثرات الصوتية</span> | menunggu semakan |  |
-| `settings.volume.effects.info` | Pintu, langkah kaki dan barang yang diangkat. | <span dir="rtl">الأبواب والخطوات والأشياء التي تحملها.</span> | menunggu semakan |  |
+| `settings.volume.effects.info` | Pintu, langkah kaki, haiwan dan barang yang diangkat. | <span dir="rtl">الأبواب والخطوات والحيوانات والأشياء التي تحملها.</span> | menunggu semakan | Diubah 25 Dis |
 | `settings.volume.ui.label` | Bunyi Antara Muka | <span dir="rtl">أصوات الواجهة</span> | menunggu semakan |  |
-| `settings.volume.ui.info` | Ketukan halus apabila butang ditekan. Gerakkan untuk mendengar contohnya. | <span dir="rtl">نقرة خفيفة عند الضغط على زر. حرّك المؤشر لتسمع مثالًا.</span> | menunggu semakan |  |
+| `settings.volume.ui.info` | Sentuhan lembut apabila butang ditekan. Gerakkan untuk mendengar contohnya. | <span dir="rtl">نقرة خفيفة عند الضغط على زر. حرّك المؤشر لتسمع مثالًا.</span> | menunggu semakan |  |
 | `settings.volume.quran.label` | Audio Bacaan Al-Quran | <span dir="rtl">صوت تلاوة القرآن</span> | menunggu semakan |  |
 | `settings.volume.quran.info` | Kelantangan bacaan Al-Quran, berasingan daripada bunyi lain. | <span dir="rtl">مستوى صوت تلاوة القرآن، منفصل عن بقية الأصوات.</span> | menunggu semakan |  |
 | `settings.mute` | Senyapkan {{name}} | <span dir="rtl">كتم {{name}}</span> | menunggu semakan |  |
@@ -547,7 +547,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.player.shuffle` | Main rawak | <span dir="rtl">ترتيب عشوائي</span> | menunggu semakan |  |
 | `settings.player.repeat` | Ulang senarai | <span dir="rtl">تكرار القائمة</span> | menunggu semakan |  |
 | `settings.player.seek` | Kedudukan lagu | <span dir="rtl">الموضع في المقطوعة</span> | menunggu semakan |  |
-| `settings.player.missing` | Muzik belum ada. Tajuk ini contoh. | <span dir="rtl">لا توجد موسيقى بعد. العناوين أمثلة.</span> | menunggu semakan | Keluar bila butang main ditekan; hilang apabila muzik sebenar dimasukkan |
+| `settings.player.missing` | Lagu ini belum ada lagi. | <span dir="rtl">هذه المقطوعة لم تُضف بعد.</span> | menunggu semakan | Diubah 25 Dis. Keluar bila lagu yang belum digubah dipilih |
 | `settings.key.walk` | Berjalan | <span dir="rtl">المشي</span> | menunggu semakan |  |
 | `settings.key.run` | Berlari | <span dir="rtl">الجري</span> | menunggu semakan |  |
 | `settings.key.look` | Lihat sekeliling | <span dir="rtl">النظر حولك</span> | menunggu semakan |  |

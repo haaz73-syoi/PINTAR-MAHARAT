@@ -5,6 +5,7 @@
 | `salim.glb` | Dibina oleh pemilik dalam Blender (`RAWI_-_Salim_V7.blend`, 17 Dis 2026); diringankan dan disediakan untuk permainan oleh Claude. Kepala asas dan mata daripada MakeHuman (CC0), tekstur iris "brown_eye" CC0 (dalam fail pemilik). |
 | `hitam.glb`, `purdah.glb`, `gading.glb` | Tiga wanita, dibina oleh Claude di atas badan, tangan dan kasut `RAWI-Maryam.blend` pemilik (24 Dis 2026). Semua pakaian dijahit dan disimulasi sendiri, corak kaftan dilukis sendiri, muka diubah bentuk. Tiga model Fab yang diberi pemilik dilihat sebagai rujukan gaya sahaja: tiada jaring, tekstur, corak atau wajah yang disalin. |
 | `imran.glb`, `nabil.glb`, `sulaiman.glb` | Dibina oleh pemilik dalam Blender (pek `RAWI-NPC`: `RAWI-Imran.blend`, `RAWI-Nabil.blend`, `RAWI-Sulaiman.blend`, 23 Dis 2026); diringankan, diberi rangka dan gerak oleh Claude. Badan asas MakeHuman (CC0). |
+| `imran-duduk.glb`, `nabil-duduk.glb`, `sulaiman-duduk.glb`, `gading-duduk.glb`, `purdah-duduk.glb` | Orang yang sama ketika duduk di khemah (25 Dis 2026), dibuat oleh Claude daripada fail watak di atas: bentuk duduk dengan jubah yang dijatuhkan oleh simulasi kain, dan empat gerak (mendengar, berbual, minum kopi, menjaga api). Tiada warna di dalamnya; warnanya dipinjam daripada fail yang berdiri. |
 | `*-topeng.webp` | Kawasan kain dan kulit setiap watak (dibakar daripada fail yang sama), untuk menukar warna pakaian orang ramai. |
 
 Salim ialah penjual kurma di gerai "Kurma & Buah" di pasar (Bab 1). Model statik (tiada rangka); permainan memberi gerak nafas yang halus.
@@ -43,3 +44,9 @@ sh tools/blender/npc/kemas.sh keluar imran public/models/npc gltf-transform pyth
 - `gaya.py` + `kain/` (tiga wanita, 24 Dis 2026): `kain/buat.sh` menjahit kain rata dan menjatuhkannya pada badan dengan simulasi sendiri (`jahit.cpp`), `gaya.py` menukarnya menjadi pakaian berbenang dan mengubah muka. `tudung.py`: bahu ditirus dan alat jaring kain yang dikongsi. Fail Blender pemilik tidak diubah.
 - `warga_gerak.py`: berjalan dengan cara jalan Hamzah (`tools/blender/watak/animate_v2.py`, tidak diubah), jubah memberi laluan kepada kaki; tiga wanita memakai tetapan jalan dan lari Hamzah yang tepat, dengan tulang tambahan untuk hujung selendang dan purdah; juga berdiri, berbual, melipat, mencangkul, menyusun kurma dan memegang bakul.
 - Dalam permainan (`src/world/madinah/Ramai.tsx`) semua orang satu watak dilukis serentak oleh kad grafik.
+- `duduk.py` (25 Dis 2026): mendudukkan watak di kusyen setinggi 40 cm. Satu tiub kain seukuran jubah disimulasi pada badan yang sedang duduk, dan jubah asal mengikutinya, dengan kelim di buku lali dan tapak kaki di lantai; skrip mencetak `LULUS` jika kedua-dua kaki berada di dalam kain, atau `GAGAL` jika tidak. Fail yang berdiri tidak diubah.
+
+```bash
+python -I tools/blender/npc/duduk.py keluar/imran-rangka.glb keluar/imran keluar/imran.json tools/blender/watak/animate_v2.py tools/blender/npc/warga_gerak.py
+sh tools/blender/npc/duduk_kemas.sh keluar/imran-duduk.glb public/models/npc/imran-duduk.glb gltf-transform
+```

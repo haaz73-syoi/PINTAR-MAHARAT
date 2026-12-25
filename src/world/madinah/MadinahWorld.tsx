@@ -28,6 +28,7 @@ import { Ramai } from './Ramai'
 import { Pasar } from './Pasar'
 import { Serak } from './Serak'
 import { Teduh } from './Teduh'
+import { WorldSound } from './WorldSound'
 import { phaseFromClock, useLowQuality, useWorld, type Phase } from './worldStore'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
 
@@ -364,6 +365,8 @@ export default function MadinahWorld() {
             <Ready part="animals" />
           </Suspense>
         </AssetBoundary>
+        {/* After whatever moves: steps and hooves are heard as they land. */}
+        <WorldSound phase={phase} />
         <Ramai fill={light.fill} />
         {!low && (
           <Suspense fallback={null}>

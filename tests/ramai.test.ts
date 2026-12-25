@@ -4,7 +4,7 @@ import { BAB1_SOLIDS, PLACES } from '../src/world/madinah/bab1/places'
 import { CIRCLES, collide, EXTRA_SOLIDS } from '../src/world/madinah/collide'
 import { buildHouses } from '../src/world/madinah/houses'
 import { groundHeight } from '../src/world/madinah/layout'
-import { HERD, refreshCircles } from '../src/world/madinah/mounts'
+import { HERD, moveAnimal, refreshCircles } from '../src/world/madinah/mounts'
 import '../src/world/madinah/tambat'
 import { playerPosition } from '../src/world/madinah/playerState'
 import { buildCrowd, CROWD, mainPart, moveCrowd, standInTheWay, standsFree } from '../src/world/madinah/ramai'
@@ -25,7 +25,7 @@ const name = (p: (typeof CROWD.people)[number]) => `${p.model} ${p.clip} ${p.pos
 
 describe('orang ramai', () => {
   it('everyone stands on free ground, not in one another or in an animal', () => {
-    const bad = CROWD.people.filter((p) => !story(p) && !standsFree(p.pos.x, p.pos.z)).map(name)
+    const bad = CROWD.people.filter((p) => !story(p) && p.seat !== 'cushion' && !standsFree(p.pos.x, p.pos.z)).map(name)
     expect(bad).toEqual([])
     const close: string[] = []
     CROWD.people.forEach((p, i) => {
@@ -33,6 +33,37 @@ describe('orang ramai', () => {
       for (const a of HERD) if (Math.hypot(p.pos.x - a.pos.x, p.pos.z - a.pos.z) < 2) close.push(`${name(p)} | ${a.kind}`)
     })
     expect(close).toEqual([])
+  })
+
+  it('sixty people, no more than a quarter of them walking about; ten sit in the tents, on a cushion, their feet on free ground', () => {
+    expect(CROWD.people.length).toBe(60)
+    expect(CROWD.people.filter((p) => p.walk).length).toBeLessThanOrEqual(15)
+    const seated = CROWD.people.filter((p) => p.seat)
+    expect(seated.length).toBe(10)
+    for (const p of seated) {
+      expect(standsFree(p.pos.x, p.pos.z, 0.05), name(p)).toBe(p.seat === 'log')
+      expect(standsFree(p.pos.x + Math.sin(p.heading) * 0.64, p.pos.z + Math.cos(p.heading) * 0.64, 0.12), name(p)).toBe(true)
+    }
+  })
+
+  it('every camel and horse of the caravan can be ridden away from its post, past the people beside it', () => {
+    playerPosition.set(0, 0, 170)
+    expect(HERD.map((a) => a.kind).sort()).toEqual(['kuda', 'kuda', 'unta', 'unta', 'unta', 'unta'])
+    for (const a of HERD) {
+      const [at, heading] = [a.pos.clone(), a.heading]
+      let ways = 0
+      for (let k = 0; k < 16; k++) {
+        a.pos.copy(at)
+        a.heading = heading
+        refreshCircles()
+        for (let i = 0; i < 90; i++) moveAnimal(a, heading + Math.max(-i * 0.06, Math.min(i * 0.06, ((k / 16) * 2 - 1) * Math.PI)), 0.1)
+        if (a.pos.distanceTo(at) > 5) ways++
+      }
+      a.pos.copy(at)
+      a.heading = heading
+      refreshCircles()
+      expect(ways, a.id).toBeGreaterThan(3)
+    }
   })
 
   it('the streets hang together and reach every part of the town', () => {

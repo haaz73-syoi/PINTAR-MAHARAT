@@ -523,6 +523,9 @@ export function groundHeight(x: number, z: number, feet?: number): number {
   return v2Ground(x, z, feet) ?? landmarkFloor(x, z) ?? gardenFloor(x, z) ?? tentFloor(x, z)
 }
 
+/** Sand underfoot: not paving, carpet, a house's floor or the market's. */
+export const onSand = (x: number, z: number) => inCountry(x, z) || groundHeight(x, z) < 0.005
+
 /** Sloping ground: a hill, a mountain or the dunes. */
 export const onSlope = (x: number, z: number) => inCountry(x, z) || v2Hill(x, z)
 

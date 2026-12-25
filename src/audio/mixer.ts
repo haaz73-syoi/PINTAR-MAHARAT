@@ -22,6 +22,15 @@ export function levels(s: Settings): Record<VolumeId, number> {
   }
 }
 
+/** Whether the browser lets the page make sound yet: only after a touch, a click or a key. */
+export function whenAllowed() {
+  if (ctx) {
+    if (ctx.state === 'suspended' && document.visibilityState === 'visible') void ctx.resume()
+    return ctx.state === 'running' || navigator.userActivation?.hasBeenActive !== false
+  }
+  return navigator.userActivation?.hasBeenActive ?? true
+}
+
 let ctx: AudioContext | null = null
 let faders: Record<VolumeId, GainNode> | null = null
 
@@ -38,6 +47,11 @@ function desk() {
       // A short glide: a fader that jumps is heard as a click.
       for (const v of VOLUMES) faders![v].gain.setTargetAtTime(to[v], ctx!.currentTime, 0.03)
     })
+    // Another app or tab in front: the game falls silent, and picks up when it is back.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void ctx!.suspend()
+      else void ctx!.resume()
+    })
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return { ctx, faders }
@@ -49,28 +63,35 @@ export function into(kind: Kind): { ctx: AudioContext; out: AudioNode } {
   return { ctx: d.ctx, out: d.faders[kind] }
 }
 
-let knock: AudioBuffer | null = null
+let touch: AudioBuffer | null = null
 
-/** The sound of the interface: a fingertip on a wooden lid, a little higher when something is switched on. */
+/**
+ * The sound of the interface: a fingertip laid on felt. Low, round and quiet; it swells for a few
+ * thousandths of a second instead of striking, which is what made the first one sound like a knock.
+ */
 export function tap(kind: Kind = 'ui', pitch = 1) {
   try {
     const { ctx: c, out } = into(kind)
-    if (!knock) {
-      knock = c.createBuffer(1, Math.round(c.sampleRate * 0.09), c.sampleRate)
-      const d = knock.getChannelData(0)
-      let low = 0
+    if (!touch) {
+      touch = c.createBuffer(1, Math.round(c.sampleRate * 0.14), c.sampleRate)
+      const d = touch.getChannelData(0)
+      let [one, two] = [0, 0]
       for (let i = 0; i < d.length; i++) {
         const t = i / c.sampleRate
-        low += (Math.random() * 2 - 1 - low) * 0.32
+        const rise = t < 0.007 ? 0.5 - 0.5 * Math.cos((Math.PI * t) / 0.007) : 1
+        // The skin's soft brush: noise with everything above about 700 Hz taken off, twice.
+        one += (Math.random() * 2 - 1 - one) * 0.09
+        two += (one - two) * 0.09
         d[i] =
-          (Math.sin(2 * Math.PI * 610 * t) * Math.exp(-t * 95) * 0.5 +
-            Math.sin(2 * Math.PI * 1490 * t) * Math.exp(-t * 170) * 0.22 +
-            low * Math.exp(-t * 260) * 0.7) *
-          Math.min(1, t * 1800)
+          rise *
+          (Math.sin(2 * Math.PI * 392 * t) * Math.exp(-t * 44) * 0.17 +
+            Math.sin(2 * Math.PI * 587 * t) * Math.exp(-t * 62) * 0.055 +
+            two * Math.exp(-t * 90) * 0.6) *
+          Math.min(1, (0.14 - t) * 60)
       }
     }
     const from = c.createBufferSource()
-    from.buffer = knock
+    from.buffer = touch
     from.playbackRate.value = pitch
     from.connect(out)
     from.start()

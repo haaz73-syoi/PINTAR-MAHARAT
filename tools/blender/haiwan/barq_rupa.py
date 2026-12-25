@@ -1,7 +1,8 @@
 # Rupa Barq (dijalankan oleh barq.py selepas rupa.py): bulu coklat mahogani daripada warna pemilik
 # ('Pigmen': belang muka, stoking putih, kaki gelap), surai dan ekor hitam yang beralun.
+# Dengan --putih: bentuk dan rambut yang sama, warnanya putih bersih seperti kuda putih asal.
 EYE = make_mat("Mata", 0.06, 0.0)
-HAIR = make_mat("Barq_Rambut", 0.5, 0.0)      # bulu.ts: rambut hitam, kilau hangat
+HAIR = make_mat("Kuda_Rambut" if PUTIH else "Barq_Rambut", 0.5, 0.0)      # bulu.ts: rambut hitam, kilau hangat
 SKIN_TREE = bvh([BODY])
 part = lambda *n: [o for o in horse if base(o.name).startswith(n)]
 eye_mid = sum(EYES, Vector()) / len(EYES)
@@ -37,6 +38,49 @@ def tack_colour(o, p, n):
     return TINT[o][0], 0.0
 
 
+if PUTIH:
+    COAT, CREAM, GREY, SKIN, PINK = (0.84, 0.82, 0.785), (0.78, 0.73, 0.66), (0.50, 0.48, 0.47), (0.20, 0.185, 0.185), (0.42, 0.33, 0.31)
+    LID = (0.115, 0.1, 0.097)
+    HOOF_TOP = {o: max(v.co.z for v in o.data.vertices) for o in part("Kuku")}
+    LONG = (nose_mid - eye_mid).length
+
+    def horse_colour(o, p, n):
+        nm = base(o.name)
+        if nm.startswith("Telinga"):
+            return mix(COAT, mix(PINK, SKIN, 0.35), step(0.3, 0.8, -n.y)), 0.05
+        if nm.startswith("Kuku"):
+            ring = 0.5 + 0.5 * math.sin(p.z * 520 + noise(p * 30) * 2)
+            c = mix((0.27, 0.235, 0.21), (0.15, 0.13, 0.118), (HOOF_TOP[o] - p.z) / 0.09)
+            return mix(c, (0.11, 0.095, 0.085), ring * 0.35), 0.0
+        if nm.startswith(("Garis mulut", "Lubang hidung")):
+            return (0.05, 0.042, 0.042), 0.0
+        if nm.startswith(("Bibir", "Sayap hidung")):
+            return mix(SKIN, PINK, 0.35), 0.0
+        if o != BODY:
+            return GREY, 0.0
+        c, fur = mix(COAT, CREAM, mottle(p, 2.2) * 0.3), 0.05
+        c = mix(c, GREY, step(0.32, 0.12, p.z) * 0.3)           # kelabu lembut di hujung kaki sahaja
+        c = mix(c, CREAM, step(-0.5, -0.95, n.z) * 0.4)
+        q = p - eye_mid
+        if q.length < 0.75:
+            face = step(0.3, 0.22, (q - FACE * q.dot(FACE)).length)
+            dark = step(0.78, 1.2, q.dot(FACE) / LONG + (mottle(p, 26) - 0.5) * 0.14) * face
+            c = mix(c, mix(SKIN, PINK, 0.22), dark * 0.9)
+            fur *= 1 - dark
+            for m in EYES:
+                near = step(0.055, 0.03, (p - m).length)
+                c = mix(c, (0.13, 0.115, 0.112), near * 0.75)
+                fur *= 1 - near
+        return c, fur
+
+    def tack_colour(o, p, n):                   # alasnya biru tua seperti kuda putih asal
+        return (0.012, 0.045, 0.075) if base(o.name).startswith("Alas") else TINT[o][0], 0.0
+
+
+if PUTIH:
+    # lekuk halus di belakang bahu kiri (tidak nampak pada bulu coklat, nampak seperti tompok pada bulu putih)
+    DENT = Vector((0.311, -0.429, 1.229))
+    soften(BODY, lambda p: step(0.1, 0.04, (p - DENT).length), times=30)
 ALL = bvh([BODY] + [o for o in tack if base(o.name).startswith(("Alas", "Duduk", "Kepak", "Busur", "Penyandar"))])
 paint(horse, ALL, horse_colour, 0.55)
 paint(tack, ALL, tack_colour, 0.5)
@@ -49,6 +93,11 @@ for m in EYES:
 # hitam pekat dengan kilau coklat tua, seperti lima warna surai dalam fail pemilik
 INK = [(0.011, 0.007, 0.006), (0.019, 0.009, 0.008), (0.006, 0.005, 0.005), (0.034, 0.014, 0.011)]
 GLINT = (0.067, 0.025, 0.015)
+
+
+if PUTIH:
+    INK = [(0.80, 0.785, 0.76), (0.86, 0.845, 0.82), (0.76, 0.745, 0.72), (0.90, 0.885, 0.86)]
+    GLINT = (0.90, 0.885, 0.86)
 
 
 def tone():

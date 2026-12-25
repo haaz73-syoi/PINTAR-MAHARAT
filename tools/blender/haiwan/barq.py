@@ -10,7 +10,10 @@ ialah putaran tulang kuda putih, dipindahkan ke badan Barq; tapak belakangnya ke
 
 Tali kekang asal (kendali) dibuang kerana permainan melukisnya dari mulut ke tangan penunggang.
 
-Guna: python barq.py -- <RAWI-Barq.blend> <out.glb> [--save rig.blend] [--noanim]
+Dengan --putih: badan, surai, ekor, pelana dan gerak yang sama, berbulu putih bersih (kuda-putih.glb;
+pemilik, 25 Dis 2026: "copy cara nak buat kuda warna coklat tu, apply dekat kuda warna putih").
+
+Guna: python barq.py -- <RAWI-Barq.blend> <out.glb> [--putih] [--save rig.blend] [--noanim]
 """
 import math
 import os
@@ -25,6 +28,7 @@ from mathutils.kdtree import KDTree
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 SRC, DST = argv[0], argv[1]
 SAVE = argv[argv.index("--save") + 1] if "--save" in argv else None
+PUTIH = "--putih" in argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = 1.022        # tempat duduknya setinggi tempat duduk kuda putih (1.68 m)
 FPS = 30

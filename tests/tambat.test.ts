@@ -53,7 +53,6 @@ describe('tiang tambat', () => {
   })
   it('Barq kuda kedua yang boleh ditunggang, terikat di kawasan kafilah', () => {
     const barq = HERD.find((a) => a.id === 'kuda-barq')!
-    expect(barq.role).toBe('ride')
     expect(barq.tiedTo).toBe(nearestPost(barq.pos.x, barq.pos.z))
     const p = barq.pos.clone()
     collide(p, 0, SPECS.kuda.radius, barq)

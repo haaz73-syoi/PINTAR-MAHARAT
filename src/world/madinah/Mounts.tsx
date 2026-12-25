@@ -12,7 +12,7 @@ import './tambat'
 import { playerPosition } from './playerState'
 
 /*
- * The camels of the caravan ground and the horse (models from the owner's Blender files,
+ * The camels of the caravan ground and the horses (models from the owner's Blender files,
  * rigged and animated in tools/blender/haiwan/unta.py, kuda.py and barq.py), the hitching posts
  * and the ropes. The animal being ridden is moved and posed by the player (Player.tsx); this component
  * looks after every other animal: tied ones stand, loose ones wander.
@@ -165,9 +165,8 @@ export function Mounts({ fur }: { fur: boolean }) {
         const skinned = mesh as THREE.SkinnedMesh
         if (skinned.isSkinnedMesh) skinned.boundingSphere = POSE_BOUNDS.clone()
         else mesh.frustumCulled = false
-        // One camel model, two outfits: the riding saddle or the pack load.
-        if (mesh.name.startsWith('Unta_Pelana')) mesh.visible = a.role === 'ride'
-        if (mesh.name.startsWith('Unta_Muatan')) mesh.visible = a.role === 'cargo'
+        // One camel model: every camel is saddled, some carry the caravan's load as well.
+        if (mesh.name.startsWith('Unta_Muatan')) mesh.visible = a.load
       })
       const { shells, hair } = dress(root, coat)
       const mixer = new THREE.AnimationMixer(root)
@@ -235,7 +234,7 @@ export function Mounts({ fur }: { fur: boolean }) {
       shells.forEach((s, k) => (s.visible = away < THREE.MathUtils.lerp(FUR_WITHIN, FUR_FULL, k / (shells.length - 1))))
       const ridden = ride.animal === a && ride.phase !== 'none'
       if (!ridden) {
-        if (a.role === 'ride' && !a.tiedTo && !a.busy && a.kneel === 0) wander(a, dt)
+        if (!a.tiedTo && !a.busy && a.kneel === 0) wander(a, dt)
         const far = Math.hypot(a.pos.x - playerPosition.x, a.pos.z - playerPosition.z) > ANIMATE_WITHIN
         if (!far) poseAnimal(a, dt)
       }

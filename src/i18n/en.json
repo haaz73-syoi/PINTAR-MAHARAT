@@ -626,19 +626,19 @@
       },
       "npc": {
         "label": "NPC Voices",
-        "info": "The voices of the people you meet in the city."
+        "info": "The voices of the people you meet in the city, and the murmur of the market."
       },
       "nature": {
         "label": "Ambient Sounds",
-        "info": "The wind, the well and the bustle of the market."
+        "info": "The wind, the birds, the well and the fires."
       },
       "effects": {
         "label": "Sound Effects",
-        "info": "Doors, footsteps and things picked up."
+        "info": "Doors, footsteps, animals and things picked up."
       },
       "ui": {
         "label": "Interface Sounds",
-        "info": "A soft knock when a button is pressed. Move it to hear one."
+        "info": "A soft touch when a button is pressed. Move it to hear one."
       },
       "quran": {
         "label": "Quran Recitation",
@@ -788,7 +788,7 @@
       "shuffle": "Shuffle",
       "repeat": "Repeat the list",
       "seek": "Place in the track",
-      "missing": "No music yet. Titles are examples."
+      "missing": "This piece is not here yet."
     },
     "key": {
       "walk": "Walk",

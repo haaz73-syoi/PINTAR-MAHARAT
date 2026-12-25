@@ -7,8 +7,8 @@ import { playerPosition } from './playerState'
 import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
 
 /*
- * Animals the traveller can ride (the riding camel and the horse), the caravan's pack
- * camels, and the hitching posts.
+ * Animals the traveller can ride (every camel, the caravan's laden ones too, and the two horses)
+ * and the hitching posts.
  *
  * Riding: walk up and press E (or Naik). The camel kneels, the rider climbs on, it
  * stands; E again (Turun): it kneels, the rider steps off, it stands. The horse does
@@ -19,7 +19,6 @@ import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
  */
 
 export type AnimalKind = 'unta' | 'kuda'
-export type AnimalRole = 'ride' | 'cargo'
 
 export interface AnimalSpec {
   model: string
@@ -42,14 +41,14 @@ const HEAD = 1.1
 
 export const SPECS: Record<AnimalKind, AnimalSpec> = {
   unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 1.75, runLoop: 4, radius: 0.62, reach: 0.7, parts: [{ at: 0.7, r: 0.62 }, { at: 0, r: 0.62 }, { at: -0.7, r: 0.62 }, { at: 1.2, r: 0.36, above: HEAD }], kneelSeconds: 2.1 },
-  kuda: { model: '/models/haiwan/kuda.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
+  kuda: { model: '/models/haiwan/kuda-putih.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
 }
 
 /** Barq, the owner's bay horse (tools/blender/haiwan/barq.py). */
 export const BARQ = '/models/haiwan/barq.glb'
 
-/** How far a model's stirrups swing forward under the rider's feet (radians); others hang as they are. */
-const STIRRUP_SWING: Record<string, number> = { [BARQ]: 0.45 }
+/** How far a model's stirrups swing forward under the rider's feet (radians). The white horse has Barq's body and saddle. */
+const STIRRUP_SWING: Record<string, number> = { [BARQ]: 0.45, [SPECS.kuda.model]: 0.45 }
 
 export const kneels = (a: { kind: AnimalKind }) => SPECS[a.kind].kneelSeconds > 0
 
@@ -101,7 +100,10 @@ export interface Animal {
   kind: AnimalKind
   /** Its own model (same skeleton, clips and names as its kind's), when it has one. */
   model: string
-  role: AnimalRole
+  /** Carries the caravan's baskets and bundles (the saddle sits above them). */
+  load: boolean
+  /** Lies down again whenever it is tied to a post. */
+  lies: boolean
   pos: THREE.Vector3
   heading: number
   speed: number
@@ -122,19 +124,20 @@ export interface Animal {
   view?: AnimalView
 }
 
-function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle: number, lying = false, model = SPECS[kind].model): Animal {
+function tied(id: string, kind: AnimalKind, post: Post, angle: number, { load = false, lies = false, model = SPECS[kind].model } = {}): Animal {
   // Stands a little way from its post, facing it (the halter rope runs from post to head).
   const pos = new THREE.Vector3(post.x + Math.sin(angle) * 2.3, 0, post.z + Math.cos(angle) * 2.3)
   return {
     id,
     kind,
     model,
-    role,
+    load,
+    lies,
     pos,
     heading: angle + Math.PI,
     speed: 0,
-    kneel: lying ? 1 : 0,
-    kneelTarget: lying ? 1 : 0,
+    kneel: lies ? 1 : 0,
+    kneelTarget: lies ? 1 : 0,
     rear: -1,
     tiedTo: post,
     home: pos.clone(),
@@ -146,13 +149,13 @@ function tied(id: string, kind: AnimalKind, role: AnimalRole, post: Post, angle:
 }
 
 export const HERD: Animal[] = [
-  tied('unta-tunggang', 'unta', 'ride', POSTS[0], 1.25),
-  tied('kuda-tunggang', 'kuda', 'ride', POSTS[1], -1.25),
+  tied('unta-tunggang', 'unta', POSTS[0], 1.25),
+  tied('kuda-tunggang', 'kuda', POSTS[1], -1.25),
   // Barq: the owner's bay war horse. A second horse to ride, tied by the trough.
-  tied('kuda-barq', 'kuda', 'ride', POSTS[11], 0.5, false, BARQ),
-  tied('unta-muatan-1', 'unta', 'cargo', POSTS[2], -1.1),
-  tied('unta-muatan-2', 'unta', 'cargo', POSTS[2], -2.2, true),
-  tied('unta-muatan-3', 'unta', 'cargo', POSTS[3], 1.9, true),
+  tied('kuda-barq', 'kuda', POSTS[11], 0.5, { model: BARQ }),
+  tied('unta-muatan-1', 'unta', POSTS[2], -1.1, { load: true }),
+  tied('unta-muatan-2', 'unta', POSTS[2], -2.2, { load: true, lies: true }),
+  tied('unta-muatan-3', 'unta', POSTS[3], 1.9, { load: true, lies: true }),
 ]
 
 /** The ride now in progress, shared by the player (who drives it) and the herd. */
@@ -163,7 +166,7 @@ export const ride = {
   animal: null as Animal | null,
   /** 0..1 through climbOn / climbOff. */
   t: 0,
-  /** The rideable animal within reach of the player on foot, and how far its edge is. */
+  /** The animal within reach of the player on foot, and how far its edge is. */
   near: null as Animal | null,
   nearDist: Infinity,
   /** Between the rider's hands (for the reins), set by the player while riding. */

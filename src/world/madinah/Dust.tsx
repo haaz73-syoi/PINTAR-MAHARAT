@@ -2,8 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useLessMotion } from '../../app/settings'
-import { inCountry } from './medan'
-import { groundHeight } from './layout'
+import { groundHeight, onSand } from './layout'
 import { HERD, ride, SPECS, type Animal } from './mounts'
 import { playerHeading, playerLevel, playerPosition } from './playerState'
 
@@ -75,11 +74,6 @@ const fragmentShader = /* glsl */ `
 `
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
-
-/** Sand underfoot: not paving, carpet, a house's floor or the market's. */
-function onSand(x: number, z: number) {
-  return inCountry(x, z) || groundHeight(x, z) < 0.005
-}
 
 /** The puffs and what raises them; `few` for the light version. */
 function makeDust(few: boolean) {

@@ -4,13 +4,14 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { API, OBOR, OLD_LAMPS, TIANG, type LampKind, type OldLamp } from './pelita'
 import { madinahMaterials } from './materials'
+import { MINDED } from './ramai'
 import type { Phase } from './worldStore'
 
 /*
  * The old-style lights of pelita.ts, built here from simple shapes: torches on the house walls,
  * wooden posts with a hanging oil lamp, stone braziers. One instanced mesh per material and
  * kind, so a few hundred lamps cost a handful of draw calls. The flames and their glow are
- * shaders (crossed flickering planes and a soft halo facing the camera), lit from dusk to dawn.
+ * shaders (crossed flickering planes and a soft halo facing the camera), lit from dusk to dawn (by day only the hearth that somebody minds).
  */
 
 type Part = 'wood' | 'iron' | 'stone' | 'brass' | 'glass'
@@ -80,7 +81,7 @@ function shapes(kind: LampKind, yardHeight = false): Partial<Record<Part, THREE.
 /* ---------- flame and glow shaders ---------- */
 
 const flameMaterial = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uTint: { value: new THREE.Color(1.6, 1.6, 1.6) } },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
     varying float vSeed;
@@ -101,6 +102,7 @@ const flameMaterial = new THREE.ShaderMaterial({
     varying vec2 vUv;
     varying float vSeed;
     uniform float uTime;
+    uniform vec3 uTint;
     void main() {
       float x = abs(vUv.x - 0.5) * 2.0;
       float y = vUv.y;
@@ -111,7 +113,7 @@ const flameMaterial = new THREE.ShaderMaterial({
       vec3 core = vec3(1.0, 0.95, 0.75);
       vec3 edge = vec3(1.0, 0.42, 0.08);
       vec3 col = mix(edge, core, smoothstep(0.25, 0.9, body) * (1.0 - y * 0.6));
-      gl_FragColor = vec4(col * 1.6, body);
+      gl_FragColor = vec4(col * uTint, body);
     }
   `,
   transparent: true,
@@ -244,6 +246,12 @@ function Props() {
   )
 }
 
+/** A small cooking fire, by day. */
+const COOKING = { w: 0.4, h: 0.44, glow: 1 }
+/** The hearths somebody minds come first: by day only they burn. */
+const minded = (l: OldLamp) => l.kind === 'unggun' && MINDED.some(([x, z]) => x === l.x && z === l.z)
+const BURNING = [...OLD_LAMPS.filter(minded), ...OLD_LAMPS.filter((l) => !minded(l))]
+
 function Flames({ phase }: { phase: Phase }) {
   const flames = useRef<THREE.InstancedMesh>(null)
   const glows = useRef<THREE.InstancedMesh>(null)
@@ -252,8 +260,9 @@ function Flames({ phase }: { phase: Phase }) {
     const q = new THREE.Quaternion()
     const p = new THREE.Vector3()
     const s = new THREE.Vector3()
-    OLD_LAMPS.forEach((l, i) => {
-      const f = FLAME[l.kind]
+    const day = phase === 'day'
+    BURNING.forEach((l, i) => {
+      const f = day ? COOKING : FLAME[l.kind]
       const [x, y, z] = l.flame
       // The flame's base sits a little below the wick (its planes start at y = 0).
       flames.current?.setMatrixAt(i, mtx.compose(p.set(x, y - f.h * 0.25, z), q.identity(), s.set(f.w, f.h, f.w)))
@@ -263,20 +272,22 @@ function Flames({ phase }: { phase: Phase }) {
       if (!m) continue
       m.instanceMatrix.needsUpdate = true
       m.computeBoundingSphere()
+      m.count = day ? MINDED.length : BURNING.length
     }
-  }, [])
-  useLayoutEffect(() => {
     glass.emissiveIntensity = GLASS_GLOW[phase]
     glowMaterial.uniforms.uStrength.value = HALO[phase]
+    // Against the bright sand light added to light would only turn white.
+    flameMaterial.blending = day ? THREE.NormalBlending : THREE.AdditiveBlending
+    if (day) flameMaterial.uniforms.uTint.value.setRGB(1.05, 0.74, 0.4)
+    else flameMaterial.uniforms.uTint.value.setScalar(1.6)
   }, [phase])
   useFrame((state) => {
     const t = state.clock.elapsedTime
     flameMaterial.uniforms.uTime.value = t
     glowMaterial.uniforms.uTime.value = t
   })
-  const lit = phase !== 'day'
   return (
-    <group visible={lit}>
+    <group>
       <instancedMesh ref={flames} args={[flameGeometry, flameMaterial, OLD_LAMPS.length]} frustumCulled={false} renderOrder={2} />
       <instancedMesh ref={glows} args={[glowGeometry, glowMaterial, OLD_LAMPS.length]} frustumCulled={false} renderOrder={3} />
     </group>

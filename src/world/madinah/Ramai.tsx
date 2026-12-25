@@ -3,13 +3,13 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import NPC from './npc.json'
-import { Builder, type Mat } from './kit'
+import { Builder, Frame, type Mat } from './kit'
 import { basket } from './bakul'
 import { useMadinahPbr } from './pbr'
 import { playerPosition } from './playerState'
 import { ride } from './mounts'
 import { useWorldReady } from './ready'
-import { buildCrowd, CROWD, FRAMES, moveCrowd, SCALE, standInTheWay, type Clip, type ModelId, type Person, type Traveller } from './ramai'
+import { buildCrowd, CAMP, CROWD, FRAMES, moveCrowd, SCALE, SEATED, STANDING, standInTheWay, type Clip, type ModelId, type Person, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
 
 /*
@@ -20,9 +20,10 @@ import { useLowQuality } from './worldStore'
  */
 
 const MODELS = Object.keys(SCALE) as ModelId[]
-const CLIPS = Object.keys(FRAMES) as Clip[]
+/** Those who also sit, in the tents. */
+const SITTERS = [...new Set(CAMP.flatMap((c) => c.who.filter((q) => q.seat !== 'none').map((q) => q.model)))]
 /** Slow movements keep every second frame; the shader glides between them. */
-const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2 }
+const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2 }
 
 /** Metres from the camera: finest shape up to, middle shape up to, not drawn beyond. */
 const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
@@ -30,6 +31,8 @@ const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
 const SHADOW_NEAR = 14
 
 const url = (m: ModelId) => `/models/npc/${m}.glb`
+/** The same character seated: another shape and other movements, the colours borrowed from the first file. */
+const seatUrl = (m: ModelId) => `/models/npc/${m}-duduk.glb`
 const maskUrl = (m: ModelId) => `/models/npc/${m}-topeng.webp`
 
 /* ------------------------------------------------------------------ movements */
@@ -45,7 +48,7 @@ interface Moves {
   joints: { L: number; R: number }
 }
 
-function record(scene: THREE.Object3D, clips: THREE.AnimationClip[]): Moves {
+function record(scene: THREE.Object3D, clips: THREE.AnimationClip[], which: readonly Clip[]): Moves {
   let skinned: THREE.SkinnedMesh | undefined
   scene.traverse((o) => {
     if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name === 'L0') skinned = o as THREE.SkinnedMesh
@@ -55,7 +58,7 @@ function record(scene: THREE.Object3D, clips: THREE.AnimationClip[]): Moves {
   const width = n * 3
   const start = {} as Record<Clip, number>
   let rows = 0
-  for (const c of CLIPS) {
+  for (const c of which) {
     start[c] = rows
     rows += FRAMES[c] / EVERY[c]
   }
@@ -68,7 +71,7 @@ function record(scene: THREE.Object3D, clips: THREE.AnimationClip[]): Moves {
   const grip = { L: at(joints.L), R: at(joints.R) }
   const mixer = new THREE.AnimationMixer(scene)
   const m = new THREE.Matrix4()
-  for (const c of CLIPS) {
+  for (const c of which) {
     const clip = clips.find((a) => a.name.startsWith(c))!
     const action = mixer.clipAction(clip)
     action.reset().play()
@@ -204,23 +207,32 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
 const INSTANCED: [string, number][] = [['pose', 3], ['toneRobe', 4], ['toneCloth', 4], ['toneSkin', 2]]
 const colour = new THREE.Color()
 
+interface Shape {
+  scene: THREE.Object3D
+  animations: THREE.AnimationClip[]
+}
+
 class Cast {
   group = new THREE.Group()
   meshes: THREE.InstancedMesh[] = []
   people: Person[]
   moves: Moves
+  mask: THREE.Texture
   private tones: number[][]
   private pose = [0, 0, 0]
   /** For the middle shape: how many are drawn, and how many throw a shadow. */
   private shown = 0
   private casting = 0
 
-  constructor(model: ModelId, gltf: { scene: THREE.Object3D; animations: THREE.AnimationClip[] }, mask: THREE.Texture, small: boolean) {
-    this.people = CROWD.people.filter((p) => p.model === model)
-    this.moves = record(gltf.scene, gltf.animations)
+  /** `standing`: the same character on their feet, whose colours the seated ones wear. */
+  constructor(model: ModelId, gltf: Shape, mask: THREE.Texture, small: boolean, standing?: Cast) {
+    this.mask = mask
+    this.people = CROWD.people.filter((p) => p.model === model && !p.seat === !standing)
+    this.moves = record(gltf.scene, gltf.animations, standing ? SEATED : STANDING)
     const n = this.people.length
     const shapes = ['L0', 'L1', 'L2'].map((l) => gltf.scene.getObjectByName(l) as THREE.SkinnedMesh)
-    const { body, depth } = materials(shapes[0].material as THREE.MeshStandardMaterial, mask, this.moves, NPC[model].terang, small)
+    const source = (standing ? standing.meshes[0] : shapes[0]).material as THREE.MeshStandardMaterial
+    const { body, depth } = materials(source, mask, this.moves, NPC[model].terang, small && !standing)
     this.tones = this.people.map((p) => {
       const rgb = (hex?: string) => {
         if (!hex) return [1, 1, 1, 0]
@@ -233,7 +245,7 @@ class Cast {
       const g = shape.geometry.clone()
       for (const [name, size] of INSTANCED) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage))
       const mesh = new THREE.InstancedMesh(g, body, n)
-      mesh.name = `Warga_${model}_L${l}`
+      mesh.name = `Warga_${model}${standing ? '_duduk' : ''}_L${l}`
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.count = 0
       // People are sorted out one by one below.
@@ -361,6 +373,22 @@ function hoe(b: Builder) {
   b.box('brass', 0.19, 0.012, 0.25, 0, 1.28, 0.13)
 }
 
+/** A small coffee cup without a handle, filled. */
+function finjan(b: Builder) {
+  b.setTint(0.92)
+  b.cylinder('porcelain', 0.027, 0.017, 0.052, 16, (g) => g.translate(0, 0.004, 0))
+  b.setTint(0.16)
+  b.cylinder('clay', 0.0235, 0.0235, 0.002, 16, (g) => g.translate(0, 0.0295, 0))
+}
+
+/** A stick for the embers along +y, burnt at the far end. */
+function poker(b: Builder) {
+  b.setTint(0.85)
+  b.cylinder('wood', 0.009, 0.013, 0.62, 7, (g) => g.translate(0, 0.2, 0))
+  b.setTint(0.14)
+  b.cylinder('wood', 0.007, 0.009, 0.16, 7, (g) => g.translate(0, 0.59, 0))
+}
+
 interface Thing {
   cast: Cast
   p: Person
@@ -370,8 +398,19 @@ const [handL, handR, shaft, back, across] = Array.from({ length: 5 }, () => new 
 
 /** Put a thing into the hands that hold it. */
 function hold({ cast, p, group }: Thing, camera: THREE.Camera) {
-  group.visible = camera.position.distanceTo(p.pos) < 60
+  const small = p.holds === 'cup' || p.holds === 'poker'
+  // A cup is put down while its owner speaks.
+  group.visible = camera.position.distanceTo(p.pos) < (small ? 22 : 60) && (p.holds !== 'cup' || (p.clip === 'Sip' && p.mix > 0.6))
   if (!group.visible) return
+  if (small) {
+    cast.hand(p, 'R', handR)
+    group.position.copy(handR)
+    if (p.holds === 'cup') return
+    // Into the fire in front of them.
+    shaft.set(p.pos.x + Math.sin(p.heading) * 1.25, p.pos.y + 0.16, p.pos.z + Math.cos(p.heading) * 1.25).sub(handR).normalize()
+    group.quaternion.setFromUnitVectors(UP, shaft)
+    return
+  }
   cast.hand(p, 'L', handL)
   cast.hand(p, 'R', handR)
   if (p.holds === 'hoe') {
@@ -404,11 +443,14 @@ function Held({ casts }: { casts: Cast[] }) {
           .map((p) => {
             const b = new Builder()
             if (p.holds === 'hoe') hoe(b)
+            else if (p.holds === 'cup') finjan(b)
+            else if (p.holds === 'poker') poker(b)
             else basket(b, 0, 0, 0.8)
             const group = new THREE.Group()
             for (const [mat, g] of b.merged() as Map<Mat, THREE.BufferGeometry>) {
               const mesh = new THREE.Mesh(g, pbr[mat])
-              mesh.castShadow = mesh.receiveShadow = true
+              mesh.castShadow = p.holds !== 'cup' && p.holds !== 'poker'
+              mesh.receiveShadow = true
               group.add(mesh)
             }
             return { cast, p, group }
@@ -421,6 +463,30 @@ function Held({ casts }: { casts: Cast[] }) {
     <>
       {things.map(({ p, group }, i) => (
         <primitive key={`${p.model}${i}`} object={group} />
+      ))}
+    </>
+  )
+}
+
+/** Logs with a folded blanket, for those who sit outside by the fire. */
+function Logs({ casts }: { casts: Cast[] }) {
+  const pbr = useMadinahPbr()
+  const parts = useMemo(() => {
+    const b = new Builder()
+    for (const p of casts.flatMap((c) => c.people)) {
+      if (p.seat !== 'log') continue
+      const f = new Frame(p.pos.x, p.pos.z, p.heading, p.pos.y)
+      b.setTint(0.8)
+      b.cylinder('bark', 0.25, 0.27, 0.35, 16, (g) => g.translate(0, 0.175, -0.04), f)
+      b.setTint(0.62)
+      b.cylinder('fabric', 0.26, 0.27, 0.05, 16, (g) => g.translate(0, 0.372, -0.04), f)
+    }
+    return [...(b.merged() as Map<Mat, THREE.BufferGeometry>)]
+  }, [casts])
+  return (
+    <>
+      {parts.map(([mat, g]) => (
+        <mesh key={mat} geometry={g} material={pbr[mat]} castShadow receiveShadow />
       ))}
     </>
   )
@@ -442,6 +508,33 @@ function follow(dt: number) {
   t.z = playerPosition.z
   t.room = ride.phase === 'riding' ? 3 : 0.95
   return t
+}
+
+/** The people in the tents. They come a moment after the others, and the town does without them if their files are missing. */
+function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
+  const gltfs = useGLTF(SITTERS.map(seatUrl))
+  const casts = useMemo(
+    () =>
+      SITTERS.map((m, i) => {
+        const on = standing[MODELS.indexOf(m)]
+        return new Cast(m, gltfs[i], on.mask, false, on)
+      }),
+    [gltfs, standing],
+  )
+  useEffect(() => {
+    if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiDuduk?: object }).__rawiDuduk = casts
+    return () => casts.forEach((c) => c.dispose())
+  }, [casts])
+  useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
+  return (
+    <>
+      {casts.map((c) => (
+        <primitive key={c.meshes[0].name} object={c.group} />
+      ))}
+      <Held casts={casts} />
+      <Logs casts={casts} />
+    </>
+  )
 }
 
 function Crowd({ onShown, fill: lit }: { onShown: () => void; fill: number }) {
@@ -482,6 +575,11 @@ function Crowd({ onShown, fill: lit }: { onShown: () => void; fill: number }) {
         <primitive key={c.meshes[0].name} object={c.group} />
       ))}
       <Held casts={casts} />
+      <Quiet onFail={() => undefined}>
+        <Suspense fallback={null}>
+          <Seated standing={casts} low={low} />
+        </Suspense>
+      </Quiet>
     </group>
   )
 }

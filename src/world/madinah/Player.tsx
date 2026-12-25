@@ -41,6 +41,7 @@ import { addRobe } from './robe'
 import { CHANGE_SECONDS, change, rackAt, shoesForbidden, useShoes } from './shoes'
 import {
   cameraOverride,
+  playerGait,
   playerHand,
   playerHeading,
   playerLevel,
@@ -491,10 +492,11 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
         ride.animal = null
         a.busy = false
         a.speed = 0
-        a.kneelTarget = 0
         // Tied if a post is within reach, else it is left loose and wanders round here.
         const post = nearestPost(a.pos.x, a.pos.z)
         a.tiedTo = post
+        // A camel of the resting caravan stays lying at its post.
+        a.kneelTarget = a.lies && post ? 1 : 0
         a.home.copy(a.pos)
         a.wander.mode = 'rest'
         a.wander.timer = 5
@@ -754,13 +756,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         stepTo(s.pos, groundHeight(s.pos.x, s.pos.z, s.pos.y), dt)
       }
 
-      // A rideable animal within reach: E (or Naik) gets on, unless a door is nearer.
+      // An animal within reach, standing or lying: E (or Naik) gets on, unless a door is nearer.
       ride.near = null
       ride.nearDist = Infinity
       // Hands full (a water skin, a sack) is fine: the load rides along in the hand.
       if (s.level === 0) {
         for (const a of HERD) {
-          if (a.role !== 'ride' || a.busy || a.kneel > 0) continue
+          if (a.busy || a.kneel !== a.kneelTarget) continue
           const d = edgeDistance(a, s.pos.x, s.pos.z)
           if (d < MOUNT_REACH && d < ride.nearDist) {
             ride.near = a
@@ -838,6 +840,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const walkLoop = WALK_LOOP + (BRISK_LOOP - WALK_LOOP) * brisk
       const loop = (walkLoop + (RUN_LOOP - walkLoop) * running) * playerScale.value
       r.phase = (r.phase + (speed * dt) / loop) % 1
+      playerGait.phase = r.phase
+      playerGait.speed = speed
       r.idle?.setEffectiveWeight(1 - moving)
       if (r.walk) {
         r.walk.setEffectiveWeight(moving * (1 - running) * (1 - brisk))

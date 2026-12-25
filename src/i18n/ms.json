@@ -626,19 +626,19 @@
       },
       "npc": {
         "label": "Suara NPC",
-        "info": "Suara orang yang anda temui di kota."
+        "info": "Suara orang yang anda temui di kota, dan riuh perlahan di pasar."
       },
       "nature": {
         "label": "Bunyi Persekitaran",
-        "info": "Angin, air telaga dan suasana pasar."
+        "info": "Angin, burung, air telaga dan api."
       },
       "effects": {
         "label": "Kesan Bunyi",
-        "info": "Pintu, langkah kaki dan barang yang diangkat."
+        "info": "Pintu, langkah kaki, haiwan dan barang yang diangkat."
       },
       "ui": {
         "label": "Bunyi Antara Muka",
-        "info": "Ketukan halus apabila butang ditekan. Gerakkan untuk mendengar contohnya."
+        "info": "Sentuhan lembut apabila butang ditekan. Gerakkan untuk mendengar contohnya."
       },
       "quran": {
         "label": "Audio Bacaan Al-Quran",
@@ -788,7 +788,7 @@
       "shuffle": "Main rawak",
       "repeat": "Ulang senarai",
       "seek": "Kedudukan lagu",
-      "missing": "Muzik belum ada. Tajuk ini contoh."
+      "missing": "Lagu ini belum ada lagi."
     },
     "key": {
       "walk": "Berjalan",

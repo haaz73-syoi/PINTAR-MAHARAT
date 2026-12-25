@@ -4,6 +4,7 @@ import { placeOf } from './bab1/places'
 import type { TargetId } from './bab1/plan'
 import { CIRCLES, collide, PEOPLE } from './collide'
 import { LADDER, MATS } from './kebun'
+import { tentFloor, TENTS } from './khemah'
 import { groundHeight, HOUSE_OF_LEARNING, LAYOUT } from './layout'
 
 /*
@@ -17,13 +18,16 @@ import { groundHeight, HOUSE_OF_LEARNING, LAYOUT } from './layout'
 
 /** Three women (black shawl; veiled; the older one in the ivory scarf) and three men. */
 export type ModelId = 'gading' | 'hitam' | 'imran' | 'nabil' | 'purdah' | 'sulaiman'
-export type Clip = 'Idle' | 'Walk' | 'Talk' | 'Fold' | 'Hoe' | 'Sort' | 'Carry'
+/** On their feet, and seated (another file with the seated shape: tools/blender/npc/duduk.py): listening, talking, drinking coffee, minding the fire. */
+export const STANDING = ['Idle', 'Walk', 'Talk', 'Fold', 'Hoe', 'Sort', 'Carry'] as const
+export const SEATED = ['Rest', 'Chat', 'Sip', 'Tend'] as const
+export type Clip = (typeof STANDING)[number] | (typeof SEATED)[number]
 
 /** Half the height of each person (the models are 2 units tall). */
 export const SCALE: Record<ModelId, number> = { gading: 0.8272, hitam: 0.8273, imran: 0.8918, nabil: 0.9122, purdah: 0.8269, sulaiman: 0.8627 }
 /** Length of one walk cycle, in model units, and its frames. */
 export const STRIDE = 1.5
-export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120 }
+export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120, Rest: 180, Chat: 180, Sip: 210, Tend: 150 }
 const FPS = 30
 
 /** Other colours for the robe, the second cloth and the skin; without them, the owner's own colours. */
@@ -50,7 +54,9 @@ export interface Person {
   /** Without the bag, scrolls or bottles of the owner's character. */
   bare: boolean
   /** What is in the hands. */
-  holds?: 'hoe' | 'basket'
+  holds?: 'hoe' | 'basket' | 'cup' | 'poker'
+  /** Sits: drawn with the seated shape. On a log of their own, where no cushion is. */
+  seat?: 'cushion' | 'log'
   chat?: Chat
   walk?: Walk
 }
@@ -74,6 +80,15 @@ interface Walk {
   random: () => number
   /** The part of the town this person keeps to. */
   home: Home
+  /** What they stopped for, if for anything. */
+  errand?: Errand
+}
+
+/** Something to stop for on the way: a shop's counter, the well. */
+interface Errand {
+  x: number
+  z: number
+  clip: Clip
 }
 
 interface Home {
@@ -253,8 +268,6 @@ const LEARNING = HOUSE_OF_LEARNING
 
 /** People standing about in twos and threes, talking: middle of the group, its members, the way the first one looks. */
 export const CHATS: { x: number; z: number; who: ModelId[]; turn: number }[] = [
-  { x: -14, z: 169.6, who: ['nabil', 'imran', 'sulaiman'], turn: 0.4 },
-  { x: 12.4, z: 157.8, who: ['imran', 'nabil'], turn: 1.2 },
   { x: -6.4, z: 139, who: ['sulaiman', 'nabil'], turn: 0.2 },
   { x: 6.6, z: 78.4, who: ['gading', 'hitam'], turn: 0.9 },
   { x: LEARNING.maxX + 3.4, z: LEARNING.doorZ + 5.5, who: ['sulaiman', 'imran', 'nabil'], turn: 2 },
@@ -280,11 +293,62 @@ export const MARKET: { x: number; z: number; face: number; model: ModelId; clip:
   { x: 3, z: 92.4, face: HALF, model: 'nabil', clip: 'Idle' },
 ]
 
-/** The garden's three workers. */
+/**
+ * Life in the tents (owner, 25 Dec 2026: people should sit in the tents and have something to do there,
+ * not all walk round and round). Each place is in its tent's own frame: x along the tent, +z out of its
+ * open front; `face` 0 looks out of the front. The cushions stand along the back and both sides.
+ */
+const BACK = -1.8
+const SIDE = 3.05
+type Place = { model: ModelId; x: number; z: number; face: number; clip: Clip; holds?: Person['holds']; seat: NonNullable<Person['seat']> | 'none' }
+/** Beside the tent's chests, where goods are sorted. */
+const CHESTS = { x: 5.2, z: -0.75, face: -HALF, clip: 'Sort', seat: 'none' } as const
+export const CAMP: { tent: number; who: Place[] }[] = [
+  // A story over coffee, and one minding the fire outside.
+  {
+    tent: 0,
+    who: [
+      { model: 'sulaiman', x: -0.75, z: BACK, face: 0.12, clip: 'Chat', seat: 'cushion' },
+      { model: 'nabil', x: -SIDE, z: -0.35, face: HALF - 0.12, clip: 'Rest', seat: 'cushion' },
+      { model: 'imran', x: 0.62, z: BACK, face: -0.18, clip: 'Sip', holds: 'cup', seat: 'cushion' },
+      { model: 'imran', x: 1.31, z: 4.56, face: -HALF - 0.4, clip: 'Tend', holds: 'poker', seat: 'log' },
+    ],
+  },
+  // Two merchants over a cup, their man at the chests.
+  {
+    tent: 6,
+    who: [
+      { model: 'nabil', x: -SIDE, z: 0.15, face: HALF + 0.1, clip: 'Chat', holds: 'cup', seat: 'cushion' },
+      { model: 'sulaiman', x: 0.72, z: BACK, face: -0.5, clip: 'Sip', holds: 'cup', seat: 'cushion' },
+      { model: 'imran', ...CHESTS },
+    ],
+  },
+  // The women's tent.
+  {
+    tent: 5,
+    who: [
+      { model: 'gading', x: -0.62, z: BACK, face: 0.25, clip: 'Chat', seat: 'cushion' },
+      { model: 'purdah', x: 0.62, z: BACK, face: -0.25, clip: 'Rest', seat: 'cushion' },
+      { model: 'hitam', ...CHESTS },
+    ],
+  },
+  {
+    tent: 11,
+    who: [
+      { model: 'imran', x: SIDE, z: 0.2, face: -HALF, clip: 'Rest', seat: 'cushion' },
+      { model: 'nabil', x: 0.9, z: BACK, face: 0.35, clip: 'Chat', seat: 'cushion' },
+    ],
+  },
+]
+/** The hearths someone minds: they burn by day as well. */
+export const MINDED = CAMP.filter((c) => c.who.some((q) => q.clip === 'Tend')).map((c) => TENTS[c.tent].fire)
+
+/** The garden's three workers, and the one who brings the resting camels their fodder. */
 export const WORKERS: { x: number; z: number; face: number; model: ModelId; clip: Clip; holds?: 'hoe' | 'basket' }[] = [
   { x: MATS[2].x - 0.3, z: MATS[2].z - MATS[2].d / 2 - 0.4, face: 0, model: 'sulaiman', clip: 'Sort' },
   { x: 139.2, z: 16.5, face: Math.PI, model: 'imran', clip: 'Hoe', holds: 'hoe' },
   { x: LADDER.x + 1.05, z: LADDER.z + 0.35, face: -HALF, model: 'nabil', clip: 'Carry', holds: 'basket' },
+  { x: -13.3, z: 167.7, face: -2.58, model: 'sulaiman', clip: 'Carry', holds: 'basket' },
 ]
 
 /** The people of Bab 1 (their solid posts and what they say belong to bab1/). */
@@ -298,12 +362,42 @@ const STORY: { id: TargetId; model: ModelId; clip: Clip; tones?: Tones }[] = [
 
 /** Who walks the streets, part of the town by part of the town: most between the caravan ground and the market. */
 const WALKERS: { home: Home; who: ModelId[] }[] = [
-  { home: { x: 0, z: 100, r: 34 }, who: ['hitam', 'gading', 'purdah', 'imran', 'nabil', 'sulaiman', 'imran'] },
-  { home: { x: 0, z: 158, r: 34 }, who: ['nabil', 'sulaiman', 'imran', 'nabil'] },
-  { home: { x: -30, z: 30, r: 62 }, who: ['sulaiman', 'imran', 'hitam', 'nabil'] },
-  { home: { x: 95, z: 15, r: 70 }, who: ['imran', 'purdah', 'nabil', 'sulaiman'] },
-  { home: { x: -25, z: -90, r: 75 }, who: ['nabil', 'imran', 'gading'] },
+  { home: { x: 0, z: 100, r: 34 }, who: ['hitam', 'gading', 'purdah', 'imran', 'nabil', 'sulaiman'] },
+  { home: { x: 0, z: 158, r: 34 }, who: ['nabil'] },
+  { home: { x: -30, z: 30, r: 62 }, who: ['imran', 'hitam'] },
+  { home: { x: 95, z: 15, r: 70 }, who: ['purdah', 'nabil', 'sulaiman'] },
+  { home: { x: -25, z: -90, r: 75 }, who: ['imran', 'gading'] },
 ]
+
+/** Those in and by the tents, the seated ones of a tent taking turns to speak. */
+function camp(n: number) {
+  const out: Person[] = []
+  for (const { tent, who } of CAMP) {
+    const t = TENTS[tent]
+    const members: Person[] = []
+    for (const q of who) {
+      const p = person(q.model, t.x + q.x * t.c + q.z * t.s, t.z - q.x * t.s + q.z * t.c, t.rot + q.face, q.clip, n++)
+      out.push(p)
+      if (q.seat === 'none') continue
+      p.size = 1
+      p.seat = q.seat
+      p.holds = q.holds
+      // The feet rest on the rug, where there is one under them.
+      const [fx, fz] = [p.pos.x + Math.sin(p.heading) * 0.62, p.pos.z + Math.cos(p.heading) * 0.62]
+      p.pos.y = groundHeight(t.x, t.z) + tentFloor(fx, fz) * 0.6
+      p.circle.r = 0.3
+      if (q.seat === 'cushion') members.push(p)
+    }
+    if (members.length > 1) {
+      const chat: Chat = { members, speaker: members.findIndex((p) => p.clip === 'Chat'), left: 5 + (n % 4) }
+      for (const p of members) p.chat = chat
+    }
+  }
+  return out
+}
+
+/** Legs of the seated: solid too, so nobody walks through their knees. */
+const knees = (p: Person): Person['circle'] => ({ x: p.pos.x + Math.sin(p.heading) * 0.42, z: p.pos.z + Math.cos(p.heading) * 0.42, r: 0.24, owner: p })
 
 export function buildCrowd() {
   const people: Person[] = []
@@ -325,6 +419,8 @@ export function buildCrowd() {
     p.bare = true
     people.push(p)
   }
+  const seated = camp(400)
+  people.push(...seated)
   const solid = people.length
   for (const q of STORY) {
     const { x, z, face } = placeOf(q.id)
@@ -353,7 +449,7 @@ export function buildCrowd() {
   }
   CROWD.people = people
   CROWD.streets = streets
-  CROWD.solid = people.filter((_, i) => i < solid || i >= solid + STORY.length).map((p) => p.circle)
+  CROWD.solid = [...people.filter((_, i) => i < solid || i >= solid + STORY.length).map((p) => p.circle), ...seated.filter((p) => p.seat).map(knees)]
 }
 
 /* ------------------------------------------------------------------ each frame */
@@ -385,7 +481,12 @@ export interface Traveller {
 /** Walkers this near the traveller (m) have every step checked and look out for each other. */
 export const NEAR = 45
 
-function choose(w: Walk) {
+const ERRANDS: Errand[] = [
+  ...[92.65, 97.35, 102.05].flatMap((z) => [-4.2, 4.2].map((x) => ({ x, z, clip: 'Talk' as const }))),
+  { x: LAYOUT.well[0], z: LAYOUT.well[1], clip: 'Idle' },
+]
+
+function choose(p: Person, w: Walk) {
   const node = CROWD.streets[w.to]
   const { home } = w
   const at = (k: number) => Math.hypot(CROWD.streets[k].x - home.x, CROWD.streets[k].z - home.z)
@@ -393,7 +494,9 @@ function choose(w: Walk) {
   const on = node.next.filter((e) => e.to !== w.from && (at(e.to) < home.r || at(e.to) < at(w.to)))
   const back = w.from
   const e = on.length ? on[Math.floor(w.random() * on.length)] : (node.next.find((q) => q.to === back) ?? node.next[0])
-  if (w.random() < 0.05) w.pause = 2 + w.random() * 5
+  // Now and then they stop: at a shop or the well for something there, elsewhere for a breath.
+  w.errand = ERRANDS.find((q) => Math.hypot(q.x - p.pos.x, q.z - p.pos.z) < 4.2)
+  if (w.random() < (w.errand ? 0.3 : 0.05)) w.pause = w.errand ? 6 + w.random() * 8 : 2 + w.random() * 5
   w.from = w.to
   w.to = e ? e.to : back
 }
@@ -402,7 +505,8 @@ function step(p: Person, w: Walk, dt: number, near: boolean, t: Traveller) {
   if (w.pause > 0) {
     w.pause -= dt
     if (w.pause > 0) {
-      play(p, 'Idle')
+      play(p, w.errand ? w.errand.clip : 'Idle')
+      if (w.errand) p.heading = turnTo(p.heading, Math.atan2(w.errand.x - p.pos.x, w.errand.z - p.pos.z), 2.2 * dt)
       w.speed = 0
       if (near) giveWay(p, dt, t)
       return
@@ -420,7 +524,7 @@ function step(p: Person, w: Walk, dt: number, near: boolean, t: Traveller) {
   const gz = b.z + ux * lane
   // Past the end of this stretch: on to the next.
   if ((gx - p.pos.x) * ux + (gz - p.pos.z) * uz < 0.5) {
-    choose(w)
+    choose(p, w)
     return
   }
   // Aim a little ahead on the walking line, so one comes back to it gently after stepping aside.
@@ -469,6 +573,7 @@ function step(p: Person, w: Walk, dt: number, near: boolean, t: Traveller) {
   if (w.stuck > 2.5) {
     w.stuck = 0
     w.pause = 1 + w.random() * 1.5
+    w.errand = undefined
     const back = streets[w.to].next.some((e) => e.to === w.from)
     if (back) [w.from, w.to] = [w.to, w.from]
   }
@@ -488,6 +593,9 @@ function giveWay(p: Person, dt: number, t: Traveller) {
   const k = Math.min(1.6, 0.8 + v * 0.25) * dt * Math.min(1, (t.room - d) * 3 + 0.3)
   moveOnFoot(p.pos, 0, BODY, ((-t.vz / v) * s + (dx / d) * 0.5) * k, ((t.vx / v) * s + (dz / d) * 0.5) * k, p)
 }
+
+/** What someone does while another speaks. */
+const quiet = (p: Person): Clip => (p.seat ? (p.holds === 'cup' ? 'Sip' : 'Rest') : 'Idle')
 
 let tick = 0
 export function moveCrowd(dt: number, t: Traveller) {
@@ -509,9 +617,9 @@ export function moveCrowd(dt: number, t: Traveller) {
     if (c && c.members[0] === p) {
       c.left -= dt
       if (c.left < 0) {
-        play(c.members[c.speaker], 'Idle')
+        play(c.members[c.speaker], quiet(c.members[c.speaker]))
         c.speaker = (c.speaker + 1) % c.members.length
-        play(c.members[c.speaker], 'Talk')
+        play(c.members[c.speaker], c.members[c.speaker].seat ? 'Chat' : 'Talk')
         c.left = 5 + ((tick * 7) % 50) / 10
       }
     }

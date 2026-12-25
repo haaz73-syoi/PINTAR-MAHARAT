@@ -99,7 +99,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
      - Hamzah v0 dipakai untuk semua watak buat sementara.
      - Kemudian: orang ramai dengan wajah dan pakaian berbeza (bukan watak utama), dan haiwan (unta, kambing, burung).
      - **Tunggangan (16 Dis 2026):** unta dan kuda dibina pemilik dalam Blender; dirangka dan dianimasi oleh Claude (`tools/blender/haiwan/`).
-       - Seekor unta tunggangan dan seekor kuda di Ketibaan Kafilah, serta 3 unta muatan yang tidak boleh ditunggang.
+       - Empat unta (satu tunggangan, tiga unta muatan) dan dua kuda (putih dan Barq) di Ketibaan Kafilah. Sejak 25 Dis 2026 **semuanya boleh ditunggang**.
        - E atau butang Naik/Turun. Unta melutut ketika naik dan turun; kuda menjulang sekali bila penunggang duduk.
        - Laju: unta 2/7 m/s, kuda 2/11 m/s (jalan/lari).
        - Haiwan tidak boleh masuk masjid, rumah atau rumah ilmu.
@@ -227,6 +227,14 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
     - berjalan 1.3 → 2.0 m/s (langkah pantas yang sedia ada, bukan langkah dipercepat); masjid 1.8 → 2.0, dalam rumah 1.15 → 1.35. Lari tidak berubah
     - unta: klip Walk dan Run dibina semula (`tools/haiwan/langkah-unta.mjs`). Punca tempang: model asal berdiri dalam pose melangkah, jadi langkah kiri dan kanan berbeza, dan langkahnya lebih panjang daripada capaian kaki. Unta perlahan kini melangkah pendek, bukan diseret
     - peta besar (M) jadi kosong: selepas Petunjuk ditekan, tanda petunjuk pada peta dilukis tanpa henti (`HintOnMap`, objek baharu setiap kali); kini dibanding ikut nilai (`useShallow`)
+  - 🟡 Bunyi, muzik, haiwan dan orang yang bekerja (pemilik, 25 Dis; dalam cawangan, belum di laman hidup):
+    - Bunyi dunia: tapak kaki ikut lantai (pasir, batu, karpet), kuda dan unta, pintu, angin, burung, cengkerik, air kebun, unggun, riuh pasar tanpa perkataan. Rakaman CC0 (`public/audio/SUMBER.md`), dimuat hanya bila diperlukan. Di semua masjid, Baqi' dan Rumah Ilmu tiada muzik, tinggal sedikit bunyi alam. Kod: `src/audio/`, `src/world/madinah/bunyi.ts`; rakam dan ukur dengan `tools/uji/dengar.cjs`
+    - Bunyi butang diganti: lebih lembut (±14 dB lebih perlahan), tiada lagi bunyi "tok"
+    - Lagu pertama "Senja di Madinah": lagu asli, dengung suara lelaki sahaja, tanpa kompang atau alat muzik (`tools/muzik/`). Empat lagu lain (kafilah, kebun, pasar, malam) menunggu pemilik mendengar yang pertama
+    - Azan dan bacaan al-Quran: tidak sekali-kali dijana komputer. Ruang azan sudah sedia (`src/audio/azan.ts`) dan senyap sehingga ada rakaman sebenar yang ada izin
+    - Keenam-enam haiwan di Ketibaan Kafilah boleh ditunggang; kuda putih memakai badan, surai, ekor dan gerak Barq
+    - Orang ramai: 10 orang duduk di empat khemah (berbual, minum kopi, menjaga api), dua orang menyusun barang di peti, seorang menjaga unta; hanya 14 orang berjalan, dan mereka singgah di kedai dan telaga
+    - Perlu diselesaikan sebelum satu kelas menggunakannya: muat turun kali pertama ±72 MB, sedangkan pelan percuma Firebase memberi 360 MB sehari (lebih kurang 5 murid baharu sehari)
   - ⏭️ **Sambung di sini:** semakan pemilik Bab 1 fasa A (teks Arab draf dalam `docs/semakan/teks-arab.md`) dan uji prestasi di laptop/telefon sebenar; kemudian kemasan kebun dan Ketibaan Kafilah; anak panah rekod, penanda emas; lampu malam; orang ramai/NPC (navmesh boleh dibina dari grid perlanggaran 25 cm masjid/pasar) dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu

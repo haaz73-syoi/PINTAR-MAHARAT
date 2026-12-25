@@ -20,3 +20,6 @@ export const playerHand: { bone: THREE.Object3D | null } = { bone: null }
 
 /** Size of the character being played, against the model (set when the player appears). */
 export const playerScale = { value: CHARACTERS.hamzah.scale }
+
+/** The traveller's own feet: where the legs are in their stride (0..1; a foot lands at 0 and at 0.5) and how fast they go (0 in the saddle). */
+export const playerGait = { phase: 0, speed: 0 }
