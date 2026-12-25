@@ -1,4 +1,4 @@
-// Imbas dunia Madinah: setiap permukaan yang dilukis setinggi badan dibandingkan dengan peta perlanggaran.
+// Imbas dunia Madinah (atau KOTA=kufah|makkah|basrah|damsyik|fustat|baghdad): setiap permukaan yang dilukis setinggi badan dibandingkan dengan peta perlanggaran.
 // Senaraikan apa yang boleh ditembusi. Guna binaan ujian (VITE_USE_EMULATORS=1):
 //   node tools/uji/imbas-pepejal.cjs http://127.0.0.1:4176 [keluar.json]
 const { chromium } = require('playwright')
@@ -6,8 +6,9 @@ const [url = 'http://127.0.0.1:4176', out] = process.argv.slice(2)
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const p = await b.newPage({ viewport: { width: 200, height: 120 } })
-  await p.goto(`${url}/?fx=lite#dunia`)
-  await p.waitForFunction(() => window.__rawiHerd?.[0].view && window.__rawiGunung?.().length === 2 && !document.querySelector('.world__loading'), null, { timeout: 45000 })
+  const kota = process.env.KOTA
+  await p.goto(kota ? `${url}/?fx=lite&buka=semua#kota=${kota}` : `${url}/?fx=lite#dunia`)
+  await p.waitForFunction((kota) => window.__rawiHerd?.[0].view && (kota || window.__rawiGunung?.().length === 2) && !document.querySelector('.world__loading'), kota, { timeout: 90000 })
   await p.evaluate(() => window.__rawiWorld.getState().setQuality('low'))
   await p.waitForTimeout(3000)
   const res = await p.evaluate(([X0, X1]) => {
