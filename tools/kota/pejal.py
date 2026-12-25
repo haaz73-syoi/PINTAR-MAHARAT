@@ -2,7 +2,7 @@
 """What the pack forgot to make solid: shut doors, plinths, low benches, tables, chests.
 
 tools/uji/imbas-pepejal.cjs (KOTA=<id>, second argument <id>.json) finds every surface at body height one can
-walk through. Here its points are gathered into things, and each thing becomes a box:
+walk through; with RENDAH=1 also what is knee-high (sitting mats, low stools). Here its points are gathered into things, and each thing becomes a box:
 
   python3 tools/kota/pejal.py <folder with <id>.json> > src/world/kota/data/pejal.json
 
@@ -13,7 +13,7 @@ import json, math, sys
 from pathlib import Path
 
 KOTA = ['kufah', 'makkah', 'basrah', 'damsyik', 'fustat', 'baghdad']
-SKIP = ('tanah', 'zaitun', 'serak', 'bangunan/perahu', 'pokok', 'kurma')
+SKIP = ('tanah', 'zaitun', 'serak', 'bangunan/perahu', 'pokok', 'kurma', 'Mesh|')
 LAMA = Path(__file__).resolve().parents[2] / 'src/world/kota/data/pejal.json'
 
 

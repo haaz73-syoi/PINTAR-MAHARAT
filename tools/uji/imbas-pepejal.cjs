@@ -1,6 +1,7 @@
 // Imbas dunia Madinah (atau KOTA=kufah|makkah|basrah|damsyik|fustat|baghdad): setiap permukaan yang dilukis setinggi badan dibandingkan dengan peta perlanggaran.
 // Senaraikan apa yang boleh ditembusi. Guna binaan ujian (VITE_USE_EMULATORS=1):
 //   node tools/uji/imbas-pepejal.cjs http://127.0.0.1:4176 [keluar.json]
+// RENDAH=1: hanya aras lutut (tilam duduk, bangku rendah), yang terlepas daripada potongan setinggi badan.
 const { chromium } = require('playwright')
 const [url = 'http://127.0.0.1:4176', out] = process.argv.slice(2)
 ;(async () => {
@@ -11,8 +12,8 @@ const [url = 'http://127.0.0.1:4176', out] = process.argv.slice(2)
   await p.waitForFunction((kota) => window.__rawiHerd?.[0].view && (kota || window.__rawiGunung?.().length === 2) && !document.querySelector('.world__loading'), kota, { timeout: 90000 })
   await p.evaluate(() => window.__rawiWorld.getState().setQuality('low'))
   await p.waitForTimeout(3000)
-  const res = await p.evaluate(([X0, X1]) => {
-    const SLICES = [0.5, 0.95, 1.4], LO = 0.4, HI = 1.5, STEP = 0.12, NEAR = 0.15
+  const res = await p.evaluate(([X0, X1, rendah]) => {
+    const SLICES = rendah ? [0.2] : [0.5, 0.95, 1.4], LO = rendah ? 0.15 : 0.4, HI = 1.5, STEP = 0.12, NEAR = 0.15
     const { push, floor } = window.__rawiSolid
     let scene = window.__rawiHerd[0].view.root
     const herd = new Set(window.__rawiHerd.map((a) => a.view.root))
@@ -76,7 +77,7 @@ const [url = 'http://127.0.0.1:4176', out] = process.argv.slice(2)
     const t0 = Date.now(); walk(scene)
     const list = [...bad].map(([who, m]) => ({ who, n: [...m.values()].reduce((a, c) => a + c, 0), petak: m.size, contoh: [...m].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, k]) => `${c}:${k}`), semua: [...m] })).sort((a, b) => b.n - a.n)
     return { titik, tris, pts, saat: (Date.now() - t0) / 1000, list, skipped: Object.keys(skipped).filter((k) => !/LOD-/.test(k)) }
-  }, (process.env.JALUR || '-9999,9999').split(',').map(Number))
+  }, [...(process.env.JALUR || '-9999,9999').split(',').map(Number), process.env.RENDAH === '1'])
   if (out) require('fs').writeFileSync(out, JSON.stringify(res))
   console.log(`${res.tris} segi tiga, ${res.pts} titik, ${res.saat} s; langkau: ${res.skipped.join('; ')}`)
   for (const r of res.list.slice(0, 70)) console.log(r.n, r.petak, r.who, r.contoh.join(' '))
