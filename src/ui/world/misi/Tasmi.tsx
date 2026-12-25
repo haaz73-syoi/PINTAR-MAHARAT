@@ -169,21 +169,25 @@ function AsingBahagian({ b, s, set, salah, baca, label, M }: Alat<Asing>) {
       </div>
     )
   }
+  const dulang = !baca && (
+    <div className="tdulang" data-letak="">
+      {kad.filter((k) => !p[k]).map(kadEl)}
+      {kad.every((k) => p[k]) && <small>{M.m('ui.dulangKosong')}</small>}
+    </div>
+  )
   return (
     <>
-      {!baca && (
-        <div className="tdulang" data-letak="">
-          {kad.filter((k) => !p[k]).map(kadEl)}
-          {kad.every((k) => p[k]) && <small>{M.m('ui.dulangKosong')}</small>}
-        </div>
-      )}
+      {b.jenis !== 'peta' && dulang}
       {b.jenis === 'peta' ? (
-        <div className="tpeta" dir="ltr">
-          <div ref={(el) => void (el && !el.firstChild && el.append((peta ??= drawLands())))} />
-          {bekas.map((id) => {
-            const [x, y] = cityOnMap(id as never)
-            return tempat(id, 'tpeta__kota', { left: `${x}%`, top: `${y}%` })
-          })}
+        <div className="tpetak">
+          {dulang}
+          <div className="tpeta" dir="ltr">
+            <div ref={(el) => void (el && !el.firstChild && el.append((peta ??= drawLands())))} />
+            {bekas.map((id) => {
+              const [x, y] = cityOnMap(id as never)
+              return tempat(id, 'tpeta__kota', { left: `${x}%`, top: `${y}%` })
+            })}
+          </div>
         </div>
       ) : (
         <div className="tbekas" data-jenis={b.jenis} style={{ '--n': Math.min(3, bekas.length) } as CSSProperties}>

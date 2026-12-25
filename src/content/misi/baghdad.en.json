@@ -1,0 +1,520 @@
+{
+  "orang": {
+    "BG1": "Copyist at the copying desk",
+    "BG2": "Study-circle assistant",
+    "BG4": "Courier on the Tigris bank",
+    "BG5": "Editor near the Round City",
+    "T_BG": "Teacher in Baghdad"
+  },
+  "tempat": {
+    "BG1": "Copying Desk",
+    "BG2": "Study Circle Room",
+    "BG4": "Bank of the Tigris",
+    "BG5": "The Round City",
+    "T_BG": "Study Circle Room"
+  },
+  "salam": {
+    "BG1": "Peace be upon you. Do not touch this one; the ink is still wet.",
+    "BG2": "Peace be upon you. Come in quietly, the circle has just begun.",
+    "BG4": "Peace be upon you. The wind on this river likes to steal paper.",
+    "BG5": "Peace be upon you. I like a short summary, but it has to be true.",
+    "T_BG": "Peace be upon you. Sit down. One name in this city makes many people miscount."
+  },
+  "benda": {
+    "slipIndeks": "index slip",
+    "tingkapCerah": "bright window",
+    "pembahagi-1": "divider with one notch",
+    "pembahagi-2": "divider with two notches (left)",
+    "pembahagi-3": "divider with three notches",
+    "pembahagi-4": "divider with two notches (right)",
+    "ruangFail": "space in the file",
+    "separuhSarung": "half of the index sleeve",
+    "tempatSarung": "place of the sleeve",
+    "kertasSurih": "tracing sheet",
+    "klipSurih": "clip",
+    "atasHalaman": "decorated page",
+    "tepiSurih": "edge of the tracing sheet",
+    "bintangSurih": "star on the guide line",
+    "beg": "courier’s bag",
+    "kainUtusan": "blue cloth",
+    "gulungan": "roll of paper",
+    "pemberat": "paperweight",
+    "bucuFolio": "corner of the folio",
+    "kainSkrin": "white cloth",
+    "bidaiSkrin": "shutter",
+    "kulitBungkus-1": "upper protective cover",
+    "kulitBungkus-2": "lower protective cover",
+    "cap-bulat": "round stamp",
+    "cap-bintang": "star stamp",
+    "cap-petak": "square stamp",
+    "meterai": "place of the seal",
+    "tab-panah": "tab with the arrow",
+    "tab-bintang": "tab with the star",
+    "tepi-panah": "edge with the arrow",
+    "tepi-bintang": "edge with the star",
+    "helaianTab": "two-tab leaf",
+    "halamanJurnal": "blank page of the journal",
+    "halaman-kufah": "page from Kufa",
+    "halaman-baghdad": "page from Baghdad",
+    "ruang-kufah": "place with the upper notch",
+    "ruang-baghdad": "place with the lower notch",
+    "kulitJurnal": "journal cover",
+    "kancingJurnal": "journal clasp"
+  },
+  "BG-1": {
+    "tajuk": "The Repeated Name",
+    "a": {
+      "arah": "Ask the copyist at the Copying Desk for the two index slips.",
+      "soal": "Do you have two index slips for one name?",
+      "kata": [
+        "I do, and I am not sure whether I copied wrongly. The paper is thin; the writing is only clear against a bright window. Turn each slip until its marks meet the marks on the window."
+      ],
+      "buat": [
+        "Turn the two slips and hold them against the bright window."
+      ],
+      "pet": [
+        [
+          "Tap a slip to turn it.",
+          "The slip is upright when its shape matches the space in the window."
+        ]
+      ],
+      "antara": [
+        "Both slips can be read now."
+      ],
+      "siap": [
+        "They both say the same: Khalaf ibn Hisham al-Bazzar. Yet the headings under his name are different."
+      ],
+      "lepas": "See the assistant in the Study Circle Room and ask for the second heading.",
+      "nota": {
+        "tajuk": "Two slips, one name",
+        "isi": "Both slips name Khalaf ibn Hisham al-Bazzar, one of the ten imams of the readings."
+      }
+    },
+    "b": {
+      "arah": "See the assistant in the Study Circle Room and ask for the second heading.",
+      "soal": "May I see the second heading for Khalaf?",
+      "kata": [
+        "You may. His record is kept in two parts in this file, but the dividers have been mixed up. Find the two with the same notches and slide them into the file."
+      ],
+      "awal": "You do not have the copyist’s slips yet? No matter, we can tidy this file first.",
+      "buat": [
+        "Slide the pair of dividers with the same notches into the file."
+      ],
+      "pet": [
+        [
+          "Count the notches along the top edge of each divider.",
+          "The spaces in the file show the shape of the notches."
+        ]
+      ],
+      "antara": [
+        "The pair of dividers is in the file."
+      ],
+      "siap": [
+        "Now you can see both headings: Khalaf who transmits the reading of Hamzah through Sulaym, and Khalaf who has his own selection.",
+        "Take them to your teacher. Ask whether these are two people or two roles."
+      ],
+      "nota": {
+        "tajuk": "Two headings",
+        "isi": "First heading: Khalaf transmits the reading of Hamzah through Sulaym. Second heading: Khalaf has his own selection."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "My index sleeve came apart in two, and I put the halves away in this cabinet. Please find both, then join their edges."
+      ],
+      "buat": [
+        "Find the two halves of the sleeve in the four drawers.",
+        "Turn and join the two halves."
+      ],
+      "pet": [
+        [
+          "Open the drawers one at a time."
+        ],
+        [
+          "Tap a half to turn it.",
+          "The torn edges meet in the middle."
+        ]
+      ],
+      "antara": [
+        "Both halves have been found.",
+        "The sleeve is whole again."
+      ],
+      "siap": "Thank you. One sleeve for two slips; remember that when we talk."
+    },
+    "ajar": {
+      "isi": [
+        "A transmitter passes on the reading he received from his teacher. Khalaf transmitted the reading of Hamzah through Sulaym.",
+        "An imam of the readings is known by the reading he selected. Khalaf had his own selection.",
+        "One reader can hold both roles. Keep both slips, but make only one profile."
+      ]
+    },
+    "t": {
+      "kata": "Introduce the person behind both index slips, and explain the difference between his two roles.",
+      "petunjuk": "Check whether the two headings describe different people, or different work.",
+      "hasil": "The copyist keeps both slips under a single profile.",
+      "1": {
+        "tajuk": "Rebuild the index",
+        "arah": "Put together the name on both slips, then decide how many profiles there are.",
+        "nama": {
+          "arah": "Fill in the reader’s full name.",
+          "ayat": [
+            "The name on both slips: [1] [2] [3]"
+          ],
+          "kad": {
+            "binHabib": "ibn Habib",
+            "khalaf": "Khalaf",
+            "alZayyat": "al-Zayyat",
+            "binHisham": "ibn Hisham",
+            "alBazzar": "al-Bazzar"
+          }
+        },
+        "profil": {
+          "arah": "How many profiles are needed?",
+          "kad": {
+            "dua": "Two profiles, because there are two slips.",
+            "satu": "One profile, because both slips name the same person.",
+            "buang": "One slip is thrown away, because a reader has only one role."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Two roles",
+        "arah": "Match each role with its meaning, then complete one sentence.",
+        "peranan": {
+          "arah": "Put the meaning under its role.",
+          "kad": {
+            "membaca": "Passes on the reading he received from his teacher",
+            "memilih": "Known by the reading he selected himself"
+          },
+          "bekas": {
+            "perawi": "Transmitter",
+            "imam": "Imam of a reading"
+          }
+        },
+        "ayat": {
+          "arah": "Fill the three gaps.",
+          "ayat": [
+            "Khalaf transmitted the reading of [1] through [2], and he also had [3]."
+          ],
+          "kad": {
+            "perdagangan": "an oil shop",
+            "pilihanSendiri": "his own selection"
+          }
+        }
+      }
+    }
+  },
+  "BG-2": {
+    "tajuk": "The Intermediary",
+    "a": {
+      "arah": "Return to the Copying Desk and ask for the line between Hamzah and Khalaf.",
+      "soal": "Whose name stands between Hamzah and Khalaf?",
+      "kata": [
+        "The name is on this decorated page, and my teacher wants its guide line traced first. Lay the tracing sheet, fix its clips, follow the three stars, then lift the sheet."
+      ],
+      "buat": [
+        "Lay the tracing sheet on the page, then fix the two clips.",
+        "Follow the guide line through the three stars, from left to right.",
+        "Lift the tracing sheet."
+      ],
+      "pet": [
+        [
+          "The tracing sheet first, then its clips."
+        ],
+        [
+          "Start at the star on the left."
+        ],
+        [
+          "Tap the tracing sheet to lift it."
+        ]
+      ],
+      "antara": [
+        "The tracing sheet will not move now.",
+        "The guide line is complete.",
+        "The name can be seen."
+      ],
+      "siap": [
+        "The name in the middle is Sulaym. The reading of Hamzah reached Khalaf through him."
+      ],
+      "lepas": "Meet the courier on the Bank of the Tigris and collect the second folio.",
+      "nota": {
+        "tajuk": "The name in the middle",
+        "isi": "Khalaf transmitted the reading of Hamzah through Sulaym."
+      }
+    },
+    "b": {
+      "arah": "Meet the courier on the Bank of the Tigris and collect the second folio.",
+      "soal": "Are you carrying the second folio?",
+      "kata": [
+        "I am, but the wind will not let me open it. My two paperweights are somewhere among these things. Find them, then hold down the corners that flutter."
+      ],
+      "awal": "You have not been to the Copying Desk yet? No matter, we can read this folio first.",
+      "buat": [
+        "Find the two paperweights among the courier’s things.",
+        "Hold down the two fluttering corners."
+      ],
+      "pet": [
+        [
+          "Move the bag, then the blue cloth."
+        ],
+        [
+          "Put one weight on each circle."
+        ]
+      ],
+      "antara": [
+        "Both weights have been found.",
+        "The folio lies open."
+      ],
+      "siap": [
+        "This folio compares two readings: Khalaf’s own selection differs from the reading of Hamzah in some places. Take it to your teacher."
+      ],
+      "nota": {
+        "tajuk": "The second folio",
+        "isi": "Khalaf’s own selection differs from the reading of Hamzah in some places."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Please prepare a light screen for tracing. Bring the white cloth behind the frame, then open the shutters until both guide marks can be seen."
+      ],
+      "buat": [
+        "Slide the white cloth behind the frame.",
+        "Open the two shutters until both marks can be seen."
+      ],
+      "pet": [
+        [
+          "Bring the cloth to the right, then up a little.",
+          "The button ‘Line it up for me’ can do this for you."
+        ],
+        [
+          "Push one shutter to the left and the other to the right."
+        ]
+      ],
+      "antara": [
+        "The cloth is behind the frame.",
+        "The light comes in, and both marks can be seen."
+      ],
+      "siap": "Good. With enough light, we do not have to guess."
+    },
+    "ajar": {
+      "isi": [
+        "The first excerpt tells us from whom Khalaf received the reading of Hamzah: through Sulaym.",
+        "The second excerpt compares readings. It tells us that Khalaf made a selection, and that it differs in some places.",
+        "Evidence for receiving a reading is not the same as evidence for selecting one. Keep each under its own heading.",
+        "The Sulaym of this record is not Salim, the shopkeeper you met in Kufa."
+      ]
+    },
+    "t": {
+      "kata": "Restore the transmission arrow, and sort the two excerpts under ‘Transmission’ and ‘Own selection’. Explain why they tell us different things.",
+      "petunjuk": "One excerpt tells you from whom he received the reading. The other compares readings.",
+      "hasil": "The index can now hold two tabs. The editor sends a summary that he proposes.",
+      "1": {
+        "tajuk": "Insert the intermediary",
+        "arah": {
+          "arah": "Complete the sentence from Khalaf’s side.",
+          "ayat": [
+            "Khalaf received this reading through [1], and it came from [2]."
+          ]
+        },
+        "jalur": {
+          "arah": "Who stands between Hamzah and Khalaf?",
+          "ayat": [
+            "Hamzah al-Zayyat → [1] → Khalaf"
+          ]
+        }
+      },
+      "2": {
+        "tajuk": "Sort the excerpts",
+        "arah": "File the two excerpts, mark the evidence, then explain how the headings differ.",
+        "fail": {
+          "arah": "Put each excerpt under the right heading.",
+          "kad": {
+            "petikanBeza": "His selection differs from the reading of Hamzah in some places.",
+            "petikanSulaym": "He transmitted the reading of Hamzah through Sulaym."
+          },
+          "bekas": {
+            "riwayat": "Transmission",
+            "pilihan": "Own selection"
+          }
+        },
+        "kata": {
+          "arah": "Mark the intermediary in the first excerpt, and the comparison in the second.",
+          "riwayat": {
+            "nama": "The first excerpt",
+            "teks": [
+              "Khalaf ibn Hisham",
+              "transmitted",
+              "the reading of Hamzah",
+              "through Sulaym"
+            ]
+          },
+          "pilihan": {
+            "nama": "The second excerpt",
+            "teks": [
+              "Khalaf",
+              "had his own selection,",
+              "which differs from the reading of Hamzah",
+              "in some places"
+            ]
+          }
+        },
+        "sebab": {
+          "arah": "How do the two headings differ?",
+          "kad": {
+            "samaMakna": "They do not; whoever transmits a reading must select the same one.",
+            "duaPerkara": "Transmission shows from whom a reading was received; own selection shows the reading he chose.",
+            "duaOrang": "Each heading is about a different Khalaf."
+          }
+        }
+      }
+    }
+  },
+  "BG-3": {
+    "tajuk": "The Last Page",
+    "a": {
+      "arah": "Find the editor near the Round City and collect the sealed summary.",
+      "soal": "Do you have the summary for the last page?",
+      "kata": [
+        "I do, ready to be sent. Fold its two protective covers over the folios, then seal it with my stamp, the star."
+      ],
+      "buat": [
+        "Fold the two protective covers over the folios.",
+        "Seal the packet with the editor’s stamp."
+      ],
+      "pet": [
+        [
+          "Tap the upper cover, then the lower one."
+        ],
+        [
+          "The editor’s stamp is a star."
+        ]
+      ],
+      "antara": [
+        "The folios are protected.",
+        "The packet is sealed."
+      ],
+      "siap": [
+        "In this summary I write that Khalaf’s selection must be the same as the reading of Hamzah, because he transmitted it.",
+        "I have also enclosed the original excerpt, which mentions differences in some places. Let your teacher weigh them."
+      ],
+      "lepas": "Return to the Study Circle Room and ask for the final sheet.",
+      "nota": {
+        "tajuk": "The editor’s summary",
+        "isi": "The editor writes that Khalaf’s selection must be the same as the reading of Hamzah. The original excerpt mentions differences in some places."
+      }
+    },
+    "b": {
+      "arah": "Ask the assistant in the Study Circle Room for the final sheet.",
+      "soal": "May we have the final sheet?",
+      "kata": [
+        "You may. This leaf needs two tabs: one for transmission, one for the imam. Fix them by their signs, then put the leaf into your journal."
+      ],
+      "awal": "You have not met the editor yet? No matter, we can prepare this leaf first.",
+      "buat": [
+        "Fix the two tabs to the edges with the same signs.",
+        "Put the leaf into the journal."
+      ],
+      "pet": [
+        [
+          "The arrow is for transmission, the star for the imam."
+        ],
+        [
+          "There is no need to turn it; just place it on the blank page."
+        ]
+      ],
+      "antara": [
+        "Both tabs are fixed.",
+        "The leaf is in the journal."
+      ],
+      "siap": [
+        "I have added the record of Khalaf and the profile of Imam Hamzah from Kufa: Hamzah ibn Habib al-Zayyat, whose kunyah is Abu ‘Umarah.",
+        "Keep this two-tab leaf for the last task."
+      ],
+      "nota": {
+        "tajuk": "The two-tab leaf",
+        "isi": "Khalaf transmitted the reading of Hamzah through Sulaym. The kunyah of Imam Hamzah ibn Habib al-Zayyat is Abu ‘Umarah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "This is the final binding. Put in the pages from Kufa and Baghdad by the notches at their corners, then close the cover and fasten its clasp."
+      ],
+      "buat": [
+        "Put in the two pages by the notches at their corners.",
+        "Close the cover of the journal, then fasten its clasp."
+      ],
+      "pet": [
+        [
+          "One page is notched at an upper corner, the other at a lower corner."
+        ],
+        [
+          "The cover first, then the clasp."
+        ]
+      ],
+      "antara": [
+        "Both pages are in their places.",
+        "The journal is neatly closed."
+      ],
+      "siap": "Thank you. Seven cities, and all of them fit into one journal."
+    },
+    "ajar": {
+      "isi": [
+        "The excerpt mentions differences ‘in some places’. Those words limit what we may conclude.",
+        "They do not allow us to say ‘the same in every place’. Nor do they allow us to say ‘different in every place’.",
+        "Write a conclusion that is as large as its evidence, no more and no less."
+      ]
+    },
+    "t": {
+      "kata": "The editor argues that transmitting the reading of Hamzah means Khalaf’s own selection must be identical. Check the claim, and publish one profile with two tabs.",
+      "petunjuk": "What can the phrase ‘in some places’ establish? Keep the complete teaching route visible.",
+      "hasil": "The last page is bound with your earlier work. Khalaf has one profile, with two roles.",
+      "1": {
+        "tajuk": "Challenge the editor",
+        "arah": "Mark the overstatement, attach the excerpt, then correct the sentence.",
+        "dakwaan": {
+          "arah": "Which part goes beyond its evidence?",
+          "ringkasan": {
+            "nama": "The editor’s summary",
+            "teks": [
+              "Khalaf transmitted the reading of Hamzah",
+              "through Sulaym,",
+              "so his own selection",
+              "is the same as the reading of Hamzah in every place"
+            ]
+          }
+        },
+        "bukti": {
+          "arah": "Attach the excerpt that limits the claim."
+        },
+        "baiki": {
+          "arah": "How should the sentence be written?",
+          "kad": {
+            "semuaBeza": "Khalaf’s selection differs from the reading of Hamzah in every place.",
+            "tiadaSulaym": "Khalaf never transmitted the reading of Hamzah.",
+            "sebahagian": "Khalaf transmitted the reading of Hamzah through Sulaym, and his own selection differs from it in some places."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Build a two-tab profile",
+        "arah": "Draw the route of transmission, then arrange one profile with two tabs.",
+        "riwayat": {
+          "arah": "Transmission tab: draw the route of the reading from Hamzah to Khalaf."
+        },
+        "profil": {
+          "arah": "Choose a title, then give one caption for each tab.",
+          "kad": {
+            "duaKhalaf": "Two People Named Khalaf",
+            "satuNama": "One Name, Two Roles",
+            "khalafBazzar": "Khalaf ibn Hisham al-Bazzar",
+            "imamSalinan": "Imam: his selection is the same as the reading of Hamzah in every place.",
+            "riwayatSulaym": "Transmission: the reading of Hamzah, through Sulaym.",
+            "imamPilihan": "Imam: his own selection, which differs from the reading of Hamzah in some places.",
+            "riwayatTerus": "Transmission: directly from Hamzah, with no one between them.",
+            "abuUmarah": "The kunyah of Hamzah al-Zayyat is Abu ‘Umarah."
+          }
+        }
+      }
+    }
+  }
+}

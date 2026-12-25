@@ -476,6 +476,11 @@
   opacity: 1;
 }
 
+/* Faint marks stand out: darker darks, paler papers, almost no colour. */
+.mmeja__kanvas[data-kontras='true'] canvas {
+  filter: grayscale(0.75) contrast(1.85) brightness(1.12);
+}
+
 .mmeja__kanvas::after {
   content: '';
   position: absolute;
@@ -645,6 +650,11 @@
 
 .mmeja__kad .foot-button {
   flex: 1 1 auto;
+}
+
+.mmeja__kad .foot-button[aria-pressed='true'] {
+  color: var(--hud-gold-lit);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--hud-gold-lit);
 }
 
 .mpilihan {

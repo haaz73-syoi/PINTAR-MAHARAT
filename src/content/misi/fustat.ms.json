@@ -1,0 +1,478 @@
+{
+  "orang": {
+    "FS1": "Kerani perahu",
+    "FS2": "Tetamu rumah musafir",
+    "FS3": "Kerani meja perjalanan",
+    "FS4": "Penjilid kitab",
+    "FS5": "Pustakawan Masjid ‘Amr",
+    "T_FS": "Guru Fustat"
+  },
+  "tempat": {
+    "FS1": "Jeti Sungai Nil",
+    "FS2": "Rumah Musafir",
+    "FS3": "Meja Perjalanan",
+    "FS4": "Bengkel Penjilid",
+    "FS5": "Masjid ‘Amr ibn al-‘As",
+    "T_FS": "Masjid ‘Amr ibn al-‘As"
+  },
+  "salam": {
+    "FS1": "Assalamualaikum. Angin baik hari ini; perahu dari hulu baru sampai.",
+    "FS2": "Assalamualaikum. Duduklah; rumah ini terbuka untuk setiap musafir.",
+    "FS3": "Assalamualaikum. Setiap perjalanan bermula dengan satu catatan.",
+    "FS4": "Assalamualaikum. Hati-hati dengan benang; ia suka mengikut lengan baju.",
+    "FS5": "Assalamualaikum. Rendahkan suara sedikit; ada orang sedang membaca.",
+    "T_FS": "Assalamualaikum. Duduklah. Penjilid menunggu jawapan daripada kita."
+  },
+  "benda": {
+    "tiang": "tiang bertali belang",
+    "selakKayu": "selak kayu",
+    "tutupKes": "penutup kotak tulis",
+    "bungkus-1": "bungkusan bertali titik",
+    "bungkus-2": "bungkusan bertali belang",
+    "bungkus-3": "bungkusan bertali polos",
+    "tag": "separuh tag",
+    "separuhTag": "separuh tag penjilid",
+    "pasak": "pasak",
+    "utasAtas": "pasak atas",
+    "utasBawah": "pasak bawah",
+    "pemisah": "pemisah kayu",
+    "antaraUtas": "ruang di antara dua benang",
+    "rihal": "rihal",
+    "tanda": "petak bertanda",
+    "atasRihal": "bahagian atas rihal",
+    "asli-panjang": "petikan asal yang panjang",
+    "asli-lebar": "petikan asal yang lebar",
+    "sarungAsli-panjang": "sarung panjang",
+    "sarungAsli-lebar": "sarung lebar",
+    "daun": "helaian judul",
+    "bingkaiTulis": "bingkai tulis",
+    "pembaris": "pembaris jidar",
+    "klip": "klip bucu"
+  },
+  "FS-1": {
+    "tajuk": "Nama Seorang Musafir",
+    "a": {
+      "arah": "Minta bungkusan untuk penjilid daripada kerani perahu di Jeti Sungai Nil.",
+      "soal": "Ada bungkusan untuk penjilid di perahu ini?",
+      "kata": [
+        "Ada, yang bertali belang hijau. Tali di jeti ini bercorak supaya barang tidak tersesat. Ikut tiang yang coraknya sama, dari perahu sehingga ke peti penjilid."
+      ],
+      "buat": [
+        "Hantar bungkusan mengikut tiang yang bertali belang."
+      ],
+      "pet": [
+        [
+          "Lihat corak pada bungkusan, kemudian cari tiang yang sama coraknya.",
+          "Mulakan dari tiang belang yang paling dekat dengan perahu, kemudian terus ke kanan."
+        ]
+      ],
+      "antara": [
+        "Bungkusan sudah sampai di peti penjilid."
+      ],
+      "siap": [
+        "Terima kasih. Simpanlah keratan ini: ‘Uthman bin Sa‘id, dikenali sebagai Warsy."
+      ],
+      "lepas": "Tanya tetamu di rumah musafir tentang tujuan perjalanan belajar itu.",
+      "nota": {
+        "tajuk": "Keratan dari jeti",
+        "isi": "Nama penuh pada keratan ini ialah ‘Uthman bin Sa‘id. Beliau dikenali sebagai Warsy."
+      }
+    },
+    "b": {
+      "arah": "Tanya tetamu di Rumah Musafir tentang tujuan perjalanan belajar itu.",
+      "soal": "Tuan ada petikan tentang perjalanan Warsy?",
+      "kata": [
+        "Ada di dalam kotak tulis saya, tetapi selaknya tersangkut pada dua pasak. Kalau selak itu dibawa mengelilingi pasaknya, penutupnya akan terbuka."
+      ],
+      "awal": "Kamu belum ke jeti? Tidak mengapa, petikan ini boleh dibaca dahulu.",
+      "buat": [
+        "Bawa selak kayu melepasi dua pasak.",
+        "Buka penutup kotak tulis."
+      ],
+      "pet": [
+        [
+          "Luncurkan selak ke kanan, kemudian ke bawah.",
+          "Berhenti apabila selak sudah melepasi kedua-dua pasak."
+        ],
+        [
+          "Ketik penutup kotak."
+        ]
+      ],
+      "antara": [
+        "Selak sudah bebas.",
+        "Petikan itu kelihatan."
+      ],
+      "siap": [
+        "Inilah kata-kata yang diriwayatkan daripada Warsy: beliau keluar dari Mesir untuk membaca kepada Nafi‘. Bawalah kepada guru kamu di Masjid ‘Amr."
+      ],
+      "nota": {
+        "tajuk": "Tujuan sebuah perjalanan",
+        "isi": "Warsy meninggalkan Mesir dan pergi ke Madinah untuk membaca kepada Nafi‘."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Penjilid menyimpan separuh tag bagasi, dan separuh lagi ada di bawah salah satu bungkusan ini. Cari dahulu, kemudian padankan tepi potongannya."
+      ],
+      "buat": [
+        "Lihat di bawah tiga bungkusan.",
+        "Padankan separuh tag dengan tepi yang sama potongannya."
+      ],
+      "pet": [
+        [
+          "Alihkan bungkusan satu demi satu."
+        ],
+        [
+          "Ikut garis koyakan dari atas ke bawah.",
+          "Hanya satu tepi yang bertemu rapat."
+        ]
+      ],
+      "antara": [
+        "Tiga separuh tag sudah dijumpai.",
+        "Tag itu lengkap semula."
+      ],
+      "siap": "Bagus. Mata yang teliti pada tepi tag akan teliti juga pada tepi sebuah ayat."
+    },
+    "ajar": {
+      "isi": [
+        "Petikan ini mula-mula menceritakan seorang murid: Warsy keluar dari Mesir ke Madinah untuk membaca kepada Nafi‘.",
+        "Rekod lain menyebutnya sebagai guru bacaan di Mesir. Itu peranan yang berbeza, pada masa yang berbeza.",
+        "Seseorang boleh menjadi murid di satu tempat dan guru di tempat lain. Catat setiap satu dengan perkataannya sendiri."
+      ]
+    },
+    "t": {
+      "kata": "Perkenalkan Warsy kepada penjilid. Beri namanya, dan terangkan mengapa beliau pergi ke Madinah.",
+      "petunjuk": "Cari perkataan yang datang selepas ayat tentang keluar dari Mesir.",
+      "hasil": "Penjilid membuka dua bungkusan yang sudah kehilangan benangnya.",
+      "1": {
+        "tajuk": "Padankan sebuah gelaran",
+        "arah": "Pasangkan gelaran Warsy dengan nama penuhnya.",
+        "nama": {
+          "arah": "Letakkan satu nama penuh di bawah gelaran ini."
+        }
+      },
+      "2": {
+        "tajuk": "Lengkapkan perjalanan",
+        "arah": "Isi tempat dan guru yang dituju, kemudian bezakan dua peranan Warsy.",
+        "jalan": {
+          "arah": "Isi dua tempat kosong ini.",
+          "ayat": [
+            "Warsy keluar dari Mesir ke [1] untuk membaca kepada [2]."
+          ]
+        },
+        "beza": {
+          "arah": "Di manakah beliau seorang murid, dan di manakah beliau dikenali sebagai guru?",
+          "kad": {
+            "mengajar": "Warsy sebagai guru bacaan",
+            "membaca": "Warsy sebagai murid"
+          },
+          "bekas": {
+            "diMadinah": "Di Madinah",
+            "diMesir": "Di Mesir"
+          }
+        }
+      }
+    }
+  },
+  "FS-2": {
+    "tajuk": "Benang yang Putus",
+    "a": {
+      "arah": "Minta rekod belajar Warsy daripada kerani di Meja Perjalanan.",
+      "soal": "Boleh saya lihat rekod belajar Warsy?",
+      "kata": [
+        "Boleh, tetapi peta belajarnya terkoyak tiga di dalam beg. Putar setiap cebisan sehingga tegak, kemudian cantumkan mengikut garis pantai dan tepi koyakannya."
+      ],
+      "buat": [
+        "Putar dan cantumkan tiga cebisan peta."
+      ],
+      "pet": [
+        [
+          "Ketik satu cebisan untuk memutarnya.",
+          "Garis pantai bersambung dari satu cebisan ke cebisan yang lain."
+        ]
+      ],
+      "antara": [
+        "Peta sudah bercantum, dan labelnya kelihatan."
+      ],
+      "siap": [
+        "Sekarang rekodnya boleh dibaca: dari Mesir, ke Madinah, kepada Nafi‘."
+      ],
+      "lepas": "Bawa rekod ini kepada penjilid dan minta catatan yang kedua.",
+      "nota": {
+        "tajuk": "Rekod belajar Warsy",
+        "isi": "Negeri asal: Mesir. Tempat belajar: Madinah. Guru: Nafi‘. Tempat bertolak yang tepat tidak dicatat."
+      }
+    },
+    "b": {
+      "arah": "Bawa rekod Warsy kepada penjilid dan minta catatan yang kedua.",
+      "soal": "Tuan menyimpan catatan yang kedua?",
+      "kata": [
+        "Ya, tetapi ia terkurung di bawah benang ini. Benangnya berulang-alik pada enam pasak. Leraikan mengikut turutan terbalik: yang akhir dililit, itulah yang dahulu dilepaskan."
+      ],
+      "awal": "Rekod dari meja perjalanan belum ada? Tidak mengapa, catatan ini boleh dibebaskan dahulu.",
+      "buat": [
+        "Leraikan benang daripada enam pasak, bermula dekat gelendong."
+      ],
+      "pet": [
+        [
+          "Hujung benang yang bebas berada di kanan, dekat gelendong.",
+          "Ikut benang itu ke pasak yang berikutnya, satu demi satu."
+        ]
+      ],
+      "antara": [
+        "Benang sudah digulung, dan catatan itu bebas."
+      ],
+      "siap": [
+        "Catatan ini tentang orang lain: Abu Bakr al-Asbahani menceritakan bahawa dia membaca kepada Ibn Abi Taybah di Fustat.",
+        "Dua catatan, dua orang murid. Bawalah kedua-duanya kepada guru kamu."
+      ],
+      "nota": {
+        "tajuk": "Catatan yang kedua",
+        "isi": "Abu Bakr al-Asbahani membaca kepada Ibn Abi Taybah di Fustat."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Tolong sediakan bingkai penjilid. Lilitkan satu benang di barisan atas dan satu lagi di barisan bawah, kemudian letakkan pemisah di tengahnya."
+      ],
+      "buat": [
+        "Lilitkan benang merah pada empat pasak atas.",
+        "Lilitkan benang biru pada empat pasak bawah.",
+        "Letakkan pemisah di antara dua benang."
+      ],
+      "pet": [
+        [
+          "Dari kiri ke kanan, satu pasak demi satu pasak."
+        ],
+        [
+          "Dari kiri ke kanan, sama seperti tadi."
+        ],
+        [
+          "Pemisah itu bilah kayu yang panjang di hadapan kamu."
+        ]
+      ],
+      "antara": [
+        "Benang pertama sudah siap.",
+        "Benang kedua sudah siap.",
+        "Dua benang itu tidak akan bersilang lagi."
+      ],
+      "siap": "Terima kasih. Begitulah juga kita menyimpan dua catatan: dekat, tetapi tidak bercampur."
+    },
+    "ajar": {
+      "isi": [
+        "Bandingkan orangnya dahulu, barulah bandingkan tempatnya.",
+        "Warsy membaca kepada Nafi‘ di Madinah. Al-Asbahani membaca kepada Ibn Abi Taybah di Fustat.",
+        "Simpan setiap nama bersama petikan yang menyebutnya. Jangan pindahkan nama dari satu petikan ke petikan yang lain."
+      ]
+    },
+    "t": {
+      "kata": "Cap rekod belajar Warsy, dan asingkan dua catatan ini di atas papan penjilid. Gariskan perkataan yang menunjukkan guru bagi setiap murid.",
+      "petunjuk": "Ikut seorang demi seorang. Baca nama yang datang selepas kata ‘membaca kepada’.",
+      "hasil": "Halaman asal sudah dipulihkan. Penjilid meminta satu keterangan untuk setiap catatan.",
+      "1": {
+        "tajuk": "Rekod perjalanan",
+        "arah": "Cap negeri asal, tempat belajar dan guru Warsy.",
+        "rekod": {
+          "arah": "Satu cap bagi setiap ruang. Alamat yang tidak tercatat jangan dicap.",
+          "kad": {
+            "rumahNil": "Sebuah rumah di tepi Nil"
+          },
+          "bekas": {
+            "asal": "Negeri asal",
+            "tujuan": "Tempat belajar",
+            "guru": "Guru"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Leraikan dua catatan",
+        "arah": "Ikut setiap murid kepada guru dan tempat belajarnya, kemudian gariskan buktinya.",
+        "dua": {
+          "arah": "Letakkan guru dan tempat di bawah murid yang betul."
+        },
+        "kata": {
+          "arah": "Gariskan nama guru dalam setiap petikan.",
+          "warsy": {
+            "nama": "Petikan pertama",
+            "teks": [
+              "Warsy",
+              "datang dari Mesir ke Madinah",
+              "untuk membaca kepada",
+              "Nafi‘"
+            ]
+          },
+          "asbahani": {
+            "nama": "Petikan kedua",
+            "teks": [
+              "Abu Bakr al-Asbahani",
+              "membaca kepada",
+              "Ibn Abi Taybah",
+              "di Fustat"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "FS-3": {
+    "tajuk": "Judul Penjilid",
+    "a": {
+      "arah": "Minta dua petikan riwayat hidup daripada pustakawan di Masjid ‘Amr.",
+      "soal": "Boleh saya lihat dua petikan riwayat hidup itu?",
+      "kata": [
+        "Boleh. Dirikan dua rihal pada tandanya, kemudian letakkan satu folio di atas setiap rihal. Yang mana dahulu pun boleh."
+      ],
+      "buat": [
+        "Letakkan dua rihal pada tandanya.",
+        "Letakkan satu folio di atas setiap rihal."
+      ],
+      "pet": [
+        [
+          "Petak bergaris putus menunjukkan tempatnya."
+        ],
+        [
+          "Mana-mana folio boleh diletakkan dahulu."
+        ]
+      ],
+      "antara": [
+        "Dua rihal sudah berdiri.",
+        "Dua petikan boleh dibaca sebelah-menyebelah."
+      ],
+      "siap": [
+        "Petikan pertama menyebut Warsy sebagai guru bacaan di Mesir. Ia tidak menamakan sebuah tempat yang khusus.",
+        "Petikan kedua menyebut al-Asbahani membaca kepada Ibn Abi Taybah di Fustat, di rumah gurunya dan di tempat lain, bukan di masjid jamek."
+      ],
+      "lepas": "Pergi ke bengkel penjilid dan minta dua helaian judul yang kosong.",
+      "nota": {
+        "tajuk": "Dua petikan",
+        "isi": "Warsy: guru bacaan di Mesir. Al-Asbahani: membaca kepada Ibn Abi Taybah di Fustat, di rumah gurunya dan di tempat lain, bukan di masjid jamek."
+      }
+    },
+    "b": {
+      "arah": "Minta dua helaian judul yang kosong daripada penjilid.",
+      "soal": "Boleh kami dapatkan dua helaian judul yang kosong?",
+      "kata": [
+        "Boleh, tetapi selamatkan yang asal dahulu. Masukkan setiap petikan asal ke dalam sarung yang sama saiznya, kemudian serahkan kepada saya."
+      ],
+      "awal": "Belum ke Masjid ‘Amr? Tidak mengapa, petikan asalnya ada pada saya.",
+      "buat": [
+        "Masukkan dua petikan asal ke dalam sarungnya."
+      ],
+      "pet": [
+        [
+          "Satu petikan panjang, satu lagi lebar.",
+          "Sarung yang tepat besar sedikit sahaja daripada petikannya."
+        ]
+      ],
+      "antara": [
+        "Dua petikan asal sudah selamat."
+      ],
+      "siap": [
+        "Ini dua helaian kosong. Saya bercadang menulis: ‘Warsy mengajar di Masjid ‘Amr’. Tanyalah guru kamu sama ada petikan ini menyokongnya."
+      ],
+      "nota": {
+        "tajuk": "Cadangan penjilid",
+        "isi": "Penjilid mencadangkan judul ‘Warsy mengajar di Masjid ‘Amr’. Cadangan ini belum disemak dengan petikannya."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Tolong sediakan dua helaian judul yang kamu bawa. Pasangkan dalam bingkai tulis, laraskan jidarnya, kemudian ketatkan klipnya."
+      ],
+      "buat": [
+        "Pasangkan dua helaian dalam bingkai tulis.",
+        "Luncurkan dua pembaris ke alur jidar.",
+        "Ketatkan empat klip."
+      ],
+      "pet": [
+        [
+          "Mana-mana helaian boleh masuk ke mana-mana bingkai."
+        ],
+        [
+          "Berhenti tepat pada alur yang ditanda."
+        ],
+        [
+          "Ada dua klip pada setiap bingkai."
+        ]
+      ],
+      "antara": [
+        "Dua helaian sudah di dalam bingkai.",
+        "Jidar sudah lurus.",
+        "Helaian tidak bergerak lagi."
+      ],
+      "siap": "Terima kasih. Helaian yang kemas memudahkan kita menulis dengan tepat."
+    },
+    "ajar": {
+      "isi": [
+        "Catatan bahawa seseorang mengajar di sebuah negeri tidak memberitahu kita bangunan tempat dia mengajar.",
+        "Petikan tentang Fustat menceritakan murid lain dan guru lain. Ia tidak boleh dipindahkan kepada Warsy.",
+        "Sejarah Masjid ‘Amr ada di bahagiannya sendiri. Ia tidak menjawab siapa yang mengajar di situ.",
+        "Kita tidak mengatakan Warsy tidak pernah mengajar di sana. Kita cuma mengatakan petikan ini tidak membuktikannya."
+      ]
+    },
+    "t": {
+      "kata": "Penjilid mahu menulis bahawa petikan ini membuktikan Warsy mengajar di Masjid ‘Amr. Semak dakwaan itu, dan reka dua helaian judul yang tepat.",
+      "petunjuk": "Suara siapakah yang menyebut Fustat? Perkataan manakah yang benar-benar menerangkan pengajaran Warsy?",
+      "hasil": "Dua halaman itu dijilid sebagai dua catatan yang berasingan. Perjalanan utama kamu selesai. Baghdad terbuka sebagai bab tambahan, jika kamu mahu meneruskannya.",
+      "1": {
+        "tajuk": "Semak tanda pada peta",
+        "arah": "Penjilid mahu memacak tanda ‘Warsy mengajar di sini’ pada Masjid ‘Amr.",
+        "pin": {
+          "arah": "Apakah yang patut ditulis pada tanda itu?",
+          "kad": {
+            "masjid": "Kekalkan: ‘Warsy mengajar di Masjid ‘Amr’.",
+            "tiada": "Tulis: ‘Warsy tidak pernah mengajar di Fustat’.",
+            "negeri": "Tulis: ‘Warsy guru bacaan di Mesir’, tanpa memilih sebuah bangunan."
+          }
+        },
+        "bukti": {
+          "arah": "Sertakan petikan yang menentukan jawapan kamu."
+        },
+        "sebab": {
+          "arah": "Di manakah had bukti ini?",
+          "kad": {
+            "takPernah": "Petikan ini membuktikan Warsy tidak pernah masuk ke masjid itu.",
+            "had": "Petikan tentang Warsy menyebut Mesir sahaja; petikan tentang Fustat menceritakan murid dan guru yang lain.",
+            "tua": "Masjid itu sudah lama, maka setiap guru di Mesir pasti mengajar di situ."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Reka dua judul",
+        "arah": "Satu helaian bagi setiap catatan: murid, guru dan tempat yang tercatat.",
+        "daunWarsy": {
+          "arah": "Helaian pertama: catatan tentang Warsy.",
+          "kad": {
+            "warsyAmr": "Warsy di Masjid ‘Amr",
+            "warsyNafi": "Warsy Membaca kepada Nafi‘",
+            "warsyJalan": "Dari Mesir ke Madinah",
+            "tempatFustat": "Tempat belajar: Fustat.",
+            "muridNafi": "Murid: Warsy. Guru: Nafi‘.",
+            "tempatMadinah": "Tempat belajar: Madinah.",
+            "guruMesir": "Kemudian dikenali sebagai guru bacaan di Mesir."
+          }
+        },
+        "daunAsbahani": {
+          "arah": "Helaian kedua: catatan tentang al-Asbahani.",
+          "kad": {
+            "asbahaniFustat": "Al-Asbahani di Fustat",
+            "asbahaniWarsy": "Al-Asbahani, Murid Warsy",
+            "asbahaniGuru": "Al-Asbahani dan Ibn Abi Taybah",
+            "tempatMasjid": "Tempat belajar: Masjid ‘Amr.",
+            "muridTaybah": "Murid: Abu Bakr al-Asbahani. Guru: Ibn Abi Taybah.",
+            "muridNafi": "Murid: al-Asbahani. Guru: Nafi‘.",
+            "tempatFustat": "Tempat belajar: Fustat."
+          }
+        },
+        "nota": {
+          "arah": "Nota penyunting: mengapakah dua catatan ini diasingkan?",
+          "kad": {
+            "sama": "Kerana kedua-duanya menceritakan orang yang sama.",
+            "dua": "Kerana murid, guru dan tempatnya berlainan; mencampurkannya akan mengubah kedua-dua kisah.",
+            "kota": "Kerana petikan kedua tidak menamakan seorang guru."
+          }
+        }
+      }
+    }
+  }
+}

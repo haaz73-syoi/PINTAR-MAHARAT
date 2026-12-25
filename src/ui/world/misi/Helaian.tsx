@@ -43,9 +43,9 @@ export function Kata({ siapa, saya, children }: { siapa: string; saya?: boolean;
     </p>
   )
 }
-export function Butang({ utama, onClick, disabled, children }: { utama?: boolean; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+export function Butang({ utama, onClick, disabled, pressed, children }: { utama?: boolean; onClick: () => void; disabled?: boolean; pressed?: boolean; children: ReactNode }) {
   return (
-    <button className={`foot-button${utama ? ' foot-button--main' : ''}`} data-utama={utama || undefined} onClick={onClick} disabled={disabled}>
+    <button className={`foot-button${utama ? ' foot-button--main' : ''}`} data-utama={utama || undefined} onClick={onClick} disabled={disabled} aria-pressed={pressed}>
       {children}
     </button>
   )

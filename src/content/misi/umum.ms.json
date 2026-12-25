@@ -197,7 +197,12 @@
     "tukarKe": {
       "bab1": "Tunjuk Bab 1",
       "misi": "Tunjuk misi"
-    }
+    },
+    "temani": "Mari, saya temani",
+    "iringJalan": "Berjalan bersama tetamu. Penanda {{n}}/{{semua}}.",
+    "iringTunggu": "Tetamu menunggu kamu. Kembali kepadanya.",
+    "kontras": "Kontras tinggi",
+    "selaras": "Selaraskan terus"
   },
   "nama": {
     "yazid": "Yazid bin al-Qa‘qa‘",
@@ -237,7 +242,16 @@
     "sulaym": "Sulaym",
     "zayyat": "al-Zayyat",
     "sulami": "Abu ‘Abd al-Rahman al-Sulami",
-    "zirr": "Zirr bin Hubaysh"
+    "zirr": "Zirr bin Hubaysh",
+    "imamMakkah": "imam bacaan bagi penduduk Makkah",
+    "syaikhBasrah": "guru para pembaca di Basrah",
+    "imamSyam": "imam penduduk Syam dalam bacaan",
+    "kotaMadinah": "Madinah",
+    "kotaKufah": "Kufah",
+    "kotaMakkah": "Makkah",
+    "kotaBasrah": "Basrah",
+    "negeriMesir": "Mesir",
+    "kotaFustat": "Fustat"
   },
   "benda": {
     "kain": "kain",

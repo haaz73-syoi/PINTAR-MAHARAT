@@ -27,13 +27,36 @@ export function Rupa({ b, bayang = false }: { b: Benda; bayang?: boolean }) {
 /** Only cloth, ribbon and paper are dyed; wood and brass keep their own colour. */
 const dyed = (bahan: string, w?: string) => (w && ['kain', 'tali', 'kertas', 'lilin'].includes(bahan) ? w : undefined)
 
+const POLA = ['polos', 'belang', 'titik']
+/** A patterned strap round a bundle or a chest: over its top and down its front. */
+function Pengikat({ b, k }: { b: Benda; k: string }) {
+  const kotak = useKedai().bentuk(b.m)!.kotak
+  const [dalam, tinggi, lebar] = [kotak.max.z - kotak.min.z, kotak.max.y - kotak.min.y, Math.min(0.06, (kotak.max.x - kotak.min.x) * 0.26)]
+  const jalur = (id: string, l: number): Benda => ({ id: `${b.id}-${id}`, m: 'jalur', at: [0, 0, 0], k, u: [l, lebar], w: b.w })
+  return (
+    <>
+      <group position={[0, kotak.max.y + 0.0018, (kotak.max.z + kotak.min.z) / 2]} rotation-y={Math.PI / 2}>
+        <Rupa b={jalur('atas', dalam + 0.003)} />
+      </group>
+      <group position={[0, kotak.min.y + tinggi / 2, kotak.max.z + 0.0018]} rotation={[Math.PI / 2, 0, 0]}>
+        <group rotation-y={Math.PI / 2}>
+          <Rupa b={jalur('depan', tinggi)} />
+        </group>
+      </group>
+    </>
+  )
+}
+
 /** The sign a thing carries: a brass leaf, star or wave on a lid, a number on a volume. */
 function Lambang({ b, tinggi }: { b: Benda; tinggi: number }) {
   const kedai = useKedai()
   const k = b.k!.split(',')[0]
   const lid = b.m === 'kes_tutup'
-  const at: V3 = [0, tinggi, lid ? 0.13 : 0]
-  if (/^\d+$/.test(k)) return <group position={at}><Rupa b={{ id: `${b.id}-no`, m: 'nombor', at: [0, 0, 0], k, u: [0.052, 0.052] }} /></group>
+  // A drawer wears its number on its face, beside the knob.
+  const laci = b.m === 'almari_laci'
+  const at: V3 = laci ? [0.066, 0.068, 0.138] : [0, tinggi, lid ? 0.13 : 0]
+  if (/^\d+$/.test(k)) return <group position={at} rotation-x={laci ? Math.PI / 2 : 0}><Rupa b={{ id: `${b.id}-no`, m: 'nombor', at: [0, 0, 0], k, u: [0.052, 0.052] }} /></group>
+  if (POLA.includes(k)) return <Pengikat b={b} k={k} />
   const lambang = kedai.bentuk(`lambang_${k}`)
   if (!lambang) return null
   return (

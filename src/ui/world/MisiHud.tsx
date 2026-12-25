@@ -43,6 +43,7 @@ export function MisiKad() {
   const other = useBab1((s) => s.panel !== null)
   const kandungan = useKandungan((s) => s.misi)
   const hints = useSetting('hints')
+  const iring = useMisi((s) => s.iring)
   if ((status !== 'ready' && status !== 'local') || !ada('ui.bayyinah')) return null
   const kota = t(`world.cities.${place}`)
   const depan = hala(state, kandungan, place)
@@ -61,7 +62,7 @@ export function MisiKad() {
       </header>
       <p className="quest__small">{depan ? `${kota} · ${m('ui.misiKe', { n: tierOf(depan.misi) })} · ${m(`ui.aras.${tierOf(depan.misi)}`)}` : m('ui.kotaTamat')}</p>
       <p className="quest__goal" aria-live="polite">
-        {depan ? arahOf(M, depan.misi, depan.langkah, depan.pesan) : m('ui.mulaJalan')}
+        {iring && depan?.langkah === 'b' ? m(iring.tunggu ? 'ui.iringTunggu' : 'ui.iringJalan', { n: iring.n, semua: iring.semua }) : depan ? arahOf(M, depan.misi, depan.langkah, depan.pesan) : m('ui.mulaJalan')}
       </p>
       <span className="capsule capsule--gold" role="meter" aria-label={kira} aria-valuemin={0} aria-valuemax={jumlah} aria-valuenow={ada2} title={kira}>
         <i style={{ '--v': ada2 / jumlah } as CSSProperties} />

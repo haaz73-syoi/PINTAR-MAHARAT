@@ -1,0 +1,478 @@
+{
+  "orang": {
+    "FS1": "Boat clerk",
+    "FS2": "Guest at the travellers’ house",
+    "FS3": "Clerk at the travel desk",
+    "FS4": "Bookbinder",
+    "FS5": "Librarian of the Mosque of ‘Amr",
+    "T_FS": "Teacher in Fustat"
+  },
+  "tempat": {
+    "FS1": "Nile Jetty",
+    "FS2": "Travellers’ House",
+    "FS3": "Travel Desk",
+    "FS4": "Bookbinder’s Workshop",
+    "FS5": "Mosque of ‘Amr ibn al-‘As",
+    "T_FS": "Mosque of ‘Amr ibn al-‘As"
+  },
+  "salam": {
+    "FS1": "Peace be upon you. A good wind today; the boat from upriver has just come in.",
+    "FS2": "Peace be upon you. Sit down; this house is open to every traveller.",
+    "FS3": "Peace be upon you. Every journey begins with a record.",
+    "FS4": "Peace be upon you. Mind the thread; it likes to follow sleeves.",
+    "FS5": "Peace be upon you. Speak softly, please; people are reading.",
+    "T_FS": "Peace be upon you. Sit down. The bookbinder is waiting for our answer."
+  },
+  "benda": {
+    "tiang": "post with the striped cord",
+    "selakKayu": "wooden latch",
+    "tutupKes": "lid of the writing case",
+    "bungkus-1": "bundle with the dotted cord",
+    "bungkus-2": "bundle with the striped cord",
+    "bungkus-3": "bundle with the plain cord",
+    "tag": "half-tag",
+    "separuhTag": "the binder’s half-tag",
+    "pasak": "peg",
+    "utasAtas": "upper peg",
+    "utasBawah": "lower peg",
+    "pemisah": "wooden divider",
+    "antaraUtas": "space between the two strands",
+    "rihal": "book rest",
+    "tanda": "marked square",
+    "atasRihal": "top of the book rest",
+    "asli-panjang": "tall original",
+    "asli-lebar": "wide original",
+    "sarungAsli-panjang": "tall sleeve",
+    "sarungAsli-lebar": "wide sleeve",
+    "daun": "title leaf",
+    "bingkaiTulis": "writing frame",
+    "pembaris": "margin rule",
+    "klip": "corner clip"
+  },
+  "FS-1": {
+    "tajuk": "The Traveller’s Name",
+    "a": {
+      "arah": "Ask the boat clerk at the Nile Jetty for the bundle addressed to the bookbinder.",
+      "soal": "Is there a bundle for the bookbinder on this boat?",
+      "kata": [
+        "There is, the one with the green striped cord. The cords on this jetty have patterns so that nothing goes astray. Follow the posts with the same pattern, from the boat to the binder’s crate."
+      ],
+      "buat": [
+        "Send the bundle along the posts with the striped cord."
+      ],
+      "pet": [
+        [
+          "Look at the pattern on the bundle, then find a post with the same one.",
+          "Start at the striped post nearest the boat, then keep going right."
+        ]
+      ],
+      "antara": [
+        "The bundle has reached the binder’s crate."
+      ],
+      "siap": [
+        "Thank you. Keep this delivery slip: ‘Uthman ibn Sa‘id, known as Warsh."
+      ],
+      "lepas": "Ask the guest at the travellers’ house about the purpose of that study journey.",
+      "nota": {
+        "tajuk": "The slip from the jetty",
+        "isi": "The full name on this slip is ‘Uthman ibn Sa‘id. He is known as Warsh."
+      }
+    },
+    "b": {
+      "arah": "Ask the guest at the Travellers’ House about the purpose of the study journey.",
+      "soal": "Do you have the passage about Warsh’s journey?",
+      "kata": [
+        "It is in my writing case, but the latch has caught on two pegs. If you take the latch round them, the lid will open."
+      ],
+      "awal": "You have not been to the jetty yet? No matter, we can read this passage first.",
+      "buat": [
+        "Take the wooden latch past the two pegs.",
+        "Open the lid of the writing case."
+      ],
+      "pet": [
+        [
+          "Slide the latch to the right, then down.",
+          "Stop when the latch is clear of both pegs."
+        ],
+        [
+          "Tap the lid."
+        ]
+      ],
+      "antara": [
+        "The latch is free.",
+        "The passage can be read."
+      ],
+      "siap": [
+        "These are the words reported from Warsh: he left Egypt to recite to Nafi‘. Take them to your teacher at the Mosque of ‘Amr."
+      ],
+      "nota": {
+        "tajuk": "The purpose of a journey",
+        "isi": "Warsh left Egypt and went to Madinah to recite to Nafi‘."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "The bookbinder kept half of a luggage tag, and the other half is under one of these bundles. Find it first, then match the cut edge."
+      ],
+      "buat": [
+        "Look under the three bundles.",
+        "Match the half-tag with the same cut edge."
+      ],
+      "pet": [
+        [
+          "Move the bundles one at a time."
+        ],
+        [
+          "Follow the torn line from top to bottom.",
+          "Only one edge meets closely."
+        ]
+      ],
+      "antara": [
+        "Three half-tags have been found.",
+        "The tag is whole again."
+      ],
+      "siap": "Good. Eyes that are careful with the edge of a tag will be careful with the edge of a sentence."
+    },
+    "ajar": {
+      "isi": [
+        "This passage first tells of a student: Warsh left Egypt for Madinah to recite to Nafi‘.",
+        "Another record names him as a teacher of recitation in Egypt. That is a different role, at a different time.",
+        "A person can be a student in one place and a teacher in another. Write down each with its own words."
+      ]
+    },
+    "t": {
+      "kata": "Introduce Warsh to the bookbinder. Give his name, and explain why he travelled to Madinah.",
+      "petunjuk": "Find the words that come after the statement about leaving Egypt.",
+      "hasil": "The bookbinder opens two bundles that have lost their thread.",
+      "1": {
+        "tajuk": "Match an alias",
+        "arah": "Match the name Warsh to his full name.",
+        "nama": {
+          "arah": "Place one full name under this alias."
+        }
+      },
+      "2": {
+        "tajuk": "Complete the journey",
+        "arah": "Fill in the place and the teacher he set out for, then tell his two roles apart.",
+        "jalan": {
+          "arah": "Fill the two gaps.",
+          "ayat": [
+            "Warsh left Egypt for [1] to recite to [2]."
+          ]
+        },
+        "beza": {
+          "arah": "Where was he a student, and where was he known as a teacher?",
+          "kad": {
+            "mengajar": "Warsh as a teacher of recitation",
+            "membaca": "Warsh as a student"
+          },
+          "bekas": {
+            "diMadinah": "In Madinah",
+            "diMesir": "In Egypt"
+          }
+        }
+      }
+    }
+  },
+  "FS-2": {
+    "tajuk": "The Broken Thread",
+    "a": {
+      "arah": "Ask the clerk at the Travel Desk for the study record of Warsh.",
+      "soal": "May I see the study record of Warsh?",
+      "kata": [
+        "You may, but his study map tore into three pieces in the bag. Turn each piece upright, then join them by the coastline and the torn edges."
+      ],
+      "buat": [
+        "Turn and join the three pieces of the map."
+      ],
+      "pet": [
+        [
+          "Tap a piece to turn it.",
+          "The coastline runs on from one piece to the next."
+        ]
+      ],
+      "antara": [
+        "The map is whole, and its labels can be seen."
+      ],
+      "siap": [
+        "Now the record can be read: from Egypt, to Madinah, to Nafi‘."
+      ],
+      "lepas": "Take this record to the bookbinder and ask for the second account.",
+      "nota": {
+        "tajuk": "The study record of Warsh",
+        "isi": "Origin: Egypt. Place of study: Madinah. Teacher: Nafi‘. The exact place he set out from is not recorded."
+      }
+    },
+    "b": {
+      "arah": "Take the record of Warsh to the bookbinder and ask for the second account.",
+      "soal": "Do you keep the second account?",
+      "kata": [
+        "I do, but it is caught under this thread, which runs to and fro over six pegs. Undo it in reverse order: the last one wound is the first to come off."
+      ],
+      "awal": "You do not have the record from the travel desk yet? No matter, we can free this account first.",
+      "buat": [
+        "Take the thread off the six pegs, starting near the spool."
+      ],
+      "pet": [
+        [
+          "The loose end of the thread is on the right, near the spool.",
+          "Follow the thread to the next peg, one at a time."
+        ]
+      ],
+      "antara": [
+        "The thread is on the spool, and the account is free."
+      ],
+      "siap": [
+        "This account is about someone else: Abu Bakr al-Asbahani tells how he recited to Ibn Abi Taybah in Fustat.",
+        "Two accounts, two students. Take them both to your teacher."
+      ],
+      "nota": {
+        "tajuk": "The second account",
+        "isi": "Abu Bakr al-Asbahani recited to Ibn Abi Taybah in Fustat."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Please prepare the binder’s frame. Wind one strand along the upper row and one along the lower row, then put the divider between them."
+      ],
+      "buat": [
+        "Wind the red strand round the four upper pegs.",
+        "Wind the blue strand round the four lower pegs.",
+        "Put the divider between the two strands."
+      ],
+      "pet": [
+        [
+          "From left to right, one peg after another."
+        ],
+        [
+          "From left to right, as before."
+        ],
+        [
+          "The divider is the long strip of wood in front of you."
+        ]
+      ],
+      "antara": [
+        "The first strand is ready.",
+        "The second strand is ready.",
+        "The two strands will not cross again."
+      ],
+      "siap": "Thank you. That is also how we keep two accounts: close together, but not mixed."
+    },
+    "ajar": {
+      "isi": [
+        "Compare the people first, and only then the places.",
+        "Warsh recited to Nafi‘ in Madinah. Al-Asbahani recited to Ibn Abi Taybah in Fustat.",
+        "Keep each name with the passage that mentions it. Do not carry a name from one passage into another."
+      ]
+    },
+    "t": {
+      "kata": "Stamp the study record of Warsh, and separate the two accounts on the binder’s board. Mark the words that identify each student’s teacher.",
+      "petunjuk": "Follow one person at a time. Read the name that comes after ‘recited to’.",
+      "hasil": "The original pages are restored. The bookbinder asks for a caption for each account.",
+      "1": {
+        "tajuk": "Travel record",
+        "arah": "Stamp the origin, the place of study and the teacher of Warsh.",
+        "rekod": {
+          "arah": "One stamp for each space. Do not stamp an address that is not recorded.",
+          "kad": {
+            "rumahNil": "A house by the Nile"
+          },
+          "bekas": {
+            "asal": "Origin",
+            "tujuan": "Place of study",
+            "guru": "Teacher"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Untangle two accounts",
+        "arah": "Follow each student to his teacher and place of study, then mark the evidence.",
+        "dua": {
+          "arah": "Put the teacher and the place under the right student."
+        },
+        "kata": {
+          "arah": "Mark the teacher’s name in each passage.",
+          "warsy": {
+            "nama": "The first passage",
+            "teks": [
+              "Warsh",
+              "came from Egypt to Madinah",
+              "to recite to",
+              "Nafi‘"
+            ]
+          },
+          "asbahani": {
+            "nama": "The second passage",
+            "teks": [
+              "Abu Bakr al-Asbahani",
+              "recited to",
+              "Ibn Abi Taybah",
+              "in Fustat"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "FS-3": {
+    "tajuk": "The Bookbinder’s Caption",
+    "a": {
+      "arah": "Ask the librarian at the Mosque of ‘Amr for the two biographical extracts.",
+      "soal": "May I see the two biographical extracts?",
+      "kata": [
+        "You may. Set the two book rests on their marks, then place one folio on each. Either one may go first."
+      ],
+      "buat": [
+        "Set the two book rests on their marks.",
+        "Place one folio on each book rest."
+      ],
+      "pet": [
+        [
+          "The dashed squares show where they stand."
+        ],
+        [
+          "Either folio may go first."
+        ]
+      ],
+      "antara": [
+        "Both book rests are standing.",
+        "The two extracts can be read side by side."
+      ],
+      "siap": [
+        "The first extract names Warsh as a teacher of recitation in Egypt. It does not name a particular venue.",
+        "The second extract says al-Asbahani recited to Ibn Abi Taybah in Fustat, at his teacher’s home and in other settings, not in the congregational mosque."
+      ],
+      "lepas": "Go to the bookbinder’s workshop and ask for two blank title leaves.",
+      "nota": {
+        "tajuk": "Two extracts",
+        "isi": "Warsh: a teacher of recitation in Egypt. Al-Asbahani: recited to Ibn Abi Taybah in Fustat, at his teacher’s home and in other settings, not in the congregational mosque."
+      }
+    },
+    "b": {
+      "arah": "Ask the bookbinder for the two blank title leaves.",
+      "soal": "May we have two blank title leaves?",
+      "kata": [
+        "You may, but protect the originals first. Put each original into the sleeve of its own size, then hand them to me."
+      ],
+      "awal": "You have not been to the Mosque of ‘Amr yet? No matter, I have the originals here.",
+      "buat": [
+        "Put the two originals into their sleeves."
+      ],
+      "pet": [
+        [
+          "One original is tall, the other is wide.",
+          "The right sleeve is only a little larger than its page."
+        ]
+      ],
+      "antara": [
+        "The two originals are safe."
+      ],
+      "siap": [
+        "Here are two blank leaves. I mean to write: ‘Warsh taught at the Mosque of ‘Amr’. Ask your teacher whether these extracts support it."
+      ],
+      "nota": {
+        "tajuk": "The bookbinder’s proposal",
+        "isi": "The bookbinder proposes the caption ‘Warsh taught at the Mosque of ‘Amr’. It has not yet been checked against the extracts."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Please prepare the two title leaves you brought. Fit them into the writing frames, set the margins, then tighten the clips."
+      ],
+      "buat": [
+        "Fit the two leaves into the writing frames.",
+        "Slide the two rules to the margin grooves.",
+        "Tighten the four clips."
+      ],
+      "pet": [
+        [
+          "Either leaf fits either frame."
+        ],
+        [
+          "Stop exactly at the marked groove."
+        ],
+        [
+          "There are two clips on each frame."
+        ]
+      ],
+      "antara": [
+        "Both leaves are in their frames.",
+        "The margins are straight.",
+        "The leaves no longer move."
+      ],
+      "siap": "Thank you. A steady leaf makes it easier to write exactly."
+    },
+    "ajar": {
+      "isi": [
+        "A record that someone taught in a country does not tell us which building he taught in.",
+        "The passage about Fustat tells of another student and another teacher. It cannot be moved to Warsh.",
+        "The history of the Mosque of ‘Amr has its own place. It does not answer who taught there.",
+        "We are not saying that Warsh never taught there. We are only saying that these extracts do not prove it."
+      ]
+    },
+    "t": {
+      "kata": "The bookbinder wants to write that these passages prove Warsh taught at the Mosque of ‘Amr. Check that claim, and design two accurate title leaves.",
+      "petunjuk": "Whose voice names Fustat? Which words actually describe the teaching of Warsh?",
+      "hasil": "The two pages are bound as separate accounts. Your main journey is complete. Baghdad is open as an extra chapter, if you wish to go on.",
+      "1": {
+        "tajuk": "Check the map pin",
+        "arah": "The bookbinder wants to pin ‘Warsh taught here’ on the Mosque of ‘Amr.",
+        "pin": {
+          "arah": "What should be written on the pin?",
+          "kad": {
+            "masjid": "Keep it: ‘Warsh taught at the Mosque of ‘Amr’.",
+            "tiada": "Write: ‘Warsh never taught in Fustat’.",
+            "negeri": "Write: ‘Warsh was a teacher of recitation in Egypt’, without choosing a building."
+          }
+        },
+        "bukti": {
+          "arah": "Attach the extracts that decide your answer."
+        },
+        "sebab": {
+          "arah": "Where does this evidence stop?",
+          "kad": {
+            "takPernah": "These extracts prove that Warsh never entered that mosque.",
+            "had": "The extract about Warsh names only Egypt; the extract about Fustat tells of another student and another teacher.",
+            "tua": "The mosque is old, so every teacher in Egypt must have taught there."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Design two titles",
+        "arah": "One leaf for each account: the student, the teacher and the place as recorded.",
+        "daunWarsy": {
+          "arah": "First leaf: the account of Warsh.",
+          "kad": {
+            "warsyAmr": "Warsh at the Mosque of ‘Amr",
+            "warsyNafi": "Warsh Recites to Nafi‘",
+            "warsyJalan": "From Egypt to Madinah",
+            "tempatFustat": "Place of study: Fustat.",
+            "muridNafi": "Student: Warsh. Teacher: Nafi‘.",
+            "tempatMadinah": "Place of study: Madinah.",
+            "guruMesir": "Later known as a teacher of recitation in Egypt."
+          }
+        },
+        "daunAsbahani": {
+          "arah": "Second leaf: the account of al-Asbahani.",
+          "kad": {
+            "asbahaniFustat": "Al-Asbahani in Fustat",
+            "asbahaniWarsy": "Al-Asbahani, Student of Warsh",
+            "asbahaniGuru": "Al-Asbahani and Ibn Abi Taybah",
+            "tempatMasjid": "Place of study: the Mosque of ‘Amr.",
+            "muridTaybah": "Student: Abu Bakr al-Asbahani. Teacher: Ibn Abi Taybah.",
+            "muridNafi": "Student: al-Asbahani. Teacher: Nafi‘.",
+            "tempatFustat": "Place of study: Fustat."
+          }
+        },
+        "nota": {
+          "arah": "Editor’s note: why are these two accounts kept apart?",
+          "kad": {
+            "sama": "Because both tell of the same person.",
+            "dua": "Because the student, the teacher and the place differ; mixing them would change both stories.",
+            "kota": "Because the second extract names no teacher."
+          }
+        }
+      }
+    }
+  }
+}

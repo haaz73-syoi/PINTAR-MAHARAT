@@ -51,6 +51,8 @@ export interface Person {
   wasFrame: number
   mix: number
   circle: { x: number; z: number; r: number; owner: unknown }
+  /** Led by the journey rather than on a walk of their own: metres a second. */
+  laju?: number
   /** Without the bag, scrolls or bottles of the owner's character. */
   bare: boolean
   /** What is in the hands. */
@@ -495,7 +497,7 @@ export function play(p: Person, clip: Clip) {
   p.frame = clip === 'Walk' ? 4 : 0
 }
 
-const turnTo = (from: number, to: number, most: number) => {
+export const turnTo = (from: number, to: number, most: number) => {
   const d = Math.atan2(Math.sin(to - from), Math.cos(to - from))
   return from + Math.max(-most, Math.min(most, d))
 }
@@ -655,7 +657,8 @@ export function moveCrowd(dt: number, t: Traveller) {
       }
     }
     // The walk keeps step with the ground, so feet do not slide.
-    const rate = p.clip === 'Walk' && p.walk ? (p.walk.speed / (STRIDE * SCALE[p.model] * p.size)) * FRAMES.Walk : FPS
+    const v = p.walk?.speed ?? p.laju
+    const rate = p.clip === 'Walk' && v !== undefined ? (v / (STRIDE * SCALE[p.model] * p.size)) * FRAMES.Walk : FPS
     p.frame = (p.frame + rate * dt) % FRAMES[p.clip]
     if (p.mix < 1) {
       p.wasFrame = (p.wasFrame + (p.was === 'Walk' ? 10 : FPS) * dt) % FRAMES[p.was]

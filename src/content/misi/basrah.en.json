@@ -1,0 +1,462 @@
+{
+  "orang": {
+    "BS1": "Boatman at the jetty",
+    "BS2": "Date store clerk",
+    "BS3": "Canal ferryman",
+    "BS4": "Bookkeeper of the great mosque",
+    "BS5": "Copyist at al-Mirbad",
+    "BS6": "Bookkeeper of Grandfather’s mosque",
+    "T_BS": "Teacher in Basra"
+  },
+  "tempat": {
+    "BS1": "Umar’s Jetty",
+    "BS2": "Date Store",
+    "BS3": "Al-Ubulla Canal",
+    "BS4": "Great Mosque of Basra",
+    "BS5": "Al-Mirbad Market",
+    "BS6": "Grandfather’s Mosque",
+    "T_BS": "Grandfather’s Mosque"
+  },
+  "salam": {
+    "BS1": "Peace be upon you. The boat has only just been moored; careful, the boards are still wet.",
+    "BS2": "Peace be upon you. Mind the crates; in date season this store is full.",
+    "BS3": "Peace be upon you. The canal is calm at this hour.",
+    "BS4": "Peace be upon you. Speak softly; there is a study circle over there.",
+    "BS5": "Peace be upon you. That wind blew half my work away!",
+    "BS6": "Peace be upon you. Your grandfather always sits in that corner.",
+    "T_BS": "Peace be upon you. Sit down. Let us finish that letter for your grandfather together."
+  },
+  "benda": {
+    "bangku": "boat bench",
+    "kotakSimpan": "storage box",
+    "sampulTok": "Grandfather’s envelope",
+    "laciKerani": "clerk’s drawer",
+    "dulang-daun": "tray with the leaf",
+    "dulang-ombak": "tray with the wave",
+    "dulang-bintang": "tray with the star",
+    "lipatan": "fold of the map",
+    "pemberat": "paperweight",
+    "penyokong": "wooden support",
+    "sisi": "side of the cover",
+    "tingkap": "page window",
+    "pemegang-bintang": "star stamp handle",
+    "pemegang-bulat": "round stamp handle",
+    "pemegang-petak": "square stamp handle",
+    "pemegang-tiga": "triangular stamp handle",
+    "tapak-bintang": "star base",
+    "tapak-bulat": "round base",
+    "tapak-petak": "square base",
+    "tapak-tiga": "triangular base",
+    "tirai": "awning cloth",
+    "halaman": "page",
+    "bakulKertas": "paper basket",
+    "sarungNota": "note sleeve",
+    "bungkusan": "parcel",
+    "petikan-bulat": "extract with the circle",
+    "petikan-bintang": "extract with the star",
+    "bingkai-bulat": "frame with the circle",
+    "bingkai-bintang": "frame with the star",
+    "sampulBersih": "clean envelope",
+    "lilinMeterai": "sealing wax"
+  },
+  "BS-1": {
+    "tajuk": "The Two Names",
+    "a": {
+      "arah": "Ask the boatman at Umar’s jetty for Grandfather’s envelope.",
+      "soal": "Is there an envelope for my grandfather on this boat?",
+      "kata": [
+        "There is. I put it away from the water, but I have forgotten where. Look under the two benches and in the box. Its seal carries a wave."
+      ],
+      "buat": [
+        "Find the envelope sealed with a wave."
+      ],
+      "pet": [
+        [
+          "Lift the benches one at a time.",
+          "The box at the end of the boat opens too."
+        ]
+      ],
+      "antara": [
+        "Here is the envelope: Grandfather’s seal is unbroken."
+      ],
+      "siap": [
+        "One name is written on the outside: Ya‘qub ibn Ishaq al-Hadrami. Grandfather asks for this profile to be read to his student."
+      ],
+      "lepas": "Take the envelope to the date store. The clerk there keeps the second slip.",
+      "nota": {
+        "tajuk": "The first profile",
+        "isi": "Ya‘qub ibn Ishaq al-Hadrami was an imam and teacher of recitation in Basra."
+      }
+    },
+    "b": {
+      "arah": "Take the envelope to the Date Store and ask the clerk for the second slip.",
+      "soal": "May I have the second slip?",
+      "kata": [
+        "The slip is in my drawer, but three crates of dates block the way. Push each crate onto a marked square; crates can be pushed, never pulled."
+      ],
+      "awal": "You have not met the boatman yet? No matter, you can take this slip first.",
+      "buat": [
+        "Push the three crates onto the marked squares.",
+        "Open the clerk’s drawer."
+      ],
+      "pet": [
+        [
+          "Stand behind a crate to push it forward.",
+          "If you are stuck, take one step back or start the layout again."
+        ],
+        [
+          "The drawer at the upper left."
+        ]
+      ],
+      "antara": [
+        "The way to the clerk’s desk is open.",
+        "The second slip is found."
+      ],
+      "siap": [
+        "On this slip, beside Abu ‘Amr’s name, stands a title: ‘teacher of the reciters of Basra’."
+      ],
+      "nota": {
+        "tajuk": "The second slip",
+        "isi": "Beside the name of Abu ‘Amr ibn al-‘Ala’ stands the title ‘teacher of the reciters of Basra’."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "These three trays hold the letters of three families. Place Grandfather’s envelope in the tray with the same mark as its seal."
+      ],
+      "buat": [
+        "Place the envelope in the tray with the matching mark."
+      ],
+      "pet": [
+        [
+          "Grandfather’s seal carries a wave.",
+          "Look at the mark at the end of each tray."
+        ]
+      ],
+      "antara": [
+        "Grandfather’s envelope lies in its own tray."
+      ],
+      "siap": "Thank you. The right letter, in the right place."
+    },
+    "ajar": {
+      "isi": [
+        "Some words are part of a name, and some words describe a role.",
+        "Al-Hadrami is part of Ya‘qub’s name. With the full name we know which Ya‘qub is meant.",
+        "‘Teacher of the reciters of Basra’ describes what Abu ‘Amr did. Both were teachers of recitation in this city."
+      ]
+    },
+    "t": {
+      "kata": "Introduce the two reciters to Grandfather’s student. Complete Ya‘qub’s name and explain the title beside Abu ‘Amr.",
+      "petunjuk": "Look at which phrase belongs to the name line and which describes someone’s teaching.",
+      "hasil": "Grandfather’s student sends a folded study map. The ferryman at the canal is keeping it.",
+      "1": {
+        "tajuk": "Missing word",
+        "arah": "Complete the name on the first line.",
+        "nama": {
+          "arah": "Choose the right ending of the name.",
+          "ayat": [
+            "Ya‘qub ibn Ishaq [1]"
+          ],
+          "kad": {
+            "makki": "al-Makki",
+            "hadrami": "al-Hadrami",
+            "yahsubi": "al-Yahsubi"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Explain a title",
+        "arah": "Explain Abu ‘Amr’s title in everyday words.",
+        "gelaran": {
+          "arah": "The title reads ‘teacher of the reciters of Basra’. Fill the two gaps.",
+          "ayat": [
+            "Abu ‘Amr [1] the people who recited the Quran in [2]."
+          ],
+          "kad": {
+            "belajar": "learned from",
+            "mengajar": "taught",
+            "niaga": "traded with"
+          }
+        },
+        "maksud": {
+          "arah": "What does the title tell us?",
+          "kad": {
+            "tua": "He was the oldest person in Basra.",
+            "satu": "He was the only reciter in Basra.",
+            "guru": "He was a teacher and an authority for the reciters of Basra."
+          }
+        }
+      }
+    }
+  },
+  "BS-2": {
+    "tajuk": "Four Places of Study",
+    "a": {
+      "arah": "Ask the ferryman at the al-Ubulla canal for the folded study map.",
+      "soal": "May I open the study map?",
+      "kata": [
+        "You may, but the paper is old. Open the topmost fold first, then the ones beneath it. Set paperweights so the wind cannot close it again."
+      ],
+      "buat": [
+        "Open the four folds, starting with the topmost.",
+        "Set one paperweight on each fold."
+      ],
+      "pet": [
+        [
+          "No other fold lies over the topmost one.",
+          "The far side first, then the near side, the left and the right."
+        ],
+        [
+          "Each fold takes one paperweight."
+        ]
+      ],
+      "antara": [
+        "The map is fully open.",
+        "The map lies flat, and the wind cannot close it."
+      ],
+      "siap": [
+        "Four cities are named here: Makkah, Madinah, Kufa and Basra. In these cities Abu ‘Amr recited to his teachers. The map does not say which city came first."
+      ],
+      "lepas": "Visit the bookkeeper at the Great Mosque of Basra, who keeps the teachers’ names.",
+      "nota": {
+        "tajuk": "The map of four cities",
+        "isi": "Abu ‘Amr recited to teachers in Makkah, Madinah, Kufa and Basra. This list is not an order of travel."
+      }
+    },
+    "b": {
+      "arah": "Visit the bookkeeper at the Great Mosque of Basra.",
+      "soal": "May I see the teachers’ names in that old book?",
+      "kata": [
+        "Its cover is brittle. Set two supports under the sides of the cover first, and only then open the two small windows on the pages."
+      ],
+      "awal": "The map at the canal is not open yet? No matter, you can read this book first.",
+      "buat": [
+        "Set one support under each side of the cover.",
+        "Open the two windows on the pages."
+      ],
+      "pet": [
+        [
+          "One support on the left, one on the right."
+        ],
+        [
+          "Tap the paper cover on each page."
+        ]
+      ],
+      "antara": [
+        "The book rests safely.",
+        "Two teachers’ names are showing."
+      ],
+      "siap": [
+        "On Abu ‘Amr’s page: Ibn Kathir is among his teachers. On Ya‘qub’s page: Sallam al-Tawil is his teacher."
+      ],
+      "nota": {
+        "tajuk": "Two teachers’ names",
+        "isi": "Abu ‘Amr recited to Ibn Kathir. Ya‘qub recited to Sallam al-Tawil."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "We shall need four stamps for the map. Fit each handle to the base of the same shape."
+      ],
+      "buat": [
+        "Fit the four handles to their bases."
+      ],
+      "pet": [
+        [
+          "Look at the shape at the end of each handle: star, circle, square and triangle."
+        ]
+      ],
+      "antara": [
+        "The four stamps are ready."
+      ],
+      "siap": "Thank you. With these stamps the places on the map can be marked clearly."
+    },
+    "ajar": {
+      "isi": [
+        "A list of places is not a route. It tells us where, but not which came first.",
+        "The two Basra profiles share one thing: Abu ‘Amr and Ya‘qub both taught recitation here.",
+        "What separates them is the names of their teachers. Abu ‘Amr recited to Ibn Kathir; Ya‘qub recited to Sallam al-Tawil."
+      ]
+    },
+    "t": {
+      "kata": "Mark Abu ‘Amr’s places of study and annotate the two Basra profiles. Show me the shared feature and the evidence that separates them.",
+      "petunjuk": "Separate place names from teacher names. A shared city may appear on both sheets.",
+      "hasil": "The map fits inside the letter for Grandfather. The copyist at al-Mirbad sends a proposed teaching link.",
+      "1": {
+        "tajuk": "Map stamps",
+        "arah": "Mark the cities where Abu ‘Amr recited to his teachers.",
+        "cap": {
+          "arah": "Place the four stamps on four cities. The order does not matter.",
+          "kad": {
+            "cap-bintang": "Star stamp",
+            "cap-bulat": "Round stamp",
+            "cap-petak": "Square stamp",
+            "cap-tiga": "Triangle stamp"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Overlap puzzle",
+        "arah": "Sort the evidence of both profiles, then explain the part where they overlap.",
+        "tindih": {
+          "arah": "Place each piece of evidence.",
+          "bekas": {
+            "abuamrSahaja": "Abu ‘Amr only",
+            "kongsi": "Both",
+            "yaqubSahaja": "Ya‘qub only"
+          },
+          "kad": {
+            "mengajar": "Taught recitation in Basra",
+            "sallamG": "Recited to Sallam al-Tawil",
+            "nahu": "Described as a grammarian",
+            "ibnkathirG": "Recited to Ibn Kathir",
+            "hadrami": "Bears the name al-Hadrami"
+          }
+        },
+        "sebab": {
+          "arah": "What do the two of them share?",
+          "kad": {
+            "guruSama": "Both studied with the same teacher.",
+            "kota": "Both taught recitation in Basra, but their teachers were different.",
+            "orangSama": "They are one person with two names."
+          }
+        }
+      }
+    }
+  },
+  "BS-3": {
+    "tajuk": "One City, Two Teachers",
+    "a": {
+      "arah": "Ask the copyist at al-Mirbad for the note about Ya‘qub.",
+      "soal": "Can I help gather the papers the wind blew away?",
+      "kata": [
+        "Thank you! One sleeve and two pages are lost somewhere under the things at this stall. Take your time; the wind has dropped."
+      ],
+      "buat": [
+        "Find one sleeve and two pages."
+      ],
+      "pet": [
+        [
+          "Look under the cloth and behind the basket.",
+          "Not everything here hides something."
+        ]
+      ],
+      "antara": [
+        "All three are back in the copyist’s hands."
+      ],
+      "siap": [
+        "This is my draft, not yet approved: ‘Ya‘qub must have recited to Abu ‘Amr, because both taught in Basra.’",
+        "The other page says: a report of that recitation is discussed by Ibn al-Jazari; it is not undisputed."
+      ],
+      "lepas": "Meet the bookkeeper at Grandfather’s Mosque and ask for the record of Sallam.",
+      "nota": {
+        "tajuk": "A draft and a report",
+        "isi": "The copyist’s draft infers a relationship from a shared city. Ibn al-Jazari discusses a report that Ya‘qub recited to Abu ‘Amr; it is not undisputed."
+      }
+    },
+    "b": {
+      "arah": "Ask the bookkeeper at Grandfather’s Mosque for the record of Sallam.",
+      "soal": "May I compare the two extracts about Ya‘qub?",
+      "kata": [
+        "Here are two extracts from two books. Place each one in the frame with the same mark, so that we can read them side by side."
+      ],
+      "awal": "You have not met the copyist at al-Mirbad yet? No matter, you can read these two extracts first.",
+      "buat": [
+        "Place each extract in the frame with the matching mark."
+      ],
+      "pet": [
+        [
+          "One extract carries a circle, the other a star."
+        ]
+      ],
+      "antara": [
+        "The two extracts can be read side by side."
+      ],
+      "siap": [
+        "Ghayat al-Nihayah and Ma‘rifat al-Qurra’ say the same: Ya‘qub recited to Sallam al-Tawil.",
+        "One more copy for you: Ibn Kathir is listed among Abu ‘Amr’s teachers."
+      ],
+      "nota": {
+        "tajuk": "Two books, one relationship",
+        "isi": "Ghayat al-Nihayah and Ma‘rifat al-Qurra’ both say that Ya‘qub recited to Sallam al-Tawil. Abu ‘Amr recited to Ibn Kathir."
+      }
+    },
+    "bantu": {
+      "arah2": "Take the teacher’s order to the copyist at al-Mirbad.",
+      "kedai": "The teacher has already paid for this order. Take only what is written.",
+      "kata": [
+        "The letter to your grandfather should be sent neatly. Take this written order to the copyist at al-Mirbad: one clean envelope and one stick of sealing wax."
+      ],
+      "buat": [
+        "Take one clean envelope and one stick of sealing wax."
+      ],
+      "pet": [
+        [
+          "Read the list: one envelope, one stick of wax.",
+          "Ink and pens were not ordered."
+        ]
+      ],
+      "antara": [
+        "Both things are in the basket."
+      ],
+      "siap": "Thank you. Now the letter can be written, and sealed once it is right."
+    },
+    "ajar": {
+      "isi": [
+        "A shared city only tells us where two people taught. It does not tell us who recited to whom.",
+        "Ya‘qub’s link with Sallam is clear: two books state it. The report about Abu ‘Amr is discussed, so we mention it together with that discussion.",
+        "We do not say that it certainly happened, and we do not say that it was impossible. We say what is recorded, and no more."
+      ]
+    },
+    "t": {
+      "kata": "The copyist thinks Ya‘qub must have recited to Abu ‘Amr because both taught in Basra. Review that argument in a letter to your grandfather and give his student a reliable way to tell the two reciters apart.",
+      "petunjuk": "Which relationship is stated clearly in both records? Describe what the records establish and what remains open.",
+      "hasil": "The approved letter is delivered to Grandfather. A copy is kept in Umar’s journal.",
+      "1": {
+        "tajuk": "Evidence scale",
+        "arah": "Weigh each claim, then explain why the city alone is not enough.",
+        "neraca": {
+          "arah": "Place each claim.",
+          "bekas": {
+            "jelas": "Clearly documented",
+            "syarat": "Reported with qualifications",
+            "sangka": "Unsupported inference"
+          },
+          "kad": {
+            "sekota": "They shared a city, so they must have been teacher and student.",
+            "sallamBaca": "Ya‘qub recited to Sallam al-Tawil.",
+            "terus": "Ya‘qub recited to Abu ‘Amr.",
+            "ibnkathirBaca": "Abu ‘Amr recited to Ibn Kathir."
+          }
+        },
+        "sebab": {
+          "arah": "What can be said about Ya‘qub and Abu ‘Amr?",
+          "kad": {
+            "mustahil": "It is impossible that they ever met.",
+            "betul": "A shared city does not prove that one taught the other; that report is discussed, while Sallam is stated clearly.",
+            "cukup": "A shared city is proof enough."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Write to Grandfather",
+        "arah": "Compose a short letter: one fact about each teacher, and their city.",
+        "surat": {
+          "arah": "Choose a title, then add: their city, one fact about Abu ‘Amr and one about Ya‘qub.",
+          "kad": {
+            "satuGuru": "Abu ‘Amr, Teacher of Ya‘qub",
+            "duaGuru": "One City, Two Teachers",
+            "bezakan": "How to Tell Two Teachers of Basra Apart",
+            "yaqubSallam": "Ya‘qub recited to Sallam al-Tawil.",
+            "pasti": "Ya‘qub certainly recited to Abu ‘Amr, because they shared a city.",
+            "dua": "Abu ‘Amr and Ya‘qub were both teachers of recitation in Basra.",
+            "abuamrIbnkathir": "Ibn Kathir was among Abu ‘Amr’s teachers.",
+            "mustahil": "It is impossible that Ya‘qub and Abu ‘Amr ever met.",
+            "yaqubHadrami": "His full name is Ya‘qub ibn Ishaq al-Hadrami.",
+            "abuamrNahu": "Abu ‘Amr was also described as a grammarian."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,476 @@
+{
+  "orang": {
+    "KF1": "Tuan kedai Salim",
+    "KF2": "Penjaga daftar masjid",
+    "KF3": "Penjual minyak",
+    "KF4": "Penyalin al-Kunasah",
+    "KF5": "Pembantu kelas bahasa",
+    "KF6": "Pengembara kafilah",
+    "T_KF": "Guru Kufah"
+  },
+  "tempat": {
+    "KF1": "Kedai Buku Salim",
+    "KF2": "Masjid Jamek Kufah",
+    "KF3": "Gerai Minyak",
+    "KF4": "Pasar al-Kunasah",
+    "KF5": "Kelas Bahasa",
+    "KF6": "Tapak Kafilah",
+    "T_KF": "Kelas Bahasa"
+  },
+  "salam": {
+    "KF1": "Assalamualaikum. Setiap buku di sini pernah menempuh perjalanan yang jauh.",
+    "KF2": "Assalamualaikum. Setiap daftar di dalam almari ini ada nombornya.",
+    "KF3": "Assalamualaikum. Hati-hati dengan balang itu, minyaknya penuh.",
+    "KF4": "Assalamualaikum. Dakwat belum kering, jangan disentuh lagi.",
+    "KF5": "Assalamualaikum. Kelas baru sahaja selesai. Masuklah.",
+    "KF6": "Assalamualaikum. Kami berehat sebentar sebelum meneruskan perjalanan.",
+    "T_KF": "Assalamualaikum. Duduklah bersama kami. Di Kufah, satu nama kota menyimpan banyak nama guru."
+  },
+  "benda": {
+    "kitab-tebal": "jilid lebar",
+    "kitab-sedang": "jilid sederhana",
+    "kitab-kecil": "jilid kecil",
+    "petak-tebal": "petak lebar",
+    "petak-sedang": "petak sederhana",
+    "petak-kecil": "petak kecil",
+    "laci": "laci",
+    "kulit-daun": "kulit bercop daun",
+    "kulit-tiga": "kulit bercop segi tiga",
+    "jilid-daun": "jilid bercop daun",
+    "jilid-tiga": "jilid bercop segi tiga",
+    "balang-besar": "balang besar",
+    "balang-sederhana": "balang sederhana",
+    "balang-kecil": "balang kecil",
+    "lekuk-besar": "lekuk besar",
+    "lekuk-sederhana": "lekuk sederhana",
+    "lekuk-kecil": "lekuk kecil",
+    "helaian": "helaian",
+    "rak": "rak pengering",
+    "panah": "kepingan anak panah",
+    "meterai": "kepingan meterai",
+    "acuanPanah": "acuan anak panah",
+    "acuanMeterai": "acuan bulat",
+    "bingkai": "bingkai surih",
+    "tutupPeti": "peti perjalanan",
+    "beg": "beg sandang",
+    "daftar": "daftar pembaca",
+    "sarung": "sarung kad",
+    "kad": "kad kosong"
+  },
+  "KF-1": {
+    "tajuk": "Tulang Buku yang Pudar",
+    "a": {
+      "arah": "Tanya Salim tentang buku yang rosak dalam perjalanan.",
+      "soal": "Boleh saya lihat buku yang rosak dalam perjalanan?",
+      "kata": [
+        "Tiga jilid ini penuh dengan debu jalan. Alihkan semuanya ke kaunter dahulu, kemudian berus tulang buku itu sehingga hurufnya boleh dibaca."
+      ],
+      "buat": [
+        "Alihkan ketiga-tiga jilid ke atas kaunter, ke petak yang sama saiz.",
+        "Berus tulang buku sehingga hurufnya kelihatan."
+      ],
+      "pet": [
+        [
+          "Bandingkan saiz jilid dengan saiz petak.",
+          "Jilid yang paling lebar masuk ke petak yang paling lebar."
+        ],
+        [
+          "Berus dari hujung ke hujung sehingga debunya hilang."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiganya sudah di atas kaunter. Sekarang, tulang buku yang paling pudar.",
+        "Dua label sudah boleh dibaca."
+      ],
+      "siap": [
+        "Abu ‘Umarah, dan al-Zayyat. Simpanlah kedua-dua label ini; nama penuhnya belum kita ketahui."
+      ],
+      "lepas": "Bawa tulang buku ini kepada penjaga daftar di Masjid Jamek Kufah.",
+      "nota": {
+        "tajuk": "Tulang buku yang pudar",
+        "isi": "Dua label pada tulang buku sudah boleh dibaca: Abu ‘Umarah, dan al-Zayyat."
+      }
+    },
+    "b": {
+      "arah": "Bawa tulang buku kepada penjaga daftar di Masjid Jamek Kufah.",
+      "soal": "Boleh saya semak daftar pembaca Kufah?",
+      "kata": [
+        "Daftarnya ada di dalam salah satu laci ini. Ambil token rak saya, padankan nombornya, kemudian tarik keluar daftar itu."
+      ],
+      "awal": "Tulang buku dari kedai Salim belum ada? Tidak mengapa, kita mulakan dengan daftarnya.",
+      "buat": [
+        "Letakkan token pada laci yang sama nombornya.",
+        "Buka laci itu dan ambil daftarnya."
+      ],
+      "pet": [
+        [
+          "Baca nombor pada token, kemudian cari nombor yang sama pada laci."
+        ],
+        [
+          "Buka laci nombor 3."
+        ]
+      ],
+      "antara": [
+        "Nombornya sepadan.",
+        "Daftar sudah di tangan. Pulangkan token kepada penjaga daftar."
+      ],
+      "siap": [
+        "Terima kasih, tokennya sudah kembali. Lihat daftar ini: ‘Asim dan al-Kisa’i juga mengajarkan bacaan di Kufah. Ambillah salinannya."
+      ],
+      "nota": {
+        "tajuk": "Daftar pembaca Kufah",
+        "isi": "Daftar masjid menyebut ‘Asim dan al-Kisa’i. Kedua-duanya mengajarkan bacaan di Kufah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Dua kulit buku tertanggal daripada jilidnya. Bantu saya pulangkan setiap kulit kepada tuannya: lihat bentuk cop di penjurunya."
+      ],
+      "buat": [
+        "Padankan setiap kulit dengan jilid yang sama cop penjurunya."
+      ],
+      "pet": [
+        [
+          "Satu cop berbentuk daun, satu lagi berbentuk segi tiga."
+        ]
+      ],
+      "antara": [
+        "Kedua-dua kulit sudah kembali kepada jilidnya."
+      ],
+      "siap": "Terima kasih. Kulit yang betul menjaga isi yang betul, begitu juga nama yang betul."
+    },
+    "ajar": {
+      "isi": [
+        "Abu ‘Umarah ialah kunyah, iaitu panggilan yang bermula dengan ‘Abu’ atau ‘Ummu’. Kunyah ini milik Hamzah bin Habib al-Zayyat.",
+        "Lihat daftar tadi: ‘Asim di Kufah, Hamzah di Kufah, al-Kisa’i juga di Kufah. Nama kota sahaja tidak memberitahu kita siapa orangnya.",
+        "Sebab itu kita cari satu butiran yang membezakan seseorang: kunyah, nisbah, atau nama gurunya."
+      ]
+    },
+    "t": {
+      "kata": "Berikan nama penuh kepada pembaca ini, kemudian terangkan mengapa label yang hanya tertulis ‘Kufah’ boleh mengelirukan.",
+      "petunjuk": "Lihat nama lain di bawah Kufah. Butiran manakah yang membezakan tulang buku ini?",
+      "hasil": "Salim membuka bungkusan seterusnya, lalu menunjuk ke arah gerai minyak. Ada slip pelajaran yang tercicir di sana.",
+      "1": {
+        "tajuk": "Nama pada tulang buku",
+        "arah": "Letakkan satu nama pada tulang buku.",
+        "nama": {
+          "arah": "Siapakah yang dikenali sebagai Abu ‘Umarah al-Zayyat?",
+          "bekas": {
+            "tulang": "Tulang buku: Abu ‘Umarah al-Zayyat"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Baiki label",
+        "arah": "Uji label ‘Kufah’, kemudian tambah butiran yang membezakan satu jilid.",
+        "label": {
+          "arah": "Label ini hanya tertulis ‘Kufah’. Tandakan semua jilid yang sesuai dengannya."
+        },
+        "butir": {
+          "arah": "Pilih satu butiran yang membezakan jilid Abu ‘Umarah.",
+          "kad": {
+            "kunyah": "Dikenali dengan kunyah Abu ‘Umarah",
+            "nisbah": "Bernisbah al-Zayyat",
+            "kota": "Mengajarkan bacaan di Kufah",
+            "imam": "Seorang imam bacaan"
+          }
+        },
+        "sebab": {
+          "arah": "Lengkapkan: ‘Nama kota sahaja tidak cukup kerana …’",
+          "kad": {
+            "ramai": "… beberapa orang imam bacaan dikaitkan dengan Kufah.",
+            "jauh": "… Kufah terlalu jauh dari Madinah.",
+            "tiada": "… hanya ada seorang pembaca di Kufah."
+          }
+        }
+      }
+    }
+  },
+  "KF-2": {
+    "tajuk": "Dua Slip Pelajaran",
+    "a": {
+      "arah": "Bantu penjual minyak mengemaskan balangnya, dan minta slip pelajaran yang tercicir.",
+      "soal": "Boleh saya bantu, dan lihat slip pelajaran itu?",
+      "kata": [
+        "Slip itu tersepit di bawah tali peti ini. Masukkan balang ke dalam lekuknya dahulu, kemudian ketatkan tali supaya saya boleh menarik slip itu keluar."
+      ],
+      "buat": [
+        "Masukkan setiap balang ke dalam lekuk yang sama besar.",
+        "Ketatkan kedua-dua tali."
+      ],
+      "pet": [
+        [
+          "Balang yang paling lebar masuk ke lekuk yang paling lebar.",
+          "Mulakan dengan balang besar, di sebelah kiri peti."
+        ],
+        [
+          "Ketik kedua-dua tali di bahagian depan peti."
+        ]
+      ],
+      "antara": [
+        "Semua balang sudah duduk kemas.",
+        "Tali sudah ketat, dan slipnya sudah keluar."
+      ],
+      "siap": [
+        "Nah, inilah slipnya: al-Kisa’i membaca kepada Hamzah al-Zayyat. Bawalah; tugas saya hanya menjaga minyak."
+      ],
+      "lepas": "Pasangannya ada pada penyalin di Pasar al-Kunasah.",
+      "nota": {
+        "tajuk": "Slip di bawah tali",
+        "isi": "Slip dari gerai minyak menyebut bahawa al-Kisa’i membaca kepada Hamzah al-Zayyat."
+      }
+    },
+    "b": {
+      "arah": "Minta halaman pasangannya daripada penyalin di Pasar al-Kunasah.",
+      "soal": "Boleh saya lihat halaman pasangannya?",
+      "kata": [
+        "Dakwatnya masih basah. Angkat setiap helaian dari atas timbunan dan letakkan pada rak yang kosong supaya tidak melekat."
+      ],
+      "awal": "Slip dari gerai minyak belum ada? Tidak mengapa, bacalah halaman saya dahulu.",
+      "buat": [
+        "Angkat helaian yang paling atas, satu demi satu, ke rak pengering."
+      ],
+      "pet": [
+        [
+          "Hanya helaian yang paling atas boleh diangkat.",
+          "Mana-mana rak yang kosong boleh digunakan."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiga helaian sudah berada di rak. Angin pasar akan mengeringkannya."
+      ],
+      "siap": [
+        "Nota pertama menamakan al-Sulami dan Zirr sebagai guru ‘Asim.",
+        "Nota kedua lain maksudnya: al-Kisa’i memimpin pengajaran bacaan selepas Hamzah."
+      ],
+      "nota": {
+        "tajuk": "Dua nota penyalin",
+        "isi": "‘Asim membaca kepada al-Sulami dan Zirr. Al-Kisa’i memimpin pengajaran bacaan di Kufah selepas Hamzah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Kita perlukan dulang untuk setiap jenis tanda. Masukkan kepingan anak panah dan kepingan meterai ke dalam acuannya."
+      ],
+      "buat": [
+        "Masukkan setiap kepingan ke dalam acuan yang sama bentuknya."
+      ],
+      "pet": [
+        [
+          "Tiga acuan berbentuk anak panah, dua lagi bulat."
+        ]
+      ],
+      "antara": [
+        "Dulang tanda sudah lengkap."
+      ],
+      "siap": "Kemas. Anak panah untuk pelajaran, meterai untuk tugas mengajar. Kita akan memerlukan kedua-duanya."
+    },
+    "ajar": {
+      "isi": [
+        "‘Al-Kisa’i membaca kepada Hamzah’ ialah rekod pelajaran. Kita tandakan dengan anak panah, dari guru kepada murid.",
+        "‘Al-Kisa’i memimpin pengajaran selepas Hamzah’ pula ialah rekod tugas. Kita tandakan dengan meterai pada profilnya.",
+        "Yang satu tidak membuktikan yang satu lagi. Setiap dakwaan memerlukan ayatnya sendiri.",
+        "Dalam nota ini ‘Asim ada dua orang guru: al-Sulami dan Zirr. Seorang murid boleh ada lebih daripada seorang guru."
+      ]
+    },
+    "t": {
+      "kata": "Baiki dua profil pada papan ini. Tunjukkan baris yang merekodkan pelajaran, dan baris yang merekodkan tugas mengajar kemudian.",
+      "petunjuk": "Satu baris memberitahu siapa yang mendengar bacaan seorang murid. Satu baris lagi memberitahu siapa yang kemudian memimpin pengajaran.",
+      "hasil": "Profil yang sudah dibaiki mendedahkan satu tajuk yang belum selesai di meja penyalin. Laporannya disimpan oleh pembantu kelas bahasa.",
+      "1": {
+        "tajuk": "Anyam pautan",
+        "arah": "Sambungkan setiap guru kepada murid yang betul.",
+        "pautan": {
+          "arah": "Setiap anak panah bermaksud ‘mengajarkan bacaan kepada’. Seorang murid boleh ada lebih daripada seorang guru."
+        }
+      },
+      "2": {
+        "tajuk": "Asingkan tanda",
+        "arah": "Letakkan meterai, cari kata buktinya, kemudian terangkan bezanya.",
+        "meterai": {
+          "arah": "Meterai ini bermaksud ‘memimpin pengajaran selepas Hamzah’. Profil siapakah yang menerimanya?",
+          "kad": {
+            "meterai": "Meterai pengganti"
+          }
+        },
+        "kata": {
+          "arah": "Gariskan kata yang menjadi bukti untuk meterai. Biarkan slip yang tidak menyebutnya tanpa garis.",
+          "ganti": {
+            "nama": "Nota penyalin",
+            "teks": [
+              "Al-Kisa’i",
+              "memimpin pengajaran bacaan di Kufah",
+              "selepas Hamzah al-Zayyat"
+            ]
+          },
+          "baca": {
+            "nama": "Slip gerai minyak",
+            "teks": [
+              "Al-Kisa’i",
+              "membaca kepada",
+              "Hamzah al-Zayyat"
+            ]
+          }
+        },
+        "beza": {
+          "arah": "Apakah beza antara meterai dengan anak panah?",
+          "kad": {
+            "beza": "Anak panah merekodkan pelajaran; meterai merekodkan tugas mengajar yang datang kemudian.",
+            "sama": "Kedua-duanya membawa maksud yang sama.",
+            "songsang": "Meterai bermaksud Hamzah membaca kepada al-Kisa’i."
+          }
+        }
+      }
+    }
+  },
+  "KF-3": {
+    "tajuk": "Tajuk untuk Pengembara",
+    "a": {
+      "arah": "Minta laporan tentang bacaan Hamzah daripada pembantu kelas bahasa.",
+      "soal": "Boleh saya salin laporan tentang bacaan Hamzah?",
+      "kata": [
+        "Laporannya ada di sini, tetapi salinlah dengan cermat. Luncurkan bingkai surih sehingga ketiga-tiga corak tepinya bertindih, barulah salin ayatnya."
+      ],
+      "buat": [
+        "Luncurkan bingkai surih sehingga daun, bulatan dan segi tiga bertindih dengan corak pada helaian."
+      ],
+      "pet": [
+        [
+          "Daun di atas, bulatan di kiri, segi tiga di kanan.",
+          "Bawa bingkai ke tengah helaian, kemudian ke bawah sedikit."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiga corak sudah bertindih. Ayatnya boleh disalin."
+      ],
+      "siap": [
+        "Perhatikan ayatnya: al-Dhahabi menukil laporan bahawa sebahagian besar penduduk Kufah mengikut bacaan Hamzah. Salin setiap patah perkataan."
+      ],
+      "lepas": "Selepas ini, jumpa pengembara di Tapak Kafilah. Mereka menyimpan tiga slip profil.",
+      "nota": {
+        "tajuk": "Laporan tentang bacaan Hamzah",
+        "isi": "Laporan yang dinukil oleh al-Dhahabi menyebut sebahagian besar penduduk Kufah."
+      }
+    },
+    "b": {
+      "arah": "Minta tiga slip profil daripada pengembara di Tapak Kafilah.",
+      "soal": "Boleh saya lihat ketiga-tiga slip profil?",
+      "kata": [
+        "Slipnya ada pada saya, tetapi sarungnya bersepah ketika kami memunggah barang. Tolong carikan ketiga-tiganya dahulu."
+      ],
+      "awal": "Kamu datang sebelum ke kelas bahasa? Tidak mengapa, slipnya tetap sama.",
+      "buat": [
+        "Cari tiga sarung kad di antara barang perjalanan ini."
+      ],
+      "pet": [
+        [
+          "Buka peti, alihkan tikar gulung, dan lihat di bawah beg sandang.",
+          "Tiada apa-apa di bawah balang."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiga sarung sudah dijumpai. Pulangkan kepada pengembara."
+      ],
+      "siap": [
+        "Cukup tiga. Sekarang bacalah slipnya: ‘Asim dengan guru-gurunya, Hamzah dengan kunyahnya, dan al-Kisa’i yang membaca kepada Hamzah.",
+        "Bawa sarung dan slip ini kepada guru kamu."
+      ],
+      "nota": {
+        "tajuk": "Tiga slip profil",
+        "isi": "‘Asim membaca kepada al-Sulami dan Zirr. Hamzah al-Zayyat berkunyah Abu ‘Umarah. Al-Kisa’i membaca kepada Hamzah, kemudian memimpin pengajaran selepasnya."
+      }
+    },
+    "bantu": {
+      "arah2": "Tebus pesanan kelas di kedai kertas, Pasar al-Kunasah: tiga kad kosong.",
+      "kata": [
+        "Tetamu kita memerlukan tiga kad kosong. Pesanan kelas di Pasar al-Kunasah sudah dibayar; tolong ambil dan kira bilangannya."
+      ],
+      "kedai": "Pesanan kelas? Ya, tiga kad kosong. Ambil dan kiralah sendiri.",
+      "buat": [
+        "Ambil tiga kad kosong ikut pesanan."
+      ],
+      "pet": [
+        [
+          "Pesanan itu hanya menyebut kad: tiga keping."
+        ]
+      ],
+      "antara": [
+        "Tiga kad kosong sudah cukup. Bawa kepada guru."
+      ],
+      "siap": "Tepat tiga keping. Satu kad untuk setiap pembaca."
+    },
+    "ajar": {
+      "isi": [
+        "Laporan itu menyebut sebahagian besar penduduk Kufah. Itu satu maklumat yang besar, tetapi ada hadnya.",
+        "Jika kita menulis ‘semua orang’, kita menambah sesuatu yang tidak disebut. Jika kita menulis ‘hanya’, kita menafikan bacaan lain di kota yang sama.",
+        "Sebelum menulis tajuk, tanya diri sendiri: perkataan manakah dalam laporan yang menyokong setiap perkataan saya?"
+      ]
+    },
+    "t": {
+      "kata": "Seorang penyunting menulis: ‘Semua orang di Kufah hanya mengikut bacaan Hamzah.’ Betulkan tajuk itu, kemudian buat tiga profil poket supaya pengembara dapat membezakan ketiga-tiga pembaca.",
+      "petunjuk": "Perkataan apakah yang mesti ada dalam laporan asal untuk mengekalkan kedua-dua bahagian tajuk itu?",
+      "hasil": "Kafilah membawa profil kamu bersama-sama mereka. Simpanlah profil Hamzah al-Zayyat; ia akan berguna jika kamu sampai ke Baghdad.",
+      "1": {
+        "tajuk": "Betulkan tajuk",
+        "arah": "Potong kata yang tidak disokong, gantikan kata itu, kemudian sematkan buktinya.",
+        "potong": {
+          "arah": "Potong kata-kata yang tidak disokong oleh laporan.",
+          "tajuk": {
+            "nama": "Tajuk penyunting",
+            "teks": [
+              "Semua orang",
+              "di Kufah",
+              "hanya",
+              "mengikut bacaan Hamzah"
+            ]
+          }
+        },
+        "ganti": {
+          "arah": "Pilih kata untuk tajuk yang baharu.",
+          "ayat": [
+            "[1] di Kufah mengikut bacaan Hamzah."
+          ],
+          "kad": {
+            "besar": "Sebahagian besar penduduk",
+            "semua": "Semua penduduk",
+            "hanya": "Hanya penduduk"
+          }
+        },
+        "bukti": {
+          "arah": "Sematkan petikan yang menyokong tajuk baharu itu."
+        },
+        "sebab": {
+          "arah": "Mengapakah tajuk asal itu tidak boleh kekal?",
+          "kad": {
+            "had": "Laporan menyebut sebahagian besar, dan tidak mengatakan bacaan lain ditinggalkan.",
+            "bukan": "Hamzah tidak pernah mengajar di Kufah.",
+            "lain": "Laporan itu bercakap tentang kota lain."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Kemas set profil",
+        "arah": "Isi ketiga-tiga poket, kemudian uji dengan label kota disorokkan.",
+        "profil": {
+          "arah": "Masukkan setiap petunjuk ke dalam poket pembaca yang betul. Label kota boleh masuk ke mana-mana poket, atau ditinggalkan.",
+          "kad": {
+            "sulami": "Membaca kepada Abu ‘Abd al-Rahman al-Sulami",
+            "umarah": "Berkunyah Abu ‘Umarah",
+            "baca": "Membaca kepada Hamzah al-Zayyat",
+            "ganti": "Memimpin pengajaran selepas Hamzah",
+            "kota": "Kufah"
+          }
+        },
+        "sorok": {
+          "arah": "Bayangkan label kota disorokkan. Petunjuk jenis manakah yang masih membezakan mereka?",
+          "kad": {
+            "guru": "Nama guru",
+            "kota": "Nama kota",
+            "kunyah": "Kunyah",
+            "imam": "Gelaran ‘imam bacaan’"
+          }
+        }
+      }
+    }
+  }
+}

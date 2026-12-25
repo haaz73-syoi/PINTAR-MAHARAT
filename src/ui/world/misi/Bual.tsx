@@ -4,6 +4,7 @@ import { useSession } from '../../../app/session'
 import { usePlace } from '../../../app/place'
 import { GURU, belum, hala, pesanan, topik, type Topik } from '../../../world/misi/alir'
 import { cityDone, has, keep, missionIn, missionsOf, take, tierOf, type Step } from '../../../world/misi/keadaan'
+import { laluan, mulaIring, sampai } from '../../../world/misi/iring'
 import { useKandungan } from '../../../world/misi/muat'
 import { sejarahOrang } from '../../../world/misi/sejarah'
 import { useMisi, type Panel } from '../../../world/misi/store'
@@ -37,7 +38,11 @@ export function BualPanel({ siapa }: { siapa: string }) {
   if (pilih) {
     const k = `${pilih.misi}.${pilih.langkah}`
     const pesan = pilih.langkah === 'bantu'
-    const awal = pilih.langkah === 'b' && !has(state, pilih.misi, 'a') && ada(`${k}.awal`)
+    // A guest is first walked home; what they keep is shown at their door.
+    const jalan = pilih.langkah === 'b' ? laluan(usePlace.getState().city) : null
+    const tiba = jalan?.misi === pilih.misi && sampai(state, jalan)
+    const temani = jalan?.misi === pilih.misi && !tiba
+    const awal = !tiba && pilih.langkah === 'b' && !has(state, pilih.misi, 'a') && ada(`${k}.awal`)
     return (
       <Helaian
         tajuk={nama}
@@ -45,17 +50,25 @@ export function BualPanel({ siapa }: { siapa: string }) {
         lambang="gulungan"
         kaki={
           <>
-            <Butang utama onClick={() => buka({ kind: 'meja', misi: pilih.misi, langkah: pilih.langkah, siapa })}>
-              {m(pesan ? 'ui.bukaBakul' : 'ui.sayaBantu')}
-            </Butang>
+            {temani ? (
+              <Butang utama onClick={() => (mulaIring(pilih.misi), tutup())}>
+                {m('ui.temani')}
+              </Butang>
+            ) : (
+              <Butang utama onClick={() => buka({ kind: 'meja', misi: pilih.misi, langkah: pilih.langkah, siapa })}>
+                {m(pesan ? 'ui.bukaBakul' : 'ui.sayaBantu')}
+              </Butang>
+            )}
             <Butang onClick={tutup}>{m('ui.nanti')}</Butang>
           </>
         }
       >
-        <Kata siapa={saya} saya>
-          {pesan ? m('ui.iniSenarai') : m(`${k}.soal`)}
-        </Kata>
-        {(pesan ? [m(`${k}.kedai`)] : senarai(`${k}.kata`)).map((q, i) => (
+        {!tiba && (
+          <Kata siapa={saya} saya>
+            {pesan ? m('ui.iniSenarai') : m(`${k}.soal`)}
+          </Kata>
+        )}
+        {(pesan ? [m(`${k}.kedai`)] : senarai(tiba ? `${k}.tiba` : `${k}.kata`)).map((q, i) => (
           <Kata key={i} siapa={nama}>
             {q}
           </Kata>

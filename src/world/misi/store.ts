@@ -51,6 +51,8 @@ interface MisiStore {
   bantuan: number
   /** Which story the card follows in Madinah while both are unfinished: the player's choice, if any. */
   kad: 'bab1' | 'misi' | null
+  /** A guest is being walked home: marked points passed, and whether they wait for the traveller. */
+  iring: { n: number; semua: number; tunggu: boolean } | null
   start: (uid: string | null, hero: HeroId) => Promise<void>
   stop: () => void
   /** Changes the journey by a rule; written at once, or `later` (when the hands have been still). */
@@ -63,6 +65,7 @@ interface MisiStore {
   setJejak: (on: boolean) => void
   mintaBantuan: () => void
   setKad: (kad: 'bab1' | 'misi') => void
+  setIring: (iring: MisiStore['iring']) => void
 }
 
 /** Hands still for this long: what lies on the table is written. */
@@ -118,6 +121,7 @@ export const useMisi = create<MisiStore>((set, get) => {
     jejak: true,
     bantuan: 0,
     kad: null,
+    iring: null,
 
     start: async (uid, hero) => {
       const mine = ++session
@@ -179,6 +183,7 @@ export const useMisi = create<MisiStore>((set, get) => {
     setJejak: (jejak) => set({ jejak }),
     mintaBantuan: () => set((s) => ({ bantuan: Math.min(3, s.bantuan + 1) })),
     setKad: (kad) => set({ kad }),
+    setIring: (iring) => set({ iring }),
   }
 })
 

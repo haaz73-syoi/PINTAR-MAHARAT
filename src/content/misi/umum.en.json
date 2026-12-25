@@ -197,7 +197,12 @@
     "tukarKe": {
       "bab1": "Show Chapter 1",
       "misi": "Show the missions"
-    }
+    },
+    "temani": "Come, I will walk with you",
+    "iringJalan": "Walk with the guest. Waypoint {{n}}/{{semua}}.",
+    "iringTunggu": "The guest is waiting for you. Go back to them.",
+    "kontras": "High contrast",
+    "selaras": "Line it up for me"
   },
   "nama": {
     "yazid": "Yazid ibn al-Qa‘qa‘",
@@ -237,7 +242,16 @@
     "sulaym": "Sulaym",
     "zayyat": "al-Zayyat",
     "sulami": "Abu ‘Abd al-Rahman al-Sulami",
-    "zirr": "Zirr ibn Hubaysh"
+    "zirr": "Zirr ibn Hubaysh",
+    "imamMakkah": "imam of the people of Makkah in recitation",
+    "syaikhBasrah": "teacher of the reciters of Basra",
+    "imamSyam": "imam of the people of al-Sham in recitation",
+    "kotaMadinah": "Madinah",
+    "kotaKufah": "Kufa",
+    "kotaMakkah": "Makkah",
+    "kotaBasrah": "Basra",
+    "negeriMesir": "Egypt",
+    "kotaFustat": "Fustat"
   },
   "benda": {
     "kain": "cloth",

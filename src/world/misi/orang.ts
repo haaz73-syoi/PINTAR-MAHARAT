@@ -74,12 +74,56 @@ const MADINAH: (Letakan & { x: number; z: number; face: number })[] = [
 ]
 
 const KOTA: Record<KotaId, DiKota[]> = {
-  kufah: [],
-  makkah: [],
-  basrah: [],
-  damsyik: [],
-  fustat: [],
-  baghdad: [],
+  kufah: [
+    { id: 'KF1', di: '01', tanda: 'books', model: 'sulaiman', tones: { robe: '#6f5a3e', cloth: '#d6c7a6' }, sudut: 'rak' },
+    { id: 'KF2', di: '02', tanda: 'books', face: Math.PI, model: 'nabil', tones: { robe: '#4f5f58', cloth: '#e0d6bf' }, sudut: 'rak' },
+    { id: 'KF3', di: '04', model: 'imran', tones: { robe: '#80603c', cloth: '#b9a27a', skin: 0.9 } },
+    { id: 'KF4', di: '03', model: 'nabil', tones: { robe: '#5a4a5c', cloth: '#cdbd9b' }, sudut: 'rak' },
+    { id: 'KF5', di: '08', tanda: 'books', model: 'imran', tones: { robe: '#3f5a66', cloth: '#e4dac4' }, sudut: 'rak' },
+    { id: 'KF6', di: '07', model: 'sulaiman', tones: { robe: '#8a6a48', cloth: '#8a4f3a', skin: 0.92 } },
+    { id: 'T_KF', di: '08', halaqah: true, model: 'nabil', tones: GURU_JUBAH, sudut: 'meja' },
+  ],
+  makkah: [
+    { id: 'MK1', di: '01', model: 'imran', tones: { robe: '#4d6472', cloth: '#d9ccb0', skin: 0.88 } },
+    { id: 'MK2', di: '06', model: 'sulaiman', tones: { robe: '#8b7a5c', cloth: '#e6dcc4' } },
+    // The circle of women: its assistant and its teacher are women.
+    { id: 'MK3', di: '07', tanda: 'books', model: 'purdah', sudut: 'rak' },
+    { id: 'MK4', di: '08', model: 'nabil', tones: { robe: '#5d6350', cloth: '#cbbd9d' }, sudut: 'rak' },
+    { id: 'MK5', di: '06', geser: [4.2, 1.5], model: 'imran', tones: { robe: '#73503f', cloth: '#d2c39f' } },
+    { id: 'T_MK', di: '07', halaqah: true, model: 'gading', sudut: 'meja' },
+  ],
+  basrah: [
+    { id: 'BS1', di: '01', model: 'imran', tones: { robe: '#4c6a6c', cloth: '#bfae88', skin: 0.86 } },
+    { id: 'BS2', di: '02', model: 'nabil', tones: { robe: '#7b5a38', cloth: '#dccfae' }, sudut: 'rak' },
+    { id: 'BS3', di: '03', model: 'sulaiman', tones: { robe: '#5b6d5a', cloth: '#a4543c', skin: 0.88 } },
+    { id: 'BS4', di: '05', tanda: 'books', face: Math.PI, model: 'sulaiman', tones: { robe: '#4b5568', cloth: '#e0d6bf' }, sudut: 'rak' },
+    { id: 'BS5', di: '06', model: 'imran', tones: { robe: '#77493c', cloth: '#d2c39f' }, sudut: 'rak' },
+    { id: 'BS6', di: '04', tanda: 'books', face: Math.PI, model: 'nabil', tones: { robe: '#66583f', cloth: '#ddd0b0' }, sudut: 'rak' },
+    { id: 'T_BS', di: '04', tanda: 'prayer', face: Math.PI, model: 'sulaiman', tones: GURU_JUBAH, sudut: 'guru' },
+  ],
+  damsyik: [
+    { id: 'DS1', di: '01', model: 'nabil', tones: { robe: '#5f6b4d', cloth: '#dccfae' }, sudut: 'rak' },
+    { id: 'DS2', di: '02', model: 'imran', tones: { robe: '#7c6747', cloth: '#e4dac4' } },
+    { id: 'DS3', di: '03', model: 'sulaiman', tones: { robe: '#54596b', cloth: '#b0673f' } },
+    { id: 'DS4', di: '04', tanda: 'books', face: Math.PI, model: 'nabil', tones: { robe: '#3f5560', cloth: '#e6dcc4' }, sudut: 'rak' },
+    { id: 'DS5', di: '05', model: 'imran', tones: { robe: '#6f4a40', cloth: '#cbbd9d', skin: 0.92 } },
+    { id: 'T_DS', di: '04', tanda: 'prayer', face: Math.PI, model: 'imran', tones: GURU_JUBAH, sudut: 'guru' },
+  ],
+  fustat: [
+    { id: 'FS1', di: '01', model: 'imran', tones: { robe: '#466072', cloth: '#d6c7a6', skin: 0.84 } },
+    { id: 'FS2', di: '03', model: 'sulaiman', tones: { robe: '#86664a', cloth: '#dfd3b6', skin: 0.9 } },
+    { id: 'FS3', di: '05', tanda: 'books', model: 'nabil', tones: { robe: '#5b5f4a', cloth: '#d9ccb0' }, sudut: 'rak' },
+    { id: 'FS4', di: '02', tanda: 'books', model: 'imran', tones: { robe: '#7a5138', cloth: '#cdbd9b', skin: 0.9 }, sudut: 'rak' },
+    { id: 'FS5', di: '04', tanda: 'books', face: Math.PI, model: 'sulaiman', tones: { robe: '#4a5a52', cloth: '#e0d6bf' }, sudut: 'rak' },
+    { id: 'T_FS', di: '04', tanda: 'prayer', face: Math.PI, model: 'nabil', tones: GURU_JUBAH, sudut: 'guru' },
+  ],
+  baghdad: [
+    { id: 'BG1', di: '01', tanda: 'books', model: 'imran', tones: { robe: '#5c4a3a', cloth: '#d9ccb0' }, sudut: 'rak' },
+    { id: 'BG2', di: '02', tanda: 'books', model: 'nabil', tones: { robe: '#475a64', cloth: '#e4dac4' }, sudut: 'rak' },
+    { id: 'BG4', di: '04', model: 'sulaiman', tones: { robe: '#7d5c40', cloth: '#a4543c', skin: 0.92 } },
+    { id: 'BG5', di: '03', model: 'nabil', tones: { robe: '#5e4f62', cloth: '#d2c39f' }, sudut: 'rak' },
+    { id: 'T_BG', di: '02', halaqah: true, model: 'sulaiman', tones: GURU_JUBAH, sudut: 'meja' },
+  ],
 }
 
 /** A point beside somebody: metres to their right and ahead of them. */

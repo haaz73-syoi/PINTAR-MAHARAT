@@ -1,0 +1,520 @@
+{
+  "orang": {
+    "BG1": "Penyalin di meja salinan",
+    "BG2": "Pembantu halaqah",
+    "BG4": "Pengutus di tebing Dajlah",
+    "BG5": "Penyunting dekat Kota Bulat",
+    "T_BG": "Guru Baghdad"
+  },
+  "tempat": {
+    "BG1": "Meja Salinan",
+    "BG2": "Ruang Halaqah",
+    "BG4": "Tebing Dajlah",
+    "BG5": "Kota Bulat",
+    "T_BG": "Ruang Halaqah"
+  },
+  "salam": {
+    "BG1": "Assalamualaikum. Jangan sentuh yang ini; dakwatnya masih basah.",
+    "BG2": "Assalamualaikum. Masuklah perlahan-lahan, halaqah baru bermula.",
+    "BG4": "Assalamualaikum. Angin sungai ini gemar mencuri kertas.",
+    "BG5": "Assalamualaikum. Saya suka ringkasan yang pendek, tetapi ia mesti benar.",
+    "T_BG": "Assalamualaikum. Duduklah. Satu nama di kota ini membuat ramai orang tersilap kira."
+  },
+  "benda": {
+    "slipIndeks": "slip indeks",
+    "tingkapCerah": "tingkap cerah",
+    "pembahagi-1": "pembahagi satu takuk",
+    "pembahagi-2": "pembahagi dua takuk (kiri)",
+    "pembahagi-3": "pembahagi tiga takuk",
+    "pembahagi-4": "pembahagi dua takuk (kanan)",
+    "ruangFail": "ruang dalam fail",
+    "separuhSarung": "separuh sarung indeks",
+    "tempatSarung": "tempat sarung",
+    "kertasSurih": "kertas surih",
+    "klipSurih": "klip",
+    "atasHalaman": "halaman berhias",
+    "tepiSurih": "tepi kertas surih",
+    "bintangSurih": "bintang pada garis panduan",
+    "beg": "beg pengutus",
+    "kainUtusan": "kain biru",
+    "gulungan": "gulungan kertas",
+    "pemberat": "pemberat kertas",
+    "bucuFolio": "bucu folio",
+    "kainSkrin": "kain putih",
+    "bidaiSkrin": "daun bidai",
+    "kulitBungkus-1": "kulit pelindung atas",
+    "kulitBungkus-2": "kulit pelindung bawah",
+    "cap-bulat": "cap bulat",
+    "cap-bintang": "cap bintang",
+    "cap-petak": "cap petak",
+    "meterai": "tempat meterai",
+    "tab-panah": "tab bertanda anak panah",
+    "tab-bintang": "tab bertanda bintang",
+    "tepi-panah": "tepi bertanda anak panah",
+    "tepi-bintang": "tepi bertanda bintang",
+    "helaianTab": "helaian dua tab",
+    "halamanJurnal": "halaman kosong jurnal",
+    "halaman-kufah": "halaman dari Kufah",
+    "halaman-baghdad": "halaman dari Baghdad",
+    "ruang-kufah": "ruang bertakuk di atas",
+    "ruang-baghdad": "ruang bertakuk di bawah",
+    "kulitJurnal": "kulit jurnal",
+    "kancingJurnal": "kancing jurnal"
+  },
+  "BG-1": {
+    "tajuk": "Nama yang Berulang",
+    "a": {
+      "arah": "Minta dua slip indeks daripada penyalin di Meja Salinan.",
+      "soal": "Tuan ada dua slip indeks untuk satu nama?",
+      "kata": [
+        "Ada, dan saya tidak pasti sama ada saya tersilap salin. Kertasnya nipis; tulisannya hanya jelas di depan tingkap yang terang. Putar setiap slip sehingga tandanya bertemu dengan tanda pada tingkap."
+      ],
+      "buat": [
+        "Putar dua slip dan letakkan di depan tingkap yang terang."
+      ],
+      "pet": [
+        [
+          "Ketik satu slip untuk memutarnya.",
+          "Slip itu tegak apabila bentuknya sama dengan ruang di tingkap."
+        ]
+      ],
+      "antara": [
+        "Kedua-dua slip sudah boleh dibaca."
+      ],
+      "siap": [
+        "Kedua-duanya berbunyi sama: Khalaf bin Hisham al-Bazzar. Tajuk di bawah namanya pula berlainan."
+      ],
+      "lepas": "Jumpa pembantu di Ruang Halaqah dan minta tajuk yang kedua.",
+      "nota": {
+        "tajuk": "Dua slip, satu nama",
+        "isi": "Kedua-dua slip menamakan Khalaf bin Hisham al-Bazzar, salah seorang daripada sepuluh imam qiraat."
+      }
+    },
+    "b": {
+      "arah": "Jumpa pembantu di Ruang Halaqah dan minta tajuk yang kedua.",
+      "soal": "Boleh saya lihat tajuk yang kedua untuk Khalaf?",
+      "kata": [
+        "Boleh. Rekodnya dibahagi dua di dalam fail ini, tetapi pembahaginya sudah bercampur. Cari dua yang takuknya sama, kemudian masukkan ke dalam fail."
+      ],
+      "awal": "Slip daripada penyalin belum ada? Tidak mengapa, fail ini boleh dikemaskan dahulu.",
+      "buat": [
+        "Masukkan sepasang pembahagi yang sama takuknya."
+      ],
+      "pet": [
+        [
+          "Kira takuk di tepi atas setiap pembahagi.",
+          "Ruang dalam fail menunjukkan bentuk takuknya."
+        ]
+      ],
+      "antara": [
+        "Sepasang pembahagi sudah berada di dalam fail."
+      ],
+      "siap": [
+        "Sekarang nampak dua tajuknya: Khalaf yang meriwayatkan bacaan Hamzah melalui Sulaym, dan Khalaf yang mempunyai pilihan bacaannya sendiri.",
+        "Bawalah kepada guru kamu. Tanyalah sama ada ini dua orang atau dua peranan."
+      ],
+      "nota": {
+        "tajuk": "Dua tajuk",
+        "isi": "Tajuk pertama: Khalaf meriwayatkan bacaan Hamzah melalui Sulaym. Tajuk kedua: Khalaf mempunyai pilihan bacaannya sendiri."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Sarung indeks saya terbelah dua, dan saya menyimpannya di dalam almari ini. Tolong cari kedua-dua belahnya, kemudian cantumkan tepinya."
+      ],
+      "buat": [
+        "Cari dua belah sarung di dalam empat laci.",
+        "Putar dan cantumkan dua belah sarung."
+      ],
+      "pet": [
+        [
+          "Buka laci satu demi satu."
+        ],
+        [
+          "Ketik satu belah untuk memutarnya.",
+          "Tepi yang koyak bertemu di tengah."
+        ]
+      ],
+      "antara": [
+        "Dua belah sarung sudah dijumpai.",
+        "Sarung itu lengkap semula."
+      ],
+      "siap": "Terima kasih. Satu sarung untuk dua slip; ingatlah itu apabila kita berbincang nanti."
+    },
+    "ajar": {
+      "isi": [
+        "Seorang perawi menyampaikan bacaan yang diterimanya daripada gurunya. Khalaf meriwayatkan bacaan Hamzah melalui Sulaym.",
+        "Seorang imam qiraat dikenali dengan bacaan yang dipilihnya. Khalaf mempunyai pilihan bacaannya sendiri.",
+        "Dua peranan ini boleh dimiliki oleh seorang pembaca. Simpan kedua-dua slip, tetapi buat satu profil sahaja."
+      ]
+    },
+    "t": {
+      "kata": "Perkenalkan orang di sebalik kedua-dua slip ini, dan terangkan beza dua peranannya.",
+      "petunjuk": "Semak sama ada dua tajuk itu menerangkan dua orang, atau dua kerja.",
+      "hasil": "Penyalin menyimpan kedua-dua slip di bawah satu profil.",
+      "1": {
+        "tajuk": "Bina semula indeks",
+        "arah": "Susun nama pada kedua-dua slip, kemudian tentukan bilangan profilnya.",
+        "nama": {
+          "arah": "Isi nama penuh pembaca ini.",
+          "ayat": [
+            "Nama pada kedua-dua slip: [1] [2] [3]"
+          ],
+          "kad": {
+            "binHabib": "bin Habib",
+            "khalaf": "Khalaf",
+            "alZayyat": "al-Zayyat",
+            "binHisham": "bin Hisham",
+            "alBazzar": "al-Bazzar"
+          }
+        },
+        "profil": {
+          "arah": "Berapakah profil yang diperlukan?",
+          "kad": {
+            "dua": "Dua profil, kerana ada dua slip.",
+            "satu": "Satu profil, kerana kedua-dua slip menamakan orang yang sama.",
+            "buang": "Satu slip dibuang, kerana seorang pembaca hanya ada satu peranan."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Dua peranan",
+        "arah": "Pasangkan setiap peranan dengan maksudnya, kemudian lengkapkan satu ayat.",
+        "peranan": {
+          "arah": "Letakkan maksud di bawah peranannya.",
+          "kad": {
+            "membaca": "Menyampaikan bacaan yang diterima daripada gurunya",
+            "memilih": "Dikenali dengan bacaan yang dipilihnya sendiri"
+          },
+          "bekas": {
+            "perawi": "Perawi",
+            "imam": "Imam qiraat"
+          }
+        },
+        "ayat": {
+          "arah": "Isi tiga tempat kosong ini.",
+          "ayat": [
+            "Khalaf meriwayatkan bacaan [1] melalui [2], dan beliau juga mempunyai [3]."
+          ],
+          "kad": {
+            "perdagangan": "sebuah kedai minyak",
+            "pilihanSendiri": "pilihan bacaannya sendiri"
+          }
+        }
+      }
+    }
+  },
+  "BG-2": {
+    "tajuk": "Orang di Tengah",
+    "a": {
+      "arah": "Kembali ke Meja Salinan dan minta baris antara Hamzah dengan Khalaf.",
+      "soal": "Siapakah nama di antara Hamzah dengan Khalaf?",
+      "kata": [
+        "Nama itu ada di halaman berhias ini, dan guru saya mahu garis hiasannya disurih dahulu. Letakkan kertas surih dan ketatkan klipnya, ikut tiga bintangnya, kemudian angkat kertas itu."
+      ],
+      "buat": [
+        "Letakkan kertas surih di atas halaman, kemudian pasang dua klip.",
+        "Ikut garis panduan melalui tiga bintang, dari kiri ke kanan.",
+        "Angkat kertas surih."
+      ],
+      "pet": [
+        [
+          "Kertas surih dahulu, kemudian klipnya."
+        ],
+        [
+          "Mulakan pada bintang di sebelah kiri."
+        ],
+        [
+          "Ketik kertas surih untuk mengangkatnya."
+        ]
+      ],
+      "antara": [
+        "Kertas surih tidak akan bergerak lagi.",
+        "Garis panduan sudah lengkap.",
+        "Nama itu kelihatan."
+      ],
+      "siap": [
+        "Nama di tengah itu Sulaym. Bacaan Hamzah sampai kepada Khalaf melalui beliau."
+      ],
+      "lepas": "Jumpa pengutus di Tebing Dajlah dan ambil folio yang kedua.",
+      "nota": {
+        "tajuk": "Nama di tengah",
+        "isi": "Khalaf meriwayatkan bacaan Hamzah melalui Sulaym."
+      }
+    },
+    "b": {
+      "arah": "Jumpa pengutus di Tebing Dajlah dan ambil folio yang kedua.",
+      "soal": "Tuan membawa folio yang kedua?",
+      "kata": [
+        "Ya, tetapi angin tidak membenarkan saya membukanya. Dua pemberat saya ada di antara barang-barang ini. Carikan, kemudian tindih bucu folio yang berkibar."
+      ],
+      "awal": "Belum ke Meja Salinan? Tidak mengapa, folio ini boleh dibaca dahulu.",
+      "buat": [
+        "Cari dua pemberat di antara barang pengutus.",
+        "Tindih dua bucu folio yang berkibar."
+      ],
+      "pet": [
+        [
+          "Alihkan beg, kemudian kain birunya."
+        ],
+        [
+          "Letakkan satu pemberat pada setiap bulatan."
+        ]
+      ],
+      "antara": [
+        "Dua pemberat sudah dijumpai.",
+        "Folio sudah terbentang."
+      ],
+      "siap": [
+        "Folio ini membandingkan dua bacaan: pilihan Khalaf sendiri berbeza daripada bacaan Hamzah di beberapa tempat. Bawalah kepada guru kamu."
+      ],
+      "nota": {
+        "tajuk": "Folio yang kedua",
+        "isi": "Pilihan Khalaf sendiri berbeza daripada bacaan Hamzah di beberapa tempat."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Tolong sediakan skrin cahaya untuk menyurih. Bawa kain putih ke belakang bingkai, kemudian buka bidainya sehingga dua tanda panduan kelihatan."
+      ],
+      "buat": [
+        "Luncurkan kain putih ke belakang bingkai.",
+        "Buka dua daun bidai sehingga dua tanda kelihatan."
+      ],
+      "pet": [
+        [
+          "Bawa kain ke kanan, kemudian ke atas sedikit.",
+          "Butang ‘Selaraskan terus’ boleh membuatnya untuk kamu."
+        ],
+        [
+          "Tolak satu daun ke kiri dan satu lagi ke kanan."
+        ]
+      ],
+      "antara": [
+        "Kain sudah berada di belakang bingkai.",
+        "Cahaya masuk, dan dua tanda kelihatan."
+      ],
+      "siap": "Bagus. Dengan cahaya yang cukup, kita tidak perlu meneka."
+    },
+    "ajar": {
+      "isi": [
+        "Petikan pertama memberitahu daripada siapa Khalaf menerima bacaan Hamzah: melalui Sulaym.",
+        "Petikan kedua membandingkan bacaan. Ia memberitahu bahawa Khalaf memilih, dan pilihannya berbeza di beberapa tempat.",
+        "Bukti tentang menerima bacaan tidak sama dengan bukti tentang memilih bacaan. Simpan setiap satu di bawah tajuknya.",
+        "Sulaym dalam rekod ini bukan Salim, pekedai yang kamu temui di Kufah."
+      ]
+    },
+    "t": {
+      "kata": "Pulihkan anak panah riwayat, dan asingkan dua petikan ini di bawah ‘Riwayat’ dan ‘Pilihan sendiri’. Terangkan mengapa kedua-duanya memberitahu perkara yang berlainan.",
+      "petunjuk": "Satu petikan memberitahu daripada siapa beliau menerima bacaan. Satu lagi membandingkan bacaan.",
+      "hasil": "Indeks itu kini boleh memuatkan dua tab. Penyunting pula menghantar sebuah ringkasan yang dicadangkannya.",
+      "1": {
+        "tajuk": "Masukkan perantara",
+        "arah": {
+          "arah": "Lengkapkan ayat dari sudut Khalaf.",
+          "ayat": [
+            "Khalaf menerima bacaan ini melalui [1], dan asalnya daripada [2]."
+          ]
+        },
+        "jalur": {
+          "arah": "Siapakah di antara Hamzah dengan Khalaf?",
+          "ayat": [
+            "Hamzah al-Zayyat → [1] → Khalaf"
+          ]
+        }
+      },
+      "2": {
+        "tajuk": "Asingkan petikan",
+        "arah": "Failkan dua petikan, gariskan buktinya, kemudian terangkan beza dua tajuk itu.",
+        "fail": {
+          "arah": "Letakkan setiap petikan di bawah tajuk yang betul.",
+          "kad": {
+            "petikanBeza": "Pilihannya berbeza daripada bacaan Hamzah di beberapa tempat.",
+            "petikanSulaym": "Beliau meriwayatkan bacaan Hamzah melalui Sulaym."
+          },
+          "bekas": {
+            "riwayat": "Riwayat",
+            "pilihan": "Pilihan sendiri"
+          }
+        },
+        "kata": {
+          "arah": "Gariskan perantara dalam petikan pertama, dan perbandingan dalam petikan kedua.",
+          "riwayat": {
+            "nama": "Petikan pertama",
+            "teks": [
+              "Khalaf bin Hisham",
+              "meriwayatkan",
+              "bacaan Hamzah",
+              "melalui Sulaym"
+            ]
+          },
+          "pilihan": {
+            "nama": "Petikan kedua",
+            "teks": [
+              "Khalaf",
+              "mempunyai pilihan bacaannya sendiri,",
+              "yang berbeza daripada bacaan Hamzah",
+              "di beberapa tempat"
+            ]
+          }
+        },
+        "sebab": {
+          "arah": "Apakah beza dua tajuk ini?",
+          "kad": {
+            "samaMakna": "Tiada beza; setiap orang yang meriwayatkan pasti memilih bacaan yang sama.",
+            "duaPerkara": "Riwayat menunjukkan daripada siapa bacaan diterima; pilihan sendiri menunjukkan bacaan yang dipilihnya.",
+            "duaOrang": "Setiap tajuk menceritakan seorang Khalaf yang berlainan."
+          }
+        }
+      }
+    }
+  },
+  "BG-3": {
+    "tajuk": "Halaman Terakhir",
+    "a": {
+      "arah": "Jumpa penyunting dekat Kota Bulat dan ambil ringkasan yang bermeterai.",
+      "soal": "Tuan ada ringkasan untuk halaman terakhir?",
+      "kata": [
+        "Ada, siap untuk dihantar. Lipat dua kulit pelindungnya menutupi folio, kemudian meteraikan dengan cap saya, cap bintang."
+      ],
+      "buat": [
+        "Lipat dua kulit pelindung menutupi folio.",
+        "Meteraikan bungkusan dengan cap penyunting."
+      ],
+      "pet": [
+        [
+          "Ketik kulit di atas, kemudian kulit di bawah."
+        ],
+        [
+          "Cap penyunting berbentuk bintang."
+        ]
+      ],
+      "antara": [
+        "Folio sudah dilindungi.",
+        "Bungkusan sudah bermeterai."
+      ],
+      "siap": [
+        "Dalam ringkasan ini saya menulis bahawa pilihan Khalaf pasti sama dengan bacaan Hamzah, kerana beliau meriwayatkannya.",
+        "Saya sertakan juga petikan asalnya, yang menyebut perbezaan di beberapa tempat. Biar guru kamu yang menimbangnya."
+      ],
+      "lepas": "Kembali ke Ruang Halaqah dan minta helaian yang terakhir.",
+      "nota": {
+        "tajuk": "Ringkasan penyunting",
+        "isi": "Penyunting menulis bahawa pilihan Khalaf pasti sama dengan bacaan Hamzah. Petikan asal menyebut perbezaan di beberapa tempat."
+      }
+    },
+    "b": {
+      "arah": "Minta helaian yang terakhir daripada pembantu di Ruang Halaqah.",
+      "soal": "Boleh kami dapatkan helaian yang terakhir?",
+      "kata": [
+        "Boleh. Helaian ini memerlukan dua tab: satu untuk riwayat, satu untuk imam. Pasang kedua-duanya mengikut tandanya, kemudian masukkan helaian ke dalam jurnal kamu."
+      ],
+      "awal": "Belum berjumpa penyunting? Tidak mengapa, helaian ini boleh disiapkan dahulu.",
+      "buat": [
+        "Pasang dua tab pada tepi yang sama tandanya.",
+        "Masukkan helaian ke dalam jurnal."
+      ],
+      "pet": [
+        [
+          "Anak panah untuk riwayat, bintang untuk imam."
+        ],
+        [
+          "Putar tidak perlu; letakkan sahaja pada halaman yang kosong."
+        ]
+      ],
+      "antara": [
+        "Dua tab sudah dipasang.",
+        "Helaian sudah berada di dalam jurnal."
+      ],
+      "siap": [
+        "Saya sertakan rekod Khalaf dan profil Imam Hamzah dari Kufah: Hamzah bin Habib al-Zayyat, berkunyah Abu ‘Umarah.",
+        "Simpan helaian dua tab ini untuk tugasan terakhir."
+      ],
+      "nota": {
+        "tajuk": "Helaian dua tab",
+        "isi": "Khalaf meriwayatkan bacaan Hamzah melalui Sulaym. Imam Hamzah bin Habib al-Zayyat berkunyah Abu ‘Umarah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Inilah jilidan yang terakhir. Masukkan halaman dari Kufah dan dari Baghdad mengikut takuk di bucunya, kemudian tutup kulitnya dan pasang kancingnya."
+      ],
+      "buat": [
+        "Masukkan dua halaman mengikut takuk di bucunya.",
+        "Tutup kulit jurnal, kemudian pasang kancingnya."
+      ],
+      "pet": [
+        [
+          "Satu halaman bertakuk di bucu atas, satu lagi di bucu bawah."
+        ],
+        [
+          "Kulitnya dahulu, kemudian kancingnya."
+        ]
+      ],
+      "antara": [
+        "Dua halaman sudah berada di tempatnya.",
+        "Jurnal sudah tertutup rapi."
+      ],
+      "siap": "Terima kasih. Tujuh kota, dan semuanya muat di dalam satu jurnal."
+    },
+    "ajar": {
+      "isi": [
+        "Petikan itu menyebut perbezaan ‘di beberapa tempat’. Perkataan itu mengehadkan apa yang boleh kita simpulkan.",
+        "Ia tidak membenarkan kita berkata ‘sama di setiap tempat’. Ia juga tidak membenarkan kita berkata ‘berbeza di setiap tempat’.",
+        "Tulis kesimpulan yang sama besar dengan buktinya, tidak lebih dan tidak kurang."
+      ]
+    },
+    "t": {
+      "kata": "Penyunting berhujah bahawa meriwayatkan bacaan Hamzah bermakna pilihan Khalaf pasti sama. Semak dakwaan itu, dan terbitkan satu profil dengan dua tab.",
+      "petunjuk": "Apakah yang boleh dibuktikan oleh kata ‘di beberapa tempat’? Pastikan laluan pengajarannya lengkap.",
+      "hasil": "Halaman terakhir dijilid bersama kerja kamu yang terdahulu. Khalaf ada satu profil, dengan dua peranan.",
+      "1": {
+        "tajuk": "Sanggah penyunting",
+        "arah": "Gariskan bahagian yang berlebihan, sertakan petikannya, kemudian baiki ayatnya.",
+        "dakwaan": {
+          "arah": "Bahagian manakah yang melebihi buktinya?",
+          "ringkasan": {
+            "nama": "Ringkasan penyunting",
+            "teks": [
+              "Khalaf meriwayatkan bacaan Hamzah",
+              "melalui Sulaym,",
+              "maka pilihannya sendiri",
+              "sama dengan bacaan Hamzah di setiap tempat"
+            ]
+          }
+        },
+        "bukti": {
+          "arah": "Sertakan petikan yang mengehadkan dakwaan itu."
+        },
+        "baiki": {
+          "arah": "Bagaimanakah ayat itu patut ditulis?",
+          "kad": {
+            "semuaBeza": "Pilihan Khalaf berbeza daripada bacaan Hamzah di setiap tempat.",
+            "tiadaSulaym": "Khalaf tidak pernah meriwayatkan bacaan Hamzah.",
+            "sebahagian": "Khalaf meriwayatkan bacaan Hamzah melalui Sulaym, dan pilihannya sendiri berbeza daripada bacaan itu di beberapa tempat."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Bina profil dua tab",
+        "arah": "Lukis laluan riwayat, kemudian susun satu profil dengan dua tab.",
+        "riwayat": {
+          "arah": "Tab Riwayat: lukis laluan bacaan daripada Hamzah sehingga Khalaf."
+        },
+        "profil": {
+          "arah": "Pilih satu tajuk, kemudian isi satu keterangan bagi setiap tab.",
+          "kad": {
+            "duaKhalaf": "Dua Orang Bernama Khalaf",
+            "satuNama": "Satu Nama, Dua Peranan",
+            "khalafBazzar": "Khalaf bin Hisham al-Bazzar",
+            "imamSalinan": "Imam: pilihannya sama dengan bacaan Hamzah di setiap tempat.",
+            "riwayatSulaym": "Riwayat: bacaan Hamzah, melalui Sulaym.",
+            "imamPilihan": "Imam: pilihan bacaannya sendiri, yang berbeza daripada bacaan Hamzah di beberapa tempat.",
+            "riwayatTerus": "Riwayat: terus daripada Hamzah, tanpa perantara.",
+            "abuUmarah": "Hamzah al-Zayyat berkunyah Abu ‘Umarah."
+          }
+        }
+      }
+    }
+  }
+}

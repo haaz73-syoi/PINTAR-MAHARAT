@@ -100,6 +100,7 @@ export function take(s: MisiState, mission: string, step: Step, work?: unknown):
   const key = `${mission}.${step}`
   const draft = { ...s.draft }
   delete draft[key]
+  if (step === 'b') delete draft[`${mission}.iring`]
   const steps = [...s.steps, key]
   const works = work === undefined ? s.works : { ...s.works, [mission]: work }
   return { ...s, steps, draft, works, done: step === '2' ? [...s.done, mission] : s.done }

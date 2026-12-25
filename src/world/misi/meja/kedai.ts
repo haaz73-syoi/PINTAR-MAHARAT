@@ -148,8 +148,14 @@ export function letakBuka(b: Benda, gerak: Gerak, ke?: V3): Letak {
       return { ...a, at: tambah(a.at, ke ?? [0, 0, 0.14]) }
     case 'tutup':
       return { ...a, x: a.x - 1.85 }
-    case 'buka':
-      return { ...a, at: tambah(a.at, ke ?? [0, 0, 0]), z: a.z + 2.7 }
+    case 'buka': {
+      // A leaf turned over about one edge: it comes down on the other side, its far edge a little raised.
+      const k = ke ?? [0, 0, 0]
+      const tegak = Math.abs(k[2]) > Math.abs(k[0])
+      const naik = ((tegak ? b.u?.[1] : b.u?.[0]) ?? 0.2) * 0.5 * Math.sin(0.16)
+      const pusing = Math.PI - 0.16
+      return { ...a, at: tambah(a.at, [k[0], k[1] + naik, k[2]]), ...(tegak ? { x: a.x + Math.sign(k[2]) * pusing } : { z: a.z - Math.sign(k[0] || 1) * pusing }) }
+    }
     case 'gulung':
       return { ...a, at: tambah(a.at, ke ?? [0, 0, -0.2]), x: a.x - 9.4 }
   }

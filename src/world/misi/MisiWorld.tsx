@@ -9,6 +9,7 @@ import { questNear, questWins, ride } from '../madinah/mounts'
 import { playerLevel, playerPosition } from '../madinah/playerState'
 import { SCALE } from '../madinah/ramai'
 import { useWorldReady } from '../madinah/ready'
+import { gerakIring, titikIring } from './iring'
 import { bumbung, layan, ORANG, pejalDari, penduduk, SERAMBI, TIANG, type Pejal, type Penduduk, type Perabot as Benda } from './orang'
 import { Papan } from './Papan'
 import { Penanda } from './Penanda'
@@ -65,15 +66,20 @@ function pejal(city: City | null): Pejal[] {
 
 function Reach({ targets }: { targets: Target[] }) {
   useFrame((_, dt) => {
+    gerakIring(Math.min(dt, 0.1))
     const st = useMisi.getState()
-    const { panel } = st
+    const { panel, iring } = st
+    // A guest on the way to their door talks when they are there.
+    const tetamu = iring && titikIring()
     const { x, z } = playerPosition
     let best: Target | null = null
     let dist = Infinity
     if (!panel && !input.paused && ride.phase === 'none' && playerLevel.value === 0) {
       let di: string | null = null
       for (const t of targets) {
-        const d = Math.hypot(x - t.x, z - t.z)
+        if (tetamu && t.orang && ORANG.get(t.orang.id)?.laju !== undefined) continue
+        const at = t.orang ?? t
+        const d = Math.hypot(x - at.x, z - at.z)
         if (d >= t.reach || d * t.berat >= dist) continue
         // Nobody is spoken to through a wall.
         if (t.bumbung !== (di ??= bumbung(usePlace.getState().city, x, z))) continue
@@ -81,7 +87,7 @@ function Reach({ targets }: { targets: Target[] }) {
       }
     }
     // People look up at whoever comes near.
-    for (const { orang, x: tx, z: tz } of targets) if (orang && Math.hypot(x - tx, z - tz) < 14) layan(orang, Math.min(dt, 0.1), playerPosition, panel ? 'siapa' in panel ? panel.siapa === orang.id : orang.guru && panel.kind !== 'rantau' : false)
+    for (const { orang } of targets) if (orang && ORANG.get(orang.id)?.laju === undefined && Math.hypot(x - orang.x, z - orang.z) < 14) layan(orang, Math.min(dt, 0.1), playerPosition, panel ? 'siapa' in panel ? panel.siapa === orang.id : orang.guru && panel.kind !== 'rantau' : false)
     questNear.misi = dist * 0.7
     const wins = best !== null && questWins('misi')
     st.setPrompt(wins ? best!.id : null)
@@ -98,7 +104,9 @@ const KEPALA = { berdiri: 2.42, duduk: 1.78 }
 const titikPenanda = () => {
   const { jejak, panel } = useMisi.getState()
   if (!jejak || panel || !misiDahulu()) return null
-  const o = siapaDepan()
+  const jalan = titikIring()
+  if (jalan && !jalan.orang) return { x: jalan.x, y: groundHeight(jalan.x, jalan.z) + 1.7, z: jalan.z }
+  const o = jalan?.orang ?? siapaDepan()
   const p = o && nampak(o) ? ORANG.get(o.id) : null
   if (!o || !p) return null
   return { x: p.pos.x, y: p.pos.y + (o.duduk ? KEPALA.duduk : KEPALA.berdiri * (SCALE[p.model] / 0.88)), z: p.pos.z }

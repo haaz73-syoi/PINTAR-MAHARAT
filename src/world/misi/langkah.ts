@@ -97,7 +97,8 @@ export function langkah(p: Peringkat, s: Kerja, a: Tindakan): Kerja {
       if (!slot) return s
       const giliran = !p.tertib || p.slot.findIndex((q) => !isiSlot(s, q.id)) === p.slot.indexOf(slot)
       const tegak = !p.putar || !(s.n[a.id] ?? 0)
-      return slot.terima.includes(a.id) && giliran && tegak ? betul(s, `${a.id}>${a.ke}`) : silap(s)
+      const atas = !p.susun || p.keping.find((k) => !letakDi(s, k.id))?.id === a.id
+      return slot.terima.includes(a.id) && giliran && tegak && atas ? betul(s, `${a.id}>${a.ke}`) : silap(s)
     }
     case 'geser': {
       if (a.buat !== 'nilai') return s

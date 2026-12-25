@@ -1,0 +1,476 @@
+{
+  "orang": {
+    "KF1": "Shopkeeper Salim",
+    "KF2": "Mosque bookkeeper",
+    "KF3": "Oil merchant",
+    "KF4": "Copyist at al-Kunasa",
+    "KF5": "Language class assistant",
+    "KF6": "Caravan traveller",
+    "T_KF": "Teacher in Kufa"
+  },
+  "tempat": {
+    "KF1": "Salim’s Bookshop",
+    "KF2": "the Great Mosque of Kufa",
+    "KF3": "the oil stall",
+    "KF4": "al-Kunasa Market",
+    "KF5": "the language class",
+    "KF6": "the caravan ground",
+    "T_KF": "the language class"
+  },
+  "salam": {
+    "KF1": "Peace be upon you. Every book in here has come a long way.",
+    "KF2": "Peace be upon you. Every register in this cupboard has its number.",
+    "KF3": "Peace be upon you. Mind those jars, they are full of oil.",
+    "KF4": "Peace be upon you. The ink is not dry yet; do not touch it.",
+    "KF5": "Peace be upon you. Class has only just ended. Come in.",
+    "KF6": "Peace be upon you. We are resting a little before the road.",
+    "T_KF": "Peace be upon you. Sit with us. In Kufa, one city’s name holds the names of many teachers."
+  },
+  "benda": {
+    "kitab-tebal": "wide volume",
+    "kitab-sedang": "medium volume",
+    "kitab-kecil": "small volume",
+    "petak-tebal": "wide outline",
+    "petak-sedang": "medium outline",
+    "petak-kecil": "small outline",
+    "laci": "drawer",
+    "kulit-daun": "cover with the leaf stamp",
+    "kulit-tiga": "cover with the triangle stamp",
+    "jilid-daun": "volume with the leaf stamp",
+    "jilid-tiga": "volume with the triangle stamp",
+    "balang-besar": "large jar",
+    "balang-sederhana": "medium jar",
+    "balang-kecil": "small jar",
+    "lekuk-besar": "large hollow",
+    "lekuk-sederhana": "medium hollow",
+    "lekuk-kecil": "small hollow",
+    "helaian": "sheet",
+    "rak": "drying rack",
+    "panah": "arrow piece",
+    "meterai": "seal piece",
+    "acuanPanah": "arrow cut-out",
+    "acuanMeterai": "round cut-out",
+    "bingkai": "tracing frame",
+    "tutupPeti": "travel chest",
+    "beg": "satchel",
+    "daftar": "register",
+    "sarung": "card sleeve",
+    "kad": "blank card"
+  },
+  "KF-1": {
+    "tajuk": "The Faded Spine",
+    "a": {
+      "arah": "Ask Salim for the books damaged in transit.",
+      "soal": "May I see the books that were damaged on the road?",
+      "kata": [
+        "These three volumes are thick with road dust. Move them to the counter first, then brush the spine until its letters can be read."
+      ],
+      "buat": [
+        "Move all three volumes onto the counter, each to the outline of its own size.",
+        "Brush the spine until the letters appear."
+      ],
+      "pet": [
+        [
+          "Compare the size of the book with the size of the outline.",
+          "The widest volume goes on the widest outline."
+        ],
+        [
+          "Brush from end to end until the dust is gone."
+        ]
+      ],
+      "antara": [
+        "All three are on the counter. Now for the spine that has faded most.",
+        "Two labels can be read."
+      ],
+      "siap": [
+        "Abu ‘Umarah, and al-Zayyat. Keep both labels; we do not have the full name yet."
+      ],
+      "lepas": "Take the binding to the bookkeeper at the Great Mosque of Kufa.",
+      "nota": {
+        "tajuk": "The faded spine",
+        "isi": "Two labels on the spine can be read: Abu ‘Umarah, and al-Zayyat."
+      }
+    },
+    "b": {
+      "arah": "Take the binding to the bookkeeper at the Great Mosque of Kufa.",
+      "soal": "May I check the register of Kufa’s reciters?",
+      "kata": [
+        "The register is in one of these drawers. Borrow my shelf token, match its number, then pull out the register."
+      ],
+      "awal": "No binding from Salim’s shop yet? Never mind, we can begin with the register.",
+      "buat": [
+        "Put the token on the drawer with the same number.",
+        "Open that drawer and take out the register."
+      ],
+      "pet": [
+        [
+          "Read the number on the token, then look for it on the drawers."
+        ],
+        [
+          "Open drawer number 3."
+        ]
+      ],
+      "antara": [
+        "The numbers match.",
+        "You have the register. Give the token back to the bookkeeper."
+      ],
+      "siap": [
+        "Thank you, the token is back. Look at the register: ‘Asim and al-Kisa’i taught recitation in Kufa too. Take a copy."
+      ],
+      "nota": {
+        "tajuk": "The register of Kufa’s reciters",
+        "isi": "The mosque’s register names ‘Asim and al-Kisa’i. Both taught recitation in Kufa."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Two covers have come loose from their volumes. Help me return each one to its owner: look at the shape stamped in its corners."
+      ],
+      "buat": [
+        "Match each cover to the volume with the same corner stamp."
+      ],
+      "pet": [
+        [
+          "One stamp is a leaf, the other a triangle."
+        ]
+      ],
+      "antara": [
+        "Both covers are back on their volumes."
+      ],
+      "siap": "Thank you. The right cover protects the right pages, and so does the right name."
+    },
+    "ajar": {
+      "isi": [
+        "Abu ‘Umarah is a kunyah, a name that begins with ‘Abu’ or ‘Umm’. This one belongs to Hamzah ibn Habib al-Zayyat.",
+        "Look at the register: ‘Asim in Kufa, Hamzah in Kufa, al-Kisa’i in Kufa as well. The city alone does not tell us who is meant.",
+        "So we look for one detail that sets a person apart: a kunyah, a nisbah, or the name of a teacher."
+      ]
+    },
+    "t": {
+      "kata": "Give this reciter his full name, and explain why a label reading only ‘Kufa’ could cause a mistake.",
+      "petunjuk": "Look at the other entries under Kufa. Which detail sets this spine apart?",
+      "hasil": "Salim opens the next packet and points towards the oil stall. A lesson slip has gone astray there.",
+      "1": {
+        "tajuk": "The name on the spine",
+        "arah": "Place one name on the spine of the book.",
+        "nama": {
+          "arah": "Which reader was known as Abu ‘Umarah al-Zayyat?",
+          "bekas": {
+            "tulang": "Spine: Abu ‘Umarah al-Zayyat"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Improve the label",
+        "arah": "Test the ‘Kufa’ tag, then add a detail that sets one volume apart.",
+        "label": {
+          "arah": "The tag says only ‘Kufa’. Mark every volume it would fit."
+        },
+        "butir": {
+          "arah": "Choose one detail that sets Abu ‘Umarah’s volume apart.",
+          "kad": {
+            "kunyah": "Known by the kunyah Abu ‘Umarah",
+            "nisbah": "Carries the nisbah al-Zayyat",
+            "kota": "Taught recitation in Kufa",
+            "imam": "An imam of recitation"
+          }
+        },
+        "sebab": {
+          "arah": "Complete: ‘The city alone is insufficient because …’",
+          "kad": {
+            "ramai": "… several imams of recitation are associated with Kufa.",
+            "jauh": "… Kufa is too far from Madinah.",
+            "tiada": "… there was only one reciter in Kufa."
+          }
+        }
+      }
+    }
+  },
+  "KF-2": {
+    "tajuk": "The Two Lesson Slips",
+    "a": {
+      "arah": "Help the oil merchant secure the jars, and ask for the loose lesson slip.",
+      "soal": "May I help, and see the lesson slip?",
+      "kata": [
+        "The slip is caught under the straps of this crate. Set the jars in their hollows first, then tighten the straps so that I can draw it out."
+      ],
+      "buat": [
+        "Set each jar in the hollow of its own size.",
+        "Tighten both straps."
+      ],
+      "pet": [
+        [
+          "The widest jar goes in the widest hollow.",
+          "Begin with the large jar, at the left of the crate."
+        ],
+        [
+          "Tap both straps at the front of the crate."
+        ]
+      ],
+      "antara": [
+        "The jars sit firmly.",
+        "The straps are tight and the slip is free."
+      ],
+      "siap": [
+        "Here is your slip: al-Kisa’i recited to Hamzah al-Zayyat. Take it with you; I only look after the oil."
+      ],
+      "lepas": "Its partner is with the copyist at al-Kunasa Market.",
+      "nota": {
+        "tajuk": "The slip under the strap",
+        "isi": "The slip from the oil stall says that al-Kisa’i recited to Hamzah al-Zayyat."
+      }
+    },
+    "b": {
+      "arah": "Ask the copyist at al-Kunasa for the matching page.",
+      "soal": "May I see the matching page?",
+      "kata": [
+        "The ink is still wet. Lift each sheet from the top of the stack and lay it on an empty rack, so that they do not stick."
+      ],
+      "awal": "No slip from the oil stall yet? Never mind, read my page first.",
+      "buat": [
+        "Lift the top sheet each time and lay it on a drying rack."
+      ],
+      "pet": [
+        [
+          "Only the top sheet can be lifted.",
+          "Any empty rack will do."
+        ]
+      ],
+      "antara": [
+        "All three sheets are on the racks. The market breeze will dry them."
+      ],
+      "siap": [
+        "The first note names al-Sulami and Zirr as teachers of ‘Asim.",
+        "The second says something different: al-Kisa’i led the teaching of recitation after Hamzah."
+      ],
+      "nota": {
+        "tajuk": "The copyist’s two notes",
+        "isi": "‘Asim recited to al-Sulami and Zirr. Al-Kisa’i led the teaching of recitation in Kufa after Hamzah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "We need a tray for each kind of mark. Fit the arrows and the seals into their cut-outs."
+      ],
+      "buat": [
+        "Fit each piece into the cut-out of its own shape."
+      ],
+      "pet": [
+        [
+          "Three cut-outs are arrows, two are round."
+        ]
+      ],
+      "antara": [
+        "The tray of marks is complete."
+      ],
+      "siap": "Neatly done. Arrows for lessons, seals for teaching roles. We shall need both."
+    },
+    "ajar": {
+      "isi": [
+        "‘Al-Kisa’i recited to Hamzah’ records a lesson. We mark it with an arrow, from teacher to student.",
+        "‘Al-Kisa’i led the teaching after Hamzah’ records a role. We mark it with a seal on his profile.",
+        "Neither one proves the other. Each claim needs its own supporting words.",
+        "In this note ‘Asim has two teachers: al-Sulami and Zirr. A student may have more than one teacher."
+      ]
+    },
+    "t": {
+      "kata": "Repair the two profiles on this board. Show which line records a lesson and which line records a later teaching role.",
+      "petunjuk": "One line tells you who listened to a student. Another tells you who later led the teaching.",
+      "hasil": "The repaired profiles uncover an unfinished heading at the copyist’s desk. The language class assistant keeps the report behind it.",
+      "1": {
+        "tajuk": "Weave the links",
+        "arah": "Join each teacher to the right student.",
+        "pautan": {
+          "arah": "Each arrow means ‘taught recitation to’. A student may have more than one teacher."
+        }
+      },
+      "2": {
+        "tajuk": "Sort the marks",
+        "arah": "Place the seal, find the words that justify it, then explain the difference.",
+        "meterai": {
+          "arah": "This seal means ‘led the teaching after Hamzah’. Whose profile receives it?",
+          "kad": {
+            "meterai": "Succession seal"
+          }
+        },
+        "kata": {
+          "arah": "Underline the words that justify the seal. Leave a slip unmarked if it does not mention it.",
+          "ganti": {
+            "nama": "The copyist’s note",
+            "teks": [
+              "Al-Kisa’i",
+              "led the teaching of recitation in Kufa",
+              "after Hamzah al-Zayyat"
+            ]
+          },
+          "baca": {
+            "nama": "The slip from the oil stall",
+            "teks": [
+              "Al-Kisa’i",
+              "recited to",
+              "Hamzah al-Zayyat"
+            ]
+          }
+        },
+        "beza": {
+          "arah": "How does the seal differ from the arrow?",
+          "kad": {
+            "beza": "The arrow records a lesson; the seal records a later teaching role.",
+            "sama": "They mean the same thing.",
+            "songsang": "The seal means that Hamzah recited to al-Kisa’i."
+          }
+        }
+      }
+    }
+  },
+  "KF-3": {
+    "tajuk": "A Heading for Travellers",
+    "a": {
+      "arah": "Ask the class assistant for the report on Hamzah’s reading.",
+      "soal": "May I copy the report on Hamzah’s reading?",
+      "kata": [
+        "Here it is, but copy it with care. Slide the tracing frame until all three border signs line up; only then copy the wording."
+      ],
+      "buat": [
+        "Slide the tracing frame until the leaf, the circle and the triangle lie over those on the page."
+      ],
+      "pet": [
+        [
+          "The leaf is at the top, the circle on the left, the triangle on the right.",
+          "Bring the frame over the middle of the page, then down a little."
+        ]
+      ],
+      "antara": [
+        "All three signs line up. The wording can be copied."
+      ],
+      "siap": [
+        "Mark the wording: al-Dhahabi quotes a report that a large proportion of the people of Kufa adopted Hamzah’s reading. Copy every word."
+      ],
+      "lepas": "Next, see the travellers at the caravan ground. They have three profile slips.",
+      "nota": {
+        "tajuk": "The report on Hamzah’s reading",
+        "isi": "The report quoted by al-Dhahabi speaks of a large proportion of the people of Kufa."
+      }
+    },
+    "b": {
+      "arah": "Ask the caravan travellers for their three profile slips.",
+      "soal": "May I see your three profile slips?",
+      "kata": [
+        "I have the slips, but their sleeves were scattered when we unloaded. Please find all three for me first."
+      ],
+      "awal": "You came before the language class? That is fine, the slips are the same.",
+      "buat": [
+        "Find the three card sleeves among the travellers’ things."
+      ],
+      "pet": [
+        [
+          "Open the chest, move the rolled mat, and look beneath the satchel.",
+          "There is nothing under the jar."
+        ]
+      ],
+      "antara": [
+        "All three sleeves are found. Return them to the traveller."
+      ],
+      "siap": [
+        "All three. Now read the slips: ‘Asim with his teachers, Hamzah with his kunyah, and al-Kisa’i, who recited to Hamzah.",
+        "Take the sleeves and the slips to your teacher."
+      ],
+      "nota": {
+        "tajuk": "Three profile slips",
+        "isi": "‘Asim recited to al-Sulami and Zirr. Hamzah al-Zayyat was known as Abu ‘Umarah. Al-Kisa’i recited to Hamzah, then led the teaching after him."
+      }
+    },
+    "bantu": {
+      "arah2": "Collect the class order at the paper seller in al-Kunasa Market: three blank cards.",
+      "kata": [
+        "Our visitors need three blank cards. The class order at al-Kunasa Market is already paid for; please collect it and count the cards."
+      ],
+      "kedai": "The class order? Yes, three blank cards. Take them and count them yourself.",
+      "buat": [
+        "Take three blank cards, as the order says."
+      ],
+      "pet": [
+        [
+          "The order asks for cards only: three of them."
+        ]
+      ],
+      "antara": [
+        "Three blank cards. Take them to the teacher."
+      ],
+      "siap": "Exactly three. One card for each reciter."
+    },
+    "ajar": {
+      "isi": [
+        "The report speaks of a large proportion of the people of Kufa. That is a great deal, but it has a limit.",
+        "If we write ‘everyone’, we add what was never said. If we write ‘only’, we deny every other reading in the same city.",
+        "Before you write a heading, ask yourself: which words in the report support each of mine?"
+      ]
+    },
+    "t": {
+      "kata": "An editor wrote: ‘Everyone in Kufa used only Hamzah’s reading.’ Correct that heading, then make three pocket profiles so that a traveller can tell the reciters apart.",
+      "petunjuk": "What words would you need to find in the original report to keep both parts of the heading?",
+      "hasil": "The caravan carries your profiles with it. Keep the one of Hamzah al-Zayyat; it will help you if you reach Baghdad.",
+      "1": {
+        "tajuk": "Edit the headline",
+        "arah": "Cross out what is unsupported, replace it, then pin the wording that supports you.",
+        "potong": {
+          "arah": "Cross out the words that the report does not support.",
+          "tajuk": {
+            "nama": "The editor’s heading",
+            "teks": [
+              "Everyone",
+              "in Kufa",
+              "used only",
+              "Hamzah’s reading"
+            ]
+          }
+        },
+        "ganti": {
+          "arah": "Choose the wording for the new heading.",
+          "ayat": [
+            "[1] in Kufa adopted Hamzah’s reading."
+          ],
+          "kad": {
+            "besar": "A large proportion of the people",
+            "semua": "All the people",
+            "hanya": "Only the people"
+          }
+        },
+        "bukti": {
+          "arah": "Pin the passage that supports the new heading."
+        },
+        "sebab": {
+          "arah": "Why could the first heading not stand?",
+          "kad": {
+            "had": "The report says a large proportion, and does not say that other readings were given up.",
+            "bukan": "Hamzah never taught in Kufa.",
+            "lain": "The report is about another city."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Pack a profile set",
+        "arah": "Fill the three pockets, then test them with the city label hidden.",
+        "profil": {
+          "arah": "Put each clue in the pocket of the right reciter. The city label may go in any pocket, or be left out.",
+          "kad": {
+            "sulami": "Recited to Abu ‘Abd al-Rahman al-Sulami",
+            "umarah": "Known by the kunyah Abu ‘Umarah",
+            "baca": "Recited to Hamzah al-Zayyat",
+            "ganti": "Led the teaching after Hamzah",
+            "kota": "Kufa"
+          }
+        },
+        "sorok": {
+          "arah": "Imagine the city label is hidden. Which kinds of clue still tell them apart?",
+          "kad": {
+            "guru": "A teacher’s name",
+            "kota": "The city’s name",
+            "kunyah": "A kunyah",
+            "imam": "The title ‘imam of recitation’"
+          }
+        }
+      }
+    }
+  }
+}

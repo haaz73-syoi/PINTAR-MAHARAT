@@ -1,0 +1,475 @@
+{
+  "orang": {
+    "DS1": "Village bookkeeper",
+    "DS2": "Reader by the olive trees",
+    "DS3": "Courier at the city gate",
+    "DS4": "Librarian of the Umayyad Mosque",
+    "DS5": "Messenger by the Barada",
+    "T_DS": "Teacher in Damascus"
+  },
+  "tempat": {
+    "DS1": "Idris’s Village",
+    "DS2": "Idris’s Olive Trees",
+    "DS3": "Old City Gate",
+    "DS4": "Umayyad Mosque",
+    "DS5": "Barada Channel",
+    "T_DS": "Umayyad Mosque"
+  },
+  "salam": {
+    "DS1": "Peace be upon you. The village children keep asking when you will go down to the city.",
+    "DS2": "Peace be upon you. It is shady here; sit a while under the olives.",
+    "DS3": "Peace be upon you. This gate is never quiet.",
+    "DS4": "Peace be upon you. These books are older than I am, so we touch them gently.",
+    "DS5": "Peace be upon you. Mind the edge of the water; the stones are slippery.",
+    "T_DS": "Peace be upon you. Sit down. The children in your village have asked a good question."
+  },
+  "benda": {
+    "jilid-daun": "small volume with the leaf",
+    "jilid-bintang": "thick volume with the star",
+    "jilid-ombak": "volume with the wave",
+    "kotak-daun": "case with the leaf",
+    "kotak-bintang": "case with the star",
+    "kotak-ombak": "case with the wave",
+    "lilit": "loop of ribbon",
+    "kaki": "wooden foot",
+    "bucuBatu": "corner of the slate",
+    "balang-1": "small jar",
+    "balang-2": "large jar",
+    "kainPengutus": "courier’s cloth",
+    "kancing": "pouch clasp",
+    "mataKancing": "clasp eye",
+    "tingkapKayu": "wooden window",
+    "kelepak": "paper flap",
+    "reben-belang": "striped ribbon",
+    "reben-polos": "plain red ribbon",
+    "reben-titik": "dotted ribbon",
+    "reben-polosHijau": "plain green ribbon",
+    "lakaran": "children’s sketch",
+    "sarungLakaran": "dry sleeve",
+    "sarungBasah": "wet sleeve",
+    "penjuru": "corner tab",
+    "kainKerja": "work cloth",
+    "kotakPaku": "wooden box",
+    "timbunKertas": "stack of paper",
+    "pasak": "peg",
+    "jalurSumber-bulat": "strip with the circle",
+    "jalurSumber-tiga": "strip with the triangle",
+    "tepiPapan-bulat": "edge with the circle",
+    "tepiPapan-tiga": "edge with the triangle",
+    "pendakap": "corner brace",
+    "bucuPapan": "corner of the board",
+    "paku": "peg at the back"
+  },
+  "DS-1": {
+    "tajuk": "The Reader of al-Sham",
+    "a": {
+      "arah": "Ask the village bookkeeper for the sheet about the reciters of al-Sham.",
+      "soal": "May I see the sheet about the reciters of al-Sham?",
+      "kata": [
+        "You may, as soon as these books are tidy. Three volumes have come out of their cases. Put each one into the case of the same mark and size."
+      ],
+      "buat": [
+        "Put the three volumes into their cases."
+      ],
+      "pet": [
+        [
+          "The small volume goes into the small case.",
+          "Look at the mark on the cover and the mark in front of the case."
+        ]
+      ],
+      "antara": [
+        "All three volumes are back in their cases."
+      ],
+      "siap": [
+        "Here is the sheet. Its heading reads: ‘Abdullah ibn ‘Amir al-Yahsubi. The children want to know who he was."
+      ],
+      "lepas": "Take the notebook to the reader by the olive trees.",
+      "nota": {
+        "tajuk": "The sheet from the village",
+        "isi": "‘Abdullah ibn ‘Amir al-Yahsubi was an imam of recitation for the people of al-Sham. He is also called al-Dimashqi."
+      }
+    },
+    "b": {
+      "arah": "Take the notebook to the reader by Idris’s olive trees.",
+      "soal": "Would you read me the heading in this notebook?",
+      "kata": [
+        "Gladly, but its ribbon has wound itself round two branches. Undo it from the loose end, one loop after another."
+      ],
+      "awal": "You do not have the sheet from the village yet? No matter, we can read this notebook first.",
+      "buat": [
+        "Undo the ribbon from its loose end."
+      ],
+      "pet": [
+        [
+          "Find the end of the ribbon that is not tied to the book.",
+          "Follow the ribbon from the right towards the book."
+        ]
+      ],
+      "antara": [
+        "The ribbon is free, and the notebook can be opened."
+      ],
+      "siap": [
+        "Under his name it says: ‘imam of the people of al-Sham in recitation’. Take it to your teacher at the Umayyad Mosque."
+      ],
+      "nota": {
+        "tajuk": "The heading in the notebook",
+        "isi": "The notebook calls Ibn ‘Amir the imam of the people of al-Sham in recitation."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "This slate is for the children. Wipe off the chalk dust until it is clean, then fit its two feet so that it can stand."
+      ],
+      "buat": [
+        "Wipe the slate clean.",
+        "Fit the two feet to its lower corners."
+      ],
+      "pet": [
+        [
+          "Move the cloth over the whole surface, edges too."
+        ],
+        [
+          "One foot on the left, one on the right."
+        ]
+      ],
+      "antara": [
+        "The slate is clean.",
+        "The slate can stand."
+      ],
+      "siap": "Thank you. A clean board is easier for small eyes to read."
+    },
+    "ajar": {
+      "isi": [
+        "In the biography of a reciter, the word ‘imam’ here means someone whom others followed in reciting the Quran.",
+        "Al-Sham is the name of a wide region, and Damascus is one of its cities.",
+        "The other stories of the city have their own place in the journal. Today we speak about recitation."
+      ]
+    },
+    "t": {
+      "kata": "Introduce the imam on this sheet to a child and explain what people learned from him.",
+      "petunjuk": "Use the words that describe his field of knowledge.",
+      "hasil": "The village bookkeeper now asks for a teaching diagram for the children.",
+      "1": {
+        "tajuk": "Match name to region",
+        "arah": "Pair the imam’s name with the region where he led in recitation.",
+        "negeri": {
+          "arah": "Place one region beside his name.",
+          "kad": {
+            "mesir": "Egypt",
+            "syam": "Al-Sham",
+            "hijaz": "The Hijaz"
+          },
+          "bekas": {
+            "ibnamir": "‘Abdullah ibn ‘Amir al-Yahsubi"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Build a teaching sentence",
+        "arah": "Complete the sentence for the children, then explain it simply.",
+        "ayat": {
+          "arah": "Fill the three gaps.",
+          "ayat": [
+            "The people of [1] looked to [2] for instruction in [3]."
+          ],
+          "kad": {
+            "bacaan": "reciting the Quran",
+            "niaga": "trade",
+            "syam": "al-Sham",
+            "mesir": "Egypt"
+          }
+        },
+        "maksud": {
+          "arah": "How would you explain it to a child?",
+          "kad": {
+            "gabenor": "He ruled the whole land of al-Sham.",
+            "ajar": "He taught people in al-Sham to recite the Quran correctly.",
+            "pertama": "He was the first person to live in Damascus."
+          }
+        }
+      }
+    }
+  },
+  "DS-2": {
+    "tajuk": "Two Pupils in the Margin",
+    "a": {
+      "arah": "Ask the courier by the city gate for the first margin strip.",
+      "soal": "Are you carrying the first margin strip?",
+      "kata": [
+        "It is in this pouch, but the clasp came off and fell near the water jars. Please find it and fit it again; I dare not walk with an open pouch."
+      ],
+      "buat": [
+        "Find the clasp that fell.",
+        "Fit the clasp to its eye."
+      ],
+      "pet": [
+        [
+          "Move the jars one at a time."
+        ],
+        [
+          "Place the clasp in the marked space in front of the pouch."
+        ]
+      ],
+      "antara": [
+        "The clasp is found.",
+        "The pouch can be closed again."
+      ],
+      "siap": [
+        "Here is the strip: Yahya ibn al-Harith al-Dhimari, among those who presented their recitation to Ibn ‘Amir."
+      ],
+      "lepas": "The librarian at the Umayyad Mosque keeps the rest of the entry.",
+      "nota": {
+        "tajuk": "The first margin strip",
+        "isi": "Yahya ibn al-Harith al-Dhimari presented his recitation to Ibn ‘Amir."
+      }
+    },
+    "b": {
+      "arah": "Ask the librarian at the Umayyad Mosque for the rest of the entry.",
+      "soal": "May I read the rest of the entry?",
+      "kata": [
+        "The line is in that decorated margin. Slide this wooden window over it, then lift the paper flap that covers the writing."
+      ],
+      "awal": "You have not met the courier at the gate yet? No matter, you can read this line first.",
+      "buat": [
+        "Slide the wooden window to the decorated margin.",
+        "Lift the paper flap."
+      ],
+      "pet": [
+        [
+          "The decorated margin is on the left.",
+          "Take the window to the left, then up a little."
+        ],
+        [
+          "Tap the flap inside the window."
+        ]
+      ],
+      "antara": [
+        "The window lies exactly over the margin.",
+        "The line is showing."
+      ],
+      "siap": [
+        "This line names ‘Abd al-Rahman ibn ‘Amir, Ibn ‘Amir’s brother. He too presented his recitation to Ibn ‘Amir."
+      ],
+      "nota": {
+        "tajuk": "A brother",
+        "isi": "Ibn ‘Amir’s brother, ‘Abd al-Rahman ibn ‘Amir, also presented his recitation to him."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Bring two ribbons from the supply tray: one striped and one dotted. Their patterns differ so that everyone can tell them apart."
+      ],
+      "buat": [
+        "Take the striped ribbon and the dotted ribbon."
+      ],
+      "pet": [
+        [
+          "Go by the pattern, not the colour.",
+          "The two plain ribbons stay on the tray."
+        ]
+      ],
+      "antara": [
+        "You have both ribbons."
+      ],
+      "siap": "Thank you. One for a teaching link, one for a family tie."
+    },
+    "ajar": {
+      "isi": [
+        "Let us read one line together. ‘Presented his recitation to’ is wording about study.",
+        "‘His brother’ is wording about family. One does not replace the other.",
+        "‘Abd al-Rahman has both: he is Ibn ‘Amir’s brother, and the record also says he recited to him. Yahya has only the first."
+      ]
+    },
+    "t": {
+      "kata": "Place the two pupils on a teaching diagram. Add a separate family marker where the entry supports it. Explain the difference between your two kinds of marks.",
+      "petunjuk": "The paragraph first describes the type of learning. Look for the extra word describing a family relationship.",
+      "hasil": "The teacher gives Idris a clean copy of the two branches.",
+      "1": {
+        "tajuk": "Draw a teaching tree",
+        "arah": "Draw the direction of teaching from Ibn ‘Amir to his pupils.",
+        "pokok": {
+          "arah": "Every arrow starts at the teacher."
+        }
+      },
+      "2": {
+        "tajuk": "Add a second layer",
+        "arah": "Add the family marker, underline its evidence, then explain the difference.",
+        "lapis": {
+          "arah": "The two teaching arrows are there. Add a family ribbon where it is supported."
+        },
+        "kata": {
+          "arah": "The same line is read twice: underline the family word, then the study words.",
+          "keluarga": {
+            "nama": "Words that show family",
+            "teks": [
+              "‘Abd al-Rahman",
+              "his brother",
+              "presented his recitation",
+              "to Ibn ‘Amir"
+            ]
+          },
+          "belajar": {
+            "nama": "Words that show study",
+            "teks": [
+              "‘Abd al-Rahman",
+              "his brother",
+              "presented his recitation",
+              "to Ibn ‘Amir"
+            ]
+          }
+        },
+        "sebab": {
+          "arah": "What is the difference between the two kinds of marks?",
+          "kad": {
+            "samaSahaja": "None; every brother must be a pupil.",
+            "berbeza": "The ribbon shows brotherhood and the arrow shows recitation; each has its own evidence.",
+            "semuaSaudara": "Both pupils were brothers of Ibn ‘Amir."
+          }
+        }
+      }
+    }
+  },
+  "DS-3": {
+    "tajuk": "The Village Teaching Board",
+    "a": {
+      "arah": "Meet the messenger by the Barada and ask for the children’s sketch.",
+      "soal": "Are you carrying the village children’s sketch?",
+      "kata": [
+        "I am, but the water splashes here. Put the sketch into a dry sleeve, then fold both corner tabs over its opening."
+      ],
+      "buat": [
+        "Put the sketch into the dry sleeve.",
+        "Fold both corner tabs."
+      ],
+      "pet": [
+        [
+          "One sleeve is spotted with water. Choose the other."
+        ],
+        [
+          "Tap the tab on the left, then the one on the right."
+        ]
+      ],
+      "antara": [
+        "The sketch is in its sleeve.",
+        "The sketch can cross safely."
+      ],
+      "siap": [
+        "The children drew Ibn ‘Amir, then Yahya, then ‘Abd al-Rahman, all in one chain.",
+        "I have added the list of pupils from Ibn ‘Amir’s entry. Compare the two later."
+      ],
+      "lepas": "Return to Idris’s village and ask for the blank teaching board.",
+      "nota": {
+        "tajuk": "A sketch and a list",
+        "isi": "The children’s sketch sets the names in one chain. The list of pupils names Yahya and ‘Abd al-Rahman, who both presented their recitation to Ibn ‘Amir."
+      }
+    },
+    "b": {
+      "arah": "Return to Idris’s village and ask the bookkeeper for the teaching board.",
+      "soal": "May we use the blank teaching board?",
+      "kata": [
+        "You may, but two of its pegs are lost on this workbench. Find them first, then fasten the source strips by the marks at their edges."
+      ],
+      "awal": "You have not collected the children’s sketch yet? No matter, we can prepare the board first.",
+      "buat": [
+        "Find the two missing pegs.",
+        "Fasten each strip at the edge with the same mark."
+      ],
+      "pet": [
+        [
+          "Look under the cloth and behind the paper."
+        ],
+        [
+          "One strip carries a circle, the other a triangle."
+        ]
+      ],
+      "antara": [
+        "Both pegs are found.",
+        "Both source strips are fastened."
+      ],
+      "siap": [
+        "Each strip names one pupil of Ibn ‘Amir, imam of recitation for the people of al-Sham. Take the board to your teacher."
+      ],
+      "nota": {
+        "tajuk": "A board with two strips",
+        "isi": "The first strip names Yahya, the second ‘Abd al-Rahman. Each presented his recitation to Ibn ‘Amir."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "The corners of this board are loose. Turn both braces until they hug the corner, then tighten them with pegs from behind."
+      ],
+      "buat": [
+        "Turn the two braces and fit them to the lower corners.",
+        "Press the two pegs in tightly."
+      ],
+      "pet": [
+        [
+          "Tap a brace to turn it before you fit it.",
+          "The two arms of a brace follow the two edges of the board."
+        ],
+        [
+          "One peg for each brace."
+        ]
+      ],
+      "antara": [
+        "The corners are firm.",
+        "The board is ready to use."
+      ],
+      "siap": "Well done. Many small hands will hold this board."
+    },
+    "ajar": {
+      "isi": [
+        "A list of pupils tells us who recited to a teacher. It does not tell us that the first pupil taught the second.",
+        "To draw an arrow between two pupils, we need words that say so clearly.",
+        "Without such words we do not draw it. Nor do we call it impossible; we only say what is recorded."
+      ]
+    },
+    "t": {
+      "kata": "A draft shows Ibn ‘Amir → Yahya → ‘Abd al-Rahman just because the names follow each other. Check that claim and make a teaching board for the children.",
+      "petunjuk": "Locate the person to whom the pupils presented their recitation. Does the line actually name a teacher between them?",
+      "hasil": "The approved board is sent to Idris’s village. The children will be reading it on your next visit.",
+      "1": {
+        "tajuk": "Review a chain",
+        "arah": "Compare this chain with the list of pupils.",
+        "rantai": {
+          "arah": "Mark the link that the list does not support.",
+          "kad": {
+            "ibnamirYahya": "Ibn ‘Amir → Yahya",
+            "yahyaSaudara": "Yahya → ‘Abd al-Rahman",
+            "ibnamirSaudara": "Ibn ‘Amir → ‘Abd al-Rahman"
+          }
+        },
+        "sebab": {
+          "arah": "Why did you mark it?",
+          "kad": {
+            "susunan": "The order of names alone does not show who taught whom; the list says both recited to Ibn ‘Amir.",
+            "saudara": "A brother cannot be a pupil.",
+            "tiada": "The two pupils never recited to anyone."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Make a teaching poster",
+        "arah": "Draw two branches, then lay out the poster with a clear arrow legend.",
+        "cabang": {
+          "arah": "Draw the teaching links that the list supports."
+        },
+        "poster": {
+          "arah": "Choose a heading, then add: the imam, his two pupils and one arrow legend.",
+          "kad": {
+            "rantaian": "Ibn ‘Amir, Yahya, ‘Abd al-Rahman: One Chain",
+            "satuGuru": "One Teacher, Two Pupils",
+            "cabangSyam": "Two Branches of Recitation in al-Sham",
+            "muridYahya": "Yahya ibn al-Harith recited to Ibn ‘Amir.",
+            "panahKeluarga": "The → sign means ‘brother of’.",
+            "imam": "Ibn ‘Amir was an imam of recitation for the people of al-Sham.",
+            "yahyaMengajar": "Yahya taught recitation to ‘Abd al-Rahman.",
+            "muridSaudara": "‘Abd al-Rahman, his brother, recited to him too.",
+            "panahAjar": "The → sign means ‘taught recitation to’.",
+            "panahDaripada": "Follow the arrow: it starts at the teacher and ends at the pupil."
+          }
+        }
+      }
+    }
+  }
+}

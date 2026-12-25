@@ -1,0 +1,471 @@
+{
+  "orang": {
+    "MK1": "Water carrier",
+    "MK2": "Guest of Makkah",
+    "MK3": "Women’s circle assistant",
+    "MK4": "Hillside scribe",
+    "MK5": "Departing family",
+    "T_MK": "Teacher in Makkah"
+  },
+  "tempat": {
+    "MK1": "the Water House",
+    "MK2": "the Guests’ Lodging",
+    "MK3": "the Women’s Study Circle",
+    "MK4": "the Hillside Quarter",
+    "MK5": "the Guests’ Lodging",
+    "T_MK": "the Women’s Study Circle"
+  },
+  "salam": {
+    "MK1": "Peace be upon you. For those who come from far away: water first, stories after.",
+    "MK2": "Peace be upon you. I only reached Makkah today.",
+    "MK3": "Peace be upon you. Come in, the circle is taking a short rest.",
+    "MK4": "Peace be upon you. From this hill you can see the whole valley.",
+    "MK5": "Peace be upon you. We are packing; the caravan to Basra will not wait long.",
+    "T_MK": "Peace be upon you. Sit with us. Here we introduce every name with care."
+  },
+  "benda": {
+    "bekasTetamu": "guest’s water vessel",
+    "tempatBekas": "place for the vessel",
+    "salinan": "copying paper",
+    "klip": "clip",
+    "tepi": "top edge",
+    "bucu": "corner of the copy",
+    "salinanDua": "second copy",
+    "pembaris": "ruler",
+    "poket-daun": "pocket with the leaf",
+    "poket-bintang": "pocket with the star",
+    "tab-daun": "tab with the leaf",
+    "tab-bintang": "tab with the star",
+    "butang": "tab button",
+    "bungkus-polos": "bundle with the plain strap",
+    "bungkus-belang": "bundle with the striped strap",
+    "bungkus-titik": "bundle with the dotted strap",
+    "peti-polos": "chest with the plain strap",
+    "peti-belang": "chest with the striped strap",
+    "peti-titik": "chest with the dotted strap",
+    "resit": "receipt",
+    "folder-polos": "folder with the plain tie",
+    "folder-belang": "folder with the striped tie",
+    "folder-titik": "folder with the dotted tie",
+    "ikatan": "folder tie",
+    "helaianBersih": "clean sheet",
+    "sarungKering": "dry sleeve",
+    "sarungBasah": "wet sleeve",
+    "simpul": "ribbon knot"
+  },
+  "MK-1": {
+    "tajuk": "A Guest’s Introduction",
+    "a": {
+      "arah": "Meet the water carrier at the Water House and help fill the guest’s vessel.",
+      "soal": "May I help you fill the guest’s vessel?",
+      "kata": [
+        "Thank God, a helping hand. Fill it to the gold line inside: the ladle to begin with, the small measure when you are close."
+      ],
+      "buat": [
+        "Fill the vessel until the water touches its gold line."
+      ],
+      "pet": [
+        [
+          "Use the ladle first, then the small measure when you are nearly there.",
+          "If it is too full, pour one small measure back."
+        ]
+      ],
+      "antara": [
+        "Right on the line. The guest holds out a slip by way of thanks."
+      ],
+      "siap": [
+        "The slip is headed ‘Abdullah ibn Kathir al-Makki. The guest does not know yet who he was."
+      ],
+      "lepas": "The guest is waiting outside. Walk with them to the lodging.",
+      "nota": {
+        "tajuk": "The guest’s slip",
+        "isi": "The slip is headed ‘Abdullah ibn Kathir al-Makki. Ibn al-Jazari says that he was born in Makkah in 45 AH."
+      }
+    },
+    "b": {
+      "arah": "Escort the guest to the lodging, then ask about the phrase on the slip.",
+      "soal": "May I walk with you to your lodging?",
+      "kata": [
+        "Thank you, I do not know the streets here yet. Walk beside me, and when we arrive I will show you my slip."
+      ],
+      "awal": "You have not met the water carrier yet? Never mind, let us walk first.",
+      "tiba": [
+        "Here we are, thank you. The slip is still folded; open it, and read the phrase."
+      ],
+      "buat": [
+        "Open both folds of the slip."
+      ],
+      "pet": [
+        [
+          "Tap the paper that covers the writing: left, then right."
+        ]
+      ],
+      "antara": [
+        "The slip is open."
+      ],
+      "siap": [
+        "This is the phrase: “imam of the people of Makkah in recitation”. Take it to your teacher, and ask which field it names."
+      ],
+      "nota": {
+        "tajuk": "The phrase on the slip",
+        "isi": "The guest’s slip calls Ibn Kathir an imam of the people of Makkah in recitation."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "A traveling family will be sitting with us shortly. Please unroll two mats at the marked places, then set their water vessel beside them."
+      ],
+      "buat": [
+        "Unroll both mats.",
+        "Put the water vessel on the circle between the two mats."
+      ],
+      "pet": [
+        [
+          "Tap each mat that is still rolled up."
+        ],
+        [
+          "The circle is in the middle, between the mats."
+        ]
+      ],
+      "antara": [
+        "Both mats are spread.",
+        "The family’s place is ready."
+      ],
+      "siap": "Thank you. A seat well prepared is the first introduction."
+    },
+    "ajar": {
+      "isi": [
+        "The first slip gives us a name. Al-Makki means: of Makkah.",
+        "The second gives a title, and the title names its field: the recitation of the Qur’an.",
+        "How Makkah got its water is another story. We keep it in its own place, and do not mix it with this title."
+      ]
+    },
+    "t": {
+      "kata": "A visitor is new to the study circle. Introduce the imam on this slip.",
+      "petunjuk": "Read the last words of the title. What area of knowledge do they specify?",
+      "hasil": "The guest leaves behind a teaching record that is only partly filled in. The circle’s assistant knows where the list of teachers is.",
+      "1": {
+        "tajuk": "Assemble a name",
+        "arah": "Rebuild the name of the imam on this slip.",
+        "nama": {
+          "arah": "Choose the three parts of the name, from first to last.",
+          "ayat": [
+            "[1] [2] [3]"
+          ],
+          "kad": {
+            "abdullah": "‘Abdullah",
+            "kathir": "ibn Kathir",
+            "makki": "al-Makki",
+            "madani": "al-Madani",
+            "habib": "ibn Habib"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Complete the welcome",
+        "arah": "Finish the introduction for the guest, then say what it means.",
+        "salam": {
+          "arah": "Fill in the two gaps.",
+          "ayat": [
+            "Welcome. Ibn Kathir was an imam of [1] for the people of [2]."
+          ],
+          "kad": {
+            "bacaan": "recitation",
+            "air": "water supply",
+            "niaga": "trade"
+          }
+        },
+        "maksud": {
+          "arah": "What does the title mean?",
+          "kad": {
+            "memimpin": "He led the people of Makkah in the recitation of the Qur’an.",
+            "air": "He looked after the water for Makkah’s guests.",
+            "lahir": "He was the only reader ever born in Makkah."
+          }
+        }
+      }
+    }
+  },
+  "MK-2": {
+    "tajuk": "The Two Columns",
+    "a": {
+      "arah": "Ask the study-circle assistant for the teacher list.",
+      "soal": "May I copy the list of Ibn Kathir’s teachers?",
+      "kata": [
+        "You may, but the register stays here. Line the copying paper up with the page, fix it with two clips so it cannot move, and only then lift the copy."
+      ],
+      "buat": [
+        "Slide the copying paper until all four corners lie on the corners of the page.",
+        "Put two clips on the top edge.",
+        "Lift the copy by its corner."
+      ],
+      "pet": [
+        [
+          "Follow the star in each corner.",
+          "Bring the paper to the left, then up a little."
+        ],
+        [
+          "One clip on the left, one on the right."
+        ],
+        [
+          "Tap the lower corner of the copying paper."
+        ]
+      ],
+      "antara": [
+        "The corners are aligned.",
+        "The paper cannot move now.",
+        "The copy is clear to read."
+      ],
+      "siap": [
+        "This line names two teachers of Ibn Kathir: Mujahid and Dirbas. Take the copy with you."
+      ],
+      "lepas": "Bring the copy to the scribe in the Hillside Quarter.",
+      "nota": {
+        "tajuk": "Two teachers",
+        "isi": "The circle’s register names Mujahid and Dirbas as teachers of Ibn Kathir."
+      }
+    },
+    "b": {
+      "arah": "Bring the copy to the scribe in the Hillside Quarter.",
+      "soal": "Can we compare these two copies?",
+      "kata": [
+        "Put them side by side. Line the second copy up with the first, then bring the ruler right under their marks."
+      ],
+      "awal": "No copy from the circle yet? Never mind, I keep one here.",
+      "buat": [
+        "Bring the two red circles to the same height, then bring the ruler under them."
+      ],
+      "pet": [
+        [
+          "Slide the right-hand copy until both circles are level.",
+          "Then pull the ruler up until it nearly touches them."
+        ]
+      ],
+      "antara": [
+        "The two marks are in line."
+      ],
+      "siap": [
+        "Read across the ruler: Abu ‘Amr is listed among Ibn Kathir’s students. He recited to other teachers too, in Makkah and in several other cities."
+      ],
+      "nota": {
+        "tajuk": "A student in Makkah",
+        "isi": "Abu ‘Amr is listed among Ibn Kathir’s students. Makkah is one of the cities where he recited to teachers."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "This folder has two tabs. Slide each pocket under the tab with the same sign, then button them down so nothing falls out."
+      ],
+      "buat": [
+        "Put each pocket under the tab with the same sign.",
+        "Button both tabs."
+      ],
+      "pet": [
+        [
+          "One tab has a leaf, the other a star."
+        ],
+        [
+          "Tap each tab at the top."
+        ]
+      ],
+      "antara": [
+        "Both pockets are in place.",
+        "The folder is secure."
+      ],
+      "siap": "Well done. One pocket for teachers, one for students. Let us not mix them up."
+    },
+    "ajar": {
+      "isi": [
+        "“Recited to” points to a teacher. “Taught” points to a student. Find that word first, and only then look at the names.",
+        "Ibn Kathir recited to Mujahid and Dirbas. Abu ‘Amr recited to Ibn Kathir.",
+        "Makkah stands on both slips. For Ibn Kathir it is where he led recitation. For Abu ‘Amr it is one of the places where he studied."
+      ]
+    },
+    "t": {
+      "kata": "Complete Ibn Kathir’s profile. Use the two Makkah notes to explain why the people on these slips belong in different columns.",
+      "petunjuk": "Start at the person whose profile you are building. Trace one incoming and one outgoing teaching arrow.",
+      "hasil": "The two-column profile goes into Asiah’s family journal. A guest leaves a proposed caption for it.",
+      "1": {
+        "tajuk": "Sort the visitors",
+        "arah": "Put each name in the right pocket on Ibn Kathir’s page.",
+        "poket": {
+          "arah": "Who taught Ibn Kathir, and who studied with him?",
+          "bekas": {
+            "guru": "Ibn Kathir’s teachers",
+            "murid": "Ibn Kathir’s students"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Compare two records",
+        "arah": "Underline the deciding words, assign the roles, then explain the difference.",
+        "kata": {
+          "arah": "On each slip, underline the words that show the person’s role.",
+          "memimpin": {
+            "nama": "Ibn Kathir’s slip",
+            "teks": [
+              "Ibn Kathir",
+              "imam of recitation",
+              "for the people of Makkah"
+            ]
+          },
+          "belajar": {
+            "nama": "Abu ‘Amr’s slip",
+            "teks": [
+              "Abu ‘Amr",
+              "recited to",
+              "teachers in Makkah"
+            ]
+          }
+        },
+        "peranan": {
+          "arah": "Assign one role to each slip.",
+          "kad": {
+            "belajar": "Studied in Makkah",
+            "memimpin": "Led recitation in Makkah"
+          }
+        },
+        "sebab": {
+          "arah": "Why does the shared city not settle the two roles?",
+          "kad": {
+            "kata": "Both slips name Makkah; it is the wording that shows who led and who studied.",
+            "semua": "Everyone who ever came to Makkah became a teacher there.",
+            "kecil": "Makkah could only have one reader."
+          }
+        }
+      }
+    }
+  },
+  "MK-3": {
+    "tajuk": "The Reversed Caption",
+    "a": {
+      "arah": "Ask the departing family at the lodging for its draft introduction.",
+      "soal": "May I see your draft introduction for the journey to Basra?",
+      "kata": [
+        "It is in one of these bundles, but they are all mixed up. Put each bundle on the chest whose strap has the same pattern."
+      ],
+      "buat": [
+        "Put each bundle on the chest with the same strap."
+      ],
+      "pet": [
+        [
+          "One strap is plain, one striped, one dotted.",
+          "Look at the pattern on the front of each chest."
+        ]
+      ],
+      "antara": [
+        "All three bundles are back on their chests, and the draft has turned up."
+      ],
+      "siap": [
+        "Here is the draft, still sealed. We are adding a copy of the list of Ibn Kathir’s students: Abu ‘Amr is on it."
+      ],
+      "lepas": "Return to the assistant of the women’s circle and ask for the Basra sheet.",
+      "nota": {
+        "tajuk": "The sealed draft",
+        "isi": "The family’s caption has not been checked yet. The copy with it lists Abu ‘Amr among Ibn Kathir’s students."
+      }
+    },
+    "b": {
+      "arah": "Return to the women’s study circle and ask the assistant for the Basra sheet.",
+      "soal": "May I see the sheet about Basra?",
+      "kata": [
+        "It is in one of these folders. Find the folder with the same pattern as my receipt, then open both of its ties."
+      ],
+      "awal": "You have not met the family at the lodging yet? Never mind, you can read this sheet first.",
+      "buat": [
+        "Lay the receipt on the folder with the same pattern.",
+        "Open both ties of the folder."
+      ],
+      "pet": [
+        [
+          "The receipt is dotted. Look for the folder with a dotted tie."
+        ],
+        [
+          "Tap both ties."
+        ]
+      ],
+      "antara": [
+        "This is the folder.",
+        "The folder is open."
+      ],
+      "siap": [
+        "This sheet looks at the same link from the pupil’s side: Ibn Kathir al-Makki was among Abu ‘Amr’s teachers.",
+        "Below it, al-Dhahabi calls Abu ‘Amr a grammarian and a teacher of the reciters of Basra."
+      ],
+      "nota": {
+        "tajuk": "The Basra sheet",
+        "isi": "Abu ‘Amr’s entry names Ibn Kathir al-Makki among his teachers. In Basra, Abu ‘Amr became a teacher of reciters."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "The family leaves shortly. Choose a dry sleeve, put the clean sheet in it, and tie it with their ribbon."
+      ],
+      "buat": [
+        "Put the sheet into the dry sleeve.",
+        "Tie the ribbon at both ends."
+      ],
+      "pet": [
+        [
+          "Two sleeves still have water stains. Choose the one without."
+        ],
+        [
+          "Tap the left end, then the right."
+        ]
+      ],
+      "antara": [
+        "The sheet is safe in the dry sleeve.",
+        "The packet is tied."
+      ],
+      "siap": "Thank you. No water on the road will spoil a single name."
+    },
+    "ajar": {
+      "isi": [
+        "Ibn Kathir’s entry lists Abu ‘Amr as a student. Abu ‘Amr’s entry names Ibn Kathir as a teacher. Two pages, one connection.",
+        "First ask whose page it is. Only then decide which way the arrow points.",
+        "A student in one city can become a teacher in another. Abu ‘Amr recited to Ibn Kathir, and in Basra he taught the reciters."
+      ]
+    },
+    "t": {
+      "kata": "A traveler wrote: ‘Ibn Kathir studied with Abu ‘Amr.’ Check both records and make a short introduction for the family leaving for Basra.",
+      "petunjuk": "One entry lists pupils. The other lists teachers. Follow the same connection across both pages.",
+      "hasil": "This introduction goes with the letter that will reach Umar in Basra.",
+      "1": {
+        "tajuk": "Reverse a caption",
+        "arah": "Set the arrow right, then attach one line from each entry.",
+        "panah": {
+          "arah": "This is how the caption was drawn. Turn the arrow round if you need to."
+        },
+        "bukti": {
+          "arah": "Attach one line from Ibn Kathir’s entry and one from Abu ‘Amr’s."
+        },
+        "sebab": {
+          "arah": "Which direction do both entries establish?",
+          "kad": {
+            "betul": "Ibn Kathir taught Abu ‘Amr; both entries record the same link.",
+            "terbalik": "Abu ‘Amr taught Ibn Kathir; the entries only differ in the city.",
+            "tiada": "Neither entry mentions a link at all."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Create an introduction",
+        "arah": "Write a three-part introduction that keeps the teaching direction clear.",
+        "pengenalan": {
+          "arah": "Choose a title, then arrange: a teacher, Ibn Kathir’s role, and his student.",
+          "kad": {
+            "makkahBasrah": "From Makkah to Basra: Ibn Kathir and Abu ‘Amr",
+            "rantai": "Three Names, One Chain of Recitation",
+            "songsangTajuk": "Ibn Kathir, Student of Abu ‘Amr",
+            "mujahidGuru": "Mujahid taught recitation to Ibn Kathir.",
+            "dirbasGuru": "Dirbas taught recitation to Ibn Kathir.",
+            "peranan": "Ibn Kathir became an imam of recitation for the people of Makkah.",
+            "muridnya": "His student Abu ‘Amr became a teacher of the reciters of Basra.",
+            "songsang": "Abu ‘Amr taught recitation to Ibn Kathir.",
+            "kotaSalah": "Ibn Kathir became the teacher of the reciters of Basra."
+          }
+        }
+      }
+    }
+  }
+}

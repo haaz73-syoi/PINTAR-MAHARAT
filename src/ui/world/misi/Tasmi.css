@@ -235,11 +235,25 @@
   cursor: pointer;
 }
 
+/* The map with its stamps beside it, so that the whole of it is seen at once. */
+.tpetak {
+  display: flex;
+  gap: calc(18 * var(--u));
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.tpetak .tdulang {
+  flex: 0 1 calc(300 * var(--u));
+  flex-direction: column;
+  align-items: stretch;
+}
+
 .tpeta {
   position: relative;
-  width: min(100%, calc(820 * var(--u)));
+  flex: 0 1 auto;
+  width: min(100%, calc(780 * var(--u)));
   aspect-ratio: 3 / 2;
-  margin-inline: auto;
   border-radius: calc(6 * var(--u));
   box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgb(12 5 1 / 0.5);
 }

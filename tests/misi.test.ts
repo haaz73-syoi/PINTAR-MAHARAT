@@ -1,11 +1,16 @@
 import { readFileSync, readdirSync } from 'node:fs'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { GURU } from '../src/world/misi/alir'
 import { BUKTI, IMAM } from '../src/world/misi/bukti'
 import type { Bahagian, Benda, KandunganKota, Misi, Peringkat } from '../src/world/misi/jenis'
-import { JOURNEY, MISSIONS, missionsOf } from '../src/world/misi/keadaan'
+import { fromSaved, JOURNEY, MISSIONS, missionsOf, newState, toSaved } from '../src/world/misi/keadaan'
+import { gerakIring, laluan, mulaIring, sampai } from '../src/world/misi/iring'
 import { langkah, mula, seterusnya, siap } from '../src/world/misi/langkah'
-import { penduduk } from '../src/world/misi/orang'
+import { useKandungan } from '../src/world/misi/muat'
+import { ORANG, penduduk } from '../src/world/misi/orang'
+import { useMisi } from '../src/world/misi/store'
+import { usePlace } from '../src/app/place'
+import { playerPosition } from '../src/world/madinah/playerState'
 import { SEJARAH } from '../src/world/misi/sejarah'
 import { contoh, lulus, semak, type Susunan } from '../src/world/misi/tasmi'
 import { rehal } from '../src/world/misi/tempat'
@@ -21,6 +26,12 @@ import { orangMisi } from '../src/world/misi/orang'
  * The missions as data: every table can be finished, every game of Tasmi' accepts what the sources say and
  * nothing else, every word is there in three languages, and everyone stands where one can walk up to them.
  */
+// What the stores ask a browser for as they are loaded.
+vi.hoisted(() => {
+  const kosong = { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }
+  Object.assign(globalThis, { localStorage: kosong, sessionStorage: kosong, window: globalThis, location: { search: '', hash: '' }, addEventListener: () => undefined, document: { documentElement: {}, addEventListener: () => undefined } })
+})
+
 const BAHASA = ['ms', 'en', 'ar'] as const
 type Teks = { [k: string]: Teks | string | string[] | undefined }
 const baca = (nama: string) => JSON.parse(readFileSync(new URL(`../src/content/misi/${nama}.json`, import.meta.url), 'utf8')) as Teks
@@ -130,7 +141,7 @@ function rosak(b: Bahagian): [string, Susunan][] {
     case 'peta':
       for (const k of b.kad) {
         if (b.lebih?.includes(k)) {
-          for (const t of b.bekas) out.push([`${k} belongs nowhere, put in ${t}`, { p: { ...c.p, [k]: t } }])
+          for (const t of b.bekas) if (!b.jawab[k]?.includes(t)) out.push([`${k} does not belong, put in ${t}`, { p: { ...c.p, [k]: t } }])
           continue
         }
         out.push([`${k} left out`, { p: Object.fromEntries(Object.entries(c.p!).filter(([q]) => q !== k)) }])
@@ -260,6 +271,7 @@ describe('misi: teks', () => {
           perlu(`tempat.${m[l].siapa}`)
           perlu(`salam.${m[l].siapa}`)
         }
+        if (m.b.iring) perlu(`${id}.b.tiba`)
         perlu(`${id}.b.awal`)
         for (const k of ['kata', 'siap']) perlu(`${id}.bantu.${k}`)
         if (m.bantu.di) for (const k of ['bantu.arah2', 'bantu.kedai']) perlu(`${id}.${k}`)
@@ -358,6 +370,55 @@ describe('misi: orang', () => {
       expect(rehal(city).map((r) => r.id).sort()).toEqual(mahu.sort())
     }
     expect(salah).toEqual([])
+  })
+})
+
+describe('misi: berjalan bersama tetamu', () => {
+  const seiring = semuaMisi.filter(({ m }) => m.b.iring)
+  it.each(seiring.map((q) => [q.id, q] as const))('%s: the guest is led to the door, waits when left behind, and goes on after a reload', async (_id, { kota, id, m }) => {
+    const city = await enter(kota)
+    buildCrowd(cityCrowd(city))
+    usePlace.setState({ place: kota, city } as never)
+    useKandungan.setState({ kota, misi: KANDUNGAN[kota]! })
+    useMisi.setState({ status: 'local', state: { ...newState(), city: kota }, panel: null, iring: null })
+    const l = laluan(city)!
+    expect(l.misi).toBe(id)
+    let p = ORANG.get(l.orang.id)!
+    const DT = 1 / 30
+    const dekat = () => playerPosition.set(p.pos.x + 1, p.pos.y, p.pos.z + 1)
+    // Not asked yet: they stand where they wait, and stay there.
+    dekat()
+    for (let i = 0; i < 60; i++) gerakIring(DT)
+    expect([p.pos.x, p.pos.z]).toEqual(m.b.iring!.jalan[0])
+    mulaIring(id)
+    let masa = 0
+    const jalan = (henti: () => boolean) => {
+      for (; masa < 240 && !henti(); masa += DT) {
+        dekat()
+        gerakIring(DT)
+        expect(standsFree(p.pos.x, p.pos.z, 0.15), `${id}: ${p.pos.x.toFixed(1)}, ${p.pos.z.toFixed(1)}`).toBe(true)
+      }
+    }
+    jalan(() => useMisi.getState().state.draft[`${id}.iring`] === 2)
+    // The traveller goes off: the guest stops, and says so.
+    playerPosition.set(p.pos.x + 30, 0, p.pos.z)
+    gerakIring(DT)
+    const [x, z] = [p.pos.x, p.pos.z]
+    for (let i = 0; i < 90; i++) gerakIring(DT)
+    expect(useMisi.getState().iring?.tunggu).toBe(true)
+    expect(Math.hypot(p.pos.x - x, p.pos.z - z)).toBeLessThan(0.3)
+    // Saved and read again: on from the last point passed.
+    useMisi.setState({ state: fromSaved(JSON.parse(JSON.stringify(toSaved(useMisi.getState().state)))), iring: null })
+    buildCrowd(cityCrowd(city))
+    p = ORANG.get(l.orang.id)!
+    gerakIring(DT)
+    expect([p.pos.x, p.pos.z]).toEqual(l.titik[2])
+    jalan(() => sampai(useMisi.getState().state, l))
+    expect(sampai(useMisi.getState().state, l), `${id} took over ${masa.toFixed(0)} s`).toBe(true)
+    expect(masa).toBeLessThan(90)
+    const rumah = l.titik.at(-1)!
+    expect(Math.hypot(p.pos.x - rumah[0], p.pos.z - rumah[1])).toBeLessThan(0.4)
+    expect(m.b.iring!.tanda.every((i) => i > 0 && i < l.titik.length - 1)).toBe(true)
   })
 })
 

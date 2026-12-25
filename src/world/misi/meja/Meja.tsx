@@ -67,7 +67,7 @@ function titikPeringkat(p: Peringkat, titik: Titik): V3[] {
       return [[-0.36, 0, 0.22], [0.42, 0, 0.24], [0, 0.26, -0.16]]
     case 'tolak': {
       const [w, d] = [p.petak[0].length * 0.0625, p.petak.length * 0.0625]
-      return [[-w, 0, -d - 0.02], [w, 0, d - 0.02], [0, 0.12, -d]]
+      return [[-w, 0, -d - 0.02], [w, 0, -d - 0.02], [-w, 0, d - 0.02], [w, 0, d - 0.02], [0, 0.12, -d]]
     }
     case 'ambil':
       return [...p.barang.flatMap(titik), [-0.16, 0, 0.36], [0.16, 0.22, 0.2]]
@@ -85,7 +85,7 @@ function Bingkai({ p, ruang }: { p: Peringkat; ruang: Ruang }) {
   const hajat = useMemo(() => {
     const arah = new THREE.Vector3(...HALA[p.latar ?? 'meja']).normalize()
     const sudut = titikBenda(kedai)
-    const titik = [...titikPeringkat(p, sudut), ...(p.hias ?? []).flatMap(sudut)].map((v) => new THREE.Vector3(...v))
+    const titik = [...titikPeringkat(p, sudut), ...(p.hias ?? []).flatMap(sudut), ...(p.akhir ?? []).flatMap(sudut)].map((v) => new THREE.Vector3(...v))
     const kotak = new THREE.Box3().setFromPoints(titik)
     const c = kotak.getCenter(new THREE.Vector3()).setY(0.02)
     const [bw, bh] = [Math.max(120, size.width - ruang.kiri - ruang.kanan), Math.max(120, size.height - ruang.atas - ruang.bawah)]

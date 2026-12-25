@@ -1,0 +1,471 @@
+{
+  "orang": {
+    "MK1": "Pembawa air",
+    "MK2": "Tetamu Makkah",
+    "MK3": "Pembantu halaqah wanita",
+    "MK4": "Jurutulis perkampungan bukit",
+    "MK5": "Keluarga yang akan berangkat",
+    "T_MK": "Guru Makkah"
+  },
+  "tempat": {
+    "MK1": "Rumah Bekalan Air",
+    "MK2": "Penginapan Jemaah",
+    "MK3": "Halaqah Wanita",
+    "MK4": "Perkampungan Bukit",
+    "MK5": "Penginapan Jemaah",
+    "T_MK": "Halaqah Wanita"
+  },
+  "salam": {
+    "MK1": "Assalamualaikum. Siapa yang datang dari jauh, airnya dahulu, ceritanya kemudian.",
+    "MK2": "Assalamualaikum. Baru hari ini saya sampai di Makkah.",
+    "MK3": "Assalamualaikum. Masuklah, halaqah baru sahaja berehat.",
+    "MK4": "Assalamualaikum. Dari bukit ini, seluruh lembah kelihatan.",
+    "MK5": "Assalamualaikum. Kami sedang berkemas; kafilah ke Basrah tidak menunggu lama.",
+    "T_MK": "Assalamualaikum. Duduklah bersama kami. Di sini setiap nama kita perkenalkan dengan cermat."
+  },
+  "benda": {
+    "bekasTetamu": "bekas air tetamu",
+    "tempatBekas": "tempat bekas air",
+    "salinan": "kertas salinan",
+    "klip": "klip",
+    "tepi": "tepi atas",
+    "bucu": "bucu salinan",
+    "salinanDua": "salinan kedua",
+    "pembaris": "pembaris",
+    "poket-daun": "poket bertanda daun",
+    "poket-bintang": "poket bertanda bintang",
+    "tab-daun": "tab bertanda daun",
+    "tab-bintang": "tab bertanda bintang",
+    "butang": "butang tab",
+    "bungkus-polos": "bungkusan bertali polos",
+    "bungkus-belang": "bungkusan bertali belang",
+    "bungkus-titik": "bungkusan bertali titik",
+    "peti-polos": "peti bertali polos",
+    "peti-belang": "peti bertali belang",
+    "peti-titik": "peti bertali titik",
+    "resit": "resit",
+    "folder-polos": "folder bertali polos",
+    "folder-belang": "folder bertali belang",
+    "folder-titik": "folder bertali titik",
+    "ikatan": "ikatan folder",
+    "helaianBersih": "helaian bersih",
+    "sarungKering": "sarung kering",
+    "sarungBasah": "sarung basah",
+    "simpul": "simpul reben"
+  },
+  "MK-1": {
+    "tajuk": "Pengenalan untuk Tetamu",
+    "a": {
+      "arah": "Jumpa pembawa air di Rumah Bekalan Air dan bantu mengisi bekas tetamu.",
+      "soal": "Boleh saya bantu mengisi bekas tetamu itu?",
+      "kata": [
+        "Alhamdulillah, ada yang membantu. Isilah sehingga garis emas di dalam bekas: senduk besar untuk mula, cawan kecil apabila hampir sampai."
+      ],
+      "buat": [
+        "Isi bekas sehingga air menyentuh garis emasnya."
+      ],
+      "pet": [
+        [
+          "Guna senduk dahulu, kemudian cawan kecil apabila hampir sampai.",
+          "Kalau terlebih, keluarkan satu cawan kecil."
+        ]
+      ],
+      "antara": [
+        "Tepat pada garis. Tetamu menghulurkan sehelai slip sebagai tanda terima kasih."
+      ],
+      "siap": [
+        "Pada slip itu tertulis: ‘Abdullah bin Kathir al-Makki. Tetamu itu sendiri belum tahu siapa orangnya."
+      ],
+      "lepas": "Tetamu itu sedang menunggu di luar. Temani dia ke penginapan.",
+      "nota": {
+        "tajuk": "Slip tetamu",
+        "isi": "Slip ini bertajuk ‘Abdullah bin Kathir al-Makki. Ibn al-Jazari menyebut bahawa beliau lahir di Makkah pada tahun 45 H."
+      }
+    },
+    "b": {
+      "arah": "Temani tetamu ke penginapan, kemudian tanya tentang frasa pada slipnya.",
+      "soal": "Boleh saya temani tuan ke penginapan?",
+      "kata": [
+        "Terima kasih, saya belum kenal jalan di sini. Berjalanlah di sebelah saya. Apabila sampai nanti, saya tunjukkan slip saya."
+      ],
+      "awal": "Belum berjumpa pembawa air? Tidak mengapa, kita berjalan dahulu.",
+      "tiba": [
+        "Kita sudah sampai, terima kasih. Slip ini masih berlipat; bukalah, dan baca frasanya."
+      ],
+      "buat": [
+        "Buka kedua-dua lipatan slip."
+      ],
+      "pet": [
+        [
+          "Ketik kertas yang menutup tulisan: kiri, kemudian kanan."
+        ]
+      ],
+      "antara": [
+        "Slip sudah terbuka."
+      ],
+      "siap": [
+        "Inilah frasanya: ‘imam bacaan bagi penduduk Makkah’. Bawalah kepada guru kamu, dan tanya bidang apakah yang disebutnya."
+      ],
+      "nota": {
+        "tajuk": "Frasa pada slip",
+        "isi": "Slip tetamu menyebut Ibn Kathir sebagai imam bacaan bagi penduduk Makkah."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Satu keluarga musafir akan duduk bersama kita sebentar lagi. Tolong hamparkan dua tikar di tempat yang ditanda, kemudian letakkan bekas air mereka di sebelahnya."
+      ],
+      "buat": [
+        "Hamparkan kedua-dua tikar.",
+        "Letakkan bekas air pada bulatan di antara dua tikar."
+      ],
+      "pet": [
+        [
+          "Ketik setiap tikar yang masih bergulung."
+        ],
+        [
+          "Bulatannya berada di tengah, di antara dua tikar."
+        ]
+      ],
+      "antara": [
+        "Dua tikar sudah terhampar.",
+        "Tempat untuk keluarga itu sudah siap."
+      ],
+      "siap": "Terima kasih. Tempat duduk yang disediakan dengan baik ialah perkenalan yang pertama."
+    },
+    "ajar": {
+      "isi": [
+        "Slip pertama memberi kita sebuah nama. Al-Makki bermaksud orang Makkah.",
+        "Slip kedua memberi sebuah gelaran, dan gelaran itu menyebut bidangnya: bacaan al-Quran.",
+        "Kisah bekalan air di Makkah ialah kisah yang lain. Kita simpan kisah itu di tempatnya sendiri, dan tidak mencampurkannya dengan gelaran ini."
+      ]
+    },
+    "t": {
+      "kata": "Seorang tetamu baharu belum mengenali halaqah ini. Perkenalkan imam pada slip ini kepadanya.",
+      "petunjuk": "Baca kata terakhir dalam gelaran itu. Bidang ilmu apakah yang disebutnya?",
+      "hasil": "Tetamu itu meninggalkan satu catatan pengajaran yang belum lengkap. Pembantu halaqah tahu di mana daftar gurunya.",
+      "1": {
+        "tajuk": "Susun satu nama",
+        "arah": "Bina semula nama imam pada slip ini.",
+        "nama": {
+          "arah": "Pilih tiga bahagian nama, dari awal hingga akhir.",
+          "ayat": [
+            "[1] [2] [3]"
+          ],
+          "kad": {
+            "abdullah": "‘Abdullah",
+            "kathir": "bin Kathir",
+            "makki": "al-Makki",
+            "madani": "al-Madani",
+            "habib": "bin Habib"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Lengkapkan ucapan",
+        "arah": "Lengkapkan perkenalan untuk tetamu, kemudian terangkan maksudnya.",
+        "salam": {
+          "arah": "Isi dua tempat kosong ini.",
+          "ayat": [
+            "Selamat datang. Ibn Kathir ialah imam [1] bagi penduduk [2]."
+          ],
+          "kad": {
+            "bacaan": "bacaan",
+            "air": "bekalan air",
+            "niaga": "perniagaan"
+          }
+        },
+        "maksud": {
+          "arah": "Apakah maksud gelaran itu?",
+          "kad": {
+            "memimpin": "Beliau memimpin bacaan al-Quran bagi penduduk Makkah.",
+            "air": "Beliau menguruskan bekalan air untuk tetamu Makkah.",
+            "lahir": "Beliau satu-satunya pembaca yang lahir di Makkah."
+          }
+        }
+      }
+    }
+  },
+  "MK-2": {
+    "tajuk": "Dua Lajur",
+    "a": {
+      "arah": "Minta daftar guru daripada pembantu halaqah wanita.",
+      "soal": "Boleh saya salin daftar guru Ibn Kathir?",
+      "kata": [
+        "Boleh, tetapi buku daftar ini tidak dibawa keluar. Selaraskan kertas salinan pada halamannya, pasang dua klip supaya tidak bergerak, barulah angkat salinannya."
+      ],
+      "buat": [
+        "Luncurkan kertas salinan sehingga keempat-empat bucunya bertindih dengan bucu halaman.",
+        "Pasang dua klip pada tepi atas.",
+        "Angkat salinan dari bucunya."
+      ],
+      "pet": [
+        [
+          "Ikut bintang di setiap bucu.",
+          "Bawa kertas ke kiri, kemudian ke atas sedikit."
+        ],
+        [
+          "Satu klip di kiri, satu lagi di kanan."
+        ],
+        [
+          "Ketik bucu bawah kertas salinan."
+        ]
+      ],
+      "antara": [
+        "Bucunya sudah selaras.",
+        "Kertas tidak bergerak lagi.",
+        "Salinannya jelas dibaca."
+      ],
+      "siap": [
+        "Baris ini menamakan dua orang guru Ibn Kathir: Mujahid dan Dirbas. Bawalah salinan ini."
+      ],
+      "lepas": "Bawa salinan ini kepada jurutulis di perkampungan bukit.",
+      "nota": {
+        "tajuk": "Dua orang guru",
+        "isi": "Daftar halaqah menamakan Mujahid dan Dirbas sebagai guru Ibn Kathir."
+      }
+    },
+    "b": {
+      "arah": "Bawa salinan itu kepada jurutulis di perkampungan bukit.",
+      "soal": "Boleh kita bandingkan dua salinan ini?",
+      "kata": [
+        "Letakkan kedua-duanya sebelah-menyebelah. Selaraskan salinan kedua dengan yang pertama, kemudian bawa pembaris tepat di bawah tandanya."
+      ],
+      "awal": "Salinan dari halaqah belum ada? Tidak mengapa, saya simpan satu naskhah di sini.",
+      "buat": [
+        "Samakan tinggi dua bulatan merah, kemudian bawa pembaris ke bawahnya."
+      ],
+      "pet": [
+        [
+          "Luncurkan salinan kanan sehingga kedua-dua bulatan sama tinggi.",
+          "Selepas itu, tarik pembaris ke atas sehingga hampir menyentuh bulatan."
+        ]
+      ],
+      "antara": [
+        "Kedua-dua tanda sudah sebaris."
+      ],
+      "siap": [
+        "Bacalah merentasi pembaris: Abu ‘Amr disenaraikan antara murid Ibn Kathir. Beliau juga membaca kepada guru-guru lain, di Makkah dan di beberapa kota yang lain."
+      ],
+      "nota": {
+        "tajuk": "Seorang murid di Makkah",
+        "isi": "Abu ‘Amr disenaraikan antara murid Ibn Kathir. Makkah antara kota tempat beliau membaca kepada guru."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Folder ini ada dua tab. Selitkan setiap poket di bawah tab yang sama tandanya, kemudian butangkan supaya tidak tercicir."
+      ],
+      "buat": [
+        "Letakkan setiap poket di bawah tab yang sama tandanya.",
+        "Butangkan kedua-dua tab."
+      ],
+      "pet": [
+        [
+          "Satu tab bertanda daun, satu lagi bertanda bintang."
+        ],
+        [
+          "Ketik setiap tab di bahagian atas."
+        ]
+      ],
+      "antara": [
+        "Kedua-dua poket sudah di tempatnya.",
+        "Folder sudah kemas."
+      ],
+      "siap": "Bagus. Satu poket untuk guru, satu poket untuk murid. Jangan sampai tertukar."
+    },
+    "ajar": {
+      "isi": [
+        "‘Membaca kepada’ menunjuk kepada guru. ‘Mengajarkan’ menunjuk kepada murid. Cari kata itu dahulu, barulah lihat namanya.",
+        "Ibn Kathir membaca kepada Mujahid dan Dirbas. Abu ‘Amr pula membaca kepada Ibn Kathir.",
+        "Makkah muncul pada kedua-dua slip. Bagi Ibn Kathir, di sinilah beliau memimpin bacaan. Bagi Abu ‘Amr, Makkah antara tempat beliau belajar."
+      ]
+    },
+    "t": {
+      "kata": "Lengkapkan profil Ibn Kathir. Gunakan dua nota Makkah untuk menerangkan mengapa nama-nama ini berada di lajur yang berbeza.",
+      "petunjuk": "Mulakan dengan orang yang profilnya sedang kamu bina. Ikut satu anak panah yang masuk dan satu yang keluar.",
+      "hasil": "Profil dua lajur ini disimpan dalam jurnal keluarga Asiah. Seorang tetamu pula meninggalkan cadangan kapsyen untuknya.",
+      "1": {
+        "tajuk": "Asingkan para tetamu",
+        "arah": "Letakkan setiap nama ke dalam poket yang betul pada halaman Ibn Kathir.",
+        "poket": {
+          "arah": "Siapakah guru Ibn Kathir, dan siapakah muridnya?",
+          "bekas": {
+            "guru": "Guru Ibn Kathir",
+            "murid": "Murid Ibn Kathir"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Bandingkan dua rekod",
+        "arah": "Gariskan kata buktinya, letakkan peranannya, kemudian terangkan bezanya.",
+        "kata": {
+          "arah": "Pada setiap slip, gariskan kata yang menunjukkan peranan orang itu.",
+          "memimpin": {
+            "nama": "Slip Ibn Kathir",
+            "teks": [
+              "Ibn Kathir",
+              "imam bacaan",
+              "bagi penduduk Makkah"
+            ]
+          },
+          "belajar": {
+            "nama": "Slip Abu ‘Amr",
+            "teks": [
+              "Abu ‘Amr",
+              "membaca kepada",
+              "guru-guru di Makkah"
+            ]
+          }
+        },
+        "peranan": {
+          "arah": "Letakkan satu peranan pada setiap slip.",
+          "kad": {
+            "belajar": "Belajar di Makkah",
+            "memimpin": "Memimpin bacaan di Makkah"
+          }
+        },
+        "sebab": {
+          "arah": "Mengapakah nama kota yang sama tidak cukup untuk menentukan peranan?",
+          "kad": {
+            "kata": "Kedua-dua slip menyebut Makkah; kata pada slip itulah yang membezakan siapa memimpin dan siapa belajar.",
+            "semua": "Semua orang yang pernah ke Makkah menjadi guru di sana.",
+            "kecil": "Makkah hanya boleh ada seorang pembaca."
+          }
+        }
+      }
+    }
+  },
+  "MK-3": {
+    "tajuk": "Kapsyen yang Terbalik",
+    "a": {
+      "arah": "Minta draf pengenalan daripada keluarga yang akan berangkat, di penginapan.",
+      "soal": "Boleh saya lihat draf pengenalan untuk perjalanan ke Basrah?",
+      "kata": [
+        "Drafnya ada di dalam salah satu bungkusan, tetapi semuanya sudah bercampur. Letakkan setiap bungkusan di atas peti yang sama corak talinya."
+      ],
+      "buat": [
+        "Letakkan setiap bungkusan di atas peti yang sama corak talinya."
+      ],
+      "pet": [
+        [
+          "Satu tali polos, satu berbelang, satu bertitik.",
+          "Lihat corak pada bahagian depan peti."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiga bungkusan sudah kembali ke petinya, dan drafnya sudah dijumpai."
+      ],
+      "siap": [
+        "Inilah drafnya, masih bermeterai. Kami sertakan juga salinan daftar murid Ibn Kathir: nama Abu ‘Amr ada di dalamnya."
+      ],
+      "lepas": "Kembali kepada pembantu halaqah wanita dan minta helaian Basrah.",
+      "nota": {
+        "tajuk": "Draf yang bermeterai",
+        "isi": "Kapsyen keluarga itu belum disemak. Salinan yang disertakan menyenaraikan Abu ‘Amr antara murid Ibn Kathir."
+      }
+    },
+    "b": {
+      "arah": "Minta helaian Basrah daripada pembantu halaqah wanita.",
+      "soal": "Boleh saya lihat helaian tentang Basrah?",
+      "kata": [
+        "Helaiannya ada di dalam salah satu folder ini. Cari folder yang sama corak dengan resit saya, kemudian buka kedua-dua ikatannya."
+      ],
+      "awal": "Belum berjumpa keluarga di penginapan? Tidak mengapa, helaian ini boleh dibaca dahulu.",
+      "buat": [
+        "Letakkan resit pada folder yang sama coraknya.",
+        "Buka kedua-dua ikatan folder."
+      ],
+      "pet": [
+        [
+          "Resit itu bertitik. Cari folder yang talinya bertitik."
+        ],
+        [
+          "Ketik kedua-dua ikatan itu."
+        ]
+      ],
+      "antara": [
+        "Inilah foldernya.",
+        "Folder sudah terbuka."
+      ],
+      "siap": [
+        "Helaian ini melihat hubungan yang sama dari sebelah murid: Ibn Kathir al-Makki antara guru Abu ‘Amr.",
+        "Di bawahnya, al-Dhahabi menyifatkan Abu ‘Amr sebagai ahli nahu dan guru para pembaca Basrah."
+      ],
+      "nota": {
+        "tajuk": "Helaian Basrah",
+        "isi": "Daftar Abu ‘Amr menamakan Ibn Kathir al-Makki antara gurunya. Di Basrah, Abu ‘Amr menjadi guru para pembaca."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Keluarga itu berangkat sebentar lagi. Pilih sarung yang kering, masukkan helaian yang bersih, kemudian ikat dengan reben mereka."
+      ],
+      "buat": [
+        "Masukkan helaian ke dalam sarung yang kering.",
+        "Ikat reben pada kedua-dua hujungnya."
+      ],
+      "pet": [
+        [
+          "Dua sarung masih bertompok air. Pilih yang tiada tompok."
+        ],
+        [
+          "Ketik hujung kiri, kemudian hujung kanan."
+        ]
+      ],
+      "antara": [
+        "Helaian selamat di dalam sarung yang kering.",
+        "Bungkusan sudah diikat."
+      ],
+      "siap": "Terima kasih. Air di jalan tidak akan merosakkan satu nama pun."
+    },
+    "ajar": {
+      "isi": [
+        "Daftar Ibn Kathir menyenaraikan Abu ‘Amr sebagai murid. Daftar Abu ‘Amr menamakan Ibn Kathir sebagai guru. Dua halaman, satu hubungan.",
+        "Tanya dahulu: halaman ini milik siapa? Barulah tentukan arah anak panahnya.",
+        "Seorang murid di satu kota boleh menjadi guru di kota lain. Abu ‘Amr membaca kepada Ibn Kathir, dan di Basrah beliau menjadi guru para pembaca."
+      ]
+    },
+    "t": {
+      "kata": "Seorang pengembara menulis: ‘Ibn Kathir belajar bacaan daripada Abu ‘Amr.’ Semak kedua-dua rekod, kemudian buat satu pengenalan ringkas untuk keluarga yang akan ke Basrah.",
+      "petunjuk": "Satu rekod menyenaraikan murid. Satu lagi menyenaraikan guru. Ikut hubungan yang sama pada kedua-dua halaman.",
+      "hasil": "Pengenalan ini disertakan bersama surat yang akan sampai kepada Umar di Basrah.",
+      "1": {
+        "tajuk": "Terbalikkan kapsyen",
+        "arah": "Betulkan arah anak panah, kemudian sematkan satu baris daripada setiap daftar.",
+        "panah": {
+          "arah": "Beginilah kapsyen itu dilukis. Putar anak panahnya jika perlu."
+        },
+        "bukti": {
+          "arah": "Sematkan satu baris daripada daftar Ibn Kathir dan satu daripada daftar Abu ‘Amr."
+        },
+        "sebab": {
+          "arah": "Arah manakah yang disahkan oleh kedua-dua daftar?",
+          "kad": {
+            "betul": "Ibn Kathir mengajar Abu ‘Amr; kedua-dua daftar menyebut hubungan yang sama.",
+            "terbalik": "Abu ‘Amr mengajar Ibn Kathir; daftar itu cuma berbeza kota.",
+            "tiada": "Kedua-dua daftar tidak menyebut apa-apa hubungan."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Cipta pengenalan",
+        "arah": "Tulis pengenalan tiga bahagian yang jelas arah pengajarannya.",
+        "pengenalan": {
+          "arah": "Pilih satu tajuk, kemudian susun: seorang guru, peranan Ibn Kathir, dan muridnya.",
+          "kad": {
+            "makkahBasrah": "Dari Makkah ke Basrah: Ibn Kathir dan Abu ‘Amr",
+            "rantai": "Tiga Nama, Satu Rantaian Bacaan",
+            "songsangTajuk": "Ibn Kathir, Murid Abu ‘Amr",
+            "mujahidGuru": "Mujahid mengajarkan bacaan kepada Ibn Kathir.",
+            "dirbasGuru": "Dirbas mengajarkan bacaan kepada Ibn Kathir.",
+            "peranan": "Ibn Kathir menjadi imam bacaan bagi penduduk Makkah.",
+            "muridnya": "Muridnya, Abu ‘Amr, menjadi guru para pembaca di Basrah.",
+            "songsang": "Abu ‘Amr mengajarkan bacaan kepada Ibn Kathir.",
+            "kotaSalah": "Ibn Kathir menjadi guru para pembaca di Basrah."
+          }
+        }
+      }
+    }
+  }
+}

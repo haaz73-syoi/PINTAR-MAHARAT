@@ -49,6 +49,8 @@ interface Resipi {
   silang?: boolean
   normal?: THREE.Texture
   dalam?: number
+  /** The normal picture keeps height with shade in its blue (the world's sands, sand.ts). */
+  tinggi?: boolean
   kasar: number
   logam?: number
 }
@@ -73,6 +75,14 @@ export function bahanMeja(tex: Partial<MejaTex>) {
       if (r.silang) n.rotation = Math.PI / 2
       m.normalMap = n
       m.normalScale.setScalar(r.dalam ?? 0.6)
+      if (r.tinggi) {
+        m.onBeforeCompile = (sh) => {
+          sh.fragmentShader = sh.fragmentShader
+            .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt(max(0.05, 1.0 - dot(mapN.xy, mapN.xy)));\n\tmapN.xy *= normalScale;'))
+            .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix(0.62, 1.2, texture2D(normalMap, vNormalMapUv).b);')
+        }
+        m.customProgramCacheKey = () => 'tinggi'
+      }
     }
     if (r.corak) {
       const corak = { value: pakai(r.corak, true) }
@@ -126,7 +136,7 @@ export function bahanMeja(tex: Partial<MejaTex>) {
     meja: { r: { corak: tex.papan, kali: 0.95, kuat: 1, normal: tex.papanN, dalam: 0.8, kasar: 0.6 }, w: '#7d5a3e' },
     lantai: { r: { corak: tex.papan, kali: 0.8, kuat: 0.9, normal: tex.papanN, dalam: 0.8, kasar: 0.75 }, w: '#75563f' },
     dinding: { r: { corak: tex.dinding, kali: 0.55, kuat: 0.9, normal: tex.dindingN, dalam: 0.7, kasar: 0.95 }, w: '#d6c7ac' },
-    pasir: { r: { normal: tex.pasirN, kali: 1.6, dalam: 0.8, kasar: 0.98 }, w: '#d3b07c' },
+    pasir: { r: { normal: tex.pasirN, tinggi: true, kali: 0.62, dalam: 0.9, kasar: 0.98 }, w: '#cda673' },
   }
   const luas = new Map<string, THREE.MeshStandardMaterial>()
   const permukaan = (nama: keyof typeof PERMUKAAN) => {

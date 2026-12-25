@@ -1,0 +1,475 @@
+{
+  "orang": {
+    "DS1": "Penjaga buku kampung",
+    "DS2": "Pembaca di pokok zaitun",
+    "DS3": "Pengutus di pintu kota",
+    "DS4": "Pustakawan Masjid Umawi",
+    "DS5": "Pembawa pesan Barada",
+    "T_DS": "Guru Damsyik"
+  },
+  "tempat": {
+    "DS1": "Kampung Idris",
+    "DS2": "Pokok Zaitun Idris",
+    "DS3": "Pintu Kota Lama",
+    "DS4": "Masjid Umawi",
+    "DS5": "Saliran Barada",
+    "T_DS": "Masjid Umawi"
+  },
+  "salam": {
+    "DS1": "Assalamualaikum. Budak-budak kampung sudah bertanya bila kamu akan turun ke kota.",
+    "DS2": "Assalamualaikum. Teduh di sini; duduklah sebentar di bawah zaitun.",
+    "DS3": "Assalamualaikum. Pintu kota ini tidak pernah sunyi.",
+    "DS4": "Assalamualaikum. Buku-buku ini lebih tua daripada saya, jadi kita sentuh dengan lembut.",
+    "DS5": "Assalamualaikum. Hati-hati di tepi air; batunya licin.",
+    "T_DS": "Assalamualaikum. Duduklah. Budak-budak di kampung kamu ada soalan yang baik."
+  },
+  "benda": {
+    "jilid-daun": "jilid kecil bertanda daun",
+    "jilid-bintang": "jilid tebal bertanda bintang",
+    "jilid-ombak": "jilid bertanda ombak",
+    "kotak-daun": "kotak bertanda daun",
+    "kotak-bintang": "kotak bertanda bintang",
+    "kotak-ombak": "kotak bertanda ombak",
+    "lilit": "lilitan reben",
+    "kaki": "kaki kayu",
+    "bucuBatu": "bucu batu tulis",
+    "balang-1": "balang kecil",
+    "balang-2": "balang besar",
+    "kainPengutus": "kain pengutus",
+    "kancing": "kancing beg",
+    "mataKancing": "mata kancing",
+    "tingkapKayu": "tingkap kayu",
+    "kelepak": "kelepak kertas",
+    "reben-belang": "reben belang",
+    "reben-polos": "reben polos merah",
+    "reben-titik": "reben bertitik",
+    "reben-polosHijau": "reben polos hijau",
+    "lakaran": "lakaran budak-budak",
+    "sarungLakaran": "sarung kering",
+    "sarungBasah": "sarung basah",
+    "penjuru": "tab penjuru",
+    "kainKerja": "kain kerja",
+    "kotakPaku": "kotak kayu",
+    "timbunKertas": "timbunan kertas",
+    "pasak": "pasak",
+    "jalurSumber-bulat": "jalur bertanda bulat",
+    "jalurSumber-tiga": "jalur bertanda tiga segi",
+    "tepiPapan-bulat": "tepi bertanda bulat",
+    "tepiPapan-tiga": "tepi bertanda tiga segi",
+    "pendakap": "pendakap siku",
+    "bucuPapan": "bucu papan",
+    "paku": "pasak belakang"
+  },
+  "DS-1": {
+    "tajuk": "Pembaca Negeri Syam",
+    "a": {
+      "arah": "Minta helaian tentang para pembaca Syam daripada penjaga buku di Kampung Idris.",
+      "soal": "Boleh saya lihat helaian tentang para pembaca Syam?",
+      "kata": [
+        "Boleh, sebaik sahaja buku-buku ini kemas. Tiga jilid ini tercabut daripada kotaknya. Masukkan setiap satu ke dalam kotak yang sama tanda dan saiznya."
+      ],
+      "buat": [
+        "Masukkan tiga jilid ke dalam kotaknya."
+      ],
+      "pet": [
+        [
+          "Jilid kecil masuk ke dalam kotak kecil.",
+          "Lihat tanda pada kulit dan tanda di depan kotak."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiga jilid sudah kembali ke kotaknya."
+      ],
+      "siap": [
+        "Inilah helaiannya. Tajuknya: ‘Abdullah bin ‘Amir al-Yahsubi. Budak-budak mahu tahu siapa beliau."
+      ],
+      "lepas": "Bawa buku nota ini kepada pembaca di pokok zaitun.",
+      "nota": {
+        "tajuk": "Helaian dari kampung",
+        "isi": "‘Abdullah bin ‘Amir al-Yahsubi imam bacaan bagi penduduk Syam. Beliau juga dipanggil al-Dimashqi."
+      }
+    },
+    "b": {
+      "arah": "Bawa buku nota kepada pembaca di pokok zaitun Idris.",
+      "soal": "Boleh tuan bacakan tajuk dalam buku nota ini?",
+      "kata": [
+        "Dengan senang hati, tetapi reben penandanya sudah melilit dua dahan. Leraikan bermula dari hujung yang bebas, satu lilitan demi satu lilitan."
+      ],
+      "awal": "Helaian dari kampung belum ada? Tidak mengapa, buku nota ini boleh dibaca dahulu.",
+      "buat": [
+        "Leraikan reben dari hujungnya yang bebas."
+      ],
+      "pet": [
+        [
+          "Cari hujung reben yang tidak terikat pada buku.",
+          "Ikut reben itu dari kanan ke arah buku."
+        ]
+      ],
+      "antara": [
+        "Reben sudah bebas, dan buku nota boleh dibuka."
+      ],
+      "siap": [
+        "Di bawah namanya tertulis: ‘imam penduduk Syam dalam bacaan’. Bawalah kepada guru kamu di Masjid Umawi."
+      ],
+      "nota": {
+        "tajuk": "Tajuk dalam buku nota",
+        "isi": "Buku nota menyebut Ibn ‘Amir sebagai imam penduduk Syam dalam bacaan."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Batu tulis ini untuk budak-budak. Lap habuk kapurnya sehingga bersih, kemudian pasang dua kakinya supaya ia boleh berdiri."
+      ],
+      "buat": [
+        "Lap batu tulis sehingga bersih.",
+        "Pasang dua kaki pada bucu bawahnya."
+      ],
+      "pet": [
+        [
+          "Gerakkan kain ke seluruh permukaan, termasuk tepinya."
+        ],
+        [
+          "Satu kaki di kiri, satu di kanan."
+        ]
+      ],
+      "antara": [
+        "Batu tulis sudah bersih.",
+        "Batu tulis boleh berdiri."
+      ],
+      "siap": "Terima kasih. Papan yang bersih memudahkan mata yang kecil membaca."
+    },
+    "ajar": {
+      "isi": [
+        "Dalam riwayat hidup seorang pembaca, kata ‘imam’ di sini bermaksud orang yang menjadi ikutan dalam bacaan al-Quran.",
+        "Syam ialah nama sebuah wilayah yang luas, dan Damsyik salah sebuah kotanya.",
+        "Kisah kota Damsyik yang lain kita simpan di bahagiannya sendiri dalam jurnal. Hari ini kita bercerita tentang bacaan."
+      ]
+    },
+    "t": {
+      "kata": "Perkenalkan imam pada helaian ini kepada seorang budak, dan terangkan apa yang orang pelajari daripadanya.",
+      "petunjuk": "Gunakan kata yang menyebut bidang ilmunya.",
+      "hasil": "Penjaga buku kampung pula meminta sebuah rajah guru dan murid untuk budak-budak.",
+      "1": {
+        "tajuk": "Padankan nama dengan wilayah",
+        "arah": "Pasangkan nama imam dengan wilayah tempat beliau memimpin bacaan.",
+        "negeri": {
+          "arah": "Letakkan satu wilayah di sebelah namanya.",
+          "kad": {
+            "mesir": "Mesir",
+            "syam": "Syam",
+            "hijaz": "Hijaz"
+          },
+          "bekas": {
+            "ibnamir": "‘Abdullah bin ‘Amir al-Yahsubi"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Bina satu ayat",
+        "arah": "Lengkapkan ayat untuk budak-budak, kemudian terangkan dengan mudah.",
+        "ayat": {
+          "arah": "Isi tiga tempat kosong ini.",
+          "ayat": [
+            "Penduduk [1] belajar daripada [2] dalam ilmu [3]."
+          ],
+          "kad": {
+            "bacaan": "bacaan al-Quran",
+            "niaga": "perniagaan",
+            "syam": "Syam",
+            "mesir": "Mesir"
+          }
+        },
+        "maksud": {
+          "arah": "Bagaimanakah kamu menerangkannya kepada seorang budak?",
+          "kad": {
+            "gabenor": "Beliau memerintah seluruh negeri Syam.",
+            "ajar": "Beliau mengajar orang di Syam membaca al-Quran dengan betul.",
+            "pertama": "Beliau orang pertama yang tinggal di Damsyik."
+          }
+        }
+      }
+    }
+  },
+  "DS-2": {
+    "tajuk": "Dua Murid di Jidar",
+    "a": {
+      "arah": "Minta jalur jidar yang pertama daripada pengutus di pintu kota.",
+      "soal": "Tuan membawa jalur jidar yang pertama?",
+      "kata": [
+        "Ada di dalam beg ini, tetapi kancingnya tercabut dan jatuh dekat balang air. Tolong carikan, kemudian pasang semula; saya tidak berani berjalan dengan beg yang terbuka."
+      ],
+      "buat": [
+        "Cari kancing beg yang jatuh.",
+        "Pasang kancing itu pada matanya."
+      ],
+      "pet": [
+        [
+          "Alihkan balang satu demi satu."
+        ],
+        [
+          "Letakkan kancing pada ruang yang ditanda di depan beg."
+        ]
+      ],
+      "antara": [
+        "Kancing sudah dijumpai.",
+        "Beg sudah boleh ditutup."
+      ],
+      "siap": [
+        "Inilah jalurnya: Yahya bin al-Harith al-Dhimari, antara mereka yang membentangkan bacaannya kepada Ibn ‘Amir."
+      ],
+      "lepas": "Pustakawan di Masjid Umawi menyimpan baris yang selebihnya.",
+      "nota": {
+        "tajuk": "Jalur jidar pertama",
+        "isi": "Yahya bin al-Harith al-Dhimari membentangkan bacaannya kepada Ibn ‘Amir."
+      }
+    },
+    "b": {
+      "arah": "Minta baris selebihnya daripada pustakawan di Masjid Umawi.",
+      "soal": "Boleh saya baca baris selebihnya?",
+      "kata": [
+        "Barisnya ada di jidar yang berhias itu. Luncurkan tingkap kayu ini ke atasnya, kemudian angkat kelepak kertas yang menutup tulisannya."
+      ],
+      "awal": "Belum berjumpa pengutus di pintu kota? Tidak mengapa, baris ini boleh dibaca dahulu.",
+      "buat": [
+        "Luncurkan tingkap kayu ke jidar yang berhias.",
+        "Angkat kelepak kertas."
+      ],
+      "pet": [
+        [
+          "Jidar yang berhias berada di sebelah kiri.",
+          "Bawa tingkap ke kiri, kemudian ke atas sedikit."
+        ],
+        [
+          "Ketik kelepak di dalam tingkap."
+        ]
+      ],
+      "antara": [
+        "Tingkap sudah tepat di atas jidar.",
+        "Baris itu kelihatan."
+      ],
+      "siap": [
+        "Baris ini menyebut ‘Abd al-Rahman bin ‘Amir, saudara Ibn ‘Amir. Beliau juga membentangkan bacaannya kepada Ibn ‘Amir."
+      ],
+      "nota": {
+        "tajuk": "Seorang saudara",
+        "isi": "Saudara Ibn ‘Amir, ‘Abd al-Rahman bin ‘Amir, juga membentangkan bacaannya kepada beliau."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Ambil dua reben daripada dulang bekalan: satu yang berbelang dan satu yang bertitik. Coraknya berlainan supaya setiap orang dapat membezakannya."
+      ],
+      "buat": [
+        "Ambil reben belang dan reben bertitik."
+      ],
+      "pet": [
+        [
+          "Perhatikan coraknya, bukan warnanya.",
+          "Dua reben polos ditinggalkan di dulang."
+        ]
+      ],
+      "antara": [
+        "Dua reben sudah diambil."
+      ],
+      "siap": "Terima kasih. Satu untuk hubungan pengajaran, satu untuk hubungan keluarga."
+    },
+    "ajar": {
+      "isi": [
+        "Kita baca satu baris bersama-sama. ‘Membentangkan bacaannya kepada’ ialah kata tentang pengajaran.",
+        "‘Saudaranya’ ialah kata tentang keluarga. Satu kata tidak menggantikan kata yang lain.",
+        "‘Abd al-Rahman mempunyai kedua-duanya: beliau saudara Ibn ‘Amir, dan rekod juga menyebut beliau membaca kepadanya. Yahya hanya mempunyai yang pertama."
+      ]
+    },
+    "t": {
+      "kata": "Letakkan dua murid ini pada rajah pengajaran. Tambah tanda keluarga di tempat yang disokong oleh rekod, dan terangkan beza dua jenis tanda kamu.",
+      "petunjuk": "Perenggan itu menerangkan jenis pengajaran dahulu. Cari satu kata tambahan yang menerangkan hubungan keluarga.",
+      "hasil": "Guru memberi Idris satu salinan bersih rajah dua cabang itu.",
+      "1": {
+        "tajuk": "Lukis pokok pengajaran",
+        "arah": "Lukis arah pengajaran daripada Ibn ‘Amir kepada murid-muridnya.",
+        "pokok": {
+          "arah": "Setiap anak panah bermula daripada guru."
+        }
+      },
+      "2": {
+        "tajuk": "Tambah lapisan kedua",
+        "arah": "Tambah tanda keluarga, gariskan buktinya, kemudian terangkan bezanya.",
+        "lapis": {
+          "arah": "Dua anak panah pengajaran sudah ada. Tambah tali keluarga di tempat yang disokong."
+        },
+        "kata": {
+          "arah": "Baris yang sama dibaca dua kali: gariskan kata keluarga, kemudian kata pengajaran.",
+          "keluarga": {
+            "nama": "Kata yang menunjukkan keluarga",
+            "teks": [
+              "‘Abd al-Rahman",
+              "saudaranya",
+              "membentangkan bacaannya",
+              "kepada Ibn ‘Amir"
+            ]
+          },
+          "belajar": {
+            "nama": "Kata yang menunjukkan pengajaran",
+            "teks": [
+              "‘Abd al-Rahman",
+              "saudaranya",
+              "membentangkan bacaannya",
+              "kepada Ibn ‘Amir"
+            ]
+          }
+        },
+        "sebab": {
+          "arah": "Apakah beza dua jenis tanda ini?",
+          "kad": {
+            "samaSahaja": "Tiada beza; setiap saudara pasti seorang murid.",
+            "berbeza": "Tali keluarga menunjukkan persaudaraan, anak panah menunjukkan bacaan; setiap satu ada buktinya sendiri.",
+            "semuaSaudara": "Kedua-dua murid itu saudara Ibn ‘Amir."
+          }
+        }
+      }
+    }
+  },
+  "DS-3": {
+    "tajuk": "Papan Ajar untuk Kampung",
+    "a": {
+      "arah": "Jumpa pembawa pesan di Saliran Barada dan minta lakaran budak-budak.",
+      "soal": "Tuan membawa lakaran budak-budak kampung?",
+      "kata": [
+        "Ada, tetapi air memercik di sini. Masukkan lakaran ke dalam sarung yang kering, kemudian lipat kedua-dua tab penjuru menutupi mulutnya."
+      ],
+      "buat": [
+        "Masukkan lakaran ke dalam sarung yang kering.",
+        "Lipat kedua-dua tab penjuru."
+      ],
+      "pet": [
+        [
+          "Satu sarung bertompok air. Pilih yang satu lagi."
+        ],
+        [
+          "Ketik tab di kiri, kemudian di kanan."
+        ]
+      ],
+      "antara": [
+        "Lakaran sudah di dalam sarung.",
+        "Lakaran selamat menyeberang."
+      ],
+      "siap": [
+        "Budak-budak melukis: Ibn ‘Amir, kemudian Yahya, kemudian ‘Abd al-Rahman, dalam satu rantaian.",
+        "Saya sertakan juga senarai murid daripada rekod Ibn ‘Amir. Bandingkan kedua-duanya nanti."
+      ],
+      "lepas": "Kembali ke Kampung Idris dan minta papan ajar yang kosong.",
+      "nota": {
+        "tajuk": "Lakaran dan senarai",
+        "isi": "Lakaran budak-budak menyusun nama dalam satu rantaian. Senarai murid menyebut Yahya dan ‘Abd al-Rahman, kedua-duanya membentangkan bacaan kepada Ibn ‘Amir."
+      }
+    },
+    "b": {
+      "arah": "Kembali ke Kampung Idris dan minta papan ajar daripada penjaga buku.",
+      "soal": "Boleh kami gunakan papan ajar yang kosong itu?",
+      "kata": [
+        "Boleh, tetapi dua pasaknya hilang di meja kerja ini. Cari pasak itu dahulu, kemudian lekatkan jalur sumber mengikut tanda di tepinya."
+      ],
+      "awal": "Lakaran budak-budak belum diambil? Tidak mengapa, papan ini boleh disiapkan dahulu.",
+      "buat": [
+        "Cari dua pasak yang hilang.",
+        "Lekatkan setiap jalur pada tepi yang sama tandanya."
+      ],
+      "pet": [
+        [
+          "Lihat di bawah kain dan di belakang kertas."
+        ],
+        [
+          "Satu jalur bertanda bulat, satu lagi bertanda tiga segi."
+        ]
+      ],
+      "antara": [
+        "Dua pasak sudah dijumpai.",
+        "Dua jalur sumber sudah dilekatkan."
+      ],
+      "siap": [
+        "Setiap jalur menyebut seorang murid Ibn ‘Amir, imam bacaan bagi penduduk Syam. Bawalah papan ini kepada guru kamu."
+      ],
+      "nota": {
+        "tajuk": "Papan dengan dua jalur",
+        "isi": "Jalur pertama menyebut Yahya, jalur kedua menyebut ‘Abd al-Rahman. Setiap satu membentangkan bacaannya kepada Ibn ‘Amir."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Bucu papan ini longgar. Putar kedua-dua pendakap sehingga memeluk bucunya, kemudian ketatkan dengan pasak dari belakang."
+      ],
+      "buat": [
+        "Putar dan pasang dua pendakap pada bucu bawah.",
+        "Tekan dua pasak sehingga ketat."
+      ],
+      "pet": [
+        [
+          "Ketik pendakap untuk memutarnya sebelum dipasang.",
+          "Dua lengan pendakap mengikut dua tepi papan."
+        ],
+        [
+          "Satu pasak pada setiap pendakap."
+        ]
+      ],
+      "antara": [
+        "Bucu papan sudah kukuh.",
+        "Papan sudah siap digunakan."
+      ],
+      "siap": "Bagus. Papan ini akan dipegang oleh banyak tangan kecil."
+    },
+    "ajar": {
+      "isi": [
+        "Senarai murid memberitahu siapa yang membaca kepada seorang guru. Ia tidak memberitahu bahawa murid pertama mengajar murid kedua.",
+        "Untuk melukis anak panah antara dua murid, kita perlukan ayat yang menyebutnya dengan jelas.",
+        "Jika ayat itu tiada, kita tidak melukisnya. Kita juga tidak mengatakan ia mustahil; kita cuma menyebut apa yang tercatat."
+      ]
+    },
+    "t": {
+      "kata": "Satu draf menunjukkan Ibn ‘Amir → Yahya → ‘Abd al-Rahman hanya kerana namanya berturutan. Semak dakwaan itu, dan buat sebuah papan ajar untuk budak-budak.",
+      "petunjuk": "Cari orang yang menerima bacaan murid-murid itu. Adakah baris itu benar-benar menamakan seorang guru di tengah-tengah mereka?",
+      "hasil": "Papan yang diluluskan dihantar ke Kampung Idris. Budak-budak akan membacanya pada lawatan kamu yang berikut.",
+      "1": {
+        "tajuk": "Semak satu rantaian",
+        "arah": "Bandingkan rantaian ini dengan senarai murid.",
+        "rantai": {
+          "arah": "Tandakan hubungan yang tidak disokong oleh senarai itu.",
+          "kad": {
+            "ibnamirYahya": "Ibn ‘Amir → Yahya",
+            "yahyaSaudara": "Yahya → ‘Abd al-Rahman",
+            "ibnamirSaudara": "Ibn ‘Amir → ‘Abd al-Rahman"
+          }
+        },
+        "sebab": {
+          "arah": "Mengapakah kamu menandainya?",
+          "kad": {
+            "susunan": "Susunan nama sahaja tidak menunjukkan siapa mengajar siapa; senarai itu menyebut kedua-duanya membaca kepada Ibn ‘Amir.",
+            "saudara": "Seorang saudara tidak boleh menjadi murid.",
+            "tiada": "Kedua-dua murid itu tidak pernah membaca kepada sesiapa."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Buat poster pengajaran",
+        "arah": "Lukis dua cabang, kemudian susun poster dengan petunjuk anak panah yang jelas.",
+        "cabang": {
+          "arah": "Lukis hubungan pengajaran yang disokong oleh senarai."
+        },
+        "poster": {
+          "arah": "Pilih satu tajuk, kemudian susun: imam, dua muridnya, dan satu petunjuk anak panah.",
+          "kad": {
+            "rantaian": "Ibn ‘Amir, Yahya, ‘Abd al-Rahman: Satu Rantaian",
+            "satuGuru": "Seorang Guru, Dua Murid",
+            "cabangSyam": "Dua Cabang Bacaan di Syam",
+            "muridYahya": "Yahya bin al-Harith membaca kepada Ibn ‘Amir.",
+            "panahKeluarga": "Tanda → bermaksud ‘saudara kepada’.",
+            "imam": "Ibn ‘Amir imam bacaan bagi penduduk Syam.",
+            "yahyaMengajar": "Yahya mengajarkan bacaan kepada ‘Abd al-Rahman.",
+            "muridSaudara": "‘Abd al-Rahman, saudaranya, juga membaca kepadanya.",
+            "panahAjar": "Tanda → bermaksud ‘mengajarkan bacaan kepada’.",
+            "panahDaripada": "Ikut anak panah: ia bermula daripada guru dan sampai kepada murid."
+          }
+        }
+      }
+    }
+  }
+}

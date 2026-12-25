@@ -40,6 +40,8 @@ interface Asas {
   hias?: Benda[]
   /** What shows once the stage is done: the page made whole, the paper under the cover. */
   akhir?: Benda[]
+  /** Offers a stronger contrast: faint marks to be seen against the light. */
+  kontras?: boolean
 }
 
 /** Look behind things: open or move each, then pick up what was under it. */
@@ -54,13 +56,17 @@ export interface Padan extends Asas {
   slot: { id: string; at: V3; r?: number; c?: number; terima: string[]; /** what marks the place */ rupa?: Benda }[]
   /** The places are filled one after another. */
   tertib?: boolean
+  /** The pieces lie in a stack, the top one first: only that one can be lifted. */
+  susun?: boolean
   /** Pieces must also be turned right way up: quarter turns each starts with. */
   putar?: Record<string, number>
 }
 /** Slide things until they line up. Values run from 0 to 1 along the way. */
 export interface Geser extends Asas {
   jenis: 'geser'
-  benda: { id: string; benda: Benda; dari: V3; ke: V3; /** where along the way it starts and belongs */ mula: number; sasar: number; /** a second way across (0 to 1) */ lintang?: { ke: V3; mula: number; sasar: number } }[]
+  /** Offers to line everything up with one tap. */
+  selaras?: boolean
+  benda: { id: string; benda: Benda; dari: V3; ke: V3; /** where along the way it starts and belongs */ mula: number; sasar: number; /** a second way across (0 to 1): how far, not where */ lintang?: { ke: V3; mula: number; sasar: number } }[]
 }
 /** Rub or brush a sheet until what is under shows. */
 export interface Gosok extends Asas {
@@ -180,8 +186,8 @@ export interface Penemuan {
   peringkat: Peringkat[]
   /** Statements it brings (keys of bukti.ts). */
   bukti: string[]
-  /** Walk with a guest from the first point, by the others, to the last, before the table. */
-  iring?: { tetamu: string; lalu: string[] }
+  /** First walk with them (iring.ts): from where they wait, by these points, to their own place. `tanda`: the points marked on the way. */
+  iring?: { jalan: [number, number][]; tanda: number[] }
 }
 export interface Misi {
   a: Penemuan

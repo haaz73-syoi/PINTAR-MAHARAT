@@ -8,8 +8,9 @@ import { kotakBentuk, koyakan, type Titik } from './bentuk'
  *
  *   helai   a sheet            k: baris, tajuk, tanda, lipat, bingkai, surih, tua, peta, cap, motif,
  *                              emas (gold on leather), debu, basah, kapur (chalk), anyam (a woven mat),
- *                              and a printed sign: sudut:daun, tengah:ombak, bawah:tiga … (see `cop`)
- *   cebis   a torn piece       k: "1/3" (which of how many), then as helai
+ *                              and a printed sign: sudut:daun, tengah:ombak, atas|bawah|kiri|kanan:tiga (see `cop`);
+ *                              takuk:atas2 (two notches cut from the upper edge), takuk:sudut1 (a corner cut away)
+ *   cebis   a torn piece       k: "1/3" (which of how many; "0/2/3": torn along another line), then as helai
  *   rangka  a dashed place     k: kotak, bulat, bintang, panah, cebis:1/3
  *   alur    a groove cut in the wood
  *   tanda   a printed mark, for lining up
@@ -218,7 +219,10 @@ function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
         ctx.fillRect(x * s + 1, y * s + 1, s - 2, s - 2)
       }
   }
-  const atas = b.t ? 0.52 : ada('tajuk') ? 0.27 : 0.13
+  // Printed signs along the border keep the lines of writing off them.
+  const cetak = (q: string) => pola.some((k) => k.startsWith(`${q}:`))
+  const [x0, x1] = cetak('kiri') || cetak('kanan') ? [0.25, 0.75] : [0.13, 0.87]
+  const atas = b.t ? 0.52 : cetak('atas') ? 0.34 : ada('tajuk') ? 0.27 : 0.13
   if (ada('tajuk') && !b.t) {
     ctx.fillStyle = RED
     for (const [y, l] of [[0.125, 0.42], [0.175, 0.3]]) {
@@ -227,7 +231,7 @@ function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
       ctx.fill()
     }
   }
-  if (ada('baris')) baris(ctx, W * 0.13, W * 0.87, H * (b.t ? 0.6 : atas), H * 0.88, Math.max(9, H * (W > H ? 0.085 : 0.055)), benih)
+  if (ada('baris')) baris(ctx, W * x0, W * x1, H * (b.t ? 0.6 : atas), H * 0.88, Math.max(9, H * (W > H ? 0.085 : 0.055)), benih)
   if (ada('kapur')) for (const [x0, x1, y0, y1] of [[0.12, 0.6, 0.24, 0.5], [0.45, 0.9, 0.62, 0.84]]) baris(ctx, W * x0, W * x1, H * y0, H * y1, H * 0.13, benih + y0 * 90, 'rgb(236 234 224 / 0.78)')
   if (b.t) nama(ctx, b.t, W / 2, ada('baris') ? H * 0.31 : H / 2, W * 0.82, ada('baris') ? H * 0.46 : H * 0.94, ada('emas') ? '#e9c275' : INK)
   const warna = ada('emas') ? '#dcae58' : RED
@@ -236,6 +240,9 @@ function isiHelai(ctx: Ctx, W: number, H: number, b: Benda, pola: string[]) {
     if (di === 'sudut') for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) cop(ctx, jenis, x ? W - m * 0.16 : m * 0.16, y ? H - m * 0.16 : m * 0.16, m * 0.085, warna)
     else if (di === 'tengah') cop(ctx, jenis, W / 2, H / 2, m * 0.25, warna)
     else if (di === 'bawah') cop(ctx, jenis, W / 2, H - m * 0.2, m * 0.12, warna)
+    else if (di === 'atas') cop(ctx, jenis, W / 2, m * 0.19, m * 0.1, warna)
+    else if (di === 'kiri') cop(ctx, jenis, m * 0.19, H / 2, m * 0.1, warna)
+    else if (di === 'kanan') cop(ctx, jenis, W - m * 0.19, H / 2, m * 0.1, warna)
   }
   if (ada('debu') || ada('basah')) {
     const r = acak(benih + 3)
@@ -336,8 +343,8 @@ export function lukis(b: Benda): Lukisan {
   const [w0, d0] = b.u ?? SAIZ[b.m] ?? [0.1, 0.1]
   const pola = (b.k ?? '').split(',')
   if (b.m === 'cebis') {
-    const [i, n] = pola[0].split('/').map(Number)
-    const bentuk = koyakan([w0, d0], n as 2 | 3)[i]
+    const [i, n, lain] = pola[0].split('/').map(Number)
+    const bentuk = koyakan([w0, d0], n as 2 | 3, lain)[i]
     const k = kotakBentuk(bentuk)
     const [penuh, isi, s] = kanvas(w0, d0)
     kertas(isi, penuh.width, penuh.height, b.w ?? '#e6d4a9', true, 5)
@@ -371,8 +378,8 @@ export function lukis(b: Benda): Lukisan {
   if (b.m === 'rangka') {
     const [jenis, cebis] = pola[0].split(':')
     if (cebis) {
-      const [i, n] = cebis.split('/').map(Number)
-      const bentuk = koyakan([w0, d0], n as 2 | 3)[i]
+      const [i, n, lain] = cebis.split('/').map(Number)
+      const bentuk = koyakan([w0, d0], n as 2 | 3, lain)[i]
       const k = kotakBentuk(bentuk)
       const [c, ctx, s] = kanvas(k.w + 0.008, k.d + 0.008)
       jejak(ctx, bentuk, ([x, y]) => [(x - k.x) * s + c.width / 2, (y - k.y) * s + c.height / 2])
@@ -473,9 +480,43 @@ export function lukis(b: Benda): Lukisan {
         ctx.strokeRect(0, 0, W, H)
       } else kertas(ctx, W, H, b.w ?? '#ecdcb6', pola.includes('tua'), benihOf(b.id))
       isiHelai(ctx, W, H, b, pola)
-      return { canvas: c, w: w0, d: d0, lut: surih }
+      const takuk = pola.find((k) => k.startsWith('takuk:'))
+      if (takuk) potongTakuk(ctx, W, H, takuk.slice(6))
+      return { canvas: c, w: w0, d: d0, lut: surih || !!takuk }
     }
   }
+}
+
+/** Notches cut from a sheet: how many along which edge ("atas2"), or one corner cut away ("sudut1" to "sudut4", as one reads). */
+function potongTakuk(ctx: Ctx, W: number, H: number, takuk: string) {
+  const [, di, n] = /^([a-z]+)(\d)$/.exec(takuk) ?? []
+  const m = Math.min(W, H)
+  ctx.beginPath()
+  if (di === 'sudut') {
+    const [x, y] = [n === '1' || n === '3' ? 0 : W, +n < 3 ? 0 : H]
+    const [a, b] = [x ? -m * 0.24 : m * 0.24, y ? -m * 0.24 : m * 0.24]
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + a, y)
+    ctx.lineTo(x + a / 2, y + b / 2)
+    ctx.lineTo(x, y + b)
+    ctx.closePath()
+  } else {
+    const tegak = di === 'kiri' || di === 'kanan'
+    const r = m * 0.075
+    for (let i = 0; i < +n; i++) {
+      const t = 0.5 + (i - (+n - 1) / 2) * 0.17
+      const [x, y] = tegak ? [di === 'kanan' ? W : 0, H * t] : [W * t, di === 'bawah' ? H : 0]
+      ctx.moveTo(x + r, y)
+      ctx.arc(x, y, r, 0, 7)
+    }
+  }
+  // The cut edge is a little darker than the sheet.
+  ctx.strokeStyle = 'rgb(84 52 20 / 0.7)'
+  ctx.lineWidth = m * 0.022
+  ctx.stroke()
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.fill()
+  ctx.globalCompositeOperation = 'source-over'
 }
 
 function garisRangka(ctx: Ctx, s: number, warna = '#f1d9a0') {

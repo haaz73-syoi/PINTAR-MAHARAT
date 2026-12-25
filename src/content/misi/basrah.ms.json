@@ -1,0 +1,462 @@
+{
+  "orang": {
+    "BS1": "Jurumudi jeti",
+    "BS2": "Kerani gudang kurma",
+    "BS3": "Pendayung terusan",
+    "BS4": "Penjaga daftar masjid jamek",
+    "BS5": "Penyalin di al-Mirbad",
+    "BS6": "Penjaga daftar Masjid Tok",
+    "T_BS": "Guru Basrah"
+  },
+  "tempat": {
+    "BS1": "Jeti Umar",
+    "BS2": "Gudang Kurma",
+    "BS3": "Terusan al-Ubullah",
+    "BS4": "Masjid Jamek Basrah",
+    "BS5": "Pasar al-Mirbad",
+    "BS6": "Masjid Tok",
+    "T_BS": "Masjid Tok"
+  },
+  "salam": {
+    "BS1": "Assalamualaikum. Perahu ini baru sahaja ditambat; hati-hati, papannya masih basah.",
+    "BS2": "Assalamualaikum. Hati-hati dengan peti; musim kurma, gudang ini penuh.",
+    "BS3": "Assalamualaikum. Terusan ini tenang pada waktu begini.",
+    "BS4": "Assalamualaikum. Rendahkan suara sedikit; ada halaqah di sebelah sana.",
+    "BS5": "Assalamualaikum. Angin tadi menerbangkan separuh kerja saya!",
+    "BS6": "Assalamualaikum. Tok kamu selalu duduk di sudut itu.",
+    "T_BS": "Assalamualaikum. Duduklah. Surat untuk Tok itu, mari kita sempurnakan bersama."
+  },
+  "benda": {
+    "bangku": "bangku perahu",
+    "kotakSimpan": "kotak simpanan",
+    "sampulTok": "sampul Tok",
+    "laciKerani": "laci kerani",
+    "dulang-daun": "dulang bertanda daun",
+    "dulang-ombak": "dulang bertanda ombak",
+    "dulang-bintang": "dulang bertanda bintang",
+    "lipatan": "lipatan peta",
+    "pemberat": "pemberat kertas",
+    "penyokong": "penyokong kayu",
+    "sisi": "sisi kulit buku",
+    "tingkap": "tingkap halaman",
+    "pemegang-bintang": "pemegang cap bintang",
+    "pemegang-bulat": "pemegang cap bulat",
+    "pemegang-petak": "pemegang cap petak",
+    "pemegang-tiga": "pemegang cap tiga segi",
+    "tapak-bintang": "tapak bintang",
+    "tapak-bulat": "tapak bulat",
+    "tapak-petak": "tapak petak",
+    "tapak-tiga": "tapak tiga segi",
+    "tirai": "kain tirai",
+    "halaman": "halaman",
+    "bakulKertas": "bakul kertas",
+    "sarungNota": "sarung nota",
+    "bungkusan": "bungkusan",
+    "petikan-bulat": "petikan bertanda bulat",
+    "petikan-bintang": "petikan bertanda bintang",
+    "bingkai-bulat": "bingkai bertanda bulat",
+    "bingkai-bintang": "bingkai bertanda bintang",
+    "sampulBersih": "sampul bersih",
+    "lilinMeterai": "lilin meterai"
+  },
+  "BS-1": {
+    "tajuk": "Dua Nama",
+    "a": {
+      "arah": "Tanya jurumudi di Jeti Umar tentang sampul surat Tok.",
+      "soal": "Ada sampul surat untuk Tok saya di perahu ini?",
+      "kata": [
+        "Ada, saya simpan supaya tidak terkena air, tetapi saya sudah lupa di mana. Cari di bawah dua bangku dan di dalam kotak. Meterainya bertanda ombak."
+      ],
+      "buat": [
+        "Cari sampul yang bermeterai ombak."
+      ],
+      "pet": [
+        [
+          "Angkat bangku satu demi satu.",
+          "Kotak di hujung perahu juga boleh dibuka."
+        ]
+      ],
+      "antara": [
+        "Inilah sampulnya: meterai Tok masih utuh."
+      ],
+      "siap": [
+        "Di luarnya tertulis satu nama: Ya‘qub bin Ishaq al-Hadrami. Tok meminta profilnya dibacakan kepada muridnya."
+      ],
+      "lepas": "Bawa sampul itu ke gudang kurma. Kerani di sana menyimpan slip yang kedua.",
+      "nota": {
+        "tajuk": "Profil pertama",
+        "isi": "Ya‘qub bin Ishaq al-Hadrami imam dan guru bacaan di Basrah."
+      }
+    },
+    "b": {
+      "arah": "Bawa sampul ke Gudang Kurma dan minta slip yang kedua daripada kerani.",
+      "soal": "Boleh saya ambil slip yang kedua?",
+      "kata": [
+        "Slipnya ada di dalam laci saya, tetapi tiga peti kurma menghalang jalan. Tolak setiap peti ke petak yang ditanda; peti hanya boleh ditolak, tidak boleh ditarik."
+      ],
+      "awal": "Belum berjumpa jurumudi? Tidak mengapa, slip ini boleh diambil dahulu.",
+      "buat": [
+        "Tolak tiga peti ke petak yang ditanda.",
+        "Buka laci kerani."
+      ],
+      "pet": [
+        [
+          "Berdiri di belakang peti untuk menolaknya ke hadapan.",
+          "Kalau tersekat, undur satu langkah atau susun semula dari mula."
+        ],
+        [
+          "Laci di sebelah kiri atas."
+        ]
+      ],
+      "antara": [
+        "Jalan ke meja kerani sudah terbuka.",
+        "Slip kedua sudah dijumpai."
+      ],
+      "siap": [
+        "Pada slip ini, di sebelah nama Abu ‘Amr, tertulis satu gelaran: ‘guru para pembaca di Basrah’."
+      ],
+      "nota": {
+        "tajuk": "Slip kedua",
+        "isi": "Di sebelah nama Abu ‘Amr bin al-‘Ala’ tertulis gelaran ‘guru para pembaca di Basrah’."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Tiga dulang ini untuk surat tiga keluarga. Letakkan sampul Tok di dalam dulang yang sama tandanya dengan meterai itu."
+      ],
+      "buat": [
+        "Letakkan sampul di dalam dulang yang sama tandanya."
+      ],
+      "pet": [
+        [
+          "Meterai Tok bertanda ombak.",
+          "Lihat tanda di hujung setiap dulang."
+        ]
+      ],
+      "antara": [
+        "Sampul Tok berada di dulangnya sendiri."
+      ],
+      "siap": "Terima kasih. Surat yang betul, di tempat yang betul."
+    },
+    "ajar": {
+      "isi": [
+        "Ada kata yang menjadi sebahagian daripada nama, dan ada kata yang menerangkan tugas.",
+        "Al-Hadrami sebahagian daripada nama Ya‘qub. Dengan nama yang lengkap, kita tahu Ya‘qub yang mana.",
+        "‘Guru para pembaca di Basrah’ pula menerangkan peranan Abu ‘Amr. Kedua-duanya guru bacaan di kota ini."
+      ]
+    },
+    "t": {
+      "kata": "Perkenalkan dua orang pembaca ini kepada murid Tok. Lengkapkan nama Ya‘qub, dan terangkan gelaran di sebelah nama Abu ‘Amr.",
+      "petunjuk": "Lihat frasa mana yang berada pada baris nama, dan frasa mana yang menerangkan kerja mengajar.",
+      "hasil": "Murid Tok menghantar sehelai peta pengajian yang masih berlipat. Pendayung di terusan menyimpannya.",
+      "1": {
+        "tajuk": "Kata yang hilang",
+        "arah": "Lengkapkan nama pada baris pertama.",
+        "nama": {
+          "arah": "Pilih hujung nama yang betul.",
+          "ayat": [
+            "Ya‘qub bin Ishaq [1]"
+          ],
+          "kad": {
+            "makki": "al-Makki",
+            "hadrami": "al-Hadrami",
+            "yahsubi": "al-Yahsubi"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Terangkan satu gelaran",
+        "arah": "Terangkan gelaran Abu ‘Amr dengan bahasa harian.",
+        "gelaran": {
+          "arah": "Gelarannya: ‘guru para pembaca di Basrah’. Isi dua tempat kosong ini.",
+          "ayat": [
+            "Abu ‘Amr [1] orang-orang yang membaca al-Quran di [2]."
+          ],
+          "kad": {
+            "belajar": "belajar daripada",
+            "mengajar": "mengajar",
+            "niaga": "berniaga dengan"
+          }
+        },
+        "maksud": {
+          "arah": "Apakah yang ditunjukkan oleh gelaran itu?",
+          "kad": {
+            "tua": "Beliau orang yang paling tua di Basrah.",
+            "satu": "Beliau satu-satunya pembaca di Basrah.",
+            "guru": "Beliau guru dan rujukan bagi para pembaca di Basrah."
+          }
+        }
+      }
+    }
+  },
+  "BS-2": {
+    "tajuk": "Empat Tempat Belajar",
+    "a": {
+      "arah": "Minta peta pengajian yang berlipat daripada pendayung di Terusan al-Ubullah.",
+      "soal": "Boleh saya buka peta pengajian itu?",
+      "kata": [
+        "Boleh, tetapi kertasnya sudah lama. Buka lipatan yang paling atas dahulu, kemudian yang di bawahnya. Letakkan pemberat supaya angin tidak menutupnya semula."
+      ],
+      "buat": [
+        "Buka empat lipatan, bermula dengan yang paling atas.",
+        "Letakkan satu pemberat pada setiap lipatan."
+      ],
+      "pet": [
+        [
+          "Lipatan yang paling atas tidak ditindih oleh lipatan lain.",
+          "Bahagian belakang dahulu, kemudian depan, kiri dan kanan."
+        ],
+        [
+          "Setiap lipatan mendapat satu pemberat."
+        ]
+      ],
+      "antara": [
+        "Peta sudah terbuka sepenuhnya.",
+        "Peta terhampar rata, dan angin tidak dapat menutupnya."
+      ],
+      "siap": [
+        "Empat kota disebut di sini: Makkah, Madinah, Kufah dan Basrah. Di kota-kota inilah Abu ‘Amr membaca kepada guru-gurunya. Peta ini tidak menyebut kota mana yang dahulu."
+      ],
+      "lepas": "Jumpa penjaga daftar di Masjid Jamek Basrah. Dia menyimpan nama guru-gurunya.",
+      "nota": {
+        "tajuk": "Peta empat kota",
+        "isi": "Abu ‘Amr membaca kepada guru-guru di Makkah, Madinah, Kufah dan Basrah. Senarai ini bukan urutan perjalanan."
+      }
+    },
+    "b": {
+      "arah": "Jumpa penjaga daftar di Masjid Jamek Basrah.",
+      "soal": "Boleh saya lihat nama guru-guru dalam buku lama itu?",
+      "kata": [
+        "Kulitnya sudah rapuh. Letakkan dua penyokong di bawah sisi kulitnya dahulu, barulah buka dua tingkap kecil pada halamannya."
+      ],
+      "awal": "Peta di terusan belum dibuka? Tidak mengapa, buku ini boleh dibaca dahulu.",
+      "buat": [
+        "Letakkan satu penyokong di bawah setiap sisi kulit buku.",
+        "Buka dua tingkap pada halaman."
+      ],
+      "pet": [
+        [
+          "Satu penyokong di kiri, satu di kanan."
+        ],
+        [
+          "Ketik penutup kertas pada setiap halaman."
+        ]
+      ],
+      "antara": [
+        "Buku sudah disokong dengan selamat.",
+        "Dua nama guru kelihatan."
+      ],
+      "siap": [
+        "Pada halaman Abu ‘Amr: Ibn Kathir antara gurunya. Pada halaman Ya‘qub: Sallam al-Tawil gurunya."
+      ],
+      "nota": {
+        "tajuk": "Dua nama guru",
+        "isi": "Abu ‘Amr membaca kepada Ibn Kathir. Ya‘qub membaca kepada Sallam al-Tawil."
+      }
+    },
+    "bantu": {
+      "kata": [
+        "Kita perlukan empat cap untuk peta nanti. Pasangkan setiap pemegang pada tapak yang sama bentuknya."
+      ],
+      "buat": [
+        "Pasangkan empat pemegang pada tapaknya."
+      ],
+      "pet": [
+        [
+          "Lihat bentuk di hujung pemegang: bintang, bulat, petak dan tiga segi."
+        ]
+      ],
+      "antara": [
+        "Empat cap sudah siap."
+      ],
+      "siap": "Terima kasih. Dengan cap ini, tempat-tempat pada peta dapat ditanda dengan jelas."
+    },
+    "ajar": {
+      "isi": [
+        "Senarai tempat bukan peta perjalanan. Ia memberitahu di mana, tetapi tidak memberitahu yang mana dahulu.",
+        "Dua profil Basrah berkongsi satu perkara: Abu ‘Amr dan Ya‘qub sama-sama mengajar bacaan di sini.",
+        "Yang membezakan ialah nama gurunya. Abu ‘Amr membaca kepada Ibn Kathir; Ya‘qub membaca kepada Sallam al-Tawil."
+      ]
+    },
+    "t": {
+      "kata": "Tandakan tempat Abu ‘Amr belajar, dan lengkapkan dua profil Basrah. Tunjukkan apa yang sama, dan bukti yang membezakannya.",
+      "petunjuk": "Asingkan nama tempat daripada nama guru. Sebuah kota boleh muncul pada kedua-dua helaian.",
+      "hasil": "Peta itu muat di dalam surat untuk Tok. Penyalin di al-Mirbad pula menghantar satu cadangan hubungan guru dan murid.",
+      "1": {
+        "tajuk": "Cap pada peta",
+        "arah": "Tandakan kota tempat Abu ‘Amr membaca kepada guru-gurunya.",
+        "cap": {
+          "arah": "Letakkan empat cap pada empat kota. Susunannya tidak penting.",
+          "kad": {
+            "cap-bintang": "Cap bintang",
+            "cap-bulat": "Cap bulat",
+            "cap-petak": "Cap petak",
+            "cap-tiga": "Cap tiga segi"
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Teka-teki bertindih",
+        "arah": "Asingkan bukti kedua-dua profil, kemudian terangkan bahagian yang bertindih.",
+        "tindih": {
+          "arah": "Letakkan setiap bukti di tempatnya.",
+          "bekas": {
+            "abuamrSahaja": "Abu ‘Amr sahaja",
+            "kongsi": "Kedua-duanya",
+            "yaqubSahaja": "Ya‘qub sahaja"
+          },
+          "kad": {
+            "mengajar": "Mengajar bacaan di Basrah",
+            "sallamG": "Membaca kepada Sallam al-Tawil",
+            "nahu": "Disebut sebagai ahli nahu",
+            "ibnkathirG": "Membaca kepada Ibn Kathir",
+            "hadrami": "Bernama al-Hadrami"
+          }
+        },
+        "sebab": {
+          "arah": "Apakah yang dikongsi oleh kedua-duanya?",
+          "kad": {
+            "guruSama": "Kedua-duanya berguru dengan guru yang sama.",
+            "kota": "Kedua-duanya mengajar bacaan di Basrah, tetapi guru mereka berlainan.",
+            "orangSama": "Kedua-duanya orang yang sama dengan dua nama."
+          }
+        }
+      }
+    }
+  },
+  "BS-3": {
+    "tajuk": "Satu Kota, Dua Guru",
+    "a": {
+      "arah": "Tanya penyalin di Pasar al-Mirbad tentang nota mengenai Ya‘qub.",
+      "soal": "Boleh saya bantu mengutip kertas yang diterbangkan angin?",
+      "kata": [
+        "Terima kasih! Satu sarung dan dua halaman hilang di bawah barang-barang gerai ini. Ambil masa kamu; angin sudah reda."
+      ],
+      "buat": [
+        "Cari satu sarung dan dua halaman."
+      ],
+      "pet": [
+        [
+          "Lihat di bawah kain dan di sebalik bakul.",
+          "Tidak semua barang menyembunyikan sesuatu."
+        ]
+      ],
+      "antara": [
+        "Ketiga-tiganya sudah kembali ke tangan penyalin."
+      ],
+      "siap": [
+        "Ini draf saya, belum disahkan: ‘Ya‘qub mesti membaca kepada Abu ‘Amr, kerana kedua-duanya mengajar di Basrah.’",
+        "Halaman yang satu lagi berkata: laporan tentang bacaan itu dibincangkan oleh Ibn al-Jazari; ia bukan perkara yang disepakati."
+      ],
+      "lepas": "Jumpa penjaga daftar di Masjid Tok dan minta rekod tentang Sallam.",
+      "nota": {
+        "tajuk": "Draf dan satu laporan",
+        "isi": "Draf penyalin menyimpulkan hubungan daripada kota yang sama. Ibn al-Jazari membincangkan laporan bahawa Ya‘qub membaca kepada Abu ‘Amr; ia bukan perkara yang disepakati."
+      }
+    },
+    "b": {
+      "arah": "Minta rekod tentang Sallam daripada penjaga daftar di Masjid Tok.",
+      "soal": "Boleh saya bandingkan dua petikan tentang Ya‘qub?",
+      "kata": [
+        "Ini dua petikan daripada dua buah kitab. Letakkan setiap satu di dalam bingkai yang sama tandanya, supaya kita dapat membacanya sebelah-menyebelah."
+      ],
+      "awal": "Belum berjumpa penyalin di al-Mirbad? Tidak mengapa, dua petikan ini boleh dibaca dahulu.",
+      "buat": [
+        "Letakkan setiap petikan di dalam bingkai yang sama tandanya."
+      ],
+      "pet": [
+        [
+          "Satu petikan bertanda bulat, satu lagi bertanda bintang."
+        ]
+      ],
+      "antara": [
+        "Dua petikan itu terbaca sebelah-menyebelah."
+      ],
+      "siap": [
+        "Ghayat al-Nihayah dan Ma‘rifat al-Qurra’ menyebut perkara yang sama: Ya‘qub membaca kepada Sallam al-Tawil.",
+        "Satu lagi salinan untuk kamu: Ibn Kathir disenaraikan antara guru Abu ‘Amr."
+      ],
+      "nota": {
+        "tajuk": "Dua kitab, satu hubungan",
+        "isi": "Ghayat al-Nihayah dan Ma‘rifat al-Qurra’ kedua-duanya menyebut bahawa Ya‘qub membaca kepada Sallam al-Tawil. Abu ‘Amr pula membaca kepada Ibn Kathir."
+      }
+    },
+    "bantu": {
+      "arah2": "Bawa pesanan guru kepada penyalin di Pasar al-Mirbad.",
+      "kedai": "Guru sudah membayar pesanan ini. Ambil yang tertulis sahaja.",
+      "kata": [
+        "Surat untuk Tok perlu dihantar dengan kemas. Bawa pesanan bertulis ini kepada penyalin di al-Mirbad: satu sampul bersih dan sebatang lilin meterai."
+      ],
+      "buat": [
+        "Ambil satu sampul bersih dan sebatang lilin meterai."
+      ],
+      "pet": [
+        [
+          "Baca senarai: satu sampul, satu lilin.",
+          "Dakwat dan pena tidak dipesan."
+        ]
+      ],
+      "antara": [
+        "Dua barang itu sudah ada di dalam bakul."
+      ],
+      "siap": "Terima kasih. Sekarang surat Tok boleh ditulis, dan dimeterai apabila sudah benar."
+    },
+    "ajar": {
+      "isi": [
+        "Kota yang sama hanya memberitahu di mana dua orang mengajar. Ia tidak memberitahu siapa membaca kepada siapa.",
+        "Hubungan Ya‘qub dengan Sallam jelas: dua buah kitab menyebutnya. Laporan tentang Abu ‘Amr pula dibincangkan, jadi kita sebut bersama keterangannya.",
+        "Kita tidak mengatakan ia pasti berlaku, dan kita juga tidak mengatakan ia mustahil. Kita sebut setakat yang tercatat."
+      ]
+    },
+    "t": {
+      "kata": "Penyalin menyangka Ya‘qub mesti membaca kepada Abu ‘Amr kerana kedua-duanya mengajar di Basrah. Semak hujah itu dalam surat kepada Tok, dan beri muridnya satu cara yang boleh dipercayai untuk membezakan dua orang pembaca ini.",
+      "petunjuk": "Hubungan mana yang disebut dengan jelas dalam kedua-dua rekod? Terangkan apa yang sabit, dan apa yang masih terbuka.",
+      "hasil": "Surat yang diluluskan dihantar kepada Tok. Satu salinan disimpan dalam jurnal Umar.",
+      "1": {
+        "tajuk": "Neraca bukti",
+        "arah": "Timbang setiap dakwaan, kemudian terangkan mengapa kota sahaja tidak cukup.",
+        "neraca": {
+          "arah": "Letakkan setiap dakwaan di tempatnya.",
+          "bekas": {
+            "jelas": "Tercatat dengan jelas",
+            "syarat": "Dilaporkan dengan keterangan",
+            "sangka": "Sangkaan tanpa sokongan"
+          },
+          "kad": {
+            "sekota": "Mereka sekota, jadi mereka pasti guru dan murid.",
+            "sallamBaca": "Ya‘qub membaca kepada Sallam al-Tawil.",
+            "terus": "Ya‘qub membaca kepada Abu ‘Amr.",
+            "ibnkathirBaca": "Abu ‘Amr membaca kepada Ibn Kathir."
+          }
+        },
+        "sebab": {
+          "arah": "Apakah yang boleh dikatakan tentang Ya‘qub dan Abu ‘Amr?",
+          "kad": {
+            "mustahil": "Mereka mustahil pernah berjumpa.",
+            "betul": "Kota yang sama tidak membuktikan hubungan guru dan murid; laporannya dibincangkan, sedangkan Sallam disebut dengan jelas.",
+            "cukup": "Kota yang sama sudah cukup sebagai bukti."
+          }
+        }
+      },
+      "2": {
+        "tajuk": "Tulis surat kepada Tok",
+        "arah": "Susun surat ringkas: satu fakta tentang setiap guru, dan kota mereka.",
+        "surat": {
+          "arah": "Pilih satu tajuk, kemudian susun: kota mereka, satu fakta tentang Abu ‘Amr, dan satu fakta tentang Ya‘qub.",
+          "kad": {
+            "satuGuru": "Abu ‘Amr, Guru Ya‘qub",
+            "duaGuru": "Satu Kota, Dua Guru",
+            "bezakan": "Cara Membezakan Dua Guru Basrah",
+            "yaqubSallam": "Ya‘qub membaca kepada Sallam al-Tawil.",
+            "pasti": "Ya‘qub pasti membaca kepada Abu ‘Amr kerana mereka sekota.",
+            "dua": "Abu ‘Amr dan Ya‘qub sama-sama guru bacaan di Basrah.",
+            "abuamrIbnkathir": "Ibn Kathir antara guru Abu ‘Amr.",
+            "mustahil": "Ya‘qub dan Abu ‘Amr mustahil pernah berjumpa.",
+            "yaqubHadrami": "Nama lengkapnya Ya‘qub bin Ishaq al-Hadrami.",
+            "abuamrNahu": "Abu ‘Amr juga disebut sebagai ahli nahu."
+          }
+        }
+      }
+    }
+  }
+}

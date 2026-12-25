@@ -25,11 +25,12 @@ export interface MainProps<P extends Peringkat = Peringkat> {
 function useSeret() {
   const gl = useThree((q) => q.gl)
   const camera = useThree((q) => q.camera)
-  return (e: ThreeEvent<PointerEvent>, tinggi: number, gerak: (at: THREE.Vector3, px: number) => void, lepas: (at: THREE.Vector3, px: number) => void) => {
+  return (e: ThreeEvent<PointerEvent>, tinggi: number, gerak: (at: THREE.Vector3, px: number) => void, lepas: (at: THREE.Vector3, px: number, pada: (y: number) => THREE.Vector3) => void) => {
     const [id, x0, y0] = [e.nativeEvent.pointerId, e.nativeEvent.clientX, e.nativeEvent.clientY]
     const ray = new THREE.Raycaster()
     const satah = new THREE.Plane(new THREE.Vector3(0, 1, 0), -tinggi)
-    const at = (ev: PointerEvent) => {
+    const at = (ev: PointerEvent, y = tinggi) => {
+      satah.constant = -y
       const r = gl.domElement.getBoundingClientRect()
       ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camera)
       return ray.ray.intersectPlane(satah, new THREE.Vector3()) ?? new THREE.Vector3()
@@ -41,7 +42,7 @@ function useSeret() {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
-      lepas(at(ev), ev.type === 'pointercancel' ? 0 : jauh(ev))
+      lepas(at(ev), ev.type === 'pointercancel' ? 0 : jauh(ev), (y) => at(ev, y))
     }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
@@ -102,15 +103,18 @@ function PadanMain({ p, s, act, kilau, pilih, setPilih }: MainProps<Padan>) {
   const kedai = useKedai()
   const mula = useSeret()
   const [seret, setSeret] = useState<{ id: string; at: V3 } | null>(null)
-  const dekat = (x: number, z: number) => {
+  /** The free place under the finger, each looked for at its own height (drawers stand one above another). */
+  const dekat = (pada: (y: number) => THREE.Vector3) => {
     let best: string | null = null
     let d = 0.13
     for (const q of p.slot) {
-      const l = Math.hypot(q.at[0] - x, q.at[2] - z)
+      const f = pada(q.at[1])
+      const l = Math.hypot(q.at[0] - f.x, q.at[2] - f.z)
       if (l < d && !isiSlot(s, q.id)) [best, d] = [q.id, l]
     }
     return best
   }
+  const atas = p.susun ? p.keping.find((k) => !letakDi(s, k.id))?.id : undefined
   const tap = (id: string) => {
     if (pilih !== id) return setPilih(id)
     if (p.putar && id in p.putar) act({ buat: 'putar', id })
@@ -152,18 +156,18 @@ function PadanMain({ p, s, act, kilau, pilih, setPilih }: MainProps<Padan>) {
               ke={ke}
               diangkat={dipegang}
               onAmbil={
-                slot
+                slot || (p.susun && b.id !== atas)
                   ? undefined
                   : (e) =>
                       mula(
                         e,
                         b.at[1] + 0.03,
                         (at, px) => px > TAP_PX && setSeret({ id: b.id, at: [at.x, b.at[1], at.z] }),
-                        (at, px) => {
+                        (_, px, pada) => {
                           setSeret(null)
                           if (px <= TAP_PX) return tap(b.id)
                           setPilih(null)
-                          const q = dekat(at.x, at.z)
+                          const q = dekat(pada)
                           if (q) act({ buat: 'letak', id: b.id, ke: q })
                         },
                       )
@@ -319,7 +323,7 @@ function TekanMain({ p, s, act, kilau }: MainProps<Tekan>) {
         const tekan = siap ? undefined : () => act({ buat: 'tekan', id: t.id })
         return (
           <group key={t.id}>
-            {t.benda && <Barang b={t.benda} ke={siap && t.gerak ? letakBuka(t.benda, t.gerak, t.ke) : undefined} hilang={siap && !!t.jadi} rendah={t.gerak !== 'angkat'} onTap={tekan} />}
+            {t.benda && <Barang b={t.benda} ke={siap && t.gerak ? letakBuka(t.benda, t.gerak, t.ke) : undefined} hilang={siap && !!t.jadi} rendah={t.gerak !== 'angkat' && t.gerak !== 'buka'} onTap={tekan} />}
             {t.jadi && <Barang b={t.jadi} hilang={!siap} rendah />}
             {!siap && (
               <>

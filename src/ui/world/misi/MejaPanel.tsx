@@ -43,6 +43,7 @@ function MejaIsi({ misi, langkah, semua }: { misi: string; langkah: 'a' | 'b' | 
   const [sedia, setSedia] = useState(false)
   const [ralat, setRalat] = useState(0)
   const [ruang, setRuang] = useState<Ruang | null>(null)
+  const [kontras, setKontras] = useState(false)
   const kad = useRef<HTMLElement>(null)
   const p = semua[i]
   const siap = cukup(p, s)
@@ -139,7 +140,7 @@ function MejaIsi({ misi, langkah, semua }: { misi: string; langkah: 'a' | 'b' | 
 
   return (
     <div className="mmeja" role="dialog" aria-modal="true" aria-label={arahan} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="mmeja__kanvas" data-sedia={sedia} dir="ltr">
+      <div className="mmeja__kanvas" data-sedia={sedia} data-kontras={!!p.kontras && kontras} dir="ltr">
         {ruang && (
           <Suspense fallback={null}>
             <Meja p={p} s={s} siap={siap} act={act} kilau={kilau} pilih={pilih} setPilih={setPilih} tenang={tenang} ruang={ruang} onSedia={() => setSedia(true)} />
@@ -201,6 +202,24 @@ function MejaIsi({ misi, langkah, semua }: { misi: string; langkah: 'a' | 'b' | 
               {(p.jenis === 'tolak' || (p.jenis === 'padan' && !p.tertib)) && (
                 <Butang onClick={() => act({ buat: 'undur' })} disabled={!s.ok.length}>
                   {m('ui.undur')}
+                </Butang>
+              )}
+              {p.kontras && (
+                <Butang onClick={() => setKontras(!kontras)} pressed={kontras}>
+                  {m('ui.kontras')}
+                </Butang>
+              )}
+              {p.jenis === 'geser' && p.selaras && (
+                <Butang
+                  onClick={() => {
+                    // One tap for whoever cannot slide: each thing goes to its mark.
+                    for (const g of p.benda) {
+                      if (g.lintang) act({ buat: 'nilai', id: `${g.id}~`, nilai: g.lintang.sasar })
+                      act({ buat: 'nilai', id: g.id, nilai: g.sasar })
+                    }
+                  }}
+                >
+                  {m('ui.selaras')}
                 </Butang>
               )}
               {p.jenis === 'tolak' && (

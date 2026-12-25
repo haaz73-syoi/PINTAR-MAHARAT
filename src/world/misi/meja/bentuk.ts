@@ -23,12 +23,16 @@ function koyak(a: Titik, b: Titik, benih: number, kuat: number, n = 13): Titik[]
   return [...out, b]
 }
 
-/** A page of w by d torn in three (or in two): outlines from its middle, x to the right, y down the page. */
-export function koyakan([w, d]: [number, number], n: 2 | 3): Titik[][] {
+/**
+ * A page of w by d torn in three (or in two): outlines from its middle, x to the right, y down the page.
+ * `lain` tears a page in two along another line, deeper: tags whose halves fit only their own.
+ */
+export function koyakan([w, d]: [number, number], n: 2 | 3, lain = 0): Titik[][] {
   const [x, y] = [w / 2, d / 2]
   const kuat = Math.min(w, d) * 0.055
   if (n === 2) {
-    const g = koyak([w * 0.08, -y], [-w * 0.06, y], 2.2, kuat)
+    const miring = [0.08, -0.1, 0.02, 0.12][lain % 4]
+    const g = koyak([w * miring, -y], [-w * miring * 0.75, y], 2.2 + lain * 1.9, kuat * (lain ? 2.4 : 1))
     return [
       [[-x, -y], ...g, [-x, y]],
       [...g, [x, y], [x, -y]],
@@ -50,7 +54,7 @@ export const kotakBentuk = (s: Titik[]) => {
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0 }
 }
 /** Where a piece's middle lies, from the middle of the whole page. */
-export const pusatCebis = (u: [number, number], n: 2 | 3, i: number): Titik => {
-  const k = kotakBentuk(koyakan(u, n)[i])
+export const pusatCebis = (u: [number, number], n: 2 | 3, i: number, lain = 0): Titik => {
+  const k = kotakBentuk(koyakan(u, n, lain)[i])
   return [k.x, k.y]
 }

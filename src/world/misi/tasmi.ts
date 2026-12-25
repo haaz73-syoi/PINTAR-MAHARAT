@@ -39,7 +39,10 @@ export function semak(b: Bahagian, s: Susunan): Semakan {
     case 'peta': {
       const p = s.p ?? {}
       const milik = b.kad.filter((k) => !b.lebih?.includes(k))
-      return hasil(Object.keys(p).filter((k) => !(b.jawab[k] ?? []).includes(p[k])), milik.some((k) => !p[k]))
+      const letak = Object.keys(p)
+      // Where a place holds one card, a second in the same place says nothing new.
+      const dua = (k: string) => satuSaja(b) && letak.find((q) => p[q] === p[k]) !== k
+      return hasil(letak.filter((k) => !(b.jawab[k] ?? []).includes(p[k]) || dua(k)), milik.some((k) => !p[k]))
     }
     case 'rajah': {
       const g = s.g ?? []
@@ -78,6 +81,9 @@ export function tinggalBetul(b: Bahagian, s: Susunan): Susunan {
   return { ...s, ...(p && { p }), ...(g && { g }), ...(s.t && salah.includes(s.t) && { t: undefined }) }
 }
 
+/** Each place holds one card only. */
+const satuSaja = (b: Bahagian) => b.jenis === 'pasang' || ('satu' in b && !!b.satu)
+
 /** Puts a card in a place, or takes it back (`ke` null). */
 export function taruh(b: Bahagian, s: Susunan, kad: string, ke: string | null): Susunan {
   const p = { ...s.p }
@@ -89,7 +95,7 @@ export function taruh(b: Bahagian, s: Susunan, kad: string, ke: string | null): 
   }
   delete p[kad]
   if (ke) {
-    if ((b.jenis === 'pasang' || (b.jenis !== 'halaman' && 'satu' in b && b.satu)) && ke) for (const k of Object.keys(p)) if (p[k] === ke) delete p[k]
+    if (satuSaja(b)) for (const k of Object.keys(p)) if (p[k] === ke) delete p[k]
     p[kad] = ke
   }
   return { ...s, p }
@@ -122,8 +128,11 @@ export function contoh(b: Bahagian): Susunan {
       return { p: Object.fromEntries(Object.entries(b.ruang).map(([r, t]) => [r, t[0]])) }
     case 'pasang':
     case 'asing':
-    case 'peta':
-      return { p: Object.fromEntries(Object.entries(b.jawab).map(([k, v]) => [k, v[0]])) }
+    case 'peta': {
+      const p: Record<string, string> = {}
+      for (const [k, v] of Object.entries(b.jawab)) p[k] = (satuSaja(b) && v.find((q) => !Object.values(p).includes(q))) || v[0]
+      return { p }
+    }
     case 'rajah':
       return { g: [...b.jawab] }
     case 'garis':

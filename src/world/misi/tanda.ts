@@ -4,6 +4,7 @@ import { objective } from '../madinah/bab1/plan'
 import { hintMark, useBab1 } from '../madinah/bab1/store'
 import { playerPosition } from '../madinah/playerState'
 import { hala } from './alir'
+import { titikIring } from './iring'
 import { useKandungan } from './muat'
 import { penduduk } from './orang'
 import { useMisi } from './store'
@@ -62,6 +63,8 @@ export function tanda(): Tanda | null {
   const { jejak, status } = useMisi.getState()
   const { place, city } = usePlace.getState()
   if (!jejak || (status !== 'ready' && status !== 'local') || useKandungan.getState().kota !== place) return null
+  const jalan = titikIring()
+  if (jalan) return { x: jalan.x, z: jalan.z, r: 0, pin: true }
   const o = siapaDepan() ?? boardOf(city)
   return nampak(o) ? { x: o.x, z: o.z, r: 0, pin: true } : { x: o.x, z: o.z, r: KAWASAN, pin: false }
 }
