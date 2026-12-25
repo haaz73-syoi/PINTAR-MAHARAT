@@ -82,6 +82,11 @@ let closed = newState()
 const misiModule = () => import('../../firebase/misi')
 
 export const useMisi = create<MisiStore>((set, get) => {
+  /** Only a journey that was read may be kept for a write still on its way: never the blank one shown while loading. */
+  function keepClosed() {
+    if (get().status === 'ready') closed = get().state
+  }
+
   function flush() {
     window.clearTimeout(timer)
     timer = 0
@@ -130,6 +135,7 @@ export const useMisi = create<MisiStore>((set, get) => {
     iring: null,
 
     start: async (uid, hero) => {
+      keepClosed()
       const mine = ++session
       set({ status: 'loading', uid, hero, state: newState(), rev: 0, prompt: null, panel: null, bantuan: 0, kad: null })
       if (!uid || PREVIEW) {
@@ -152,7 +158,7 @@ export const useMisi = create<MisiStore>((set, get) => {
 
     stop: () => {
       if (timer) flush()
-      closed = get().state
+      keepClosed()
       session++
       if (get().panel) setPaused(false, 'misi')
       set({ status: 'off', panel: null, prompt: null })
