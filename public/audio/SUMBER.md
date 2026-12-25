@@ -37,17 +37,13 @@ Nombor ID ialah nombor rakaman di Freesound (`https://freesound.org/s/<ID>/`).
 | `pasar.mp3` | Riuh pasar: tiga rakaman orang ramai disatukan dan dikaburkan sehingga tiada satu perkataan pun jelas | 266191 | chattering crowd.wav | cognito perceptu |
 |  |  | 399070 | Crowd Waiting Menin Gate 2016.wav | Stitlown |
 |  |  | 340968 | Crowd noise at parade | SoundsAreGr8 |
-| `senja.mp3` | Suara dengung lelaki: satu nada sahaja setiap rakaman; melodi dibina daripadanya oleh kod | 84913 | test.aif | emilpetersen |
-|  |  | 156554 | Singing one note II | davidkyoku |
-|  |  | 213258 | Man Sings "Looo" | maurolupo |
-|  |  | 213260 | Man sings "Lololo" | maurolupo |
 
 Bukan rakaman:
 - `angin.mp3` (angin) dan sentuhan butang dibentuk sepenuhnya oleh kod (`tools/bunyi/dunia.py`, `src/audio/mixer.ts`).
 
-## Lagu "Senja di Madinah" (`senja.mp3`)
+## Lagu
 
-Lagu asli, digubah untuk RAWI (25 Dis 2026) dengan skrip `tools/muzik/senja.py`; tiada melodi lagu sedia ada yang disalin. Bunyinya hanya dengung suara beberapa orang lelaki: tiada perkataan, tiada alat muzik, tiada kompang atau gendang (pilihan pemilik).
+Belum ada lagu dalam permainan. Cubaan pertama, "Senja di Madinah" (dengung suara lelaki, `tools/muzik/`), ditarik balik kerana tidak kena (pemilik, 25 Dis 2026). Lagu penggantinya hanya untuk skrin sebelum masuk ke dunia: menu utama, pilih watak dan skrin memuat. Di dalam dunia tiada lagu, hanya bunyi tempat.
 
 ## Yang sengaja tidak ada
 

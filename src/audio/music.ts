@@ -19,7 +19,7 @@ export interface Track {
 }
 
 export const TRACKS: Track[] = [
-  { id: 'senja', length: 222, src: '/audio/senja.mp3' },
+  { id: 'senja', length: 222 },
   { id: 'kafilah', length: 198 },
   { id: 'kebun', length: 246 },
   { id: 'pasar', length: 184 },

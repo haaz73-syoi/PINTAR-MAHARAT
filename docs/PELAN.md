@@ -230,7 +230,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - 🟡 Bunyi, muzik, haiwan dan orang yang bekerja (pemilik, 25 Dis; dalam cawangan, belum di laman hidup):
     - Bunyi dunia: tapak kaki ikut lantai (pasir, batu, karpet), kuda dan unta, pintu, angin, burung, cengkerik, air kebun, unggun, riuh pasar tanpa perkataan. Rakaman CC0 (`public/audio/SUMBER.md`), dimuat hanya bila diperlukan. Di semua masjid, Baqi' dan Rumah Ilmu tiada muzik, tinggal sedikit bunyi alam. Kod: `src/audio/`, `src/world/madinah/bunyi.ts`; rakam dan ukur dengan `tools/uji/dengar.cjs`
     - Bunyi butang diganti: lebih lembut (±14 dB lebih perlahan), tiada lagi bunyi "tok"
-    - Lagu pertama "Senja di Madinah": lagu asli, dengung suara lelaki sahaja, tanpa kompang atau alat muzik (`tools/muzik/`). Empat lagu lain (kafilah, kebun, pasar, malam) menunggu pemilik mendengar yang pertama
+    - Lagu: "Senja di Madinah" yang pertama ditarik balik ("macam tak kena, tukar"). Keputusan pemilik: lagu hanya untuk skrin sebelum masuk ke dunia (menu utama, pilih watak, skrin memuat); di dalam dunia hanya bunyi tempat. Lagu pengganti menyusul
     - Azan dan bacaan al-Quran: tidak sekali-kali dijana komputer. Ruang azan sudah sedia (`src/audio/azan.ts`) dan senyap sehingga ada rakaman sebenar yang ada izin
     - Keenam-enam haiwan di Ketibaan Kafilah boleh ditunggang; kuda putih memakai badan, surai, ekor dan gerak Barq
     - Orang ramai: 10 orang duduk di empat khemah (berbual, minum kopi, menjaga api), dua orang menyusun barang di peti, seorang menjaga unta; hanya 14 orang berjalan, dan mereka singgah di kedai dan telaga
