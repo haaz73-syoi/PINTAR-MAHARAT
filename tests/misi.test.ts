@@ -473,6 +473,55 @@ describe('misi: orang', () => {
   })
 })
 
+describe('misi: jalan kaki', () => {
+  // Every solid counted (walls, shut doors, benches, stands, people who stay): on foot from where one arrives.
+  it.each(PLACE_IDS.filter((k) => k !== 'madinah').map((k) => [k]))('%s: everyone, every history and the gate can be walked to', async (kota) => {
+    const city = (await enter(kota))!
+    buildCrowd(cityCrowd(city))
+    usePlace.setState({ place: kota, city } as never)
+    const G = 0.35
+    const { x: ox, z: oz } = city.here.spawn
+    const bebas = new Map<number, boolean>()
+    const kunci = (i: number, j: number) => (i + 2000) * 4000 + j + 2000
+    const boleh = (i: number, j: number) => {
+      const k = kunci(i, j)
+      let b = bebas.get(k)
+      if (b === undefined) {
+        const [x, z] = [ox + i * G, oz + j * G]
+        const q = { x, z }
+        city.here.keep(q)
+        bebas.set(k, (b = Math.hypot(q.x - x, q.z - z) < 0.01 && standsFree(x, z, 0.3)))
+      }
+      return b
+    }
+    const sampai = new Set<number>([kunci(0, 0)])
+    const giliran: [number, number][] = [[0, 0]]
+    while (giliran.length) {
+      const [i, j] = giliran.pop()!
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = kunci(i + a, j + b)
+        if (sampai.has(k) || !boleh(i + a, j + b)) continue
+        sampai.add(k)
+        giliran.push([i + a, j + b])
+      }
+    }
+    const jarak = (x: number, z: number) => {
+      const [ci, cj] = [Math.round((x - ox) / G), Math.round((z - oz) / G)]
+      let d = Infinity
+      for (let i = ci - 12; i <= ci + 12; i++) for (let j = cj - 12; j <= cj + 12; j++) if (sampai.has(kunci(i, j))) d = Math.min(d, Math.hypot(ox + i * G - x, oz + j * G - z))
+      return d
+    }
+    const jauh: string[] = []
+    const mesti = (nama: string, x: number, z: number, had: number) => jarak(x, z) > had && jauh.push(`${nama} ${x.toFixed(1)},${z.toFixed(1)}: ${jarak(x, z).toFixed(1)} m`)
+    for (const o of penduduk(city)) mesti(o.id, o.x, o.z, 1.6)
+    for (const { id, perabot: q } of rehal(city)) mesti(id, q.x + Math.sin(q.turn) * 0.95, q.z + Math.cos(q.turn) * 0.95, 0.5)
+    mesti('gate', city.gate.x, city.gate.z, 2)
+    for (const p of city.data.places) for (const [n, m] of Object.entries(p.markers)) if (n === 'entrance' || n === 'visit') mesti(`${p.id} ${n}`, m[0], m[2], 1.5)
+    expect(jauh).toEqual([])
+    expect(sampai.size * G * G).toBeGreaterThan(5000)
+  }, 60000)
+})
+
 describe('misi: berjalan bersama tetamu', () => {
   const seiring = semuaMisi.filter(({ m }) => m.b.iring)
   it.each(seiring.map((q) => [q.id, q] as const))('%s: the guest is led to the door, waits when left behind, and goes on after a reload', async (_id, { kota, id, m }) => {
