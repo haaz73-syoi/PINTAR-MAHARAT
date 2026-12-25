@@ -58,3 +58,6 @@ export const pusatCebis = (u: [number, number], n: 2 | 3, i: number, lain = 0): 
   const k = kotakBentuk(koyakan(u, n, lain)[i])
   return [k.x, k.y]
 }
+
+/** Paper never lies quite flat: how high a sheet of w by d stands at (x, z), each from -1 to 1 across it. */
+export const angkatKertas = (x: number, z: number, w: number, d: number) => 0.0012 + Math.max(0, Math.abs(x * z) - 0.35) * Math.min(w, d) * 0.035 + (1 + Math.sin(x * 3 + z * 2)) * 0.0006

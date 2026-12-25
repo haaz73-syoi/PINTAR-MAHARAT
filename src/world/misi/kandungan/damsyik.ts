@@ -140,7 +140,7 @@ const lipatPenjuru: Tekan = {
 const duaPasak: Cari = {
   jenis: 'cari',
   hias: [
-    { id: 'papanAnak', m: 'helai', at: [0.02, 0.002, -0.38], u: [0.8, 0.16], k: 'bingkai', w: '#7a5230' },
+    { id: 'papanAnak', m: 'helai', at: [0.02, 0.002, -0.38], u: [0.8, 0.16], k: 'bingkai,datar', w: '#7a5230' },
     { id: 'pembaris', m: 'pembaris', at: [0.52, 0, 0.1], r: 64 },
   ],
   tempat: [
@@ -153,7 +153,7 @@ const JALUR: [string, number, string, string][] = [['tiga', -0.155, 'yahya', '#e
 const pasangJalur: Padan = {
   jenis: 'padan',
   hias: [
-    { id: 'papan', m: 'helai', at: [0, 0.002, -0.08], u: [0.92, 0.42], k: 'bingkai', w: '#7a5230' },
+    { id: 'papan', m: 'helai', at: [0, 0.002, -0.08], u: [0.92, 0.42], k: 'bingkai,datar', w: '#7a5230' },
     ...JALUR.map(([k, z]): Benda => ({ id: `tepi-${k}`, m: 'helai', at: [-0.38, 0.004, z], u: [0.1, 0.1], k: `tengah:${k}`, w: '#e8d29a' })),
     ...[-0.43, 0.43].map((x, i): Benda => ({ id: `pasak${i}`, m: 'pasak', at: [x, 0.002, -0.265], s: 1.2 })),
   ],
@@ -171,7 +171,7 @@ const PENDAKAP: { id: string; at: V3; dari: V3; r: number }[] = [
   { id: 'pendakap-2', at: [0.36, 0.006, 0.09], dari: [0.26, 0, 0.29], r: 90 },
 ]
 const papanBelakang: Benda[] = [
-  { id: 'belakang', m: 'helai', at: [0, 0.003, -0.08], u: [0.86, 0.44], k: 'bingkai,anyam', w: '#8a6238' },
+  { id: 'belakang', m: 'helai', at: [0, 0.003, -0.08], u: [0.86, 0.44], k: 'bingkai,anyam,datar', w: '#8a6238' },
 ]
 const putarPendakap: Padan = {
   jenis: 'padan',

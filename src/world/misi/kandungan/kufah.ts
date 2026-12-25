@@ -18,7 +18,7 @@ const keKaunter: Padan = {
   jenis: 'padan',
   hias: [
     { id: 'tikar', m: 'helai', at: [-0.34, 0.004, 0.02], u: [0.46, 0.54], k: 'anyam', w: '#cfae74' },
-    { id: 'kaunter', m: 'helai', at: [0.27, 0.004, 0], u: [0.66, 0.34], k: 'bingkai', w: '#6b4228' },
+    { id: 'kaunter', m: 'helai', at: [0.27, 0.004, 0], u: [0.66, 0.34], k: 'bingkai,datar', w: '#6b4228' },
   ],
   keping: BUKU.map(({ id, m, at, r }) => ({ id: `kitab-${id}`, m, at, r })),
   slot: BUKU.map(({ id, u: [w, d], x }) => ({ id: `petak-${id}`, at: [x, 0.007, 0] as V3, terima: [`kitab-${id}`], rupa: { id: `garis-${id}`, m: 'rangka', at: [x, 0.0055, 0] as V3, u: [w + 0.024, d + 0.024] as [number, number], k: 'kotak' } })),
@@ -89,7 +89,7 @@ const taliPeti: Tekan = {
   jenis: 'tekan',
   hias: [{ id: 'peti', m: 'peti_lekuk', at: PETI }, ...BALANG.map(([n, x, s]): Benda => ({ id: `b-${n}`, m: 'balang', at: [x, 0.034, PETI[2]], s })), { id: 'slip', m: 'helai', at: [0.05, 0.002, 0.13], u: [0.24, 0.1], w: '#ecdcb6' }],
   titik: [-0.1, 0.092].map((x, i) => ({ id: `tali-${i + 1}`, at: [x, 0.1, 0.05] as V3, jadi: { id: `jalur${i}`, m: 'jalur', at: [x, 0.0935, PETI[2]] as V3, u: [0.27, 0.026] as [number, number], r: 90, k: 'polos', w: '#8c3a24' } })),
-  akhir: [{ id: 'slipBaca', m: 'helai', at: [0.02, 0.004, 0.18], u: [0.36, 0.16], k: 'bingkai', t: 'kisai|hamzah' }],
+  akhir: [{ id: 'slipBaca', m: 'helai', at: [0.02, 0.0075, 0.18], u: [0.36, 0.16], k: 'bingkai', t: 'kisai|hamzah' }],
 }
 
 /** Wet sheets lifted from the top of a stack, each to a free rack. */

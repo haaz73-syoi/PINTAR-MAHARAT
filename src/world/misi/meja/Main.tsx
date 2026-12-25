@@ -213,6 +213,11 @@ function GeserMain({ p, s, act, kilau }: MainProps<Geser>) {
           if (g.lintang) act({ buat: 'nilai', id: `${g.id}~`, nilai: unjur(g.lintang.ke) })
         }
         const ulur = g.benda.m === 'tali'
+        // The hand keeps hold of the spot it took, wherever on the thing that was.
+        const ambil = (e: ThreeEvent<PointerEvent>) => {
+          const [ox, oz] = [e.point.x - at[0] + g.dari[0], e.point.z - at[2] + g.dari[2]]
+          mula(e, e.point.y, (q) => nilai(q, ox, oz), () => undefined)
+        }
         return (
           <group key={g.id}>
             {ulur && <TaliLalu titik={[g.dari, campur(g.dari, at, 0.5), at]} warna={g.benda.w ?? '#a4532f'} />}
@@ -220,17 +225,10 @@ function GeserMain({ p, s, act, kilau }: MainProps<Geser>) {
               b={ulur ? { id: `${g.id}-hujung`, m: 'pasak', at, s: 0.7 } : g.benda}
               ke={{ ...asal, at, s: ulur ? 0.7 : asal.s }}
               rendah
-              onAmbil={
-                siap
-                  ? undefined
-                  : (e) => {
-                      // The hand keeps hold of the spot it took, wherever on the thing that was.
-                      const [ox, oz] = [e.point.x - at[0] + g.dari[0], e.point.z - at[2] + g.dari[2]]
-                      mula(e, e.point.y, (q) => nilai(q, ox, oz), () => undefined)
-                    }
-              }
+              onAmbil={siap ? undefined : ambil}
             />
             {!siap && <Kilau at={at} r={0.042} kuat={kilau === g.id ? 1 : 0.45} />}
+            {!siap && <Sentuh at={at} r={0.055} onAmbil={ambil} />}
           </group>
         )
       })}
@@ -325,11 +323,16 @@ function GosokMain({ p, s, act, kilau }: MainProps<Gosok>) {
 }
 
 /** The whole of the gold ring takes the finger, not only the thin thing lying in it. */
-function Sentuh({ at, r, onTap }: { at: V3; r: number; onTap: () => void }) {
+function Sentuh({ at, r, onTap, onAmbil }: { at: V3; r: number; onTap?: () => void; onAmbil?: (e: ThreeEvent<PointerEvent>) => void }) {
   return (
-    <mesh position={[at[0], at[1] + 0.006, at[2]]} rotation-x={-Math.PI / 2} onClick={(e) => (e.stopPropagation(), onTap())}>
+    <mesh
+      visible={false}
+      position={[at[0], at[1] + 0.006, at[2]]}
+      rotation-x={-Math.PI / 2}
+      onClick={onTap && ((e) => (e.stopPropagation(), onTap()))}
+      onPointerDown={onAmbil && ((e) => (e.stopPropagation(), onAmbil(e)))}
+    >
       <circleGeometry args={[r, 20]} />
-      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   )
 }

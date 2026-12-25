@@ -109,6 +109,19 @@ export function TaliLalu({ titik, warna, r = 0.0036 }: { titik: V3[]; warna: str
   return geometry && <mesh geometry={geometry} material={kedai.bahan.ambil('tali', warna)} castShadow receiveShadow />
 }
 
+/** A finger is wider than a pen: a little ground round a thing counts as the thing. (Never drawn, only felt.) */
+function Tapak({ b }: { b: Benda }) {
+  const k = useKedai().bentuk(b.m)?.kotak
+  if (!k) return null
+  const s = b.s ?? 1
+  const luas = (a: number, z: number) => Math.max(z - a + 0.03 / s, 0.08 / s)
+  return (
+    <mesh visible={false} position={[(k.min.x + k.max.x) / 2, k.min.y + 0.002, (k.min.z + k.max.z) / 2]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[luas(k.min.x, k.max.x), luas(k.min.z, k.max.z)]} />
+    </mesh>
+  )
+}
+
 const lompat = (dist: number) => Math.min(0.16, dist * 0.42)
 
 /** A thing that glides to where it should be; lifted in the hand, it follows the finger. */
@@ -175,6 +188,7 @@ export function Barang({
       onPointerOut={boleh ? () => (document.body.style.cursor = '') : undefined}
     >
       <Rupa b={b} bayang={bayang} />
+      {boleh && <Tapak b={b} />}
       {children}
     </group>
   )

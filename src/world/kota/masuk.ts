@@ -30,6 +30,9 @@ export interface City {
 /** Where a traveller turns on arriving: towards the town. */
 const FACING: Record<KotaId, number> = { kufah: Math.PI * 0.75, makkah: Math.PI * 0.5, basrah: Math.PI * 0.75, damsyik: Math.PI * 0.25, fustat: Math.PI * 0.5, baghdad: Math.PI * 0.75 }
 
+/** (The pack starts Damascus right before a porch: from the road there is room for the camera, and the village is seen.) */
+const START: Partial<Record<KotaId, [number, number]>> = { damsyik: [-67, -37] }
+
 /** Which of the mosques' sides are covered: the hall, and the arcades round the court. */
 function underMosqueRoof(m: KotaData['mosques'][number], x: number, z: number) {
   const dx = x - m.at[0]
@@ -67,9 +70,10 @@ function build(data: KotaData): City {
   const stop = place(data, '00-Persinggahan')
   const gate = { x: stop.markers.supply[0], z: stop.markers.supply[2] }
 
+  const start = START[data.id] ?? data.spawn
   const here: Here = {
     id: data.id,
-    spawn: { x: data.spawn[0], z: data.spawn[1], heading: FACING[data.id] },
+    spawn: { x: start[0], z: start[1], heading: FACING[data.id] },
     ground: (x, z, feet) => {
       const floor = fizik.floor(x, z, feet)
       const earth = land.at(x, z)
@@ -123,8 +127,7 @@ function herdOf(city: City): { herd: Animal[]; posts: Post[] } {
   const herd: Animal[] = []
   const add = (id: string, kind: 'unta' | 'kuda', p: Post | null, side: number, more = {}) => p && herd.push(tied(id, kind, p, side, more))
 
-  const [sx, sz] = data.spawn
-  const turn = here.spawn.heading
+  const { x: sx, z: sz, heading: turn } = here.spawn
   // Beside the one who arrives: a camel on one hand, a horse on the other.
   const beside = (a: number, d: number): [number, number] => [sx + Math.sin(turn + a) * d, sz + Math.cos(turn + a) * d]
   add('unta-tunggang', 'unta', post(...beside(1.1, 5.5), turn + 1.4), turn + 1.4)

@@ -174,14 +174,15 @@ const mula: V3[] = [
 ]
 const cebis: Padan = {
   jenis: 'padan',
-  hias: [{ id: 'papan', m: 'helai', at: [0, 0.0013, 0], u: [0.4, 0.5], w: '#7a5a34' }],
+  hias: [{ id: 'papan', m: 'helai', at: [0, 0.0013, 0], u: [0.4, 0.5], k: 'datar', w: '#7a5a34' }],
   keping: [0, 1, 2].map((i) => ({ id: `cebis-${i + 1}`, m: 'cebis', at: mula[i], u: HALAMAN, k: `${i}/3` })),
   putar: { 'cebis-1': 1, 'cebis-2': 3, 'cebis-3': 2 },
   slot: [0, 1, 2].map((i) => {
     const [x, y] = pusatCebis(HALAMAN, 3, i)
     return { id: `ruang-${i + 1}`, at: [x, 0.004, y] as V3, terima: [`cebis-${i + 1}`], rupa: { id: `rangka${i}`, m: 'rangka', at: [x, 0.0024, y] as V3, u: HALAMAN, k: `cebis:${i}/3` } }
   }),
-  akhir: [{ id: 'utuh', m: 'helai', at: [0, 0.007, 0], u: HALAMAN, k: 'bingkai,tua', t: 'abujafar|nafiPendek|qalun|warsy', w: '#e6d4a9' }],
+  // (Clear of the corners that the pieces curl up.)
+  akhir: [{ id: 'utuh', m: 'helai', at: [0, 0.013, 0], u: HALAMAN, k: 'bingkai,tua', t: 'abujafar|nafiPendek|qalun|warsy', w: '#e6d4a9' }],
 }
 
 /** A clean folio for the caravan: folded on its guides, put in its cover, sewn at the spine. */
@@ -189,12 +190,12 @@ const lipat: Tekan = {
   jenis: 'tekan',
   tertib: true,
   hias: [
-    { id: 'helaian', m: 'helai', at: [0, 0.002, 0], u: [0.56, 0.36], k: 'lipat', w: '#efe3c4' },
+    { id: 'helaian', m: 'helai', at: [0, 0.002, 0], u: [0.56, 0.36], k: 'lipat,datar', w: '#efe3c4' },
     { id: 'pembaris', m: 'pembaris', at: [0, 0, 0.27] },
   ],
   titik: [
-    { id: 'lipat-1', at: [-0.27, 0.006, 0], benda: { id: 'sayap1', m: 'helai', at: [-0.187, 0.004, 0], u: [0.187, 0.36], w: '#efe3c4' }, gerak: 'buka', ke: [0.19, 0.006, 0] },
-    { id: 'lipat-2', at: [0.27, 0.006, 0], benda: { id: 'sayap2', m: 'helai', at: [0.187, 0.004, 0], u: [0.187, 0.36], w: '#efe3c4' }, gerak: 'buka', ke: [-0.19, 0.012, 0] },
+    { id: 'lipat-1', at: [-0.27, 0.006, 0], benda: { id: 'sayap1', m: 'helai', at: [-0.187, 0.004, 0], u: [0.187, 0.36], k: 'datar', w: '#efe3c4' }, gerak: 'buka', ke: [0.19, 0.006, 0] },
+    { id: 'lipat-2', at: [0.27, 0.006, 0], benda: { id: 'sayap2', m: 'helai', at: [0.187, 0.004, 0], u: [0.187, 0.36], k: 'datar', w: '#efe3c4' }, gerak: 'buka', ke: [-0.19, 0.012, 0] },
   ],
 }
 const kulit: Padan = {

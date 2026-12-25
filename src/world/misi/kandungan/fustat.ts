@@ -104,15 +104,15 @@ const petaKoyak: Padan = {
     return { id: `ruang-${i + 1}`, at: [x - 0.04, 0.0045, y] as V3, terima: [`cebis-${i + 1}`], rupa: { id: `rangka${i}`, m: 'rangka', at: [x - 0.04, 0.0024, y] as V3, u: PETA, k: `cebis:${i}/3` } }
   }),
   akhir: [
-    { id: 'asal', m: 'helai', at: [-0.2, 0.009, -0.05], u: [0.12, 0.055], t: 'negeriMesir', w: '#fbf4dc' },
-    { id: 'tujuan', m: 'helai', at: [0.12, 0.009, 0.06], u: [0.12, 0.055], t: 'kotaMadinah', w: '#fbf4dc' },
-    { id: 'guru', m: 'helai', at: [0.05, 0.009, -0.115], u: [0.26, 0.065], k: 'bingkai', t: 'nafi', w: '#f3e8c8' },
+    { id: 'asal', m: 'helai', at: [-0.2, 0.0125, -0.05], u: [0.12, 0.055], t: 'negeriMesir', w: '#fbf4dc' },
+    { id: 'tujuan', m: 'helai', at: [0.12, 0.0125, 0.06], u: [0.12, 0.055], t: 'kotaMadinah', w: '#fbf4dc' },
+    { id: 'guru', m: 'helai', at: [0.05, 0.0125, -0.115], u: [0.26, 0.065], k: 'bingkai', t: 'nafi', w: '#f3e8c8' },
   ],
 }
 
 /** The strand has been wound to and fro over six pegs: off again, the last one first. */
 const PASAK: V3[] = [[0.3, 0, 0.1], [0.3, 0, -0.14], [0, 0, 0.1], [0, 0, -0.14], [-0.3, 0, 0.1], [-0.3, 0, -0.14]]
-const papanPasak: Benda = { id: 'papan', m: 'helai', at: [0, 0.002, -0.02], u: [0.82, 0.42], k: 'bingkai', w: '#7a5230' }
+const papanPasak: Benda = { id: 'papan', m: 'helai', at: [0, 0.002, -0.02], u: [0.82, 0.42], k: 'bingkai,datar', w: '#7a5230' }
 const pasakPapan = (awal: string, dari: V3[]): Benda[] => dari.map((at, i) => ({ id: `${awal}${i}`, m: 'pasak', at, s: 1.2 }))
 const leraiBenang: Tekan = {
   jenis: 'tekan',
@@ -128,7 +128,7 @@ const ATAS: V3[] = [[-0.32, 0, -0.2], [-0.11, 0, -0.1], [0.11, 0, -0.2], [0.32, 
 const BAWAH: V3[] = [[-0.32, 0, 0.08], [-0.11, 0, 0.18], [0.11, 0, 0.08], [0.32, 0, 0.18]]
 const naik = ([x, , z]: V3): V3 => [x, 0.05, z]
 const utas = (id: string, p: V3[], w: string) => p.slice(1).map((q, i) => tali(`${id}${i}`, naik(p[i]), naik(q), w))
-const papanDua: Benda = { id: 'papan', m: 'helai', at: [0, 0.002, -0.01], u: [0.86, 0.52], k: 'bingkai', w: '#7a5230' }
+const papanDua: Benda = { id: 'papan', m: 'helai', at: [0, 0.002, -0.01], u: [0.86, 0.52], k: 'bingkai,datar', w: '#7a5230' }
 const lilit = (id: string, p: V3[], w: string, hias: Benda[]): Tekan => ({
   jenis: 'tekan',
   tertib: true,

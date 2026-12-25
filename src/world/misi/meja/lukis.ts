@@ -9,6 +9,7 @@ import { kotakBentuk, koyakan, type Titik } from './bentuk'
  *   helai   a sheet            k: baris, tajuk, tanda, lipat, bingkai, surih, tua, peta, cap, motif,
  *                              emas (gold on leather), debu, basah, kapur (chalk), anyam (a woven mat),
  *                              and a printed sign: sudut:daun, tengah:ombak, atas|bawah|kiri|kanan:tiga (see `cop`);
+ *                              datar: quite flat (a board, a page that is held down);
  *                              takuk:atas2 (two notches cut from the upper edge), takuk:sudut1 (a corner cut away)
  *   cebis   a torn piece       k: "1/3" (which of how many; "0/2/3": torn along another line), then as helai
  *   rangka  a dashed place     k: kotak, bulat, bintang, panah, cebis:1/3

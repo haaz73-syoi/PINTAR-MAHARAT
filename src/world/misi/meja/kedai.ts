@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 import * as THREE from 'three'
 import type { Benda, Gerak, V3 } from '../jenis'
 import type { Bahan } from './bahan'
+import { angkatKertas } from './bentuk'
 import { lukis } from './lukis'
 
 /*
@@ -74,13 +75,9 @@ export function bukaKedai(models: THREE.Object3D[], bahan: Bahan, tenang: boolea
         map.colorSpace = THREE.SRGBColorSpace
         map.anisotropy = 8
         const g = new THREE.PlaneGeometry(w, d, 12, 12).rotateX(-Math.PI / 2)
-        // Paper never lies quite flat: its corners lift by a hair.
         if (['helai', 'label', 'cebis'].includes(b.m)) {
           const p = g.getAttribute('position')
-          for (let i = 0; i < p.count; i++) {
-            const [x, z] = [(p.getX(i) / w) * 2, (p.getZ(i) / d) * 2]
-            p.setY(i, 0.0012 + Math.max(0, Math.abs(x * z) - 0.35) * Math.min(w, d) * 0.035 + (1 + Math.sin(x * 3 + z * 2)) * 0.0006)
-          }
+          for (let i = 0; i < p.count; i++) p.setY(i, pola(b, 'datar') ? 0.0012 : angkatKertas((p.getX(i) / w) * 2, (p.getZ(i) / d) * 2, w, d))
           g.computeVertexNormals()
         }
         const cetak = b.m === 'rangka' || b.m === 'tanda' || b.m === 'alur'

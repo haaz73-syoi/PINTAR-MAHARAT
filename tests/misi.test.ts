@@ -2,11 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { GURU } from '../src/world/misi/alir'
 import { BUKTI, IMAM } from '../src/world/misi/bukti'
-import type { Bahagian, Benda, KandunganKota, Misi, Peringkat } from '../src/world/misi/jenis'
+import type { Bahagian, Benda, KandunganKota, Misi, Peringkat, V3 } from '../src/world/misi/jenis'
 import { fromSaved, JOURNEY, MISSIONS, missionsOf, newState, toSaved } from '../src/world/misi/keadaan'
 import { gerakIring, laluan, mulaIring, sampai } from '../src/world/misi/iring'
 import { langkah, mula, seterusnya, siap } from '../src/world/misi/langkah'
 import { useKandungan } from '../src/world/misi/muat'
+import { angkatKertas, kotakBentuk, koyakan, type Titik } from '../src/world/misi/meja/bentuk'
 import { ORANG, penduduk } from '../src/world/misi/orang'
 import { useMisi } from '../src/world/misi/store'
 import { usePlace } from '../src/app/place'
@@ -95,7 +96,83 @@ function dinamakan(p: Peringkat): string[] {
   }
 }
 
+/** A sheet of paper as it lies on the table: which part of it is there, and how high it stands. */
+type Lembar = { id: string; at: V3; r: number; s: number; w: number; d: number; datar: boolean; ada: (x: number, z: number) => boolean }
+const dalamPoli = (p: Titik[], x: number, y: number) =>
+  p.reduce((dalam, [a, b], i) => {
+    const [c, d] = p[(i || p.length) - 1]
+    return b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a ? !dalam : dalam
+  }, false)
+function lembar(b: Benda, at = b.at, r = b.r ?? 0): Lembar[] {
+  const pola = (b.k ?? '').split(',')
+  if (!['helai', 'cebis'].includes(b.m) || b.c || pola.includes('surih')) return []
+  const u = b.u ?? (b.m === 'cebis' ? [0.24, 0.32] : [0.2, 0.28])
+  const asas = { id: b.id, at, r: (r * Math.PI) / 180, s: b.s ?? 1, datar: pola.includes('datar') }
+  if (b.m === 'helai') return [{ ...asas, w: u[0], d: u[1], ada: () => true }]
+  const [i, n, lain] = pola[0].split('/').map(Number)
+  const bentuk = koyakan(u, n as 2 | 3, lain)[i]
+  const k = kotakBentuk(bentuk)
+  return [{ ...asas, w: k.w + 0.006, d: k.d + 0.006, ada: (x, z) => dalamPoli(bentuk, x + k.x, z + k.y) }]
+}
+/** Every sheet of a stage, as it begins and when it is done. */
+function helaian(p: Peringkat): Lembar[][] {
+  const hias = (p.hias ?? []).flatMap((b) => lembar(b))
+  const akhir = [...hias, ...(p.akhir ?? []).flatMap((b) => lembar(b))]
+  switch (p.jenis) {
+    case 'padan':
+      return [
+        [...hias, ...p.keping.flatMap((b) => lembar(b, b.at, (b.r ?? 0) + 90 * (p.putar?.[b.id] ?? 0))), ...p.slot.flatMap((q) => (q.rupa ? lembar(q.rupa) : []))],
+        [...akhir, ...p.slot.flatMap((q) => p.keping.filter((k) => k.id === q.terima[0]).flatMap((k) => (q.c ? [] : lembar(k, q.at, q.r ?? 0))))],
+      ]
+    case 'geser':
+      return [0, 1].map((n) => [...(n ? akhir : hias), ...p.benda.flatMap((g) => lembar(g.benda, g.dari.map((v, i) => v + n * ((g.ke[i] - v) * g.sasar + (g.lintang ? g.lintang.ke[i] * g.lintang.sasar : 0))) as V3))])
+    case 'gosok':
+      return [[...akhir, ...lembar(p.helai)]]
+    case 'tekan':
+      return [[...hias, ...p.titik.flatMap((t) => (t.benda ? lembar(t.benda) : []))], [...akhir, ...p.titik.flatMap((t) => (t.jadi ? lembar(t.jadi) : []))]]
+    case 'cari':
+      return [[...hias, ...p.tempat.flatMap((t) => [...lembar(t.benda), ...(t.isi ? lembar(t.isi) : [])])]]
+    default:
+      return [hias, akhir]
+  }
+}
+/** How far the lower of two sheets comes up through the upper one, metres; below 0 it stays under it. */
+function tembus(a: Lembar, b: Lembar) {
+  const [bawah, atas] = a.at[1] <= b.at[1] ? [a, b] : [b, a]
+  const tinggi = (q: Lembar, x: number, z: number) => {
+    const [dx, dz, k, s] = [(x - q.at[0]) / q.s, (z - q.at[2]) / q.s, Math.cos(q.r), Math.sin(q.r)]
+    const [lx, lz] = [dx * k - dz * s, dx * s + dz * k]
+    const [nx, nz] = [(lx / q.w) * 2, (lz / q.d) * 2]
+    if (Math.abs(nx) > 0.99 || Math.abs(nz) > 0.99 || !q.ada(lx, lz)) return null
+    return q.at[1] + (q.datar ? 0.0012 : angkatKertas(nx, nz, q.w, q.d)) * q.s
+  }
+  let paling = -Infinity
+  for (let i = 0; i <= 40; i++)
+    for (let j = 0; j <= 40; j++) {
+      const [lx, lz] = [((i / 20 - 1) * atas.w * atas.s) / 2, ((j / 20 - 1) * atas.d * atas.s) / 2]
+      const [x, z] = [atas.at[0] + lx * Math.cos(atas.r) + lz * Math.sin(atas.r), atas.at[2] - lx * Math.sin(atas.r) + lz * Math.cos(atas.r)]
+      const [ha, hb] = [tinggi(atas, x, z), tinggi(bawah, x, z)]
+      if (ha !== null && hb !== null) paling = Math.max(paling, hb - ha)
+    }
+  return { bawah: bawah.id, atas: atas.id, mm: paling * 1000 }
+}
+
 describe('misi: meja', () => {
+  it('no sheet of paper comes up through the one that lies on it', () => {
+    const salah: string[] = []
+    for (const { id, m } of semuaMisi)
+      for (const { l, i, p } of peringkatOf(m))
+        helaian(p).forEach((q, n) =>
+          q.forEach((a, k) =>
+            q.slice(k + 1).forEach((b) => {
+              const t = tembus(a, b)
+              if (t.mm > -0.3) salah.push(`${id}.${l}.${i} ${p.jenis} ${n ? 'done' : 'begun'}: ${t.bawah} through ${t.atas}, ${t.mm.toFixed(1)} mm`)
+            }),
+          ),
+        )
+    expect(salah).toEqual([])
+  })
+
   it('every city met so far has its three missions', () => {
     for (const c of KOTA) expect(Object.keys(KANDUNGAN[c]!)).toEqual(missionsOf(c))
   })

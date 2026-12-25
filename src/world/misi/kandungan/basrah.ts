@@ -64,7 +64,7 @@ const LIPAT: { id: string; at: V3; u: [number, number]; ke: V3 }[] = [
   { id: 'lipat-3', at: [-PETA[0] / 4, 0.01, 0], u: [PETA[0] / 2, PETA[1]], ke: [-PETA[0] / 2, -0.004, 0] },
   { id: 'lipat-4', at: [PETA[0] / 4, 0.007, 0], u: [PETA[0] / 2, PETA[1]], ke: [PETA[0] / 2, -0.001, 0] },
 ]
-const petaTengah: Benda = { id: 'peta', m: 'helai', at: [0, 0.003, 0], u: PETA, k: 'peta', w: '#e6d4a9' }
+const petaTengah: Benda = { id: 'peta', m: 'helai', at: [0, 0.003, 0], u: PETA, k: 'peta,datar', w: '#e6d4a9' }
 const bukaPeta: Tekan = {
   jenis: 'tekan',
   tertib: true,
@@ -74,7 +74,7 @@ const bukaPeta: Tekan = {
 const TEPI: [string, number, number][] = [['1', 0, -0.19], ['2', 0, 0.19], ['3', -0.27, 0], ['4', 0.27, 0]]
 const tindihPeta: Padan = {
   jenis: 'padan',
-  hias: [petaTengah, ...LIPAT.map((l): Benda => ({ id: `rata-${l.id}`, m: 'helai', at: [l.at[0] + l.ke[0], 0.003, l.at[2] + l.ke[2]], u: l.u, k: 'tua', w: '#dcc695' }))],
+  hias: [petaTengah, ...LIPAT.map((l): Benda => ({ id: `rata-${l.id}`, m: 'helai', at: [l.at[0] + l.ke[0], 0.003, l.at[2] + l.ke[2]], u: l.u, k: 'tua,datar', w: '#dcc695' }))],
   keping: TEPI.map(([n], i) => ({ id: `pemberat-${n}`, m: 'pemberat', at: [i < 2 ? -0.5 : 0.5, 0, i % 2 ? 0.17 : -0.12] as V3, s: 1.15 })),
   slot: TEPI.map(([n, x, z]) => ({ id: `lipatan-${n}`, at: [x, 0.006, z] as V3, terima: TEPI.map(([m]) => `pemberat-${m}`), rupa: { id: `tempat-${n}`, m: 'rangka', at: [x, 0.0058, z] as V3, u: [0.085, 0.085] as [number, number], k: 'bulat' } })),
   akhir: [
@@ -86,7 +86,7 @@ const tindihPeta: Padan = {
 /** An old book on two supports, with a paper window over each teacher's name. */
 const BUKU: V3 = [0, 0.05, -0.02]
 const kitabLama = (id: string): Benda[] => [
-  { id: `${id}-kulit`, m: 'helai', at: [0, BUKU[1] - 0.003, BUKU[2]], u: [0.68, 0.38], k: 'bingkai,emas', w: '#5f3a22' },
+  { id: `${id}-kulit`, m: 'helai', at: [0, BUKU[1] - 0.003, BUKU[2]], u: [0.68, 0.38], k: 'bingkai,emas,datar', w: '#5f3a22' },
   { id: `${id}-kiri`, m: 'helai', at: [-0.158, BUKU[1], BUKU[2]], u: [0.31, 0.34], k: 'baris,tajuk', w: '#ecdcb4' },
   { id: `${id}-kanan`, m: 'helai', at: [0.158, BUKU[1], BUKU[2]], u: [0.31, 0.34], k: 'baris,tajuk', w: '#ecdcb4' },
 ]

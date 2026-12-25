@@ -188,7 +188,7 @@ const TAB = [{ id: 'panah', z: -0.17, x: 0.24 }, { id: 'bintang', z: 0, x: -0.24
 const HELAI_TAB: [number, number] = [0.34, 0.42]
 const duaTab: Padan = {
   jenis: 'padan',
-  hias: [{ id: 'helaianKosong', m: 'helai', at: [-0.06, 0.004, -0.05], u: HELAI_TAB, k: 'bingkai', w: '#f6edd0' }],
+  hias: [{ id: 'helaianKosong', m: 'helai', at: [-0.06, 0.004, -0.05], u: HELAI_TAB, k: 'bingkai,datar', w: '#f6edd0' }],
   keping: TAB.map(({ id, x }, i) => ({ id: `tab-${id}`, m: 'helai', at: [x, 0.004, 0.31] as V3, u: [0.13, 0.085] as [number, number], k: `tengah:${id}`, w: i ? '#cfe0cf' : '#ecd3a4', r: i ? -8 : 7 })),
   slot: TAB.map(({ id, z }) => ({ id: `tepi-${id}`, at: [0.145, 0.009, z] as V3, terima: [`tab-${id}`], rupa: { id: `lubang-${id}`, m: 'helai', at: [0.145, 0.0065, z] as V3, u: [0.14, 0.095] as [number, number], k: `tengah:${id}`, w: '#d9cba4' } })),
 }
@@ -206,7 +206,7 @@ const MUKA: [number, number] = [0.27, 0.33]
 const PAGE = [{ id: 'kufah', n: 1, x: 0.17, dari: -0.27, w: '#ecdcb6' }, { id: 'baghdad', n: 4, x: -0.17, dari: 0.27, w: '#e4d6b8' }]
 /** The two boards of the binding. It is shut as an Arabic book is: the right board, with its page, over the left. */
 const PAPAN: [number, number] = [0.37, 0.42]
-const papan = (s: 1 | -1): Benda => ({ id: `papan${s}`, m: 'helai', at: [s * 0.185, 0.002, -0.09], u: PAPAN, k: 'bingkai,emas', w: '#5d3a22' })
+const papan = (s: 1 | -1): Benda => ({ id: `papan${s}`, m: 'helai', at: [s * 0.185, 0.002, -0.09], u: PAPAN, k: 'bingkai,emas,datar', w: '#5d3a22' })
 const mukaSiap = (i: number, at: V3): Benda => ({ id: `siap-${PAGE[i].id}`, m: 'helai', at, u: MUKA, k: `takuk:sudut${PAGE[i].n},tajuk,baris`, w: PAGE[i].w })
 const halamanTakuk: Padan = {
   jenis: 'padan',
@@ -225,7 +225,7 @@ const kancingKulit: Tekan = {
       benda: {
         ...papan(1),
         id: 'kulitDepan',
-        lekat: [mukaSiap(0, [PAGE[0].x - 0.185, 0.006, 0]), { id: 'mukaKulit', m: 'helai', at: [0, -0.003, 0], c: 180, u: PAPAN, k: 'bingkai,emas,tengah:bintang', w: '#5d3a22' }],
+        lekat: [mukaSiap(0, [PAGE[0].x - 0.185, 0.006, 0]), { id: 'mukaKulit', m: 'helai', at: [0, -0.003, 0], c: 180, u: PAPAN, k: 'bingkai,emas,datar,tengah:bintang', w: '#5d3a22' }],
       },
       gerak: 'lipat',
       ke: [-0.37, 0.018, 0],
