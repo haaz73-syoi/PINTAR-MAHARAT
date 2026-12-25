@@ -83,7 +83,7 @@ const cantumSarung: Padan = {
 
 /** A decorated page: the tracing sheet is laid over it and held, its three stars are joined, and it is lifted again. */
 const HALAMAN: [number, number] = [0.52, 0.34]
-const halaman: Benda = { id: 'halaman', m: 'helai', at: [0, 0.003, -0.07], u: HALAMAN, k: 'bingkai,motif' }
+const halaman: Benda = { id: 'halaman', m: 'helai', at: [0, 0.003, -0.07], u: HALAMAN, k: 'bingkai,motif,datar' }
 const KLIP: V3[] = [[-0.2, 0.012, -0.235], [0.2, 0.012, -0.235]]
 const kertasSurih = (at: V3, r = 0): Benda => ({ id: 'kertasSurih', m: 'helai', at, r, u: [0.5, 0.32], k: 'surih' })
 const letakSurih: Padan = {
@@ -127,7 +127,7 @@ const cariPemberat: Cari = {
     { id: 'gulungan', benda: { id: 'gulungan', m: 'kertas_gulung', at: [0.45, 0, -0.05], r: 24 }, gerak: 'gulung' },
   ],
 }
-const FOLIO: Benda = { id: 'folio', m: 'helai', at: [0, 0.004, -0.06], u: [0.56, 0.36], k: 'bingkai' }
+const FOLIO: Benda = { id: 'folio', m: 'helai', at: [0, 0.004, -0.06], u: [0.56, 0.36], k: 'bingkai,datar' }
 const BUCU: V3[] = [[0.22, 0.012, -0.18], [-0.22, 0.012, 0.06]]
 const tindihFolio: Padan = {
   jenis: 'padan',

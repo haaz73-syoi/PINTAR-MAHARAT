@@ -189,7 +189,7 @@ const duaSarung: Padan = {
 
 /** The two title leaves: into the writing frames, margins set by two rulers, corners clipped tight. */
 const BINGKAI = [-0.235, 0.235]
-const daunJudul = (i: number): Benda => ({ id: `daunJudul${i}`, m: 'helai', at: [BINGKAI[i], 0.006, -0.06], u: [0.32, 0.22], k: 'bingkai', w: '#f6edd0' })
+const daunJudul = (i: number): Benda => ({ id: `daunJudul${i}`, m: 'helai', at: [BINGKAI[i], 0.006, -0.06], u: [0.32, 0.22], k: 'bingkai,datar', w: '#f6edd0' })
 const bingkaiTulis: Benda[] = BINGKAI.map((x, i) => ({ id: `bingkai${i}`, m: 'bingkai', at: [x, 0, -0.06] }))
 const masukBingkai: Padan = {
   jenis: 'padan',

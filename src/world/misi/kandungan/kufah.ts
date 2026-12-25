@@ -112,7 +112,7 @@ const PANAH: [number, number, number][] = [[-0.2, -0.17, 0], [0, -0.17, 180], [0
 const METERAI: [number, number][] = [[-0.1, -0.05], [0.1, -0.05]]
 const dulangTanda: Padan = {
   jenis: 'padan',
-  hias: [{ id: 'papan', m: 'helai', at: [0, 0.004, -0.11], u: [0.62, 0.28], k: 'bingkai', w: '#a77b49' }],
+  hias: [{ id: 'papan', m: 'helai', at: [0, 0.004, -0.11], u: [0.62, 0.28], k: 'bingkai,datar', w: '#a77b49' }],
   keping: [
     { id: 'panah-1', m: 'panah', at: [-0.3, 0, 0.15], r: 40 },
     { id: 'meterai-1', m: 'lilin', at: [-0.13, 0, 0.17], s: 1.15 },

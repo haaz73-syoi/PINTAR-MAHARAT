@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import * as THREE from 'three'
 import type { Benda, Gerak, V3 } from '../jenis'
 import type { Bahan } from './bahan'
-import { angkatKertas } from './bentuk'
+import { ANGKAT_CETAK, angkatKertas } from './bentuk'
 import { lukis } from './lukis'
 
 /*
@@ -80,7 +80,9 @@ export function bukaKedai(models: THREE.Object3D[], bahan: Bahan, tenang: boolea
           for (let i = 0; i < p.count; i++) p.setY(i, pola(b, 'datar') ? 0.0012 : angkatKertas((p.getX(i) / w) * 2, (p.getZ(i) / d) * 2, w, d))
           g.computeVertexNormals()
         }
+        // A mark printed on what lies there: a hair above its paper.
         const cetak = b.m === 'rangka' || b.m === 'tanda' || b.m === 'alur'
+        if (cetak) g.translate(0, ANGKAT_CETAK, 0)
         const material = new THREE.MeshStandardMaterial({
           map,
           roughness: b.m === 'nombor' ? 0.4 : 0.92,

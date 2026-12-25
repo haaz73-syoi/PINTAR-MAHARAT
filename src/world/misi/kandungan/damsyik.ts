@@ -76,7 +76,7 @@ const pasangKancing: Padan = {
   jenis: 'padan',
   hias: [
     { id: 'beg', m: 'beg_sandang', at: [0, 0, -0.1], s: 1.35 },
-    { id: 'tapakKancing', m: 'helai', at: [0, 0.003, 0.18], u: [0.2, 0.12], k: 'bingkai', w: '#8a5a34' },
+    { id: 'tapakKancing', m: 'helai', at: [0, 0.003, 0.18], u: [0.2, 0.12], k: 'bingkai,datar', w: '#8a5a34' },
     { id: 'mata', m: 'kancing_mata', at: [0, 0.004, 0.18], s: 1.6 },
   ],
   keping: [{ id: 'kancing', m: 'kancing', at: [0.34, 0, 0.2], r: 30, s: 1.6 }],

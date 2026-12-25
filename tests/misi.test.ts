@@ -7,7 +7,7 @@ import { fromSaved, JOURNEY, MISSIONS, missionsOf, newState, toSaved } from '../
 import { gerakIring, laluan, mulaIring, sampai } from '../src/world/misi/iring'
 import { langkah, mula, seterusnya, siap } from '../src/world/misi/langkah'
 import { useKandungan } from '../src/world/misi/muat'
-import { angkatKertas, kotakBentuk, koyakan, type Titik } from '../src/world/misi/meja/bentuk'
+import { ANGKAT_CETAK, angkatKertas, kotakBentuk, koyakan, type Titik } from '../src/world/misi/meja/bentuk'
 import { ORANG, penduduk } from '../src/world/misi/orang'
 import { useMisi } from '../src/world/misi/store'
 import { usePlace } from '../src/app/place'
@@ -97,7 +97,7 @@ function dinamakan(p: Peringkat): string[] {
 }
 
 /** A sheet of paper as it lies on the table: which part of it is there, and how high it stands. */
-type Lembar = { id: string; at: V3; r: number; s: number; w: number; d: number; datar: boolean; ada: (x: number, z: number) => boolean }
+type Lembar = { id: string; at: V3; r: number; s: number; w: number; d: number; datar: boolean; cetak?: true; ada: (x: number, z: number) => boolean }
 const dalamPoli = (p: Titik[], x: number, y: number) =>
   p.reduce((dalam, [a, b], i) => {
     const [c, d] = p[(i || p.length) - 1]
@@ -105,6 +105,8 @@ const dalamPoli = (p: Titik[], x: number, y: number) =>
   }, false)
 function lembar(b: Benda, at = b.at, r = b.r ?? 0): Lembar[] {
   const pola = (b.k ?? '').split(',')
+  // The mark of a place, drawn flat upon what lies there.
+  if (['rangka', 'tanda', 'alur'].includes(b.m)) return [{ id: b.id, at, r: (r * Math.PI) / 180, s: b.s ?? 1, w: b.u?.[0] ?? 0.2, d: b.u?.[1] ?? 0.28, cetak: true, datar: true, ada: () => true }]
   if (!['helai', 'cebis'].includes(b.m) || b.c || pola.includes('surih')) return []
   const u = b.u ?? (b.m === 'cebis' ? [0.24, 0.32] : [0.2, 0.28])
   const asas = { id: b.id, at, r: (r * Math.PI) / 180, s: b.s ?? 1, datar: pola.includes('datar') }
@@ -144,7 +146,7 @@ function tembus(a: Lembar, b: Lembar) {
     const [lx, lz] = [dx * k - dz * s, dx * s + dz * k]
     const [nx, nz] = [(lx / q.w) * 2, (lz / q.d) * 2]
     if (Math.abs(nx) > 0.99 || Math.abs(nz) > 0.99 || !q.ada(lx, lz)) return null
-    return q.at[1] + (q.datar ? 0.0012 : angkatKertas(nx, nz, q.w, q.d)) * q.s
+    return q.at[1] + (q.cetak ? ANGKAT_CETAK : q.datar ? 0.0012 : angkatKertas(nx, nz, q.w, q.d)) * q.s
   }
   let paling = -Infinity
   for (let i = 0; i <= 40; i++)
@@ -165,6 +167,7 @@ describe('misi: meja', () => {
         helaian(p).forEach((q, n) =>
           q.forEach((a, k) =>
             q.slice(k + 1).forEach((b) => {
+              if (a.cetak && b.cetak) return
               const t = tembus(a, b)
               if (t.mm > -0.3) salah.push(`${id}.${l}.${i} ${p.jenis} ${n ? 'done' : 'begun'}: ${t.bawah} through ${t.atas}, ${t.mm.toFixed(1)} mm`)
             }),

@@ -94,7 +94,7 @@ const samakanSalinan: Geser = {
 /** Two pockets under the tabs of a folder, then the tabs are buttoned down. */
 const TAB: [string, number][] = [['daun', -0.17], ['bintang', 0.17]]
 const POKET: [number, number] = [0.24, 0.24]
-const folder: Benda = { id: 'folder', m: 'helai', at: [0, 0.002, -0.03], u: [0.72, 0.4], k: 'bingkai,emas', w: '#6b4228' }
+const folder: Benda = { id: 'folder', m: 'helai', at: [0, 0.002, -0.03], u: [0.72, 0.4], k: 'bingkai,emas,datar', w: '#6b4228' }
 const tab = ([k, x]: [string, number]): Benda => ({ id: `lidah-${k}`, m: 'helai', at: [x, 0.012, -0.17], u: [0.13, 0.075], k: `tengah:${k}`, w: '#e8d29a' })
 const poket = (k: string, at: V3, r = 0): Benda => ({ id: `poket-${k}`, m: 'helai', at, u: POKET, k: `bingkai,tengah:${k}`, w: '#b98b52', r })
 const poketTab: Padan = {
