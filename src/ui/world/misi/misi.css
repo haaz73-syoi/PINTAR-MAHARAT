@@ -622,7 +622,7 @@
 .mmeja__siap {
   display: grid;
   gap: calc(8 * var(--u));
-  animation: mh-naik 0.4s var(--ease-out) both;
+  animation: mh-masuk 0.4s var(--ease-out) both;
 }
 
 .mmeja__siap h2 {
