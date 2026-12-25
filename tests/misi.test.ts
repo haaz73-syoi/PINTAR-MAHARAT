@@ -11,9 +11,10 @@ import { ORANG, penduduk } from '../src/world/misi/orang'
 import { useMisi } from '../src/world/misi/store'
 import { usePlace } from '../src/app/place'
 import { playerPosition } from '../src/world/madinah/playerState'
-import { SEJARAH } from '../src/world/misi/sejarah'
+import { SEJARAH, rujukanSejarah, sejarahOrang } from '../src/world/misi/sejarah'
 import { contoh, lulus, semak, type Susunan } from '../src/world/misi/tasmi'
 import { rehal } from '../src/world/misi/tempat'
+import { forbidden } from '../src/world/madinah/mounts'
 import { TULISAN } from '../src/world/misi/tulisan'
 import { enter, type City } from '../src/world/kota/masuk'
 import { PLACE_IDS, type PlaceId } from '../src/world/kota/kota'
@@ -74,7 +75,7 @@ function benda(p: Peringkat): Benda[] {
     case 'ambil':
       out.push(...p.barang)
   }
-  return out
+  return out.flatMap((b) => [b, ...(b.lekat ?? [])])
 }
 /** What the buttons beside the table name. */
 function dinamakan(p: Peringkat): string[] {
@@ -115,6 +116,8 @@ describe('misi: meja', () => {
         }
         if (!siap(p, s)) salah.push(`${di}: cannot be finished`)
         if (s.silap) salah.push(`${di}: the way shown makes mistakes`)
+        // The cross slide is how far it goes, not where to: it never leaves the table.
+        if (p.jenis === 'geser') for (const g of p.benda) if (g.lintang && g.lintang.ke[1] !== 0) salah.push(`${di}: ${g.id} slides off the table`)
         for (const b of benda(p)) if (!MODEL.has(b.m) && !RATA.has(b.m) && !PERABOT_JUGA.has(b.m)) salah.push(`${di}: no model ${b.m}`)
         for (const b of benda(p)) for (const t of (b.t ?? '').split('|').filter(Boolean)) if (!TULISAN[t]) salah.push(`${di}: no writing ${t}`)
         const nama = p.jenis === 'padan' ? [...p.keping, ...p.slot].map((q) => q.id) : dinamakan(p)
@@ -257,7 +260,8 @@ describe('misi: teks', () => {
         const t = baca(`${kota}.${b}`)
         const perlu = (k: string) => {
           const v = ambil(t, k)
-          if (!v || (Array.isArray(v) && !v.length)) salah.push(`${b} ${k}`)
+          // A line or a list of lines: a branch of the tree under that name is a clash of names.
+          if (!v || (Array.isArray(v) ? !v.length : typeof v !== 'string')) salah.push(`${b} ${k}`)
           return v
         }
         const senarai = (k: string): string[] => {
@@ -343,7 +347,7 @@ describe('misi: orang', () => {
     const salah: string[] = []
     const perlu = new Set([GURU[c], ...Object.values(KANDUNGAN[c]!).flatMap((m) => [m.a.siapa, m.b.siapa, ...(m.bantu.di ? [m.bantu.di] : [])])])
     for (const id of perlu) if (!ada.some((o) => o.id === id)) salah.push(`${id} is nowhere`)
-    for (const o of ada) if (!perlu.has(o.id)) salah.push(`${o.id} has nothing to do`)
+    for (const o of ada) if (!perlu.has(o.id) && !sejarahOrang(o.id).length) salah.push(`${o.id} has nothing to do`)
     for (const o of ada) if (!o.duduk && !standsFree(o.x, o.z, 0.42)) salah.push(`${o.id} stands in something at ${o.x.toFixed(1)},${o.z.toFixed(1)}`)
     // And the town's people keep clear of them.
     buildCrowd({ ...(city ? cityCrowd(city) : madinahCrowd()), misi: () => orangMisi(city) })
@@ -352,22 +356,39 @@ describe('misi: orang', () => {
       if (kami.has(`${p.pos.x},${p.pos.z}`)) continue
       for (const o of ada) if (Math.hypot(p.pos.x - o.x, p.pos.z - o.z) < 0.75) salah.push(`${o.id} has ${p.model} (${p.clip}) on top at ${p.pos.x.toFixed(1)},${p.pos.z.toFixed(1)}`)
       for (const o of ada) for (const q of o.perabot) if (q.y < 0.2 && q.m !== 'kusyen' && Math.hypot(p.pos.x - q.x, p.pos.z - q.z) < 0.6) salah.push(`${p.model} stands in the ${q.m} of ${o.id}`)
+      for (const { id, perabot: q } of rehal(city)) if (Math.hypot(p.pos.x - q.x, p.pos.z - q.z) < 0.75) salah.push(`${p.model} (${p.clip}) stands at the stand of ${id}`)
     }
     expect(salah).toEqual([])
   })
 
-  it('the histories, when they are all there: forty-eight, each once, each with its stand', () => {
-    if (!SEJARAH.length) return
+  it('the histories: forty-eight, each once, with its words, sources and a stand one can read at', async () => {
     expect(SEJARAH.map((s) => s.id)).toEqual(Array.from({ length: 48 }, (_, i) => `H${String(i + 1).padStart(2, '0')}`))
     const teks = BAHASA.map((b) => baca(`sejarah.${b}`))
     const salah: string[] = []
     for (const s of SEJARAH) {
-      teks.forEach((t, i) => ['tajuk', 'isi'].forEach((k) => ambil(t, `sejarah.${s.id}.${k}`) || salah.push(`${BAHASA[i]} ${s.id}.${k}`)))
-      for (const q of s.sumber) if (!ambil(teks[0], `sumber.${q}`)) salah.push(`${s.id}: source ${q}`)
+      teks.forEach((t, i) => {
+        if (typeof ambil(t, `sejarah.${s.id}.tajuk`) !== 'string') salah.push(`${BAHASA[i]} ${s.id}.tajuk`)
+        const isi = ambil(t, `sejarah.${s.id}.isi`) as string[]
+        if (!Array.isArray(isi) || isi.length !== s.isi.length || isi.some((q) => q.length < 20)) salah.push(`${BAHASA[i]} ${s.id}.isi`)
+      })
+      for (const q of s.isi.flatMap((p) => p.sumber)) {
+        const r = rujukanSejarah(q)
+        if (!/^https:/.test(r.url ?? '')) salah.push(`${s.id}: no link for ${q}`)
+        for (const [i, t] of teks.entries()) if (!String(ambil(t, `sumber.${r.kunci}`) ?? '').includes(r.no ? '{{no}}' : '')) salah.push(`${BAHASA[i]} ${s.id}: source ${q}`)
+      }
+      // A hadith label only for the two Sahihs, and never for a historian.
+      for (const p of s.isi) if ((p.jenis === 'hadis' && p.sumber.some((q) => q.startsWith('S'))) || (p.jenis === 'sejarah' && p.sumber.some((q) => !q.startsWith('S')))) salah.push(`${s.id}: ${p.jenis} from ${p.sumber}`)
     }
     for (const [c, city] of bandar) {
       const mahu = SEJARAH.filter((s) => s.kota === c).map((s) => s.id)
+      await enter(c)
       expect(rehal(city).map((r) => r.id).sort()).toEqual(mahu.sort())
+      for (const { id, perabot: q } of rehal(city)) {
+        if (!standsFree(q.x, q.z, 0.4)) salah.push(`${id} stands in something at ${q.x.toFixed(1)},${q.z.toFixed(1)}`)
+        if (forbidden(q.x, q.z)) salah.push(`${id} stands where no stand may be`)
+        if (!standsFree(q.x + Math.sin(q.turn) * 0.95, q.z + Math.cos(q.turn) * 0.95, 0.35)) salah.push(`${id} has no room for its reader`)
+      }
+      for (const s of SEJARAH) if (s.kota === c && s.siapa && !penduduk(city).some((o) => o.id === s.siapa)) salah.push(`${s.id}: ${s.siapa} is not in ${c}`)
     }
     expect(salah).toEqual([])
   })

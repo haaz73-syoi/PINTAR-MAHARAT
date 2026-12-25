@@ -9,13 +9,13 @@ import { buktiAda, hala } from '../../../world/misi/alir'
 import { IMAM } from '../../../world/misi/bukti'
 import { JOURNEY, cityOf, has, missionsOf, read, tierOf } from '../../../world/misi/keadaan'
 import { muatLagi, muatStruktur, useKandungan } from '../../../world/misi/muat'
-import { SEJARAH } from '../../../world/misi/sejarah'
+import { SEJARAH, rujukanSejarah, type Sejarah } from '../../../world/misi/sejarah'
 import { useMisi } from '../../../world/misi/store'
 import { susunanAwal, type Susunan } from '../../../world/misi/tasmi'
 import { BuktiKad } from './Bukti'
 import { Butang, Helaian, Kata } from './Helaian'
 import { BahagianPapar } from './Tasmi'
-import { arahOf, useM } from './bahasa'
+import { arahOf, useM, useTeksSejarah } from './bahasa'
 
 const TAB = ['catatan', 'guruMurid', 'hasil', 'sejarah'] as const
 type Tab = (typeof TAB)[number]
@@ -171,15 +171,18 @@ function Tempat() {
   return (
     <>
       {JOURNEY.map((c) => {
-        const milik = SEJARAH.filter((s) => s.kota === c && baca.includes(s.id))
+        const semua = SEJARAH.filter((s) => s.kota === c)
+        const milik = semua.filter((s) => baca.includes(s.id))
         return (
           !!milik.length && (
             <section key={c} className="mcatatan">
-              <h3>{t(`world.cities.${c}`)}</h3>
+              <h3>
+                {t(`world.cities.${c}`)} <small>{m('ui.bilanganSejarah', { n: milik.length, semua: semua.length })}</small>
+              </h3>
               {milik.map((s) => (
                 <details key={s.id} className="mlipat">
                   <summary>{m(`sejarah.${s.id}.tajuk`)}</summary>
-                  <p className="mnota">{m(`sejarah.${s.id}.isi`)}</p>
+                  <IsiSejarah s={s} />
                 </details>
               ))}
             </section>
@@ -192,21 +195,52 @@ function Tempat() {
 
 /* ------------------------------------------------------------------ the history of a place */
 
+/** The account paragraph by paragraph, each with its kind and its own sources. */
+function IsiSejarah({ s }: { s: Sejarah }) {
+  const { m, senarai } = useM()
+  const teks = senarai(`sejarah.${s.id}.isi`)
+  return (
+    <div className="msejarah">
+      {s.isi.map(({ jenis, sumber }, i) => (
+        <article key={i} data-jenis={jenis}>
+          <p className="mnota">
+            <b className="msejarah__jenis" title={m(`ui.maksudJenis.${jenis}`)}>
+              {m(`ui.jenisSejarah.${jenis}`)}
+            </b>
+            {teks[i]}
+          </p>
+          <ul>
+            {sumber.map((q) => {
+              const r = rujukanSejarah(q)
+              return (
+                <li key={q}>
+                  <bdi>{m(`sumber.${r.kunci}`, { no: r.no })}</bdi>{' '}
+                  <a href={r.url} target="_blank" rel="noopener noreferrer">
+                    {m('ui.bukaRujukan')}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </article>
+      ))}
+    </div>
+  )
+}
+
 export function SejarahPanel({ id }: { id: string }) {
-  const { m, senarai, ada } = useM()
-  const { t, i18n } = useTranslation()
+  const { m, ada } = useM()
+  const { t } = useTranslation()
   const s = SEJARAH.find((q) => q.id === id)
   const sudah = useMisi((q) => q.state.stories.includes(id))
-  const bahasa = i18n.language as Language
-  useEffect(() => {
-    void muatLagi(['sejarah'], bahasa)
-  }, [bahasa])
+  useTeksSejarah()
   if (!s) return null
+  const siap = ada(`sejarah.${id}.tajuk`)
   return (
     <Helaian
-      tajuk={ada(`sejarah.${id}.tajuk`) ? m(`sejarah.${id}.tajuk`) : '…'}
+      tajuk={siap ? m(`sejarah.${id}.tajuk`) : '…'}
       kecil={`${t(`world.cities.${s.kota}`)} · ${m('ui.sejarahTempat')}`}
-      lambang="gulungan"
+      lambang="kitab"
       kaki={
         <>
           {!sudah && (
@@ -224,23 +258,15 @@ export function SejarahPanel({ id }: { id: string }) {
         </>
       }
     >
-      {senarai(`sejarah.${id}.isi`).map((q, i) => (
-        <p key={i} className="mnota">
-          {q}
-        </p>
-      ))}
-      {ada(`sejarah.${id}.nota`) && <p className="mdepan">{m(`sejarah.${id}.nota`)}</p>}
-      <details className="mbukti">
-        <summary>{m('ui.sumber')}</summary>
-        <ul>
-          {s.sumber.map((q) => (
-            <li key={q}>
-              <bdi>{m(`sumber.${q}`)}</bdi>
-            </li>
-          ))}
-        </ul>
-        <small>{m('ui.semakan')}</small>
-      </details>
+      {siap && <IsiSejarah s={s} />}
+      <div className="msejarah__kaki">
+        {[...new Set(s.isi.map((q) => q.jenis))].map((q) => (
+          <small key={q}>{m(`ui.maksudJenis.${q}`)}</small>
+        ))}
+        <small>
+          {m('ui.olahan')} {m('ui.semakan')}
+        </small>
+      </div>
     </Helaian>
   )
 }

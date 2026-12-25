@@ -1,4 +1,5 @@
 import { orangMisi, penduduk } from '../misi/orang'
+import { rehal } from '../misi/tempat'
 import { person, standsFree, type Chat, type CrowdPlan, type Line, type ModelId, type Person } from '../madinah/ramai'
 import type { City } from './masuk'
 
@@ -18,7 +19,7 @@ type Spot = { x: number; z: number }
 
 export function cityCrowd(city: City): CrowdPlan {
   const { data, here, land } = city
-  const taken: Spot[] = [{ x: here.spawn.x, z: here.spawn.z }, ...penduduk(city)]
+  const taken: Spot[] = [{ x: here.spawn.x, z: here.spawn.z }, ...penduduk(city), ...rehal(city).map((r) => r.perabot)]
   /** Free ground near a wished place: out of rooms, tents and water, off the streets unless told, away from others. */
   const near = (x: number, z: number, room: number, street = false): Spot | null => {
     for (let r = 0; r < 14; r += 1.1)

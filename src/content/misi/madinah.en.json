@@ -1,6 +1,24 @@
 {
-  "orang": { "MD1": "Manuscript keeper", "MD2": "Bookkeeper at Quba’", "MD3": "Librarian", "MD4": "Paper seller’s scribe", "MD5": "Caravan messenger", "MD6": "Keeper of the outer arcade", "T_MD": "Teacher in Madinah" },
-  "tempat": { "MD1": "Madinah Market", "MD2": "Quba’ Mosque", "MD3": "House of Learning", "MD4": "the paper shop, Madinah Market", "MD5": "the caravan stop", "MD6": "outer arcade of the Prophet’s Mosque", "T_MD": "outer arcade of the Prophet’s Mosque" },
+  "orang": {
+    "MD1": "Manuscript keeper",
+    "MD2": "Bookkeeper at Quba’",
+    "MD3": "Librarian",
+    "MD4": "Paper seller’s scribe",
+    "MD5": "Caravan messenger",
+    "MD6": "Keeper of the outer arcade",
+    "MD7": "Guide outside the Prophet’s Mosque",
+    "T_MD": "Teacher in Madinah"
+  },
+  "tempat": {
+    "MD1": "Madinah Market",
+    "MD2": "Quba’ Mosque",
+    "MD3": "House of Learning",
+    "MD4": "the paper shop, Madinah Market",
+    "MD5": "the caravan stop",
+    "MD6": "outer arcade of the Prophet’s Mosque",
+    "MD7": "outside the Prophet’s Mosque",
+    "T_MD": "outer arcade of the Prophet’s Mosque"
+  },
   "salam": {
     "MD1": "Peace be upon you. Careful, some of these sheets are still wet.",
     "MD2": "Peace be upon you. Welcome to Quba’.",
@@ -8,44 +26,98 @@
     "MD4": "Peace be upon you. Paper, ink, or a copy of a name?",
     "MD5": "Peace be upon you. We have only just arrived, and tomorrow we leave again.",
     "MD6": "Peace be upon you. Even a torn sheet has its story.",
+    "MD7": "Peace be upon you. If you are new to Madinah, there are a few short accounts of this mosque.",
     "T_MD": "Peace be upon you. Sit down. Every name has its teacher, and every teacher his students."
   },
   "benda": {
-    "kes-bintang": "star case", "kes-daun": "leaf case", "kes-ombak": "wave case",
-    "bungkus-besar": "large packet", "bungkus-kecil": "small packet", "bungkus-sederhana": "medium packet",
-    "poket-kecil": "narrow pocket", "poket-sederhana": "middle pocket", "poket-besar": "wide pocket"
+    "kes-bintang": "star case",
+    "kes-daun": "leaf case",
+    "kes-ombak": "wave case",
+    "bungkus-besar": "large packet",
+    "bungkus-kecil": "small packet",
+    "bungkus-sederhana": "medium packet",
+    "poket-kecil": "narrow pocket",
+    "poket-sederhana": "middle pocket",
+    "poket-besar": "wide pocket"
   },
   "MD-1": {
     "tajuk": "The Faded Name",
     "a": {
       "arah": "Ask the manuscript keeper at Madinah Market about the damaged bundle.",
       "soal": "The date seller said you found a sheet with a name on it. May I see it?",
-      "kata": ["I can show you once I’ve dried it. My reed pen, bronze key and spool of thread are missing. Could you help me find them in the storeroom?"],
-      "buat": ["Find three tools: the reed pen, the bronze key and the spool of thread."],
-      "pet": [["They are all still in this room. Look under, behind and inside things.", "Lift the cloth on the writing desk, move the empty basket, and open the lowest drawer."]],
-      "antara": ["All three tools are found. Return them to the keeper."],
-      "siap": ["Thank you. The writing is clear now. Look at this name."],
+      "kata": [
+        "I can show you once I’ve dried it. My reed pen, bronze key and spool of thread are missing. Could you help me find them in the storeroom?"
+      ],
+      "buat": [
+        "Find three tools: the reed pen, the bronze key and the spool of thread."
+      ],
+      "pet": [
+        [
+          "They are all still in this room. Look under, behind and inside things.",
+          "Lift the cloth on the writing desk, move the empty basket, and open the lowest drawer."
+        ]
+      ],
+      "antara": [
+        "All three tools are found. Return them to the keeper."
+      ],
+      "siap": [
+        "Thank you. The writing is clear now. Look at this name."
+      ],
       "lepas": "The bookkeeper at Quba’ kept a second copy. Ask for the list of students.",
-      "nota": { "tajuk": "The name on the old bundle", "isi": "The name on the sheet is Yazid ibn al-Qa‘qa‘. He was known as Abu Ja‘far." }
+      "nota": {
+        "tajuk": "The name on the old bundle",
+        "isi": "The name on the sheet is Yazid ibn al-Qa‘qa‘. He was known as Abu Ja‘far."
+      }
     },
     "b": {
       "arah": "Ask the bookkeeper at Quba’ for the student list.",
       "soal": "May I see the list of students?",
-      "kata": ["It is in one of the three cases on the shelf. Take this wooden token. The right case bears the same pattern.", "Give the token back once you have read the list."],
+      "kata": [
+        "It is in one of the three cases on the shelf. Take this wooden token. The right case bears the same pattern.",
+        "Give the token back once you have read the list."
+      ],
       "awal": "You are here before the news from the market. Never mind, we can begin here.",
-      "buat": ["Match the token to the case with the same pattern.", "Slide the latch, open the lid, lift the cloth, then return the token."],
-      "pet": [["Look at the carving on the token, then compare it with the lid of each case."], ["Begin with the latch at the front of the case. The token comes last."]],
-      "antara": ["A leaf. This is the case.", "The student list lies open."],
-      "siap": ["Read this line: Nafi‘ recited to Abu Ja‘far."],
-      "nota": { "tajuk": "The student list", "isi": "Nafi‘ recited to Abu Ja‘far. So Nafi‘ was the student, and Abu Ja‘far his teacher." }
+      "buat": [
+        "Match the token to the case with the same pattern.",
+        "Slide the latch, open the lid, lift the cloth, then return the token."
+      ],
+      "pet": [
+        [
+          "Look at the carving on the token, then compare it with the lid of each case."
+        ],
+        [
+          "Begin with the latch at the front of the case. The token comes last."
+        ]
+      ],
+      "antara": [
+        "A leaf. This is the case.",
+        "The student list lies open."
+      ],
+      "siap": [
+        "Read this line: Nafi‘ recited to Abu Ja‘far."
+      ],
+      "nota": {
+        "tajuk": "The student list",
+        "isi": "Nafi‘ recited to Abu Ja‘far. So Nafi‘ was the student, and Abu Ja‘far his teacher."
+      }
     },
     "bantu": {
       "arah2": "Take the teacher’s list to the scribe at the paper shop in Madinah Market.",
-      "kata": ["We need two rolls of paper and one small bottle of ink to copy these names. Take this purse to the paper shop in the market."],
+      "kata": [
+        "We need two rolls of paper and one small bottle of ink to copy these names. Take this purse to the paper shop in the market."
+      ],
       "kedai": "Let me see. Two rolls of paper, one bottle of ink. Put them in the basket, then check them against your list.",
-      "buat": ["Fill the basket from the list: two rolls of paper and one bottle of ink."],
-      "pet": [["Count again from the list. It does not ask for a pen or thread."]],
-      "antara": ["Everything is there and paid for. Take it to the teacher."],
+      "buat": [
+        "Fill the basket from the list: two rolls of paper and one bottle of ink."
+      ],
+      "pet": [
+        [
+          "Count again from the list. It does not ask for a pen or thread."
+        ]
+      ],
+      "antara": [
+        "Everything is there and paid for. Take it to the teacher."
+      ],
       "siap": "All there, and the right number. Thank you. Now we can copy these names."
     },
     "ajar": {
@@ -60,13 +132,26 @@
       "petunjuk": "For the name pairs, look at the two labels on the paper. For the sentence, start with the person who presented the recitation.",
       "hasil": "The first label is restored. Now go to the House of Learning and find the missing branches.",
       "1": {
-        "tajuk": "Name pairs and a city", "arah": "Match the two names, then place the marker on the map.",
-        "nama": { "arah": "Whose full name belongs to each of these familiar names?" },
-        "kota": { "arah": "Where did Nafi‘ lead the teaching of recitation?", "kad": { "tandaNafi": "Nafi‘ taught here" } }
+        "tajuk": "Name pairs and a city",
+        "arah": "Match the two names, then place the marker on the map.",
+        "nama": {
+          "arah": "Whose full name belongs to each of these familiar names?"
+        },
+        "kota": {
+          "arah": "Where did Nafi‘ lead the teaching of recitation?",
+          "kad": {
+            "tandaNafi": "Nafi‘ taught here"
+          }
+        }
       },
       "2": {
-        "tajuk": "Fill the gaps", "arah": "Complete the sentence. Read it through before you check it.",
-        "ayat": { "ayat": ["[1] recited to [2] as his student."] }
+        "tajuk": "Fill the gaps",
+        "arah": "Complete the sentence. Read it through before you check it.",
+        "ayat": {
+          "ayat": [
+            "[1] recited to [2] as his student."
+          ]
+        }
       }
     }
   },
@@ -75,30 +160,86 @@
     "a": {
       "arah": "Ask the librarian at the House of Learning for Nafi‘’s teaching sheet.",
       "soal": "May I see Nafi‘’s teaching sheet?",
-      "kata": ["Here it is, but the writing beneath is hidden. Lay the tracing sheet exactly on its two marks, then rub it gently."],
-      "buat": ["Slide the tracing sheet until its two marks lie on the marks of the page.", "Rub the blank space until the writing appears."],
-      "pet": [["Look for the small marks at the corners of the page and of the tracing sheet.", "Bring the tracing sheet to the middle of the table, then down a little."], ["Rub from top to bottom until the whole frame is filled."]],
-      "antara": ["Exactly. Now bring out the writing.", "The names have appeared. Show them to the librarian."],
-      "siap": ["Qalun and Warsh. Both are listed among those who transmitted Nafi‘’s reading."],
+      "kata": [
+        "Here it is, but the writing beneath is hidden. Lay the tracing sheet exactly on its two marks, then rub it gently."
+      ],
+      "buat": [
+        "Slide the tracing sheet until its two marks lie on the marks of the page.",
+        "Rub the blank space until the writing appears."
+      ],
+      "pet": [
+        [
+          "Look for the small marks at the corners of the page and of the tracing sheet.",
+          "Bring the tracing sheet to the middle of the table, then down a little."
+        ],
+        [
+          "Rub from top to bottom until the whole frame is filled."
+        ]
+      ],
+      "antara": [
+        "Exactly. Now bring out the writing.",
+        "The names have appeared. Show them to the librarian."
+      ],
+      "siap": [
+        "Qalun and Warsh. Both are listed among those who transmitted Nafi‘’s reading."
+      ],
       "lepas": "Take this tracing to the scribe at the paper shop in the market. He has two labels that people confuse.",
-      "nota": { "tajuk": "Nafi‘’s teaching sheet", "isi": "Qalun and Warsh transmitted Nafi‘’s reading. Two names, two separate branches." }
+      "nota": {
+        "tajuk": "Nafi‘’s teaching sheet",
+        "isi": "Qalun and Warsh transmitted Nafi‘’s reading. Two names, two separate branches."
+      }
     },
     "b": {
       "arah": "Show the tracing to the paper seller’s scribe and ask for both ‘Isa labels.",
       "soal": "May I see both ‘Isa labels?",
-      "kata": ["Many people mix these two up. Slide both slips under the frame, open its shutters, and read each line to the end."],
+      "kata": [
+        "Many people mix these two up. Slide both slips under the frame, open its shutters, and read each line to the end."
+      ],
       "awal": "The tracing from the House of Learning has not arrived yet? Never mind, I have a copy.",
-      "buat": ["Slide both slips under the frame.", "Open both shutters until each full line can be read."],
-      "pet": [["Bring the slips from the left and the right to the middle of the frame."], ["Pull the left shutter to the left and the right one to the right."]],
-      "antara": ["Both slips are in place.", "Every line can be read now."],
-      "siap": ["‘Isa ibn Wardan was a pupil of Abu Ja‘far. ‘Isa ibn Mina is Qalun, a pupil of Nafi‘. Keep both slips."],
-      "nota": { "tajuk": "Two ‘Isa labels", "isi": "‘Isa ibn Wardan recited to Abu Ja‘far. ‘Isa ibn Mina was known as Qalun, and he studied with Nafi‘." }
+      "buat": [
+        "Slide both slips under the frame.",
+        "Open both shutters until each full line can be read."
+      ],
+      "pet": [
+        [
+          "Bring the slips from the left and the right to the middle of the frame."
+        ],
+        [
+          "Pull the left shutter to the left and the right one to the right."
+        ]
+      ],
+      "antara": [
+        "Both slips are in place.",
+        "Every line can be read now."
+      ],
+      "siap": [
+        "‘Isa ibn Wardan was a pupil of Abu Ja‘far. ‘Isa ibn Mina is Qalun, a pupil of Nafi‘. Keep both slips."
+      ],
+      "nota": {
+        "tajuk": "Two ‘Isa labels",
+        "isi": "‘Isa ibn Wardan recited to Abu Ja‘far. ‘Isa ibn Mina was known as Qalun, and he studied with Nafi‘."
+      }
     },
     "bantu": {
-      "kata": ["Our diagram needs three lengths of cord. Cut the spool to fit these sample grooves."],
-      "buat": ["Draw out each cord until it is as long as its groove.", "Cut off the loose end of each cord."],
-      "pet": [["Stop when the end of the cord reaches the end of the groove."], ["Tap the end of each cord."]],
-      "antara": ["The lengths are right.", "Three cords are ready."],
+      "kata": [
+        "Our diagram needs three lengths of cord. Cut the spool to fit these sample grooves."
+      ],
+      "buat": [
+        "Draw out each cord until it is as long as its groove.",
+        "Cut off the loose end of each cord."
+      ],
+      "pet": [
+        [
+          "Stop when the end of the cord reaches the end of the groove."
+        ],
+        [
+          "Tap the end of each cord."
+        ]
+      ],
+      "antara": [
+        "The lengths are right.",
+        "Three cords are ready."
+      ],
       "siap": "Exactly the right lengths. I have added one short branch, for the other ‘Isa label."
     },
     "ajar": {
@@ -113,16 +254,43 @@
       "petunjuk": "Read the names after ‘ibn’ on both slips. Check the teacher named beside each one.",
       "hasil": "The manuscript has its branches again. A caravan messenger has just arrived with a shorter version of the same record. Go and meet him.",
       "1": {
-        "tajuk": "Build the branches", "arah": "Lay out these four names, then connect them with the cords.",
-        "cabang": { "arah": "Each arrow means ‘taught recitation to’." }
+        "tajuk": "Build the branches",
+        "arah": "Lay out these four names, then connect them with the cords.",
+        "cabang": {
+          "arah": "Each arrow means ‘taught recitation to’."
+        }
       },
       "2": {
-        "tajuk": "Two names alike", "arah": "Place both ‘Isa labels, then show what sets them apart.",
-        "label": { "arah": "Where does each label belong?", "bekas": { "murid": "A pupil of Abu Ja‘far", "alias": "Qalun’s own name" } },
+        "tajuk": "Two names alike",
+        "arah": "Place both ‘Isa labels, then show what sets them apart.",
+        "label": {
+          "arah": "Where does each label belong?",
+          "bekas": {
+            "murid": "A pupil of Abu Ja‘far",
+            "alias": "Qalun’s own name"
+          }
+        },
         "bukti": {
           "arah": "Underline the names and the teachers that tell them apart.",
-          "wardan": { "nama": "First label", "teks": ["‘Isa", "ibn Wardan", "recited to", "Abu Ja‘far"] },
-          "mina": { "nama": "Second label", "teks": ["‘Isa", "ibn Mina", "known as Qalun", "recited to", "Nafi‘"] }
+          "wardan": {
+            "nama": "First label",
+            "teks": [
+              "‘Isa",
+              "ibn Wardan",
+              "recited to",
+              "Abu Ja‘far"
+            ]
+          },
+          "mina": {
+            "nama": "Second label",
+            "teks": [
+              "‘Isa",
+              "ibn Mina",
+              "known as Qalun",
+              "recited to",
+              "Nafi‘"
+            ]
+          }
         }
       }
     }
@@ -132,30 +300,87 @@
     "a": {
       "arah": "Meet the caravan messenger and ask for the account of Warsh.",
       "soal": "May I see the account of Warsh?",
-      "kata": ["You may, as soon as this bag is packed. Please fit in the three packets by size, then fasten both straps."],
-      "buat": ["Put the three packets into the pockets that fit them.", "Fasten both straps of the bag."],
-      "pet": [["The small packet for the narrow pocket, the large one for the wide pocket."], ["Tap both straps at the front of the bag."]],
-      "antara": ["All three fit.", "The bag is packed. The messenger hands you the note."],
-      "siap": ["Here is the account. Warsh came from Egypt to recite to Nafi‘.", "I also entrust you with a copyist’s draft, still sealed. Do not open it yet."],
+      "kata": [
+        "You may, as soon as this bag is packed. Please fit in the three packets by size, then fasten both straps."
+      ],
+      "buat": [
+        "Put the three packets into the pockets that fit them.",
+        "Fasten both straps of the bag."
+      ],
+      "pet": [
+        [
+          "The small packet for the narrow pocket, the large one for the wide pocket."
+        ],
+        [
+          "Tap both straps at the front of the bag."
+        ]
+      ],
+      "antara": [
+        "All three fit.",
+        "The bag is packed. The messenger hands you the note."
+      ],
+      "siap": [
+        "Here is the account. Warsh came from Egypt to recite to Nafi‘.",
+        "I also entrust you with a copyist’s draft, still sealed. Do not open it yet."
+      ],
       "lepas": "Take the packet to the manuscript keeper in the outer arcade of the Prophet’s Mosque.",
-      "nota": { "tajuk": "The travel note", "isi": "Warsh came from Egypt to Madinah to recite to Nafi‘." }
+      "nota": {
+        "tajuk": "The travel note",
+        "isi": "Warsh came from Egypt to Madinah to recite to Nafi‘."
+      }
     },
     "b": {
       "arah": "Take the packet to the manuscript keeper in the outer arcade of the Prophet’s Mosque.",
       "soal": "May I help you piece that torn page together?",
-      "kata": ["Please do. It is torn in three. Do not look for the writing yet; follow only the shape of the edges."],
+      "kata": [
+        "Please do. It is torn in three. Do not look for the writing yet; follow only the shape of the edges."
+      ],
       "awal": "The messenger’s packet has not come yet, but I already have this page.",
-      "buat": ["Turn the three pieces and fit their edges into the outline."],
-      "pet": [["Straight edges lie on the outside. A torn edge meets a torn edge.", "Choose a piece, turn it until its shape is the same as the outline on the board, then put it down."]],
-      "antara": ["The page is whole again, and its writing appears."],
-      "siap": ["Now it is clear. Nafi‘ recited to Abu Ja‘far. Qalun and Warsh recited to Nafi‘."],
-      "nota": { "tajuk": "The page made whole", "isi": "Abu Ja‘far was Nafi‘’s teacher. Nafi‘ was the teacher of Qalun and of Warsh." }
+      "buat": [
+        "Turn the three pieces and fit their edges into the outline."
+      ],
+      "pet": [
+        [
+          "Straight edges lie on the outside. A torn edge meets a torn edge.",
+          "Choose a piece, turn it until its shape is the same as the outline on the board, then put it down."
+        ]
+      ],
+      "antara": [
+        "The page is whole again, and its writing appears."
+      ],
+      "siap": [
+        "Now it is clear. Nafi‘ recited to Abu Ja‘far. Qalun and Warsh recited to Nafi‘."
+      ],
+      "nota": {
+        "tajuk": "The page made whole",
+        "isi": "Abu Ja‘far was Nafi‘’s teacher. Nafi‘ was the teacher of Qalun and of Warsh."
+      }
     },
     "bantu": {
-      "kata": ["Please prepare a clean folio for the caravan."],
-      "buat": ["Fold the paper along its two guides.", "Fit the leaves into their cover.", "Stitch the spine from top to bottom."],
-      "pet": [["Fold the left side first, then the right."], ["Lay the leaves on the right half of the cover."], ["Follow the holes one by one, from the top."]],
-      "antara": ["Neatly folded.", "The leaves fit.", "The folio is stitched."],
+      "kata": [
+        "Please prepare a clean folio for the caravan."
+      ],
+      "buat": [
+        "Fold the paper along its two guides.",
+        "Fit the leaves into their cover.",
+        "Stitch the spine from top to bottom."
+      ],
+      "pet": [
+        [
+          "Fold the left side first, then the right."
+        ],
+        [
+          "Lay the leaves on the right half of the cover."
+        ],
+        [
+          "Follow the holes one by one, from the top."
+        ]
+      ],
+      "antara": [
+        "Neatly folded.",
+        "The leaves fit.",
+        "The folio is stitched."
+      ],
       "siap": "A fine folio. Its pages are still blank, waiting for your writing."
     },
     "ajar": {
@@ -170,18 +395,41 @@
       "petunjuk": "Read the name that appears on both sheets. What would be lost if that name were erased?",
       "hasil": "Your page is bound into the journal, and Madinah is complete. Carry it with you; we shall need it in Fustat.",
       "1": {
-        "tajuk": "Spot the missing link", "arah": "Mark the disputed line, pin two pieces of evidence, then choose the reason.",
-        "anak": { "arah": "Which line of this draft do our records not support?", "kad": { "b1": "Yazid ibn al-Qa‘qa‘ was known as Abu Ja‘far.", "b2": "Abu Ja‘far → Warsh", "b3": "‘Uthman ibn Sa‘id was known as Warsh." } },
-        "bukti": { "arah": "Pin the two passages that show who stands between them." },
-        "sebab": { "arah": "Why can that line not stand?", "kad": { "betul": "Our records name Nafi‘ between them, and none of them states a direct link.", "mustahil": "It is impossible that the two ever met.", "bukan": "Warsh was not a reciter of the Qur’an." } }
+        "tajuk": "Spot the missing link",
+        "arah": "Mark the disputed line, pin two pieces of evidence, then choose the reason.",
+        "anak": {
+          "arah": "Which line of this draft do our records not support?",
+          "kad": {
+            "b1": "Yazid ibn al-Qa‘qa‘ was known as Abu Ja‘far.",
+            "b2": "Abu Ja‘far → Warsh",
+            "b3": "‘Uthman ibn Sa‘id was known as Warsh."
+          }
+        },
+        "bukti": {
+          "arah": "Pin the two passages that show who stands between them."
+        },
+        "sebab": {
+          "arah": "Why can that line not stand?",
+          "kad": {
+            "betul": "Our records name Nafi‘ between them, and none of them states a direct link.",
+            "mustahil": "It is impossible that the two ever met.",
+            "bukan": "Warsh was not a reciter of the Qur’an."
+          }
+        }
       },
       "2": {
-        "tajuk": "Publish a page", "arah": "Choose a title, lay out the names and branches, then hand the page to the teacher.",
+        "tajuk": "Publish a page",
+        "arah": "Choose a title, lay out the names and branches, then hand the page to the teacher.",
         "halaman": {
           "arah": "The page must name both imams of Madinah, show who taught whom, and give two students of Nafi‘.",
           "kad": {
-            "dua": "Two Imams of Madinah: Abu Ja‘far and Nafi‘", "generasi": "Two Generations in Madinah: Abu Ja‘far and Nafi‘", "mesir": "Warsh’s Journey from Egypt",
-            "guru": "Abu Ja‘far → Nafi‘", "cabang": "Nafi‘ → Qalun · Nafi‘ → Warsh", "kisah": "Nafi‘ learned recitation from Abu Ja‘far. Qalun and Warsh later recited to Nafi‘.", "pintas": "Abu Ja‘far → Warsh"
+            "dua": "Two Imams of Madinah: Abu Ja‘far and Nafi‘",
+            "generasi": "Two Generations in Madinah: Abu Ja‘far and Nafi‘",
+            "mesir": "Warsh’s Journey from Egypt",
+            "guru": "Abu Ja‘far → Nafi‘",
+            "cabang": "Nafi‘ → Qalun · Nafi‘ → Warsh",
+            "kisah": "Nafi‘ learned recitation from Abu Ja‘far. Qalun and Warsh later recited to Nafi‘.",
+            "pintas": "Abu Ja‘far → Warsh"
           }
         }
       }

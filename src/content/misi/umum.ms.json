@@ -202,7 +202,20 @@
     "iringJalan": "Berjalan bersama tetamu. Penanda {{n}}/{{semua}}.",
     "iringTunggu": "Tetamu menunggu kamu. Kembali kepadanya.",
     "kontras": "Kontras tinggi",
-    "selaras": "Selaraskan terus"
+    "selaras": "Selaraskan terus",
+    "jenisSejarah": {
+      "hadis": "Hadis",
+      "sejarah": "Sejarah",
+      "konteks": "Konteks"
+    },
+    "maksudJenis": {
+      "hadis": "Hadis: riwayat daripada Sahih al-Bukhari atau Sahih Muslim.",
+      "sejarah": "Sejarah: catatan seorang ahli sejarah atau ahli geografi, bukan hadis.",
+      "konteks": "Konteks: peristiwa atau gambaran yang berkaitan. Sumbernya tidak menentukan tempat yang tepat seperti di dalam permainan."
+    },
+    "bukaRujukan": "Buka rujukan",
+    "olahan": "Ringkasan ini diolah daripada sumbernya, bukan petikan kata demi kata. Rupa tempat di dalam permainan ialah gambaran seniman.",
+    "bilanganSejarah": "{{n}} daripada {{semua}} disimpan"
   },
   "nama": {
     "yazid": "Yazid bin al-Qa‘qa‘",

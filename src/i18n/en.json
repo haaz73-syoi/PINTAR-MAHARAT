@@ -630,23 +630,23 @@
     },
     "content": {
       "qalun-1": {
-        "text": "[Clue about Qalun: waiting for the owner's text]"
+        "text": "‘Isa ibn Mina was known as Qalun. He studied recitation with Nafi‘ until he became proficient."
       },
       "warsy-1": {
-        "text": "[Clue about Warsh: waiting for the owner's text]"
+        "text": "‘Uthman ibn Sa‘id was known as Warsh. He travelled from Egypt to Madinah to recite to Nafi‘."
       },
       "guru-1": {
         "question": "From whom did Qalun and Warsh take their reading?",
         "choices": {
-          "nafi": "Imam Nafi'",
+          "nafi": "Imam Nafi‘",
           "pedagang": "A trader in the market",
           "penjaga": "The caravan keeper"
         },
-        "reason": "[Reason: waiting for the owner's text]"
+        "reason": "Both of them recited to Imam Nafi‘: Qalun studied with him until he became proficient, and Warsh came from Egypt to recite to him."
       },
       "catatan-1": {
         "title": "First note",
-        "text": "[First note: waiting for the owner's text]"
+        "text": "Qalun and Warsh are among those who transmitted Imam Nafi‘’s reading. Source: Ibn al-Jazari, Ghayat al-Nihayah 2/289 (being checked)."
       }
     },
     "arrive": {

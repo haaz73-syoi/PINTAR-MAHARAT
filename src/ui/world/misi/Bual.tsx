@@ -10,7 +10,7 @@ import { sejarahOrang } from '../../../world/misi/sejarah'
 import { useMisi, type Panel } from '../../../world/misi/store'
 import { BuktiKad } from './Bukti'
 import { Butang, Helaian, Kata } from './Helaian'
-import { arahOf, useM } from './bahasa'
+import { arahOf, useM, useTeksSejarah } from './bahasa'
 
 /** The traveller, by the name of the character played. */
 function useSaya() {
@@ -34,6 +34,7 @@ export function BualPanel({ siapa }: { siapa: string }) {
   const [pilih, setPilih] = useState<Topik | null>(null)
   const nama = m(`orang.${siapa}`)
   const cerita = sejarahOrang(siapa)
+  useTeksSejarah(cerita.length > 0)
 
   if (pilih) {
     const k = `${pilih.misi}.${pilih.langkah}`
@@ -88,7 +89,8 @@ export function BualPanel({ siapa }: { siapa: string }) {
         ))}
         {cerita.map((id) => (
           <button key={id} className="mtanya__tempat" onClick={() => buka({ kind: 'sejarah', id })}>
-            {m('ui.tanyaTempat')}: {m(`sejarah.${id}.tajuk`)}
+            {m('ui.tanyaTempat')}
+            {ada(`sejarah.${id}.tajuk`) && `: ${m(`sejarah.${id}.tajuk`)}`}
           </button>
         ))}
       </div>

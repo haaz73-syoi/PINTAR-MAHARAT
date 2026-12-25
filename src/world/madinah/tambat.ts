@@ -24,7 +24,8 @@ const doorways = HOUSES.map((p) => houseToWorld(p, p.gateX ?? p.doorX, (p.gateX 
 
 const gap = (b: Box, x: number, z: number) => Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ))
 
-function toRoads(x: number, z: number) {
+/** Metres from the nearest road's edge (below zero on it). */
+export function toRoads(x: number, z: number) {
   let best = Infinity
   for (const [pts, w] of [[LAYOUT.road, 11], [LAYOUT.roadEast, 7], ...LAYOUT.roadsOut] as [[number, number][], number][])
     for (let i = 0; i < pts.length - 1; i++) {

@@ -15,6 +15,14 @@
   animation: mh-masuk 0.3s var(--ease-out) both;
 }
 
+/* A game of one or two short lines takes a smaller sheet, in the middle of the screen. */
+.tasmi[data-pendek='true'] {
+  height: fit-content;
+  min-height: min(100% - 1.2rem, calc(460 * var(--u)));
+  max-height: calc(100% - 1.2rem);
+  margin-block: auto;
+}
+
 .tasmi__kepala {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -244,6 +252,8 @@
 }
 
 .tpetak .tdulang {
+  position: sticky;
+  top: 0;
   flex: 0 1 calc(300 * var(--u));
   flex-direction: column;
   align-items: stretch;
@@ -252,7 +262,8 @@
 .tpeta {
   position: relative;
   flex: 0 1 auto;
-  width: min(100%, calc(780 * var(--u)));
+  /* As tall as the panel leaves room for, so the whole of it is seen beside its tray. */
+  width: min(100%, calc(780 * var(--u)), max(calc(620 * var(--u)), calc((100dvh - 372 * var(--u)) * 1.5)));
   aspect-ratio: 3 / 2;
   border-radius: calc(6 * var(--u));
   box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgb(12 5 1 / 0.5);
@@ -273,10 +284,19 @@
   gap: calc(4 * var(--u));
   min-width: calc(120 * var(--u));
   padding: calc(5 * var(--u)) calc(8 * var(--u));
-  transform: translate(-50%, -50%);
-  background: rgb(36 22 12 / 0.72);
+  background: rgb(36 22 12 / 0.78);
   border: calc(1.6 * var(--u)) dashed rgb(240 210 138 / 0.6);
   border-radius: calc(9 * var(--u));
+}
+
+.tpeta__titik {
+  position: absolute;
+  width: calc(13 * var(--u));
+  height: calc(13 * var(--u));
+  background: #8f2f1c;
+  border: calc(2 * var(--u)) solid #f6e7c1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .tpeta .tkad {
@@ -368,12 +388,33 @@
   color: var(--hud-dim);
 }
 
+/* The board, and beside it the lines in words. */
+.tpapan {
+  display: grid;
+  gap: calc(16 * var(--u));
+  align-items: start;
+}
+
+.tpapan__sisi {
+  display: grid;
+  gap: calc(12 * var(--u));
+  align-content: start;
+}
+
+@media (min-width: 700px) {
+  .tpapan {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(440 * var(--u)));
+  }
+  .tpapan .tsenarai {
+    grid-template-columns: 1fr;
+  }
+}
+
 .trajah {
   position: relative;
   aspect-ratio: 2 / 1;
-  max-height: calc(430 * var(--u));
   width: 100%;
-  max-width: calc(860 * var(--u));
+  max-width: min(calc(860 * var(--u)), max(calc(620 * var(--u)), calc((100dvh - 352 * var(--u)) * 2)));
   margin-inline: auto;
   background: url('/hud/perkamen.webp') center / cover, #ead9b5;
   border-radius: calc(6 * var(--u));

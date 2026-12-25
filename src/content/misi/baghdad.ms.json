@@ -310,16 +310,17 @@
       "hasil": "Indeks itu kini boleh memuatkan dua tab. Penyunting pula menghantar sebuah ringkasan yang dicadangkannya.",
       "1": {
         "tajuk": "Masukkan perantara",
-        "arah": {
-          "arah": "Lengkapkan ayat dari sudut Khalaf.",
-          "ayat": [
-            "Khalaf menerima bacaan ini melalui [1], dan asalnya daripada [2]."
-          ]
-        },
+        "arah": "Letakkan nama yang hilang, kemudian baca semula laluannya dari sudut murid.",
         "jalur": {
           "arah": "Siapakah di antara Hamzah dengan Khalaf?",
           "ayat": [
             "Hamzah al-Zayyat → [1] → Khalaf"
+          ]
+        },
+        "sudut": {
+          "arah": "Lengkapkan ayat dari sudut Khalaf.",
+          "ayat": [
+            "Khalaf menerima bacaan ini melalui [1], dan asalnya daripada [2]."
           ]
         }
       },
@@ -419,7 +420,7 @@
           "Anak panah untuk riwayat, bintang untuk imam."
         ],
         [
-          "Putar tidak perlu; letakkan sahaja pada halaman yang kosong."
+          "Tidak perlu diputar; letakkan sahaja pada halaman yang kosong."
         ]
       ],
       "antara": [

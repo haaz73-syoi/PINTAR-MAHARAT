@@ -21,7 +21,7 @@ const diPerahu: Cari = {
     { id: 'bangku-2', benda: { id: 'bangku2', m: 'bangku_sampan', at: [0.13, 0, -0.1], r: -3, s: 0.92 }, gerak: 'angkat', ke: [0, 0, -0.27], isi: { id: 'sampulTok', m: 'sampul', at: [0.13, 0.003, -0.08], r: 12, k: 'ombak', w: '#e2cf9f' } },
     { id: 'kotakSimpan', benda: { id: 'tutup', m: 'peti_tutup', at: [0.606, 0.122, -0.304], r: -8, s: 0.72 }, gerak: 'tutup' },
   ],
-  akhir: [{ id: 'profil', m: 'helai', at: [-0.42, 0.004, 0.24], u: [0.34, 0.1], k: 'bingkai', t: 'yaqub', r: 3 }],
+  akhir: [{ id: 'profil', m: 'helai', at: [0.02, 0.004, 0.1], u: [0.38, 0.11], k: 'bingkai', t: 'yaqub', r: 2 }],
 }
 
 /** Three crates of dates stand in the way to the clerk's desk: push each onto a marked square. */

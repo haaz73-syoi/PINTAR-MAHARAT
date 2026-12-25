@@ -437,15 +437,37 @@ def kitab_buka():
     return {"": pages(0.16, 0.23, 0.026)}
 
 
+RIHAL = 38
+
+
 @barang
 def rihal():
-    """Rihal meja: dua papan bersilang yang diukir."""
+    """Rihal meja: dua papan bersilang yang diukir, terbuka luas di atas."""
     out = []
     for s in (-1, 1):
-        out.append(prism(sudut(0.30, 0.34, 0.02), 0.012, "kayu", KAYU, 0.003).turn(s * 38, "Y").move(s * 0.045, 0, 0.115))
-        out += [prism(bintang(0.032), 0.0135, "kayu", KAYU_TUA, 0.0008).move(s * 0.06, y, -0.0006).turn(s * 38, "Y").move(s * 0.045, 0, 0.115) for y in (-0.09, 0.09)]
-    out.append(cyl(0.007, 0.34, "kayu", KAYU_TUA, 12).turn(90, "X").move(0, 0.17, 0.098))
+        out.append(prism(sudut(0.30, 0.34, 0.02), 0.012, "kayu", KAYU, 0.003).turn(-s * RIHAL, "Y").move(s * 0.045, 0, 0.115))
+        out += [prism(bintang(0.026), 0.0135, "kayu", KAYU_TUA, 0.0008).move(-s * 0.107, y, -0.0006).turn(-s * RIHAL, "Y").move(s * 0.045, 0, 0.115) for y in (-0.09, 0.09)]
+    out.append(cyl(0.007, 0.344, "kayu", KAYU_TUA, 12).turn(90, "X").move(0, 0.172, 0.086))
     return {"": [p.move(z=-0.012) for p in out]}
+
+
+@barang
+def kitab_rihal():
+    """Kitab terbuka yang berbaring di atas rihal: setiap belah condong mengikut papannya."""
+    out = []
+    for i, part in enumerate(pages(0.15, 0.225, 0.02)):
+        # The binding needs edges where it bends; the leaves have their own.
+        for x in (-0.022, -0.011, 0, 0.011, 0.022) if i == 0 else ():
+            geom = part.bm.verts[:] + part.bm.edges[:] + part.bm.faces[:]
+            bmesh.ops.bisect_plane(part.bm, geom=geom, plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+        # Bent about its spine: soft in the gutter, straight along the boards.
+        a = math.radians(RIHAL - 4)
+        def lipat(x, y, z):
+            s, t = (1 if x >= 0 else -1), abs(x)
+            k = a * min(1, t / 0.022)
+            return (s * (t * math.cos(k) - z * math.sin(k)), y, t * math.sin(k) + z * math.cos(k))
+        out.append(part.each(lipat))
+    return {"": out}
 
 
 @barang

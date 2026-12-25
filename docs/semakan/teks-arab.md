@@ -356,15 +356,15 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `bab1.done.recorded` | Catatan ditulis dalam Kitab. | <span dir="rtl">كُتبت الملاحظة في الكتاب.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.save.failed` | Simpanan gagal. Kemajuan dimuat semula daripada simpanan terakhir. | <span dir="rtl">تعذّر الحفظ. أُعيد تحميل التقدّم من آخر حفظ.</span> | draf Claude (menunggu semakan) |  |
 | `bab1.save.offline` | Simpanan tidak dapat dibaca. Anda boleh bermain, tetapi kemajuan tidak disimpan. | <span dir="rtl">تعذّرت قراءة الحفظ. يمكنك اللعب، لكن التقدّم لا يُحفظ.</span> | draf Claude (menunggu semakan) |  |
-| `bab1.content.qalun-1.text` | [Petunjuk tentang Qalun: menunggu teks pemilik] | <span dir="rtl">[إشارة عن قالون: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Teks pengganti: menunggu teks pemilik. |
-| `bab1.content.warsy-1.text` | [Petunjuk tentang Warsy: menunggu teks pemilik] | <span dir="rtl">[إشارة عن ورش: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Teks pengganti: menunggu teks pemilik. |
+| `bab1.content.qalun-1.text` | ‘Isa bin Mina dikenali dengan gelaran Qalun. Beliau belajar bacaan daripada Nafi‘ sehingga mahir. | <span dir="rtl">عيسى بن مينا هو المعروف بقالون، قرأ على نافع حتى مهر.</span> | menunggu semakan | Diisi 25 Dis daripada daftar bukti pemilik (QL, WR, NF) |
+| `bab1.content.warsy-1.text` | ‘Uthman bin Sa‘id dikenali dengan gelaran Warsy. Beliau datang dari Mesir ke Madinah untuk membaca kepada Nafi‘. | <span dir="rtl">عثمان بن سعيد هو المعروف بورش، رحل من مصر إلى المدينة ليقرأ على نافع.</span> | menunggu semakan | Diisi 25 Dis daripada daftar bukti pemilik (QL, WR, NF) |
 | `bab1.content.guru-1.question` | Qalun dan Warsy mengambil bacaan mereka daripada siapa? | <span dir="rtl">عمّن أخذ قالون وورش قراءتهما؟</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
-| `bab1.content.guru-1.choices.nafi` | Imam Nafi' | <span dir="rtl">الإمام نافع</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
+| `bab1.content.guru-1.choices.nafi` | Imam Nafi‘ | <span dir="rtl">الإمام نافع</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
 | `bab1.content.guru-1.choices.pedagang` | Seorang pedagang di pasar | <span dir="rtl">تاجر في السوق</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
 | `bab1.content.guru-1.choices.penjaga` | Penjaga kafilah | <span dir="rtl">حارس القافلة</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
-| `bab1.content.guru-1.reason` | [Sebab: menunggu teks pemilik] | <span dir="rtl">[السبب: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Soalan halaqah draf (premis CLAUDE.md: Qalun & Warsy rawi Imam Nafi'). |
+| `bab1.content.guru-1.reason` | Kedua-duanya membaca kepada Imam Nafi‘: Qalun belajar daripadanya sehingga mahir, dan Warsy datang dari Mesir untuk membaca kepadanya. | <span dir="rtl">قرأ كلاهما على الإمام نافع: قالون حتى مهر، وورش قدم من مصر ليقرأ عليه.</span> | menunggu semakan | Diisi 25 Dis daripada daftar bukti pemilik (QL, WR, NF) |
 | `bab1.content.catatan-1.title` | Catatan pertama | <span dir="rtl">التدوين الأول</span> | draf Claude (menunggu semakan) |  |
-| `bab1.content.catatan-1.text` | [Catatan pertama: menunggu teks pemilik] | <span dir="rtl">[التدوين الأول: بانتظار نص المالك]</span> | draf Claude (menunggu semakan) | Teks pengganti: menunggu teks pemilik. |
+| `bab1.content.catatan-1.text` | Qalun dan Warsy antara mereka yang meriwayatkan bacaan Imam Nafi‘. Rujukan: Ibn al-Jazari, Ghayat al-Nihayah 2/289 (sedang disemak). | <span dir="rtl">قالون وورش ممّن روى قراءة الإمام نافع. المرجع: ابن الجزري، غاية النهاية 2/289 (قيد المراجعة).</span> | menunggu semakan | Diisi 25 Dis daripada daftar bukti pemilik (QL, WR, NF) |
 
 ## Kasut dan rak Masjid Nabawi (23 Dis 2026, draf Claude)
 
@@ -667,3 +667,19 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `rotate.title` | Sila pusingkan peranti | <span dir="rtl">يُرجى تدوير الجهاز</span> | menunggu semakan |  |
 | `rotate.body` | RAWI dimainkan dalam paparan melintang (landscape). | <span dir="rtl">تُلعب «راوي» في الوضع الأفقي.</span> | menunggu semakan |  |
 | `bab1.personName.kurma` | Salim | <span dir="rtl">سالم</span> | menunggu semakan |  |
+
+## Misi tujuh kota, daftar bukti dan 48 sejarah (25 Dis 2026, draf Claude)
+
+2,070 baris, satu fail bagi setiap kota supaya boleh disemak sedikit demi sedikit. Dijana oleh `tools/semakan/misi.py`; status dan catatan pemilik kekal apabila fail dijana semula.
+
+| Fail | Isi |
+|---|---|
+| [misi/umum.md](misi/umum.md) | Daftar bukti dengan kitab, jilid dan halaman; nama imam dan perawi; butang |
+| [misi/madinah.md](misi/madinah.md) | MD-1 hingga MD-3 |
+| [misi/kufah.md](misi/kufah.md) | KF-1 hingga KF-3 |
+| [misi/makkah.md](misi/makkah.md) | MK-1 hingga MK-3 |
+| [misi/basrah.md](misi/basrah.md) | BS-1 hingga BS-3 |
+| [misi/damsyik.md](misi/damsyik.md) | DS-1 hingga DS-3 |
+| [misi/fustat.md](misi/fustat.md) | FS-1 hingga FS-3 |
+| [misi/baghdad.md](misi/baghdad.md) | BG-1 hingga BG-3 |
+| [misi/sejarah.md](misi/sejarah.md) | H01 hingga H48, dengan jenis dan pautan sumber |

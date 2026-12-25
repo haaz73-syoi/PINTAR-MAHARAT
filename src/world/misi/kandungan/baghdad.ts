@@ -109,7 +109,8 @@ const angkatSurih: Tekan = {
   jenis: 'tekan',
   hias: [halaman],
   titik: [{ id: 'kertasSurih', at: [0, 0.02, 0.06], benda: kertasSurih([0, 0.009, -0.07]), gerak: 'buka', ke: [0, 0, 0.34] }],
-  akhir: [{ id: 'nama', m: 'helai', at: [0, 0.012, -0.07], u: [0.34, 0.12], k: 'bingkai', t: 'sulaym', w: '#fbf1d2' }],
+  // Between the two outer stars, as the man stands between the two names.
+  akhir: [{ id: 'nama', m: 'helai', at: [0, 0.006, -0.122], u: [0.2, 0.086], k: 'bingkai', t: 'sulaym', w: '#fbf1d2' }],
 }
 
 /** On the river bank: two weights among the courier's things, then the corners the wind lifts. */
@@ -203,20 +204,33 @@ const masukJurnal: Padan = {
 /** The final binding: each page has one corner cut, and so has its place. */
 const MUKA: [number, number] = [0.27, 0.33]
 const PAGE = [{ id: 'kufah', n: 1, x: 0.17, dari: -0.27, w: '#ecdcb6' }, { id: 'baghdad', n: 4, x: -0.17, dari: 0.27, w: '#e4d6b8' }]
-const kulitJurnal: Benda = { id: 'kulitJurnal', m: 'helai', at: [0, 0.002, -0.09], u: [0.74, 0.42], k: 'bingkai,emas', w: '#5d3a22' }
+/** The two boards of the binding. It is shut as an Arabic book is: the right board, with its page, over the left. */
+const PAPAN: [number, number] = [0.37, 0.42]
+const papan = (s: 1 | -1): Benda => ({ id: `papan${s}`, m: 'helai', at: [s * 0.185, 0.002, -0.09], u: PAPAN, k: 'bingkai,emas', w: '#5d3a22' })
+const mukaSiap = (i: number, at: V3): Benda => ({ id: `siap-${PAGE[i].id}`, m: 'helai', at, u: MUKA, k: `takuk:sudut${PAGE[i].n},tajuk,baris`, w: PAGE[i].w })
 const halamanTakuk: Padan = {
   jenis: 'padan',
-  hias: [kulitJurnal],
+  hias: [papan(1), papan(-1)],
   keping: PAGE.map(({ id, n, dari, w }) => ({ id: `halaman-${id}`, m: 'helai', at: [dari, 0.004, 0.31] as V3, u: MUKA, r: 90, k: `takuk:sudut${n},tajuk,baris`, w })),
   slot: PAGE.map(({ id, n, x }) => ({ id: `ruang-${id}`, at: [x, 0.008, -0.09] as V3, terima: [`halaman-${id}`], rupa: { id: `tempat-${id}`, m: 'helai', at: [x, 0.0045, -0.09] as V3, u: MUKA, k: `takuk:sudut${n}`, w: '#a8794a' } })),
 }
 const kancingKulit: Tekan = {
   jenis: 'tekan',
   tertib: true,
-  hias: [kulitJurnal, ...PAGE.map(({ id, n, x, w }): Benda => ({ id: `siap-${id}`, m: 'helai', at: [x, 0.008, -0.09], u: MUKA, k: `takuk:sudut${n},tajuk,baris`, w }))],
+  hias: [papan(-1), mukaSiap(1, [PAGE[1].x, 0.008, -0.09])],
   titik: [
-    { id: 'kulitJurnal', at: [0.53, 0.02, -0.09], benda: { id: 'kulitDepan', m: 'helai', at: [0.555, 0.004, -0.09], u: [0.37, 0.42], k: 'bingkai,emas,tengah:bintang', w: '#5d3a22' }, gerak: 'buka', ke: [-0.37, 0.012, 0] },
-    { id: 'kancingJurnal', at: [-0.05, 0.03, 0.2], benda: { id: 'kancing', m: 'kancing', at: [-0.05, 0, 0.2], r: 0 }, gerak: 'geser', ke: [0.03, 0.02, -0.29] },
+    {
+      id: 'kulitJurnal',
+      at: [0.3, 0.02, -0.09],
+      benda: {
+        ...papan(1),
+        id: 'kulitDepan',
+        lekat: [mukaSiap(0, [PAGE[0].x - 0.185, 0.006, 0]), { id: 'mukaKulit', m: 'helai', at: [0, -0.003, 0], c: 180, u: PAPAN, k: 'bingkai,emas,tengah:bintang', w: '#5d3a22' }],
+      },
+      gerak: 'lipat',
+      ke: [-0.37, 0.018, 0],
+    },
+    { id: 'kancingJurnal', at: [-0.1, 0.02, 0.24], benda: { id: 'kancing', m: 'kancing', at: [-0.1, 0, 0.24], s: 1.7 }, gerak: 'geser', ke: [-0.245, 0.022, -0.33] },
   ],
 }
 
@@ -253,7 +267,7 @@ const kandungan: KandunganKota = {
         {
           bahagian: [
             { id: 'jalur', jenis: 'isi', jubin: ['qalun', 'sulaym', 'warsy'], ruang: { 1: ['sulaym'] } },
-            { id: 'arah', jenis: 'isi', jubin: ['hamzahPendek', 'warsy', 'sulaym'], ruang: { 1: ['sulaym'], 2: ['hamzahPendek'] } },
+            { id: 'sudut', jenis: 'isi', jubin: ['hamzahPendek', 'warsy', 'sulaym'], ruang: { 1: ['sulaym'], 2: ['hamzahPendek'] } },
           ],
         },
         {

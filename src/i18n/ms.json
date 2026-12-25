@@ -630,23 +630,23 @@
     },
     "content": {
       "qalun-1": {
-        "text": "[Petunjuk tentang Qalun: menunggu teks pemilik]"
+        "text": "‘Isa bin Mina dikenali dengan gelaran Qalun. Beliau belajar bacaan daripada Nafi‘ sehingga mahir."
       },
       "warsy-1": {
-        "text": "[Petunjuk tentang Warsy: menunggu teks pemilik]"
+        "text": "‘Uthman bin Sa‘id dikenali dengan gelaran Warsy. Beliau datang dari Mesir ke Madinah untuk membaca kepada Nafi‘."
       },
       "guru-1": {
         "question": "Qalun dan Warsy mengambil bacaan mereka daripada siapa?",
         "choices": {
-          "nafi": "Imam Nafi'",
+          "nafi": "Imam Nafi‘",
           "pedagang": "Seorang pedagang di pasar",
           "penjaga": "Penjaga kafilah"
         },
-        "reason": "[Sebab: menunggu teks pemilik]"
+        "reason": "Kedua-duanya membaca kepada Imam Nafi‘: Qalun belajar daripadanya sehingga mahir, dan Warsy datang dari Mesir untuk membaca kepadanya."
       },
       "catatan-1": {
         "title": "Catatan pertama",
-        "text": "[Catatan pertama: menunggu teks pemilik]"
+        "text": "Qalun dan Warsy antara mereka yang meriwayatkan bacaan Imam Nafi‘. Rujukan: Ibn al-Jazari, Ghayat al-Nihayah 2/289 (sedang disemak)."
       }
     },
     "arrive": {

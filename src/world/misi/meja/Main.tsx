@@ -127,7 +127,8 @@ function PadanMain({ p, s, act, kilau, pilih, setPilih }: MainProps<Padan>) {
         const r = q.rupa ? (kedai.bentuk(q.rupa.m)?.jejari ?? 0.07) * (q.rupa.s ?? 1) : 0.05
         return (
           <group key={q.id}>
-            {q.rupa && <Barang b={{ ...q.rupa, at: q.rupa.at }} onTap={!penuh && pilih ? () => (act({ buat: 'letak', id: pilih, ke: q.id }), setPilih(null)) : undefined} rendah />}
+            {/* An outline has done its work once the piece lies in it. */}
+            {q.rupa && <Barang b={{ ...q.rupa, at: q.rupa.at }} hilang={!!penuh && q.rupa.m === 'rangka'} onTap={!penuh && pilih ? () => (act({ buat: 'letak', id: pilih, ke: q.id }), setPilih(null)) : undefined} rendah />}
             {/* A finger finds the place even where nothing solid marks it. */}
             {!penuh && pilih && (
               <mesh position={[q.at[0], q.at[1] + 0.01, q.at[2]]} rotation-x={-Math.PI / 2} onClick={(e) => (e.stopPropagation(), act({ buat: 'letak', id: pilih, ke: q.id }), setPilih(null))}>
@@ -323,7 +324,7 @@ function TekanMain({ p, s, act, kilau }: MainProps<Tekan>) {
         const tekan = siap ? undefined : () => act({ buat: 'tekan', id: t.id })
         return (
           <group key={t.id}>
-            {t.benda && <Barang b={t.benda} ke={siap && t.gerak ? letakBuka(t.benda, t.gerak, t.ke) : undefined} hilang={siap && !!t.jadi} rendah={t.gerak !== 'angkat' && t.gerak !== 'buka'} onTap={tekan} />}
+            {t.benda && <Barang b={t.benda} ke={siap && t.gerak ? letakBuka(t.benda, t.gerak, t.ke) : undefined} hilang={siap && !!t.jadi} rendah={!['angkat', 'buka', 'lipat'].includes(t.gerak ?? '')} onTap={tekan} />}
             {t.jadi && <Barang b={t.jadi} hilang={!siap} rendah />}
             {!siap && (
               <>

@@ -202,7 +202,20 @@
     "iringJalan": "Walk with the guest. Waypoint {{n}}/{{semua}}.",
     "iringTunggu": "The guest is waiting for you. Go back to them.",
     "kontras": "High contrast",
-    "selaras": "Line it up for me"
+    "selaras": "Line it up for me",
+    "jenisSejarah": {
+      "hadis": "Hadith",
+      "sejarah": "History",
+      "konteks": "Context"
+    },
+    "maksudJenis": {
+      "hadis": "Hadith: a report from Sahih al-Bukhari or Sahih Muslim.",
+      "sejarah": "History: an account by a named historian or geographer, not a hadith.",
+      "konteks": "Context: a related event or description. The source does not name the exact spot shown in the game."
+    },
+    "bukaRujukan": "Open the source",
+    "olahan": "This is a summary of the source, not a word-for-word quotation. The places in the game are an artist’s impression.",
+    "bilanganSejarah": "{{n}} of {{semua}} saved"
   },
   "nama": {
     "yazid": "Yazid ibn al-Qa‘qa‘",

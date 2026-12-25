@@ -28,10 +28,12 @@ export interface Benda {
   k?: string
   /** Width and depth of a flat thing, in metres. */
   u?: [number, number]
+  /** What is fastened to it and goes where it goes: a page on its cover, the face on a cover's other side. */
+  lekat?: Benda[]
 }
 
-/** How a cover comes away when it is opened. */
-export type Gerak = 'angkat' | 'geser' | 'laci' | 'tutup' | 'buka' | 'gulung'
+/** How a cover comes away when it is opened: `buka` turns a sheet over, `lipat` a stiff board, which comes down flat. */
+export type Gerak = 'angkat' | 'geser' | 'laci' | 'tutup' | 'buka' | 'lipat' | 'gulung'
 
 interface Asas {
   /** The surface: a wooden desk, a corner of a store room, a boat's floor, sand under an awning. */

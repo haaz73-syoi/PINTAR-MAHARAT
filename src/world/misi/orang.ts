@@ -70,6 +70,8 @@ const MADINAH: (Letakan & { x: number; z: number; face: number })[] = [
   { id: 'MD4', x: 4.5, z: 81.8, face: -HALF, model: 'imran', tones: { robe: '#6a6b50', cloth: '#9c8762', skin: 0.9 }, sudut: 'rak' },
   { id: 'MD5', x: -8.6, z: 172.6, face: 1.01, model: 'nabil', tones: { robe: '#927650', cloth: '#835644' }, sudut: 'tiada' },
   { id: 'MD6', x: -47.3, z: 19.7, face: -HALF, model: 'sulaiman', tones: { robe: '#6e5442', cloth: '#e0d6bf', skin: 0.9 }, sudut: 'rak' },
+  // By the road round the Prophet's Mosque: tells newcomers about it (H01 to H05), and has no part in the missions.
+  { id: 'MD7', x: -20.4, z: 29.6, face: 0.3, model: 'sulaiman', tones: { robe: '#5f7064', cloth: '#ece2ca' }, sudut: 'tiada' },
   { id: 'T_MD', x: -46.95, z: 16.3, face: -HALF, model: 'nabil', tones: GURU_JUBAH, sudut: 'guru' },
 ]
 

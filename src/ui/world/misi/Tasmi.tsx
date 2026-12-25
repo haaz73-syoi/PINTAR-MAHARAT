@@ -3,7 +3,7 @@
  * its place, or dragged with a mouse, or both with the keyboard; nothing is judged until it is handed in.
  * What was right stays; what was not is marked, with the mission's own hint, never the answer.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlace } from '../../../app/place'
 import { tap } from '../../../audio/mixer'
@@ -140,6 +140,8 @@ function IsiBahagian({ b, s, set, salah, baca, xs, label }: Alat<IsiRuang>) {
 /* ------------------------------------------------------------------ cards into places */
 
 let peta: HTMLCanvasElement | null = null
+/** Where a city's name stands beside its point (parts of its own size), so that neighbours keep apart. */
+const SISI: Record<string, [number, number]> = { kufah: [-88, -92], basrah: [-22, 8], baghdad: [-30, -100], madinah: [-50, -82], makkah: [-50, -18] }
 
 function AsingBahagian({ b, s, set, salah, baca, label, M }: Alat<Asing>) {
   const [pegang, setPegang] = useState<string | null>(null)
@@ -185,7 +187,13 @@ function AsingBahagian({ b, s, set, salah, baca, label, M }: Alat<Asing>) {
             <div ref={(el) => void (el && !el.firstChild && el.append((peta ??= drawLands())))} />
             {bekas.map((id) => {
               const [x, y] = cityOnMap(id as never)
-              return tempat(id, 'tpeta__kota', { left: `${x}%`, top: `${y}%` })
+              const [sx, sy] = SISI[id] ?? [-50, -50]
+              return (
+                <Fragment key={id}>
+                  <i className="tpeta__titik" style={{ left: `${x}%`, top: `${y}%` }} />
+                  {tempat(id, 'tpeta__kota', { left: `${x}%`, top: `${y}%`, transform: `translate(${sx}%, ${sy}%)` })}
+                </Fragment>
+              )
             })}
           </div>
         </div>
@@ -263,18 +271,7 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
     return { a, c, jenis: jenis as Hubungan }
   }
   return (
-    <>
-      {!baca && b.garis.length > 1 && (
-        <div className="tgaris" role="radiogroup" aria-label={m('ui.jenisGaris')}>
-          {b.garis.map((q) => (
-            <button key={q} role="radio" aria-checked={garis === q} onClick={() => setGaris(q)}>
-              <i style={{ background: TALI[q] }} />
-              {m(`garis.${q}`)}
-            </button>
-          ))}
-        </div>
-      )}
-      {!baca && <p className="tpandu">{dari ? m('ui.pilihTuju', { nama: label(dari) }) : m('ui.pilihMula', { garis: m(`garis.${garis}`) })}</p>}
+    <div className="tpapan">
       <div className="trajah" ref={papan} dir="ltr">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {g.map((q) => {
@@ -319,29 +316,43 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
           )
         })}
       </div>
-      {!!g.length && (
-        <ul className="tsenarai">
-          {g.map((q) => {
-            const { a, c, jenis } = urai(q)
-            return (
-              <li key={q} data-salah={salah.includes(q)}>
-                <span>
-                  {label(a)} <em>{m(`garis.${jenis}Ayat`)}</em> {label(c)}
-                </span>
-                {!baca && (
-                  <>
-                    <button onClick={() => set(sambung(s, c, a, jenis))}>{m('ui.terbalikkan')}</button>
-                    <button onClick={() => buang(q)} aria-label={m('ui.buangGaris', { a: label(a), b: label(c) })}>
-                      ✕
-                    </button>
-                  </>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </>
+      {/* What kind of line, what to touch next, and the lines drawn so far, in words. */}
+      <div className="tpapan__sisi">
+        {!baca && b.garis.length > 1 && (
+          <div className="tgaris" role="radiogroup" aria-label={m('ui.jenisGaris')}>
+            {b.garis.map((q) => (
+              <button key={q} role="radio" aria-checked={garis === q} onClick={() => setGaris(q)}>
+                <i style={{ background: TALI[q] }} />
+                {m(`garis.${q}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {!baca && <p className="tpandu">{dari ? m('ui.pilihTuju', { nama: label(dari) }) : m('ui.pilihMula', { garis: m(`garis.${garis}`) })}</p>}
+        {!!g.length && (
+          <ul className="tsenarai">
+            {g.map((q) => {
+              const { a, c, jenis } = urai(q)
+              return (
+                <li key={q} data-salah={salah.includes(q)}>
+                  <span>
+                    {label(a)} <em>{m(`garis.${jenis}Ayat`)}</em> {label(c)}
+                  </span>
+                  {!baca && (
+                    <>
+                      <button onClick={() => set(sambung(s, c, a, jenis))}>{m('ui.terbalikkan')}</button>
+                      <button onClick={() => buang(q)} aria-label={m('ui.buangGaris', { a: label(a), b: label(c) })}>
+                        ✕
+                      </button>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
 /** The board is wider than high; its hundredths are not square. */
@@ -597,7 +608,7 @@ export function TasmiPanel({ misi, latih = false }: { misi: string; latih?: bool
   }
 
   return (
-    <div className="tasmi" role="dialog" aria-modal="true" aria-label={m('ui.tasmi')} onPointerDown={(e) => e.stopPropagation()}>
+    <div className="tasmi" role="dialog" aria-modal="true" aria-label={m('ui.tasmi')} data-pendek={game.bahagian.length < 3 && game.bahagian.every((b) => b.jenis === 'isi' || (b.jenis === 'pilih' && !b.tulis))} onPointerDown={(e) => e.stopPropagation()}>
       <Leather />
       {import.meta.env.VITE_USE_EMULATORS === '1' && <UntukUjian isi={{ bahagian: game.bahagian, contoh, letak: letakSemua, ditanda: ada }} />}
       <header className="tasmi__kepala">

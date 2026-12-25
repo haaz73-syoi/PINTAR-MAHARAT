@@ -161,10 +161,11 @@ const duaFolio: Padan = {
   jenis: 'padan',
   hias: TEMPAT.map((x, i): Benda => ({ id: `rihal${i}`, m: 'rihal', at: [x, 0.003, -0.13], s: 0.95 })),
   keping: [
-    { id: 'folio-1', m: 'kitab_buka', at: [-0.24, 0, 0.27], r: 7, s: 0.86 },
-    { id: 'folio-2', m: 'kitab_buka', at: [0.24, 0, 0.27], r: -8, s: 0.86 },
+    { id: 'folio-1', m: 'kitab_rihal', at: [-0.24, 0, 0.29], r: 7 },
+    { id: 'folio-2', m: 'kitab_rihal', at: [0.24, 0, 0.29], r: -8 },
   ],
-  slot: TEMPAT.map((x, i) => ({ id: `atasRihal-${i + 1}`, at: [x, 0.135, -0.13] as V3, terima: ['folio-1', 'folio-2'], rupa: { id: `ruangFolio${i}`, m: 'rangka', at: [x, 0.13, -0.13] as V3, u: [0.28, 0.2] as [number, number], k: 'kotak' } })),
+  // In the open rest a book lies with its back in the fold, .078 m up.
+  slot: TEMPAT.map((x, i) => ({ id: `atasRihal-${i + 1}`, at: [x, 0.003 + 0.0785 * 0.95, -0.13] as V3, terima: ['folio-1', 'folio-2'], rupa: { id: `ruangFolio${i}`, m: 'rangka', at: [x, 0.19, -0.13] as V3, u: [0.27, 0.2] as [number, number], k: 'kotak' } })),
   akhir: [
     { id: 'warsy', m: 'helai', at: [TEMPAT[0], 0.004, 0.2], u: [0.4, 0.17], k: 'bingkai', t: 'warsy|negeriMesir' },
     { id: 'asbahani', m: 'helai', at: [TEMPAT[1], 0.004, 0.2], u: [0.4, 0.17], k: 'bingkai', t: 'asbahani|kotaFustat' },

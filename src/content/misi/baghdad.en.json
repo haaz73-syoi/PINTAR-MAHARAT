@@ -310,16 +310,17 @@
       "hasil": "The index can now hold two tabs. The editor sends a summary that he proposes.",
       "1": {
         "tajuk": "Insert the intermediary",
-        "arah": {
-          "arah": "Complete the sentence from Khalaf’s side.",
-          "ayat": [
-            "Khalaf received this reading through [1], and it came from [2]."
-          ]
-        },
+        "arah": "Place the missing name, then read the route again from the student’s side.",
         "jalur": {
           "arah": "Who stands between Hamzah and Khalaf?",
           "ayat": [
             "Hamzah al-Zayyat → [1] → Khalaf"
+          ]
+        },
+        "sudut": {
+          "arah": "Complete the sentence from Khalaf’s side.",
+          "ayat": [
+            "Khalaf received this reading through [1], and it came from [2]."
           ]
         }
       },

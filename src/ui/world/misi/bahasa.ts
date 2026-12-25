@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Step } from '../../../world/misi/keadaan'
 import { TULISAN } from '../../../world/misi/tulisan'
-import { useKandungan } from '../../../world/misi/muat'
+import type { Language } from '../../../i18n'
+import { muatLagi, useKandungan } from '../../../world/misi/muat'
 
 /** The missions' words (namespace "misi"), in the language chosen; drawn again when more of them arrive. */
 export function useM() {
@@ -32,6 +33,15 @@ export function useM() {
   }, [t, i18n, versi])
 }
 export type M = ReturnType<typeof useM>
+
+/** The words of the place histories: fetched when somebody first wants them. */
+export function useTeksSejarah(mahu = true) {
+  const { i18n } = useTranslation()
+  const bahasa = i18n.language as Language
+  useEffect(() => {
+    if (mahu) void muatLagi(['sejarah'], bahasa)
+  }, [mahu, bahasa])
+}
 
 /** The lead for a step, as the tracker and the teacher give it. */
 export function arahOf({ m }: M, misi: string, langkah: Step, pesan?: 'ambil' | 'serah') {

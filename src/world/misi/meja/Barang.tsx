@@ -5,8 +5,23 @@ import type { Benda, V3 } from '../jenis'
 import { isRata } from './lukis'
 import { letakAsal, useKedai, type Letak } from './kedai'
 
-/** One thing as it looks, at the origin of whatever holds it. */
+/** One thing as it looks, at the origin of whatever holds it, with all that is fastened to it. */
 export function Rupa({ b, bayang = false }: { b: Benda; bayang?: boolean }) {
+  return (
+    <>
+      <Sendiri b={b} bayang={bayang} />
+      {b.lekat?.map((q) => {
+        const l = letakAsal(q)
+        return (
+          <group key={q.id} position={l.at} rotation={[l.x, l.y, l.z, 'YXZ']} scale={l.s}>
+            <Sendiri b={q} bayang={bayang} />
+          </group>
+        )
+      })}
+    </>
+  )
+}
+function Sendiri({ b, bayang }: { b: Benda; bayang: boolean }) {
   const kedai = useKedai()
   if (isRata(b.m)) {
     const r = kedai.rata(b)
