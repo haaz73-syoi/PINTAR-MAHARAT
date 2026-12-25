@@ -425,7 +425,7 @@ const PETAK = 0.125
 function TolakMain({ p, s, act, kilau }: MainProps<Tolak>) {
   const kini = useMemo(() => dermaga(p, s.ok), [p, s.ok])
   const [lebar, tinggi] = [p.petak[0].length, p.petak.length]
-  const at = (x: number, y: number, h = 0): V3 => [(x - (lebar - 1) / 2) * PETAK, h, (y - (tinggi - 1) / 2) * PETAK - 0.02]
+  const at = (x: number, y: number, h = 0): V3 => [(x - (lebar - 1) / 2) * PETAK, h, (y - (tinggi - 1) / 2) * PETAK]
   const jalan = (x: number, y: number) => {
     const [dx, dy] = [x - kini.x, y - kini.y]
     if (Math.abs(dx) + Math.abs(dy) !== 1) return

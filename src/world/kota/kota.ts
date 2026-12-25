@@ -55,6 +55,8 @@ export interface KotaData {
   seats: { at: V3; ring: V3[]; zone: string }[]
   stalls: { at: V3; turn: number; kind: number; zone: string }[]
   awnings: { at: [number, number]; turn: number; w: number; d: number; h: number; tent?: 1 }[]
+  /** What the pack drew but left without a box: x, z, width, depth, height, turn (tools/kota/pejal.py). */
+  pejal?: number[][]
 }
 
 const FILES: Record<KotaId, () => Promise<{ default: unknown }>> = {
@@ -69,7 +71,8 @@ const FILES: Record<KotaId, () => Promise<{ default: unknown }>> = {
 export const kotaModel = (id: KotaId) => `/models/kota/${id}.glb`
 
 export async function fetchKota(id: KotaId) {
-  return (await FILES[id]()).default as KotaData
+  const [data, pejal] = await Promise.all([FILES[id](), import('./data/pejal.json')])
+  return { ...(data.default as KotaData), pejal: (pejal.default as Partial<Record<KotaId, number[][]>>)[id] }
 }
 
 /** The places that are mosques: one walks calmly there. */

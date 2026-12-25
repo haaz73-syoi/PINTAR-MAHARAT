@@ -840,7 +840,8 @@
 
 .marah {
   display: grid;
-  grid-template: 'a u c' 'b s t' / repeat(3, max(2.6rem, calc(56 * var(--u))));
+  grid-template-areas: '. u .' 'b s t';
+  grid-template-columns: repeat(3, max(2.6rem, calc(56 * var(--u))));
   justify-content: center;
   gap: calc(7 * var(--u));
 }

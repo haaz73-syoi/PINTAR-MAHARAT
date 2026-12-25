@@ -67,7 +67,7 @@ function titikPeringkat(p: Peringkat, titik: Titik): V3[] {
       return [[-0.36, 0, 0.22], [0.42, 0, 0.24], [0, 0.26, -0.16]]
     case 'tolak': {
       const [w, d] = [p.petak[0].length * 0.0625, p.petak.length * 0.0625]
-      return [[-w, 0, -d - 0.02], [w, 0, -d - 0.02], [-w, 0, d - 0.02], [w, 0, d - 0.02], [0, 0.12, -d]]
+      return [[-w, 0, -d], [w, 0, -d], [-w, 0, d], [w, 0, d], [0, 0.12, -d]]
     }
     case 'ambil':
       return [...p.barang.flatMap(titik), [-0.16, 0, 0.36], [0.16, 0.22, 0.2]]
@@ -124,8 +124,12 @@ function Bingkai({ p, ruang }: { p: Peringkat; ruang: Ruang }) {
       return [((q.x + 1) / 2) * size.width, ((1 - q.y) / 2) * size.height]
     }
   }, [camera, size])
+  const saiz = useRef(size)
   useFrame((_, dt) => {
-    const k = kini.current && !kedai.tenang ? 1 - Math.exp(-Math.min(dt, 0.05) * 4.5) : 1
+    // A turned or resized screen: straight to the new framing, no gliding.
+    const sama = saiz.current === size
+    saiz.current = size
+    const k = sama && kini.current && !kedai.tenang ? 1 - Math.exp(-Math.min(dt, 0.05) * 4.5) : 1
     const q = (kini.current ??= [...hajat])
     for (let i = 0; i < 5; i++) q[i] += (hajat[i] - q[i]) * k
     const arah = HALA[p.latar ?? 'meja']
@@ -205,7 +209,7 @@ function Alas({ w = 1.16, d = 0.72, z = 0 }: { w?: number; d?: number; z?: numbe
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0.0012, z]} receiveShadow>
       <planeGeometry args={[w, d]} />
-      <meshStandardMaterial map={map} roughness={0.95} polygonOffset polygonOffsetFactor={-1} />
+      <meshStandardMaterial map={map} roughness={0.95} polygonOffset polygonOffsetFactor={0} polygonOffsetUnits={-2} />
     </mesh>
   )
 }

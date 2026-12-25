@@ -220,14 +220,15 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
   const [garis, setGaris] = useState<Hubungan>(b.garis[0])
   const g = s.g ?? []
   const urut = useMemo(() => kocok(b.kad, b.id), [b])
-  /** Where a name lies on the board, in hundredths; at first in two loose rows. */
+  /** Where a name lies on the board, in hundredths; at first in two loose rows, every other name nearer the middle, so that a cord between two passes a third. */
   const di = (id: string): [number, number] => {
     const p = s.p?.[id]?.split(',').map(Number)
     if (p?.length === 2 && p.every(Number.isFinite)) return p as [number, number]
     const i = urut.indexOf(id)
     const atas = Math.ceil(urut.length / 2)
     const [k, n] = i < atas ? [i, atas] : [i - atas, urut.length - atas]
-    return [((k + 0.5) / n) * 84 + 8, i < atas ? 24 : 76]
+    const masuk = n > 2 && k % 2 ? 19 : 0
+    return [((k + 0.5) / n) * 84 + 8, i < atas ? 17 + masuk : 83 - masuk]
   }
   const pindah = (e: PE<HTMLButtonElement>, id: string) => {
     if (baca || !papan.current) return
@@ -300,7 +301,7 @@ function RajahBahagian({ b, s, set, salah, baca, label, M }: Alat<Rajah>) {
             <button
               key={id}
               className="tkad trajah__nama"
-              style={{ left: `${x}%`, top: `${y}%` }}
+              style={{ left: `${x}%`, top: `${y}%`, maxWidth: `${b.kad.length > 4 ? 27 : 36}%` }}
               aria-pressed={dari === id}
               disabled={baca}
               onPointerDown={(e) => pindah(e, id)}

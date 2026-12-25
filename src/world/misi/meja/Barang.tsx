@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Benda, V3 } from '../jenis'
 import { isRata } from './lukis'
@@ -112,9 +112,11 @@ export function TaliLalu({ titik, warna, r = 0.0036 }: { titik: V3[]; warna: str
 /** A finger is wider than a pen: a little ground round a thing counts as the thing. (Never drawn, only felt.) */
 function Tapak({ b }: { b: Benda }) {
   const k = useKedai().bentuk(b.m)?.kotak
+  const kecil = useThree((s) => s.size.height < 480)
   if (!k) return null
   const s = b.s ?? 1
-  const luas = (a: number, z: number) => Math.max(z - a + 0.03 / s, 0.08 / s)
+  // On a phone the table is small and the finger as wide as ever.
+  const luas = (a: number, z: number) => Math.max(z - a + (kecil ? 0.05 : 0.03) / s, (kecil ? 0.13 : 0.08) / s)
   return (
     <mesh visible={false} position={[(k.min.x + k.max.x) / 2, k.min.y + 0.002, (k.min.z + k.max.z) / 2]} rotation-x={-Math.PI / 2}>
       <planeGeometry args={[luas(k.min.x, k.max.x), luas(k.min.z, k.max.z)]} />

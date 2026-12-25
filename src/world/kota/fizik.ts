@@ -49,6 +49,8 @@ export class Fizik {
       if (role === 1) this.floors.push({ ...b, rise })
       else this.add(b)
     }
+    for (const [x, z, w, d, h, yaw = 0] of data.pejal ?? [])
+      this.add({ cx: x, cy: h / 2, cz: z, hx: w / 2, hy: h / 2, hz: d / 2, c: Math.cos(yaw), s: Math.sin(yaw), tag: 'isi', thin: true })
   }
 
   add(b: Solid) {
