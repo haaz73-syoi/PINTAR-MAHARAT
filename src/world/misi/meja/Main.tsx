@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
-import type { Ambil, Benda, Cari, Geser, Gosok, Isi, Padan, Peringkat, Tekan, Tolak, V3 } from '../jenis'
+import type { Ambil, Benda, Cari, Gerak, Geser, Gosok, Isi, Padan, Peringkat, Tekan, Tolak, V3 } from '../jenis'
 import { dermaga, isiSlot, letakDi, type Arah, type Kerja, type Tindakan } from '../langkah'
 import { Barang, Kilau, Rupa, TaliLalu } from './Barang'
 import { letakAsal, letakBuka, useKedai, type Letak } from './kedai'
@@ -55,6 +55,13 @@ const campur = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] 
 
 /* ------------------------------------------------------------------ look and find */
 
+/** Where the hint's ring goes on something that opens: upright on a drawer's front, on the middle of a lid. */
+function cincin({ at: [x, y, z], s = 1 }: Benda, gerak: Gerak): { at: V3; tegak?: boolean } {
+  if (gerak === 'laci') return { at: [x, y + 0.066 * s, z + 0.145 * s], tegak: true }
+  if (gerak === 'tutup') return { at: [x, y + 0.05 * s, z + 0.145 * s] }
+  return { at: [x, y, z] }
+}
+
 function CariMain({ p, s, act, kilau }: MainProps<Cari>) {
   const ada = p.tempat.filter((t) => t.isi)
   const bilik = p.latar === 'bilik'
@@ -80,7 +87,12 @@ function CariMain({ p, s, act, kilau }: MainProps<Cari>) {
               </group>
             )}
             <Barang b={isi} ke={ke} rendah={!jumpa} onTap={jumpa ? undefined : () => act({ buat: 'tekan', id: buka ? isi.id : t.id })} />
-            {buka && !jumpa && <Kilau at={ke.at} r={0.055 * (bilik ? 1.4 : 1)} kuat={0.8} />}
+            {buka && !jumpa && (
+              <>
+                <Kilau at={ke.at} r={0.055 * (bilik ? 1.4 : 1)} kuat={0.8} />
+                <Sentuh at={ke.at} r={0.06 * (bilik ? 1.4 : 1)} onTap={() => act({ buat: 'tekan', id: isi.id })} />
+              </>
+            )}
           </group>
         )
       })}
@@ -89,7 +101,7 @@ function CariMain({ p, s, act, kilau }: MainProps<Cari>) {
         return (
           <group key={t.id}>
             <Barang b={t.benda} ke={buka ? letakBuka(t.benda, t.gerak, t.ke) : undefined} rendah={t.gerak !== 'angkat'} onTap={buka ? undefined : () => act({ buat: 'tekan', id: t.id })} />
-            {kilau === t.id && !buka && <Kilau at={t.benda.at} r={bilik ? 0.17 : 0.1} />}
+            {kilau === t.id && !buka && <Kilau {...cincin(t.benda, t.gerak)} r={t.gerak === 'laci' ? 0.06 * (t.benda.s ?? 1) : bilik ? 0.17 : 0.1} />}
           </group>
         )
       })}
@@ -136,7 +148,7 @@ function PadanMain({ p, s, act, kilau, pilih, setPilih }: MainProps<Padan>) {
                 <meshBasicMaterial transparent opacity={0} depthWrite={false} />
               </mesh>
             )}
-            {!penuh && (pilih || seret) && <Kilau at={q.at} r={Math.max(0.035, Math.min(r * 0.6, 0.08))} kuat={0.55} />}
+            {!penuh && (pilih || seret) && <Kilau at={q.at} r={Math.max(0.035, Math.min(r * 0.6, 0.08))} kuat={0.55} tegak={q.c === 90} />}
           </group>
         )
       })}
@@ -312,6 +324,16 @@ function GosokMain({ p, s, act, kilau }: MainProps<Gosok>) {
   )
 }
 
+/** The whole of the gold ring takes the finger, not only the thin thing lying in it. */
+function Sentuh({ at, r, onTap }: { at: V3; r: number; onTap: () => void }) {
+  return (
+    <mesh position={[at[0], at[1] + 0.006, at[2]]} rotation-x={-Math.PI / 2} onClick={(e) => (e.stopPropagation(), onTap())}>
+      <circleGeometry args={[r, 20]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+  )
+}
+
 /* ------------------------------------------------------------------ touch points: folds, ties, latches */
 
 function TekanMain({ p, s, act, kilau }: MainProps<Tekan>) {
@@ -329,10 +351,7 @@ function TekanMain({ p, s, act, kilau }: MainProps<Tekan>) {
             {!siap && (
               <>
                 <Kilau at={t.at} r={0.026} kuat={kilau === t.id ? 1 : 0.6} />
-                <mesh position={[t.at[0], t.at[1] + 0.006, t.at[2]]} rotation-x={-Math.PI / 2} onClick={(e) => (e.stopPropagation(), tekan!())}>
-                  <circleGeometry args={[0.042, 20]} />
-                  <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-                </mesh>
+                <Sentuh at={t.at} r={0.042} onTap={tekan!} />
               </>
             )}
           </group>
@@ -377,6 +396,7 @@ function IsiMain({ p, s, act, kilau }: MainProps<Isi>) {
     <>
       <Barang b={b} ke={tuang === jenis ? { ...letakAsal(b), at: [jenis === 'besar' ? 0.17 : 0.13, 0.27, 0.02], y: 0, z: 0.9 } : undefined} rendah onTap={() => cedok(jenis)} />
       <Kilau at={b.at} r={jenis === 'besar' ? 0.055 : 0.038} kuat={kilau === jenis ? 1 : 0.45} />
+      <Sentuh at={b.at} r={jenis === 'besar' ? 0.07 : 0.055} onTap={() => cedok(jenis)} />
     </>
   )
   return (
@@ -450,6 +470,7 @@ function AmbilMain({ p, s, act, kilau }: MainProps<Ambil>) {
           <group key={b.id}>
             <Barang b={b} onTap={() => act({ buat: 'tukar', id: b.id, tambah: 1 })} />
             <Kilau at={b.at} r={0.06} kuat={kilau === b.id ? 1 : 0.4} />
+            <Sentuh at={b.at} r={0.07} onTap={() => act({ buat: 'tukar', id: b.id, tambah: 1 })} />
             {Array.from({ length: n }, (_, i) => (
               <DalamBakul key={i} b={b} i={i} jenis={p.barang.indexOf(b)} onTap={() => act({ buat: 'tukar', id: b.id, tambah: -1 })} />
             ))}

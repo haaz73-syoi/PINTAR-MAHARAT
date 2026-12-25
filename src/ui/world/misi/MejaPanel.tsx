@@ -14,6 +14,7 @@ import { useKandungan } from '../../../world/misi/muat'
 import { useMisi, type Panel } from '../../../world/misi/store'
 import { CloseIcon } from '../../icons'
 import { Butang } from './Helaian'
+import { Jaring } from './Jaring'
 import { useM, type M } from './bahasa'
 
 const Meja = lazy(() => import('../../../world/misi/meja/Meja'))
@@ -41,6 +42,8 @@ function MejaIsi({ misi, langkah, semua }: { misi: string; langkah: 'a' | 'b' | 
   const [pilih, setPilih] = useState<string | null>(null)
   const [petunjuk, setPetunjuk] = useState(0)
   const [sedia, setSedia] = useState(false)
+  /** No table to draw (no network, no graphics): the buttons still do every step. */
+  const [gagal, setGagal] = useState(false)
   const [ralat, setRalat] = useState(0)
   const [ruang, setRuang] = useState<Ruang | null>(null)
   const [kontras, setKontras] = useState(false)
@@ -142,14 +145,16 @@ function MejaIsi({ misi, langkah, semua }: { misi: string; langkah: 'a' | 'b' | 
     <div className="mmeja" role="dialog" aria-modal="true" aria-label={arahan} onPointerDown={(e) => e.stopPropagation()}>
       <div className="mmeja__kanvas" data-sedia={sedia} data-kontras={!!p.kontras && kontras} dir="ltr">
         {ruang && (
-          <Suspense fallback={null}>
-            <Meja p={p} s={s} siap={siap} act={act} kilau={kilau} pilih={pilih} setPilih={setPilih} tenang={tenang} ruang={ruang} onSedia={() => setSedia(true)} />
-          </Suspense>
+          <Jaring ganti={null} onGagal={() => setGagal(true)}>
+            <Suspense fallback={null}>
+              <Meja p={p} s={s} siap={siap} act={act} kilau={kilau} pilih={pilih} setPilih={setPilih} tenang={tenang} ruang={ruang} onSedia={() => setSedia(true)} />
+            </Suspense>
+          </Jaring>
         )}
       </div>
-      {!sedia && (
-        <p className="mmeja__muat" role="status">
-          {m('ui.sediaMeja')}
+      {(gagal || !sedia) && (
+        <p className="mmeja__muat" data-gagal={gagal} role="status">
+          {m(gagal ? 'ui.mejaGagal' : 'ui.sediaMeja')}
         </p>
       )}
       <aside className="mmeja__kad ticket" ref={kad}>

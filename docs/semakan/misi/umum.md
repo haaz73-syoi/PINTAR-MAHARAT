@@ -94,6 +94,7 @@ Setiap kenyataan yang diajar atau ditanya dalam misi. **Semak dengan halaman imb
 | Kunci | BM | Arab | Status | Catatan |
 |---|---|---|---|---|
 | `ui.sediaMeja` | Menyediakan meja… | <span dir="rtl">جارٍ تجهيز الطاولة…</span> | menunggu semakan |  |
+| `ui.mejaGagal` | Meja 3D tidak dapat dimuatkan. Semua langkah masih boleh dibuat dengan butang. | <span dir="rtl">تعذّر تحميل الطاولة ثلاثية الأبعاد. يمكنك إتمام كلّ الخطوات بالأزرار.</span> | menunggu semakan |  |
 | `ui.aras.1` | Mudah | <span dir="rtl">سهل</span> | menunggu semakan |  |
 | `ui.aras.2` | Sederhana | <span dir="rtl">متوسط</span> | menunggu semakan |  |
 | `ui.aras.3` | Susah | <span dir="rtl">صعب</span> | menunggu semakan |  |

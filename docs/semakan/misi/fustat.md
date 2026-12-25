@@ -15,6 +15,7 @@ Dijana oleh `tools/semakan/misi.py`. Tukar **Status** kepada `lulus`, atau tulis
 | `FS-1.a.pet.1.2` | Mulakan dari tiang belang yang paling dekat dengan perahu, kemudian terus ke kanan. | <span dir="rtl">ابدأ بالعمود المخطّط الأقرب إلى القارب، ثمّ تابع نحو اليمين.</span> | menunggu semakan |  |
 | `FS-1.a.antara.1` | Bungkusan sudah sampai di peti penjilid. | <span dir="rtl">وصلت الرزمة إلى صندوق المجلِّد.</span> | menunggu semakan |  |
 | `FS-1.a.siap.1` | Terima kasih. Simpanlah keratan ini: ‘Uthman bin Sa‘id, dikenali sebagai Warsy. | <span dir="rtl">شكرًا لك. احتفظ بهذه القصاصة: عثمان بن سعيد، المعروف بورش.</span> | menunggu semakan |  |
+| `FS-1.a.siap.2` | Namanya sudah ada pada halaman Madinah dalam jurnal kamu. | <span dir="rtl">واسمه مكتوب من قبلُ في صفحة المدينة من دفترك.</span> | menunggu semakan |  |
 | `FS-1.a.lepas` | Tanya tetamu di rumah musafir tentang tujuan perjalanan belajar itu. | <span dir="rtl">اسأل الضيف في دار المسافرين عن غاية تلك الرحلة في طلب العلم.</span> | menunggu semakan |  |
 | `FS-1.a.nota.tajuk` | Keratan dari jeti | <span dir="rtl">قصاصة المرسى</span> | menunggu semakan |  |
 | `FS-1.a.nota.isi` | Nama penuh pada keratan ini ialah ‘Uthman bin Sa‘id. Beliau dikenali sebagai Warsy. | <span dir="rtl">الاسم الكامل في هذه القصاصة عثمان بن سعيد، وهو المعروف بورش.</span> | menunggu semakan |  |
@@ -223,8 +224,8 @@ Dijana oleh `tools/semakan/misi.py`. Tukar **Status** kepada `lulus`, atau tulis
 | `tempat.FS2` | Rumah Musafir | <span dir="rtl">دار المسافرين</span> | menunggu semakan |  |
 | `tempat.FS3` | Meja Perjalanan | <span dir="rtl">مكتب الرحلة</span> | menunggu semakan |  |
 | `tempat.FS4` | Bengkel Penjilid | <span dir="rtl">دكّان المجلِّد</span> | menunggu semakan |  |
-| `tempat.FS5` | Masjid ‘Amr ibn al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
-| `tempat.T_FS` | Masjid ‘Amr ibn al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
+| `tempat.FS5` | Masjid ‘Amr bin al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
+| `tempat.T_FS` | Masjid ‘Amr bin al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
 | `salam.FS1` | Assalamualaikum. Angin baik hari ini; perahu dari hulu baru sampai. | <span dir="rtl">السلام عليكم. الريح طيّبة اليوم، وقد وصل القارب من أعلى النهر للتوّ.</span> | menunggu semakan |  |
 | `salam.FS2` | Assalamualaikum. Duduklah; rumah ini terbuka untuk setiap musafir. | <span dir="rtl">السلام عليكم. اجلس، فهذه الدار مفتوحة لكلّ مسافر.</span> | menunggu semakan |  |
 | `salam.FS3` | Assalamualaikum. Setiap perjalanan bermula dengan satu catatan. | <span dir="rtl">السلام عليكم. كلّ رحلة تبدأ بورقة تُكتب.</span> | menunggu semakan |  |

@@ -25,6 +25,7 @@
   },
   "ui": {
     "sediaMeja": "Menyediakan meja…",
+    "mejaGagal": "Meja 3D tidak dapat dimuatkan. Semua langkah masih boleh dibuat dengan butang.",
     "aras": {
       "1": "Mudah",
       "2": "Sederhana",

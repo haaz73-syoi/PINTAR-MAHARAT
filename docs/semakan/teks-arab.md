@@ -149,7 +149,7 @@ Tandakan semakan dengan menukar status kepada `lulus` atau tulis pembetulan dala
 | `world.shopSign.tembikar` | Tembikar | <span dir="rtl">الفخار</span> | ikut arahan pemilik (17 Dis) | papan fizikal: tanpa دكان; nama penuh kekal dalam menu |
 | `world.open` | Buka | <span dir="rtl">افتح</span> | lulus (17 Dis) |  |
 | `world.close` | Tutup | <span dir="rtl">أغلق</span> | lulus (17 Dis) |  |
-| `world.map.note` | Madinah RAWI diilhamkan daripada Madinah, bukan replika tepat zaman Imam Nafi'. Tekan M atau Esc untuk tutup. | <span dir="rtl">مدينة «راوي» مستوحاة من المدينة المنورة، ولا تحاكي شكلها في عصر الإمام نافع بدقّة. اضغط M أو Esc للإغلاق.</span> | lulus (17 Dis) | penafian: bukan replika tepat |
+| `world.map.note` | {{city}} dalam RAWI ialah gambaran rekaan, bukan replika tepat zamannya. | <span dir="rtl">{{city}} في «راوي» تصوّرٌ للتعلّم، وليست محاكاة دقيقة لزمانها.</span> | menunggu semakan |  |
 | `world.map.noteTouch` | Madinah RAWI diilhamkan daripada Madinah, bukan replika tepat zaman Imam Nafi'. Ketik ✕ untuk tutup. | <span dir="rtl">مدينة «راوي» مستوحاة من المدينة المنورة، ولا تحاكي شكلها في عصر الإمام نافع بدقّة. المس ✕ للإغلاق.</span> | lulus (17 Dis) | penafian: bukan replika tepat |
 | `world.mount` | Naik | <span dir="rtl">اركب</span> | lulus (17 Dis) |  |
 | `world.dismount` | Turun | <span dir="rtl">انزل</span> | lulus (17 Dis) |  |
@@ -648,8 +648,8 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `howTo.journal` | Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul. | <span dir="rtl">الدفتر: اضغط J لإعادة قراءة السجلات التي جمعتها.</span> | menunggu semakan |  |
 | `menu2.heroes` | Pilih watak | <span dir="rtl">اختر الشخصية</span> | menunggu semakan |  |
 | `menu2.comingSoonHero` | Pengembaraan {{name}} ke Madinah sedang dibina. Nantikan peringkat seterusnya. | <span dir="rtl">رحلة {{name}} إلى المدينة قيد الإعداد. ترقّب المرحلة القادمة.</span> | menunggu semakan |  |
-| `world.loading` | Memuatkan Madinah… | <span dir="rtl">جارٍ تحميل المدينة…</span> | menunggu semakan |  |
-| `world.loadingHint` | Gambaran rekaan Madinah pada zaman Imam Nafi'. | <span dir="rtl">تصوّرٌ للمدينة في زمن الإمام نافع.</span> | menunggu semakan |  |
+| `world.loading` | Memuatkan {{city}}… | <span dir="rtl">جارٍ تحميل {{city}}…</span> | menunggu semakan |  |
+| `world.loadingHint` | Gambaran rekaan {{city}} untuk belajar, bukan replika tepat zamannya. | <span dir="rtl">{{city}} هنا تصوّرٌ للتعلّم، وليست محاكاة دقيقة لزمانها.</span> | menunggu semakan |  |
 | `world.areas.pasar` | Pasar Madinah | <span dir="rtl">سوق المدينة</span> | menunggu semakan |  |
 | `world.areas.masjid` | Masjid Nabawi | <span dir="rtl">المسجد النبوي</span> | menunggu semakan |  |
 | `world.areas.kebun` | Kebun Kurma & Telaga | <span dir="rtl">بستان النخيل والبئر</span> | menunggu semakan |  |
@@ -661,16 +661,123 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `world.time.auto` | Ikut jam peranti | <span dir="rtl">ساعة الجهاز</span> | menunggu semakan |  |
 | `world.assetError` | Model watak tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi. | <span dir="rtl">تعذّر تحميل نموذج الشخصية. تحقّق من الاتصال بالإنترنت ثم حاول مجددًا.</span> | menunggu semakan |  |
 | `world.webglError` | Pelayar ini tidak dapat menjalankan dunia 3D (WebGL). Cuba pelayar lain seperti Chrome, atau hidupkan pecutan perkakasan. | <span dir="rtl">لا يستطيع هذا المتصفح تشغيل العالم ثلاثي الأبعاد (WebGL). جرّب متصفحًا آخر مثل Chrome، أو فعّل تسريع العتاد.</span> | menunggu semakan |  |
-| `world.map.title` | Peta Madinah | <span dir="rtl">خريطة المدينة</span> | menunggu semakan |  |
+| `world.map.title` | Peta {{city}} | <span dir="rtl">خريطة {{city}}</span> | menunggu semakan |  |
 | `world.map.open` | Buka peta (M) | <span dir="rtl">افتح الخريطة (M)</span> | menunggu semakan |  |
 | `world.map.you` | Anda di sini | <span dir="rtl">أنت هنا</span> | menunggu semakan |  |
 | `rotate.title` | Sila pusingkan peranti | <span dir="rtl">يُرجى تدوير الجهاز</span> | menunggu semakan |  |
 | `rotate.body` | RAWI dimainkan dalam paparan melintang (landscape). | <span dir="rtl">تُلعب «راوي» في الوضع الأفقي.</span> | menunggu semakan |  |
 | `bab1.personName.kurma` | Salim | <span dir="rtl">سالم</span> | menunggu semakan |  |
 
+## Enam kota baharu: nama tempat, papan perjalanan dan mesej (25 Dis 2026, draf Claude)
+
+| Kunci | BM | Arab | Status | Catatan |
+|---|---|---|---|---|
+| `world.areas.kufah.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.kufah.01` | Kedai Buku Salim | <span dir="rtl">مكتبة سالم</span> | menunggu semakan |  |
+| `world.areas.kufah.02` | Masjid Jamek Kufah | <span dir="rtl">جامع الكوفة</span> | menunggu semakan |  |
+| `world.areas.kufah.03` | Pasar al-Kunasah | <span dir="rtl">سوق الكُناسة</span> | menunggu semakan |  |
+| `world.areas.kufah.04` | Gerai Minyak | <span dir="rtl">دكّان الزيت</span> | menunggu semakan |  |
+| `world.areas.kufah.05` | Dar al-Imarah | <span dir="rtl">دار الإمارة</span> | menunggu semakan |  |
+| `world.areas.kufah.06` | Tebing Furat | <span dir="rtl">ضفة الفرات</span> | menunggu semakan |  |
+| `world.areas.kufah.07` | Tapak Kafilah | <span dir="rtl">مناخ القافلة</span> | menunggu semakan |  |
+| `world.areas.kufah.08` | Kelas Bahasa | <span dir="rtl">حلقة اللغة</span> | menunggu semakan |  |
+| `world.areas.makkah.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.makkah.01` | Rumah Bekalan Air | <span dir="rtl">دار السقاية</span> | menunggu semakan |  |
+| `world.areas.makkah.02` | Masjidil Haram | <span dir="rtl">المسجد الحرام</span> | menunggu semakan |  |
+| `world.areas.makkah.03` | Zamzam | <span dir="rtl">زمزم</span> | menunggu semakan |  |
+| `world.areas.makkah.04` | Safa | <span dir="rtl">الصفا</span> | menunggu semakan |  |
+| `world.areas.makkah.05` | Marwah | <span dir="rtl">المروة</span> | menunggu semakan |  |
+| `world.areas.makkah.06` | Penginapan Jemaah | <span dir="rtl">دار الضيوف</span> | menunggu semakan |  |
+| `world.areas.makkah.07` | Halaqah Wanita | <span dir="rtl">حلقة النساء</span> | menunggu semakan |  |
+| `world.areas.makkah.08` | Perkampungan Bukit | <span dir="rtl">حيّ الجبل</span> | menunggu semakan |  |
+| `world.areas.basrah.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.basrah.01` | Jeti Umar | <span dir="rtl">مرسى عمر</span> | menunggu semakan |  |
+| `world.areas.basrah.02` | Gudang Kurma | <span dir="rtl">مخزن التمر</span> | menunggu semakan |  |
+| `world.areas.basrah.03` | Terusan al-Ubullah | <span dir="rtl">نهر الأُبُلّة</span> | menunggu semakan |  |
+| `world.areas.basrah.04` | Masjid Tok | <span dir="rtl">مسجد الجدّ</span> | menunggu semakan |  |
+| `world.areas.basrah.05` | Masjid Jamek Basrah | <span dir="rtl">جامع البصرة</span> | menunggu semakan |  |
+| `world.areas.basrah.06` | Pasar al-Mirbad | <span dir="rtl">سوق المِربد</span> | menunggu semakan |  |
+| `world.areas.basrah.07` | Kebun dan Paya | <span dir="rtl">البساتين والأهوار</span> | menunggu semakan |  |
+| `world.areas.damsyik.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.damsyik.01` | Kampung Idris | <span dir="rtl">قرية إدريس</span> | menunggu semakan |  |
+| `world.areas.damsyik.02` | Pokok Zaitun Idris | <span dir="rtl">زيتون إدريس</span> | menunggu semakan |  |
+| `world.areas.damsyik.03` | Pintu Kota Lama | <span dir="rtl">باب المدينة القديمة</span> | menunggu semakan |  |
+| `world.areas.damsyik.04` | Masjid Umawi | <span dir="rtl">الجامع الأموي</span> | menunggu semakan |  |
+| `world.areas.damsyik.05` | Saliran Barada | <span dir="rtl">قناة بردى</span> | menunggu semakan |  |
+| `world.areas.damsyik.06` | Kebun Ghouta | <span dir="rtl">بساتين الغوطة</span> | menunggu semakan |  |
+| `world.areas.damsyik.07` | Jabal Qasiyun | <span dir="rtl">جبل قاسيون</span> | menunggu semakan |  |
+| `world.areas.fustat.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.fustat.01` | Jeti Sungai Nil | <span dir="rtl">مرسى النيل</span> | menunggu semakan |  |
+| `world.areas.fustat.02` | Bengkel Penjilid | <span dir="rtl">دكّان المجلِّد</span> | menunggu semakan |  |
+| `world.areas.fustat.03` | Rumah Musafir | <span dir="rtl">دار المسافرين</span> | menunggu semakan |  |
+| `world.areas.fustat.04` | Masjid 'Amr bin al-'As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
+| `world.areas.fustat.05` | Meja Perjalanan | <span dir="rtl">مكتب الرحلة</span> | menunggu semakan |  |
+| `world.areas.fustat.06` | Lorong Tembikar | <span dir="rtl">زقاق الفخّارين</span> | menunggu semakan |  |
+| `world.areas.baghdad.00` | Perhentian Musafir | <span dir="rtl">محطّ المسافرين</span> | menunggu semakan |  |
+| `world.areas.baghdad.01` | Meja Salinan | <span dir="rtl">مكتب النسخ</span> | menunggu semakan |  |
+| `world.areas.baghdad.02` | Ruang Halaqah | <span dir="rtl">مجلس الحلقة</span> | menunggu semakan |  |
+| `world.areas.baghdad.03` | Kota Bulat | <span dir="rtl">المدينة المدوّرة</span> | menunggu semakan |  |
+| `world.areas.baghdad.04` | Tebing Dajlah | <span dir="rtl">ضفة دجلة</span> | menunggu semakan |  |
+| `world.cityError` | Kota ini tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi. | <span dir="rtl">تعذّر تحميل هذه المدينة. تحقّق من الاتصال بالإنترنت ثم حاول مجددًا.</span> | menunggu semakan |  |
+| `world.pageError` | Halaman ini tidak dapat dibuka. Semak sambungan internet, kemudian cuba lagi. | <span dir="rtl">تعذّر فتح هذه الصفحة. تحقّق من الاتصال بالإنترنت ثم حاول مجددًا.</span> | menunggu semakan |  |
+| `world.cities.madinah` | Madinah | <span dir="rtl">المدينة المنورة</span> | menunggu semakan |  |
+| `world.cities.kufah` | Kufah | <span dir="rtl">الكوفة</span> | menunggu semakan |  |
+| `world.cities.makkah` | Makkah | <span dir="rtl">مكة المكرمة</span> | menunggu semakan |  |
+| `world.cities.basrah` | Basrah | <span dir="rtl">البصرة</span> | menunggu semakan |  |
+| `world.cities.damsyik` | Damsyik | <span dir="rtl">دمشق</span> | menunggu semakan |  |
+| `world.cities.fustat` | Fustat | <span dir="rtl">الفسطاط</span> | menunggu semakan |  |
+| `world.cities.baghdad` | Baghdad | <span dir="rtl">بغداد</span> | menunggu semakan |  |
+| `world.cityNote.madinah` | Tempat perjalanan bermula | <span dir="rtl">من هنا تبدأ الرحلة</span> | menunggu semakan |  |
+| `world.cityNote.kufah` | Pasar penyalin dan tiga halaqah | <span dir="rtl">سوق النسّاخ وثلاث حلقات</span> | menunggu semakan |  |
+| `world.cityNote.makkah` | Lembah dan khidmat kepada jemaah | <span dir="rtl">وادٍ في خدمة ضيوفه</span> | menunggu semakan |  |
+| `world.cityNote.basrah` | Bandar terusan dan surat untuk Tok | <span dir="rtl">مدينة الأنهار ورسالة إلى الجدّ</span> | menunggu semakan |  |
+| `world.cityNote.damsyik` | Dari bukit ke halaman masjid | <span dir="rtl">من الجبل إلى صحن الجامع</span> | menunggu semakan |  |
+| `world.cityNote.fustat` | Mesir dan perjalanan Warsy | <span dir="rtl">مصر ورحلة ورش</span> | menunggu semakan |  |
+| `world.cityNote.baghdad` | Bab pendek untuk imam kesepuluh | <span dir="rtl">فصل قصير عن الإمام العاشر</span> | menunggu semakan |  |
+| `world.travel.title` | Peta Perjalanan | <span dir="rtl">خريطة الرحلة</span> | menunggu semakan |  |
+| `world.travel.prompt` | Buka peta perjalanan | <span dir="rtl">افتح خريطة الرحلة</span> | menunggu semakan |  |
+| `world.travel.touch` | Peta | <span dir="rtl">الخريطة</span> | menunggu semakan |  |
+| `world.travel.board` | Papan perjalanan | <span dir="rtl">لوحة الرحلة</span> | menunggu semakan |  |
+| `world.travel.ask` | Mengembara ke kota lain | <span dir="rtl">السفر إلى مدينة أخرى</span> | menunggu semakan |  |
+| `world.travel.here` | Anda di sini | <span dir="rtl">أنت هنا</span> | menunggu semakan |  |
+| `world.travel.go` | Berangkat ke {{city}} | <span dir="rtl">انطلق إلى {{city}}</span> | menunggu semakan |  |
+| `world.travel.stay` | Kekal di sini | <span dir="rtl">ابقَ هنا</span> | menunggu semakan |  |
+| `world.travel.locked` | Selesaikan misi di {{city}} dahulu. | <span dir="rtl">أكمل مهامّ {{city}} أولًا.</span> | menunggu semakan |  |
+| `world.travel.optional` | Bab pilihan | <span dir="rtl">فصل اختياري</span> | menunggu semakan |  |
+| `world.travel.done` | Selesai | <span dir="rtl">اكتملت</span> | menunggu semakan |  |
+| `world.travel.progress` | Misi {{n}}/3 | <span dir="rtl">المهام {{n}}/3</span> | menunggu semakan |  |
+| `world.travel.guest` | Tetamu boleh bermain di Madinah sahaja. Daftar akaun untuk mengembara ke kota lain; kemajuan anda ikut sekali. | <span dir="rtl">يلعب الضيف في المدينة المنورة فقط. سجّل حسابًا للسفر إلى المدن الأخرى، وينتقل تقدّمك معك.</span> | menunggu semakan |  |
+| `world.travel.note` | Lakaran peta. Jarak dan jalan bukan ukuran sebenar. | <span dir="rtl">خريطة تقريبية، والمسافات والطرق ليست بمقياس رسم.</span> | menunggu semakan |  |
+| `world.travel.preview` | Pratonton: semua kota dibuka | <span dir="rtl">معاينة: كل المدن مفتوحة</span> | menunggu semakan |  |
+
+### Butang pendek yang belum pernah disenaraikan
+
+| Kunci | BM | Arab | Status | Catatan |
+|---|---|---|---|---|
+| `menu.start` | Mula pengembaraan | <span dir="rtl">ابدأ الرحلة</span> | menunggu semakan |  |
+| `menu.language` | Bahasa | <span dir="rtl">اللغة</span> | menunggu semakan |  |
+| `menu.close` | Tutup | <span dir="rtl">إغلاق</span> | menunggu semakan |  |
+| `world.back` | Menu | <span dir="rtl">القائمة</span> | menunggu semakan |  |
+| `world.areas.karavan` | Ketibaan Kafilah | <span dir="rtl">المناخة</span> | menunggu semakan |  |
+| `world.areas.rumah_ilmu` | Rumah Ilmu | <span dir="rtl">دار العلم</span> | menunggu semakan |  |
+| `world.run` | Lari | <span dir="rtl">ركض</span> | menunggu semakan |  |
+| `world.time.label` | Waktu | <span dir="rtl">الوقت</span> | menunggu semakan |  |
+| `world.time.day` | Siang | <span dir="rtl">نهار</span> | menunggu semakan |  |
+| `world.time.dusk` | Senja | <span dir="rtl">غروب</span> | menunggu semakan |  |
+| `world.time.night` | Malam | <span dir="rtl">ليل</span> | menunggu semakan |  |
+| `world.quality.label` | Kualiti | <span dir="rtl">الجودة</span> | menunggu semakan |  |
+| `world.quality.auto` | Auto | <span dir="rtl">تلقائي</span> | menunggu semakan |  |
+| `world.quality.high` | Tinggi | <span dir="rtl">عالية</span> | menunggu semakan |  |
+| `world.quality.low` | Rendah | <span dir="rtl">منخفضة</span> | menunggu semakan |  |
+| `world.retry` | Cuba lagi | <span dir="rtl">حاول مجددًا</span> | menunggu semakan |  |
+| `world.map.close` | Tutup | <span dir="rtl">إغلاق</span> | menunggu semakan |  |
+| `world.map.north` | U | <span dir="rtl">ش</span> | menunggu semakan |  |
+| `world.map.shut` | Tekan M atau Esc untuk tutup. | <span dir="rtl">اضغط M أو Esc للإغلاق.</span> | menunggu semakan |  |
+| `world.map.shutTouch` | Ketik ✕ untuk tutup. | <span dir="rtl">المس ✕ للإغلاق.</span> | menunggu semakan |  |
+
 ## Misi tujuh kota, daftar bukti dan 48 sejarah (25 Dis 2026, draf Claude)
 
-2,070 baris, satu fail bagi setiap kota supaya boleh disemak sedikit demi sedikit. Dijana oleh `tools/semakan/misi.py`; status dan catatan pemilik kekal apabila fail dijana semula.
+2,074 baris, satu fail bagi setiap kota supaya boleh disemak sedikit demi sedikit. Dijana oleh `tools/semakan/misi.py`; status dan catatan pemilik kekal apabila fail dijana semula.
 
 | Fail | Isi |
 |---|---|

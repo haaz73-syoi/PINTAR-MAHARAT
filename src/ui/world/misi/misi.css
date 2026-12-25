@@ -557,6 +557,12 @@
   animation: mmeja-nadi 1.6s ease-in-out infinite;
 }
 
+.mmeja__muat[data-gagal='true'] {
+  padding-inline: 10%;
+  text-wrap: balance;
+  animation: none;
+}
+
 @keyframes mmeja-nadi {
   50% {
     opacity: 0.45;

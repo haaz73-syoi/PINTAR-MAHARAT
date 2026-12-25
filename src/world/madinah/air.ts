@@ -82,7 +82,13 @@ function build() {
         if (uOpen > 0.0) {
           vec2 at = vWater - vFlow.xy * uTime;
           float away = length(vViewPosition);
-          slope += (waves(at * vec2(0.21, 0.17), 1.0).yz * 0.5 + waves(at.yx * 0.055 + 9.0, 1.0).zy * 0.35) * uOpen * (1.0 - 0.7 * smoothstep(60.0, 320.0, away));
+          // The breeze comes in patches and pushes the waves out of step, so no two stretches look alike.
+          vec2 bent = at + 2.7 * sin(at.yx * vec2(0.19, 0.23) + 2.1 * sin(at * vec2(0.071, 0.113))) + 0.7 * sin(at.yx * vec2(0.83, 0.67) + 1.7 * sin(at * 0.31));
+          float gust = smoothstep(-1.1, 1.5, sin(at.x * 0.083 + 2.3 * sin(at.y * 0.061)) + sin(at.y * 0.107 + at.x * 0.041 + uTime * 0.05));
+          vec2 swell = waves(bent * vec2(0.21, 0.17), 1.0).yz * mix(0.14, 0.52, gust) + waves(bent.yx * 0.055 + 9.0, 1.0).zy * 0.35;
+          slope = slope * mix(0.45, 1.0, gust) + swell * uOpen * (1.0 - 0.7 * smoothstep(60.0, 320.0, away));
+          // A crest leans only so far: glints here and there, not a white mark on every wave.
+          slope /= 1.0 + 1.6 * dot(slope, slope) * 8.0;
         }
         normal = normalize((viewMatrix * vec4(normalize(vUp - vec3(slope.x, 0.0, slope.y)), 0.0)).xyz);`,
       )

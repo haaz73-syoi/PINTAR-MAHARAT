@@ -11,6 +11,7 @@ import { useMisi } from '../../world/misi/store'
 import { bab1Belum, type Kad } from '../../world/misi/tanda'
 import { Piece } from '../kit/Piece'
 import { Rantau } from './Rantau'
+import { Jaring } from './misi/Jaring'
 import { arahOf, useM } from './misi/bahasa'
 
 const Panel = lazy(() => import('./misi/Panel'))
@@ -112,13 +113,33 @@ export function MisiPrompt({ touch }: { touch: boolean }) {
   )
 }
 
+/** The page could not be fetched: say so, and let the player go on. */
+function PanelGagal() {
+  const { t } = useTranslation()
+  return (
+    <div className="world__problem" role="alertdialog" aria-label={t('world.pageError')} onPointerDown={(e) => e.stopPropagation()}>
+      <p>{t('world.pageError')}</p>
+      <div>
+        <button className="world__chip" onClick={() => window.location.reload()} autoFocus>
+          {t('world.retry')}
+        </button>
+        <button className="world__chip" onClick={useMisi.getState().close}>
+          {t('world.close')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function MisiPanels() {
   const panel = useMisi((s) => s.panel)
   if (!panel) return null
   if (panel.kind === 'rantau') return <Rantau />
   return (
-    <Suspense fallback={null}>
-      <Panel panel={panel} />
-    </Suspense>
+    <Jaring key={panel.kind} ganti={<PanelGagal />}>
+      <Suspense fallback={null}>
+        <Panel panel={panel} />
+      </Suspense>
+    </Jaring>
   )
 }

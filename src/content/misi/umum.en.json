@@ -25,6 +25,7 @@
   },
   "ui": {
     "sediaMeja": "Laying the table…",
+    "mejaGagal": "The 3D table could not load. Every step can still be done with the buttons.",
     "aras": {
       "1": "Easy",
       "2": "Medium",

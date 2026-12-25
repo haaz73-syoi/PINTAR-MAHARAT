@@ -76,10 +76,13 @@ let session = 0
 let saving = false
 let dirty = false
 let timer = 0
+/** The write on its way, and the journey as it was when the world last closed. */
+let writing: Promise<void> = Promise.resolve()
+let closed = newState()
 const misiModule = () => import('../../firebase/misi')
 
 export const useMisi = create<MisiStore>((set, get) => {
-  async function flush() {
+  function flush() {
     window.clearTimeout(timer)
     timer = 0
     const { uid, hero, status } = get()
@@ -89,15 +92,18 @@ export const useMisi = create<MisiStore>((set, get) => {
       return
     }
     saving = true
-    const mine = session
+    writing = write(uid, hero, session)
+  }
+
+  /** Writes what there is, and again for as long as more has changed meanwhile; also when the world has closed since. */
+  async function write(uid: string, hero: HeroId, mine: number) {
+    let rev = get().rev
     try {
       const m = await misiModule()
       do {
         dirty = false
-        const rev = get().rev + 1
-        await m.saveMisi(uid, hero, get().state, rev)
-        if (mine !== session) return
-        set({ rev })
+        await m.saveMisi(uid, hero, mine === session ? get().state : closed, ++rev)
+        if (mine === session) set({ rev })
       } while (dirty)
     } catch {
       if (mine !== session) return
@@ -125,13 +131,16 @@ export const useMisi = create<MisiStore>((set, get) => {
 
     start: async (uid, hero) => {
       const mine = ++session
-      saving = false
-      dirty = false
       set({ status: 'loading', uid, hero, state: newState(), rev: 0, prompt: null, panel: null, bantuan: 0, kad: null })
       if (!uid || PREVIEW) {
         set({ status: 'local' })
         return
       }
+      // The last write of the journey before (this character's own, perhaps) lands first.
+      await writing
+      if (mine !== session) return
+      saving = false
+      dirty = false
       try {
         const saved = await (await misiModule()).loadMisi(uid, hero)
         if (mine === session) set({ status: 'ready', state: saved?.state ?? newState(), rev: saved?.rev ?? 0 })
@@ -142,7 +151,8 @@ export const useMisi = create<MisiStore>((set, get) => {
     },
 
     stop: () => {
-      if (timer) void flush()
+      if (timer) flush()
+      closed = get().state
       session++
       if (get().panel) setPaused(false, 'misi')
       set({ status: 'off', panel: null, prompt: null })
@@ -154,9 +164,9 @@ export const useMisi = create<MisiStore>((set, get) => {
       const next = rule(state)
       if (next === state) return
       set({ state: next, ...(next.steps.length !== state.steps.length && { bantuan: 0, jejak: true }) })
-      if (!later) return void flush()
+      if (!later) return flush()
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => void flush(), STILL_MS)
+      timer = window.setTimeout(flush, STILL_MS)
     },
 
     setPrompt: (prompt) => {

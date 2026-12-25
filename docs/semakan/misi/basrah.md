@@ -15,6 +15,7 @@ Dijana oleh `tools/semakan/misi.py`. Tukar **Status** kepada `lulus`, atau tulis
 | `BS-1.a.pet.1.2` | Kotak di hujung perahu juga boleh dibuka. | <span dir="rtl">والصندوق في طرف السفينة يُفتح أيضًا.</span> | menunggu semakan |  |
 | `BS-1.a.antara.1` | Inilah sampulnya: meterai Tok masih utuh. | <span dir="rtl">هذا هو الظرف، وختم الجدّ سليم.</span> | menunggu semakan |  |
 | `BS-1.a.siap.1` | Di luarnya tertulis satu nama: Ya‘qub bin Ishaq al-Hadrami. Tok meminta profilnya dibacakan kepada muridnya. | <span dir="rtl">كُتب على ظاهره اسم واحد: يعقوب بن إسحاق الحضرمي. ويطلب الجدّ أن تُقرأ ترجمته على تلميذه.</span> | menunggu semakan |  |
+| `BS-1.a.siap.2` | Bersama sampul ini ada satu lagi helaian: pengenalan Ibn Kathir dari Makkah, dibawa oleh keluarga yang kamu bantu di sana. | <span dir="rtl">ووصلت معه ورقة أخرى: التعريف بابن كثير من مكة، حملتها الأسرة التي ساعدتَها هناك.</span> | menunggu semakan |  |
 | `BS-1.a.lepas` | Bawa sampul itu ke gudang kurma. Kerani di sana menyimpan slip yang kedua. | <span dir="rtl">احمل الظرف إلى مخزن التمر، فعند الكاتب هناك القسيمة الثانية.</span> | menunggu semakan |  |
 | `BS-1.a.nota.tajuk` | Profil pertama | <span dir="rtl">الترجمة الأولى</span> | menunggu semakan |  |
 | `BS-1.a.nota.isi` | Ya‘qub bin Ishaq al-Hadrami imam dan guru bacaan di Basrah. | <span dir="rtl">يعقوب بن إسحاق الحضرمي إمام أهل البصرة ومقرئها.</span> | menunggu semakan |  |
@@ -93,6 +94,7 @@ Dijana oleh `tools/semakan/misi.py`. Tukar **Status** kepada `lulus`, atau tulis
 | `BS-2.b.antara.1` | Buku sudah disokong dengan selamat. | <span dir="rtl">استقرّ الكتاب بأمان.</span> | menunggu semakan |  |
 | `BS-2.b.antara.2` | Dua nama guru kelihatan. | <span dir="rtl">ظهر اسما الشيخين.</span> | menunggu semakan |  |
 | `BS-2.b.siap.1` | Pada halaman Abu ‘Amr: Ibn Kathir antara gurunya. Pada halaman Ya‘qub: Sallam al-Tawil gurunya. | <span dir="rtl">في صفحة أبي عمرو: ابن كثير من شيوخه. وفي صفحة يعقوب: سلام الطويل شيخه.</span> | menunggu semakan |  |
+| `BS-2.b.siap.2` | Nama Ibn Kathir sudah kamu kenal di Makkah. | <span dir="rtl">وقد عرفتَ اسم ابن كثير في مكة.</span> | menunggu semakan |  |
 | `BS-2.b.nota.tajuk` | Dua nama guru | <span dir="rtl">اسما شيخين</span> | menunggu semakan |  |
 | `BS-2.b.nota.isi` | Abu ‘Amr membaca kepada Ibn Kathir. Ya‘qub membaca kepada Sallam al-Tawil. | <span dir="rtl">قرأ أبو عمرو على ابن كثير، وقرأ يعقوب على سلام الطويل.</span> | menunggu semakan |  |
 | `BS-2.bantu.kata.1` | Kita perlukan empat cap untuk peta nanti. Pasangkan setiap pemegang pada tapak yang sama bentuknya. | <span dir="rtl">سنحتاج إلى أربعة أختام للخريطة. ركّب كلّ مقبض على القاعدة التي على شكله.</span> | menunggu semakan |  |

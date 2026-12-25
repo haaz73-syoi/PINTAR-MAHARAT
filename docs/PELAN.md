@@ -245,7 +245,7 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
     - **Sejarah tempat:** 48 tempat bacaan (24 di Madinah), pilihan dan tidak dinilai. Setiap satu bertanda hadis, sejarah atau konteks, dengan pautan rujukan; disimpan dalam Jurnal
     - **Jurnal** empat tab: profil sepuluh imam, bukti, tempat, hasil kerja. Simpanan `users/{uid}/heroes/{hero}/misi/qiraat`; simpanan lama tidak disentuh
     - Bab 1: teks Qalun dan Warsy yang kosong diisi daripada daftar bukti pemilik (draf)
-    - **Belum:** semakan pemilik bagi semua teks (`docs/semakan/misi/`, 2,070 baris), semakan bukti dengan halaman imbasan, ujian di telefon dan laptop sebenar
+    - **Belum:** semakan pemilik bagi semua teks (`docs/semakan/misi/`, 2,074 baris), semakan bukti dengan halaman imbasan, ujian di telefon dan laptop sebenar
   - ⏭️ **Sambung di sini:** tunjuk enam kota dan misi kepada pemilik, minta kelulusan push. Kemudian semakan teks Arab (`docs/semakan/misi/`). Baki lama: semakan pemilik Bab 1 fasa A (teks Arab draf dalam `docs/semakan/teks-arab.md`) dan uji prestasi di laptop/telefon sebenar; kemudian kemasan kebun dan Ketibaan Kafilah; anak panah rekod, penanda emas; lampu malam; orang ramai/NPC (navmesh boleh dibina dari grid perlanggaran 25 cm masjid/pasar) dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu

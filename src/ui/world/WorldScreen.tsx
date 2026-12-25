@@ -368,7 +368,7 @@ export function WorldScreen() {
       </div>
       <Loading key={visit} />
       <AskPlace />
-      {(assetError || failed) && <Problem message={t('world.assetError')} />}
+      {(assetError || failed) && <Problem message={t(failed ? 'world.cityError' : 'world.assetError')} />}
     </div>
   )
 }

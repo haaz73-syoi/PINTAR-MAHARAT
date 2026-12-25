@@ -595,7 +595,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     run?.setEffectiveWeight(0)
     rig.current = { mixer, idle, walk, brisk, run, phase: 0 }
     // The camera looks the way the traveller faces.
-    input.yaw = arrival().heading + Math.PI
+    input.yaw = (arrival().heading + Math.PI) % (Math.PI * 2)
     input.pitch = 0.32
     // Test builds only: jump to a spot for screenshots.
     if (import.meta.env.VITE_USE_EMULATORS === '1') {

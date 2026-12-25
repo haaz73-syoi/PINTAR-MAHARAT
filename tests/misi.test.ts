@@ -237,6 +237,8 @@ describe('misi: teks', () => {
             if (/[A-Za-z]{3}/.test(v.replace(/\{\{\w+\}\}/g, '')) && b === 'ar' && !/Enter|Esc|RAWI/.test(v)) salah.push(`${f}.ar: Latin letters in ${k}: ${v.slice(0, 40)}`)
             if (/[\u0600-\u06ff]/.test(v) && b !== 'ar') salah.push(`${f}.${b}: Arabic letters in ${k}`)
             if (/['"]/.test(v)) salah.push(`${f}.${b}: straight quote in ${k}: ${v.slice(0, 50)}`)
+            // Names as the owner spells them: "bin" in Malay, "ibn" in English.
+            if (b === 'ms' ? /\bibn\b/.test(v) : b === 'en' && /\bbin\b/.test(v)) salah.push(`${f}.${b}: ${b === 'ms' ? 'ibn' : 'bin'} in ${k}: ${v.slice(0, 60)}`)
           } else Object.entries((v ?? {}) as object).forEach(([q, w]) => kosong(w, `${k}.${q}`))
         }
         kosong(t, f)

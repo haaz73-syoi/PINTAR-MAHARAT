@@ -312,6 +312,8 @@
     },
     "settings": "Settings",
     "assetError": "The character model could not load. Check the internet connection, then try again.",
+    "cityError": "This city could not load. Check the internet connection, then try again.",
+    "pageError": "This page could not open. Check the internet connection, then try again.",
     "webglError": "This browser cannot run the 3D world (WebGL). Try another browser such as Chrome, or turn on hardware acceleration.",
     "retry": "Try again",
     "map": {

@@ -12,8 +12,8 @@
     "FS2": "Rumah Musafir",
     "FS3": "Meja Perjalanan",
     "FS4": "Bengkel Penjilid",
-    "FS5": "Masjid ‘Amr ibn al-‘As",
-    "T_FS": "Masjid ‘Amr ibn al-‘As"
+    "FS5": "Masjid ‘Amr bin al-‘As",
+    "T_FS": "Masjid ‘Amr bin al-‘As"
   },
   "salam": {
     "FS1": "Assalamualaikum. Angin baik hari ini; perahu dari hulu baru sampai.",
@@ -70,7 +70,8 @@
         "Bungkusan sudah sampai di peti penjilid."
       ],
       "siap": [
-        "Terima kasih. Simpanlah keratan ini: ‘Uthman bin Sa‘id, dikenali sebagai Warsy."
+        "Terima kasih. Simpanlah keratan ini: ‘Uthman bin Sa‘id, dikenali sebagai Warsy.",
+        "Namanya sudah ada pada halaman Madinah dalam jurnal kamu."
       ],
       "lepas": "Tanya tetamu di rumah musafir tentang tujuan perjalanan belajar itu.",
       "nota": {

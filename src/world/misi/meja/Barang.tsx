@@ -181,7 +181,7 @@ export function Barang({
 }
 
 /** A soft gold ring on the table: something to touch, or the help pointing. */
-export function Kilau({ at, r = 0.05, kuat = 1 }: { at: V3; r?: number; kuat?: number }) {
+export function Kilau({ at, r = 0.05, kuat = 1, tegak = false }: { at: V3; r?: number; kuat?: number; tegak?: boolean }) {
   const kedai = useKedai()
   const ref = useRef<THREE.Mesh>(null)
   useFrame(({ clock }) => {
@@ -191,7 +191,7 @@ export function Kilau({ at, r = 0.05, kuat = 1 }: { at: V3; r?: number; kuat?: n
     m.opacity = n * 0.85 * kuat
   })
   return (
-    <mesh ref={ref} position={[at[0], at[1] + 0.004, at[2]]} rotation-x={-Math.PI / 2} renderOrder={4}>
+    <mesh ref={ref} position={tegak ? [at[0], at[1], at[2] + 0.004] : [at[0], at[1] + 0.004, at[2]]} rotation-x={tegak ? 0 : -Math.PI / 2} renderOrder={4}>
       <ringGeometry args={[r, r + Math.max(0.0035, r * 0.09), 56]} />
       <meshBasicMaterial color="#ffd98a" transparent depthWrite={false} depthTest={false} toneMapped={false} />
     </mesh>
