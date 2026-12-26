@@ -214,10 +214,15 @@ function IsiSejarah({ s }: { s: Sejarah }) {
               const r = rujukanSejarah(q)
               return (
                 <li key={q}>
-                  <bdi>{m(`sumber.${r.kunci}`, { no: r.no })}</bdi>{' '}
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">
-                    {m('ui.bukaRujukan')}
-                  </a>
+                  <bdi>{m(`sumber.${r.kunci}`, { no: r.no })}</bdi>
+                  {!__TWILAX__ && (
+                    <>
+                      {' '}
+                      <a href={r.url} target="_blank" rel="noopener noreferrer">
+                        {m('ui.bukaRujukan')}
+                      </a>
+                    </>
+                  )}
                 </li>
               )
             })}

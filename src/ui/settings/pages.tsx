@@ -247,17 +247,19 @@ function Data() {
     <>
       <Section title={t('settings.section.account')} plain>
         <dl className="facts">
-          <div>
-            <dt>{t('settings.account.who')}</dt>
-            <dd>
-              <bdi>{who}</bdi>
-              {profile && (
-                <small>
-                  {t('chip.formShort', { form: profile.form })} <bdi>{profile.className}</bdi>
-                </small>
-              )}
-            </dd>
-          </div>
+          {!__TWILAX__ && (
+            <div>
+              <dt>{t('settings.account.who')}</dt>
+              <dd>
+                <bdi>{who}</bdi>
+                {profile && (
+                  <small>
+                    {t('chip.formShort', { form: profile.form })} <bdi>{profile.className}</bdi>
+                  </small>
+                )}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>{t('settings.account.progress')}</dt>
             <dd>{t(`settings.account.${progress}`)}</dd>

@@ -1,0 +1,17 @@
+{
+  "name": "rawi-twilax",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "twilax dev",
+    "build": "tsc -p tsconfig.json && vite build",
+    "look": "twilax look"
+  },
+  "dependencies": {
+    "@twilax/sdk": "^0.1.2"
+  },
+  "devDependencies": {
+    "@twilax/cli": "^0.1.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://twilax.com/schemas/twilax.json",
+  "id": "rawi",
+  "title": "RAWI",
+  "version": "1.0.0",
+  "engine": "three",
+  "entry": "index.html",
+  "orientation": "landscape",
+  "input": ["touch", "keyboard"],
+  "capabilities": ["saves", "storage"],
+  "ageRating": "12+",
+  "languages": ["ms", "en", "ar"]
+}

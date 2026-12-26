@@ -1,0 +1,26 @@
+/* Twilax draws its pause button, 64 x 48, in the middle of the top edge: the compass hangs below it. */
+.world__hud .compass {
+  top: calc(var(--safe-top) + 48px);
+}
+
+[data-dijeda] *,
+[data-dijeda] *::before,
+[data-dijeda] *::after {
+  animation-play-state: paused !important;
+}
+
+.twilax-nota {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  width: fit-content;
+  max-width: min(34rem, 86vw);
+  margin: 0 auto;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid #b98f4a;
+  border-radius: 0.6rem;
+  background: #1d130be6;
+  color: #f3e3c1;
+  text-align: center;
+}

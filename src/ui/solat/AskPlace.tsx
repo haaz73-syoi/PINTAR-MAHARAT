@@ -59,9 +59,11 @@ export function AskPlace() {
               </button>
             ) : (
               <>
-                <button ref={first} type="button" className="foot-button foot-button--main" disabled={seeking === 'busy'} onClick={() => void locate()}>
-                  {t(seeking === 'busy' ? 'solat.place.busy' : 'solat.ask.locate')}
-                </button>
+                {!__TWILAX__ && (
+                  <button ref={first} type="button" className="foot-button foot-button--main" disabled={seeking === 'busy'} onClick={() => void locate()}>
+                    {t(seeking === 'busy' ? 'solat.place.busy' : 'solat.ask.locate')}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="foot-button"

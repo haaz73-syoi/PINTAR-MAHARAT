@@ -117,7 +117,7 @@ async function placeAt({ latitude, longitude }: GeolocationCoordinates): Promise
 
 const askDevice = () =>
   new Promise<GeolocationPosition>((found, failed) => {
-    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(found, failed, { enableHighAccuracy: false, timeout: 20_000, maximumAge: 3_600_000 })
+    if (!__TWILAX__ && navigator.geolocation) navigator.geolocation.getCurrentPosition(found, failed, { enableHighAccuracy: false, timeout: 20_000, maximumAge: 3_600_000 })
     else failed()
   })
 
@@ -139,7 +139,7 @@ export const useSolat = create<SolatStore>((set, get) => ({
     if (!wanted) return
     unlockCall()
     if (get().place) void watch()
-    else void get().locate()
+    else if (!__TWILAX__) void get().locate()
   },
   locate: async () => {
     if (get().seeking === 'busy') return
@@ -242,7 +242,7 @@ export function startWatch() {
   if (wanted) atNextTouch(unlockCall)
   look()
   // People travel: whoever let the game know the place is looked for again, without a question.
-  if (wanted && found) void navigator.permissions?.query({ name: 'geolocation' }).then((p) => (p.state === 'granted' ? find() : undefined)).catch(() => {})
+  if (!__TWILAX__ && wanted && found) void navigator.permissions?.query({ name: 'geolocation' }).then((p) => (p.state === 'granted' ? find() : undefined)).catch(() => {})
   return () => {
     window.clearTimeout(timer)
     document.removeEventListener('visibilitychange', look)

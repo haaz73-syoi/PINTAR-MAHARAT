@@ -20,9 +20,11 @@ export function PrayerTimes() {
           <div className="row" {...about}>
             <span className="row__label">{t('solat.place.label')}</span>
             <PlacePicker />
-            <button type="button" className="plate-button" disabled={seeking === 'busy'} onClick={() => void locate()}>
-              {t(seeking === 'busy' ? 'solat.place.busy' : 'solat.place.locate')}
-            </button>
+            {!__TWILAX__ && (
+              <button type="button" className="plate-button" disabled={seeking === 'busy'} onClick={() => void locate()}>
+                {t(seeking === 'busy' ? 'solat.place.busy' : 'solat.place.locate')}
+              </button>
+            )}
           </div>
           {refused && (
             <p className="settings__note" role="status">
