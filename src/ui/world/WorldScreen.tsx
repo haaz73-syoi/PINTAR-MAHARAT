@@ -10,6 +10,7 @@ import { useWorldReady } from '../../world/madinah/ready'
 import { isMosque } from '../../world/kota/kota'
 import { useMisi } from '../../world/misi/store'
 import { BackIcon, CamelIcon, HorseIcon, DoorIcon, RunIcon } from '../icons'
+import { TawafHud } from './TawafHud'
 import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
 import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
@@ -352,6 +353,7 @@ export function WorldScreen() {
         <Bab1Prompt touch={touch} />
         <MisiPrompt touch={touch} />
         <Bab1Toast />
+        {!reading && panel === null && <TawafHud />}
         <p className="world__hint" data-show={hint && controlHint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>

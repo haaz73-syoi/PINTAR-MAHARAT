@@ -405,6 +405,14 @@
       "guest": "Tetamu boleh bermain di Madinah sahaja. Daftar akaun untuk mengembara ke kota lain; kemajuan anda ikut sekali.",
       "note": "Lakaran peta. Jarak dan jalan bukan ukuran sebenar.",
       "preview": "Pratonton: semua kota dibuka"
+    },
+    "tawaf": {
+      "title": "Tawaf",
+      "ready": "Mulakan di penjuru Hajar Aswad, lawan arah jam, Kaabah di sebelah kiri.",
+      "round": "Pusingan {{n}} daripada 7",
+      "paused": "Kembali ke sekeliling Kaabah untuk menyambung.",
+      "done": "Tujuh pusingan selesai.",
+      "again": "Mula semula dari pusingan 1"
     }
   },
   "rotate": {

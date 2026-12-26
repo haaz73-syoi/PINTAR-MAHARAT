@@ -1,0 +1,127 @@
+/* The seven rounds of a tawaf, low in the middle: in the same leather and gold as the other tags. */
+.tawaf {
+  --k: max(0.8px, var(--u));
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 26 * var(--u));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: min(34rem, 46vw);
+  padding: 0.62rem 1.25rem 0.7rem;
+  isolation: isolate;
+  text-align: center;
+  color: var(--hud-ivory);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  line-height: 1.35;
+  text-shadow: 0 1px 2px rgb(20 10 4 / 0.9);
+  filter: drop-shadow(0 3px 6px rgb(20 10 4 / 0.45));
+}
+
+.tawaf::before,
+.tawaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tawaf::before {
+  z-index: -2;
+  background: url('/hud/kulit.webp') center / cover;
+  opacity: calc(0.94 * var(--hud-alpha, 1));
+  border-radius: calc(9 * var(--k));
+}
+
+.tawaf::after {
+  z-index: -1;
+  border: calc(2 * var(--k)) solid transparent;
+  border-image: url('/hud/bingkai.webp') 81 / calc(20.25 * var(--k)) / calc(2.25 * var(--k)) stretch;
+}
+
+.tawaf p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.6rem;
+  margin: 0;
+}
+
+.tawaf b {
+  color: var(--hud-gold-lit);
+  font-weight: 700;
+}
+
+.tawaf ol {
+  display: flex;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tawaf li {
+  width: clamp(1.1rem, 2.1vw, 1.9rem);
+  height: 0.34rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(12 6 2 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(214 172 96 / 0.4);
+}
+
+.tawaf i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #ffe9ad, #d3a24e);
+  transform-origin: left;
+}
+
+:root[dir='rtl'] .tawaf i {
+  transform-origin: right;
+}
+
+.tawaf[data-stage='paused'] ol {
+  opacity: 0.55;
+}
+
+.tawaf button {
+  pointer-events: auto;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.2rem;
+  border: 2px solid transparent;
+  border-radius: 2rem;
+  color: var(--hud-ivory);
+  font: 700 var(--step--1) / 1.2 var(--font-display);
+  text-shadow: 0 1px 2px rgb(4 26 18 / 0.9);
+  background:
+    radial-gradient(circle at 38% 28%, #2f8f63, #14593f 55%, #0c3a2b) padding-box,
+    linear-gradient(160deg, #ffe9ad, #c99a48 30%, #7d5622 62%, #f0cc7d) border-box;
+  cursor: pointer;
+}
+
+.tawaf button:focus-visible {
+  outline: 2px solid var(--hud-gold-lit);
+  outline-offset: 3px;
+}
+
+:root[data-contrast='high'] .tawaf::before {
+  filter: brightness(0.4);
+  opacity: 1;
+}
+
+@media (max-height: 500px) {
+  .tawaf {
+    gap: 0.3rem;
+    max-width: 44vw;
+    padding: 0.42rem 0.95rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .tawaf button {
+    font-size: 0.82rem;
+  }
+}

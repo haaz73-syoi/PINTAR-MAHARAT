@@ -9,7 +9,7 @@ import { useMadinahPbr } from './pbr'
 import { playerPosition } from './playerState'
 import { ride } from './mounts'
 import { useWorldReady } from './ready'
-import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type Traveller } from './ramai'
+import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, PRAYING, ROUND, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type PilgrimModel, type TownModel, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
 
 /*
@@ -19,11 +19,12 @@ import { useLowQuality } from './worldStore'
  * from it. So a crowd costs a few draws and next to nothing on the processor.
  */
 
-const MODELS = Object.keys(SCALE) as ModelId[]
+const pilgrim = (m: string): m is PilgrimModel => /^(ihram|solat)-/.test(m)
+const MODELS = Object.keys(SCALE).filter((m): m is TownModel => !pilgrim(m))
 /** Those who also sit, in the tents. */
 const SITTERS = [...new Set(CAMP.flatMap((c) => c.who.filter((q) => q.seat !== 'none').map((q) => q.model)))]
 /** Slow movements keep every second frame; the shader glides between them. */
-const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2 }
+const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2, Doa: 2, Duduk: 2, Solat: 5 }
 
 /** Metres from the camera: finest shape up to, middle shape up to, not drawn beyond. */
 const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
@@ -228,7 +229,7 @@ class Cast {
   constructor(model: ModelId, gltf: Shape, mask: THREE.Texture, small: boolean, standing?: Cast) {
     this.mask = mask
     this.people = CROWD.people.filter((p) => p.model === model && !p.seat === !standing)
-    this.moves = record(gltf.scene, gltf.animations, standing ? SEATED : STANDING)
+    this.moves = record(gltf.scene, gltf.animations, standing ? SEATED : pilgrim(model) ? (model.startsWith('solat') ? PRAYING : ROUND) : STANDING)
     const n = this.people.length
     const shapes = ['L0', 'L1', 'L2'].map((l) => gltf.scene.getObjectByName(l) as THREE.SkinnedMesh)
     const source = (standing ? standing.meshes[0] : shapes[0]).material as THREE.MeshStandardMaterial
@@ -516,7 +517,7 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
   const casts = useMemo(
     () =>
       SITTERS.map((m, i) => {
-        const on = standing[MODELS.indexOf(m)]
+        const on = standing[MODELS.indexOf(m as TownModel)]
         return new Cast(m, gltfs[i], on.mask, false, on)
       }),
     [gltfs, standing],
@@ -533,6 +534,42 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
       ))}
       <Held casts={casts} />
       <Logs casts={casts} />
+    </>
+  )
+}
+
+/** Those about the Kaabah: fetched in Makkah only, after the townspeople, and let go on leaving. */
+function Pilgrims({ low }: { low: boolean }) {
+  const [models] = useState(() => (Object.keys(SCALE) as ModelId[]).filter((m): m is PilgrimModel => pilgrim(m) && CROWD.people.some((p) => p.model === m)))
+  const gltfs = useGLTF(models.map(url))
+  const masks = useTexture(models.map(maskUrl))
+  const [small] = useState(low)
+  const casts = useMemo(
+    () =>
+      models.map((m, i) => {
+        const mask = masks[i].clone()
+        mask.flipY = false
+        mask.needsUpdate = true
+        return new Cast(m, gltfs[i], mask, small)
+      }),
+    [models, gltfs, masks, small],
+  )
+  useEffect(() => {
+    if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiJemaah?: object }).__rawiJemaah = casts
+    return () => {
+      casts.forEach((c) => c.dispose())
+      models.forEach((m) => {
+        useGLTF.clear(url(m))
+        useTexture.clear(maskUrl(m))
+      })
+    }
+  }, [casts, models])
+  useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
+  return (
+    <>
+      {casts.map((c) => (
+        <primitive key={c.meshes[0].name} object={c.group} />
+      ))}
     </>
   )
 }
@@ -580,6 +617,13 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
           <Seated standing={casts} low={low} />
         </Suspense>
       </Quiet>
+      {CROWD.lead && (
+        <Quiet onFail={() => undefined}>
+          <Suspense fallback={null}>
+            <Pilgrims low={low} />
+          </Suspense>
+        </Quiet>
+      )}
     </group>
   )
 }

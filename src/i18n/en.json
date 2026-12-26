@@ -405,6 +405,14 @@
       "guest": "Guests can play in Madinah only. Register to travel to the other cities; your progress comes with you.",
       "note": "A sketch map. Distances and roads are not to scale.",
       "preview": "Preview: every city is open"
+    },
+    "tawaf": {
+      "title": "Tawaf",
+      "ready": "Begin at the corner of the Black Stone and walk anticlockwise, the Kaabah on your left.",
+      "round": "Round {{n}} of 7",
+      "paused": "Return to the way round the Kaabah to go on.",
+      "done": "Seven rounds complete.",
+      "again": "Begin again from round 1"
     }
   },
   "rotate": {

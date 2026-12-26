@@ -17,17 +17,35 @@ import { groundHeight, HOUSE_OF_LEARNING, LAYOUT } from './layout'
  */
 
 /** Three women (black shawl; veiled; the older one in the ivory scarf) and three men. */
-export type ModelId = 'gading' | 'hitam' | 'imran' | 'nabil' | 'purdah' | 'sulaiman'
+export type TownModel = 'gading' | 'hitam' | 'imran' | 'nabil' | 'purdah' | 'sulaiman'
+/** The three men in ihram (tools/blender/npc/ihram): going round the Kaabah, the right shoulder bare; and in prayer, both covered. Fetched in Makkah only. */
+export type PilgrimModel = 'ihram-imran' | 'ihram-nabil' | 'ihram-sulaiman' | 'solat-imran' | 'solat-sulaiman'
+export type ModelId = TownModel | PilgrimModel
 /** On their feet, and seated (another file with the seated shape: tools/blender/npc/duduk.py): listening, talking, drinking coffee, minding the fire. */
 export const STANDING = ['Idle', 'Walk', 'Talk', 'Fold', 'Hoe', 'Sort', 'Carry'] as const
 export const SEATED = ['Rest', 'Chat', 'Sip', 'Tend'] as const
-export type Clip = (typeof STANDING)[number] | (typeof SEATED)[number]
+/** About the Kaabah: hands raised in du'a, standing and sitting; and two rak'ahs from beginning to end. */
+export const ROUND = ['Idle', 'Walk', 'Doa'] as const
+export const PRAYING = ['Idle', 'Doa', 'Duduk', 'Solat'] as const
+export type Clip = (typeof STANDING)[number] | (typeof SEATED)[number] | (typeof ROUND)[number] | (typeof PRAYING)[number]
 
 /** Half the height of each person (the models are 2 units tall). */
-export const SCALE: Record<ModelId, number> = { gading: 0.8272, hitam: 0.8273, imran: 0.8918, nabil: 0.9122, purdah: 0.8269, sulaiman: 0.8627 }
+export const SCALE: Record<ModelId, number> = {
+  gading: 0.8272,
+  hitam: 0.8273,
+  imran: 0.8918,
+  nabil: 0.9122,
+  purdah: 0.8269,
+  sulaiman: 0.8627,
+  'ihram-imran': 0.9063,
+  'ihram-nabil': 0.9143,
+  'ihram-sulaiman': 0.8509,
+  'solat-imran': 0.9063,
+  'solat-sulaiman': 0.8509,
+}
 /** Length of one walk cycle, in model units, and its frames. */
 export const STRIDE = 1.5
-export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120, Rest: 180, Chat: 180, Sip: 210, Tend: 150 }
+export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120, Rest: 180, Chat: 180, Sip: 210, Tend: 150, Doa: 150, Duduk: 150, Solat: 2460 }
 const FPS = 30
 
 /** Other colours for the robe, the second cloth and the skin; without them, the owner's own colours. */
@@ -236,7 +254,7 @@ const WOMEN: Partial<Record<ModelId, { robe: Tone; cloth: Tone }[]>> = {
 const SKINS = [1, 1, 0.9, 0.78, 0.66]
 
 /** Everyone in the town. Built once the solid things are known; the same people every time. */
-export const CROWD: { people: Person[]; streets: Node[]; solid: Person['circle'][]; errands: Errand[] } = { people: [], streets: [], solid: [], errands: [] }
+export const CROWD: { people: Person[]; streets: Node[]; solid: Person['circle'][]; errands: Errand[]; lead?: CrowdPlan['lead'] } = { people: [], streets: [], solid: [], errands: [] }
 
 /** Who is in a place: those who stand, talk, work or sit there, and those who walk its streets. */
 export interface CrowdPlan {
@@ -252,6 +270,8 @@ export interface CrowdPlan {
   streets: Line[]
   walkers: { home: Home; who: ModelId[] }[]
   errands: Errand[]
+  /** People who move by a rule of their own (tawaf): asked before everyone else takes a step. */
+  lead?: (dt: number, t: Traveller) => void
 }
 
 /** Whether the townspeople are in the way: only while they are drawn. */
@@ -415,7 +435,9 @@ function camp(n: number) {
 }
 
 /** Legs of the seated: solid too, so nobody walks through their knees. */
-const knees = (p: Person): Person['circle'] => ({ x: p.pos.x + Math.sin(p.heading) * 0.42, z: p.pos.z + Math.cos(p.heading) * 0.42, r: 0.24, owner: p })
+const knees = (p: Person, far = 0.42): Person['circle'] => ({ x: p.pos.x + Math.sin(p.heading) * far, z: p.pos.z + Math.cos(p.heading) * far, r: 0.24, owner: p })
+/** The ground before one who prays, where the forehead comes down: nobody walks over it. */
+const before = (p: Person) => [knees(p, 0.45), knees(p, 0.95)]
 
 /** The people of Madinah. */
 export const madinahCrowd = (): CrowdPlan => ({
@@ -482,7 +504,8 @@ export function buildCrowd(plan: CrowdPlan = madinahCrowd()) {
   CROWD.people = people
   CROWD.streets = streets
   CROWD.errands = plan.errands
-  CROWD.solid = [...people.filter((_, i) => i < solid || i >= solid + story.length).map((p) => p.circle), ...seated.filter((p) => p.seat).map(knees)]
+  CROWD.lead = plan.lead
+  CROWD.solid = [...people.filter((_, i) => i < solid || i >= solid + story.length).map((p) => p.circle), ...seated.filter((p) => p.seat).map((p) => knees(p)), ...seated.filter((p) => p.clip === 'Solat' || p.clip === 'Duduk').flatMap(before)]
 }
 
 /* ------------------------------------------------------------------ each frame */
@@ -633,6 +656,7 @@ const quiet = (p: Person): Clip => (p.seat ? (p.holds === 'cup' ? 'Sip' : 'Rest'
 let tick = 0
 export function moveCrowd(dt: number, t: Traveller) {
   tick++
+  CROWD.lead?.(dt, t)
   for (let i = 0; i < CROWD.people.length; i++) {
     const p = CROWD.people[i]
     const x = p.pos.x

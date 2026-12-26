@@ -20,6 +20,7 @@ import { useWorldReady } from '../madinah/ready'
 import { useLowQuality, type Phase } from '../madinah/worldStore'
 import { Bangunan } from './Bangunan'
 import { Tanah } from './Tanah'
+import { Tawaf } from './GarisTawaf'
 import { Zaitun } from './Zaitun'
 import type { City } from './masuk'
 import { cityCrowd } from './warga'
@@ -86,6 +87,7 @@ export default function KotaWorld({ city }: { city: City }) {
             <Tanah city={city} low={low} light={light} />
             <Bangunan city={city} low={low} phase={phase} />
             {city.id === 'makkah' && <Kaabah low={low} />}
+            {city.id === 'makkah' && <Tawaf city={city} />}
             {palms.length > 0 && <Palms list={palms} />}
             {olives.length > 0 && <Zaitun list={olives} />}
             <Serak />

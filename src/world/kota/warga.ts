@@ -2,6 +2,7 @@ import { orangMisi, penduduk } from '../misi/orang'
 import { rehal } from '../misi/tempat'
 import { person, standsFree, type Chat, type CrowdPlan, type Line, type ModelId, type Person } from '../madinah/ramai'
 import type { City } from './masuk'
+import { haramPeople, moveRound } from './tawaf'
 
 /*
  * The people of a city (drawn and moved by madinah/Ramai.tsx, as in Madinah). Nobody here is placed by
@@ -122,7 +123,10 @@ export function cityCrowd(city: City): CrowdPlan {
     { home: { x: 0, z: 0, r: 60 }, who: ['imran', 'gading', 'sulaiman', 'hitam'] },
     { home: { x: city.gate.x, z: city.gate.z, r: 44 }, who: ['nabil', 'imran', 'purdah'] },
   ]
-  return { chats, posts, seated, story: () => [], misi: () => orangMisi(city), streets, walkers, errands: data.stalls.map((s) => ({ x: s.at[0], z: s.at[2], clip: 'Talk' as const })) }
+  const plan: CrowdPlan = { chats, posts, seated, story: () => [], misi: () => orangMisi(city), streets, walkers, errands: data.stalls.map((s) => ({ x: s.at[0], z: s.at[2], clip: 'Talk' as const })) }
+  // In Makkah, those who go round the Kaabah and those behind Maqam Ibrahim.
+  if (city.id === 'makkah') Object.assign(plan, { misi: () => [...orangMisi(city), ...haramPeople()], lead: moveRound })
+  return plan
 }
 
 /** The streets as lines to walk: straight, joined where they cross, and cut where a mosque stands. */
