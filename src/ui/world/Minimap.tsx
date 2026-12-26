@@ -5,6 +5,8 @@ import { input, setPaused } from '../../world/madinah/input'
 import { playerHeading, playerPosition } from '../../world/madinah/playerState'
 import { SURFACES, countryHeight, inCountry } from '../../world/madinah/medan'
 import { tanda } from '../../world/misi/tanda'
+import { boardOf } from '../../world/misi/tempat'
+import { PORTAL } from '../../world/madinah/layout'
 import { usePlace } from '../../app/place'
 import type { City } from '../../world/kota/masuk'
 import { CloseIcon } from '../icons'
@@ -109,6 +111,44 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, angle: n
   half(1)
   ctx.fillStyle = '#0b6a3f'
   ctx.fill()
+  ctx.restore()
+}
+
+/** Where the travel map is opened: the travellers' board, and in Madinah the great portal in the north too. */
+const exits = () => [boardOf(view.city), ...(view.city ? [] : [PORTAL])]
+
+/** The travellers' board, roof, map and posts, in a square of 20. */
+const BOARD = 'M-7-4.600 0-7.400 7-4.600V-3H-7ZM-5.800-2H5.800V3.400H-5.800ZM-5.800 4.200H-4V7H-5.800ZM4 4.200H5.800V7H4Z'
+let boardPath: Path2D | null = null
+
+/**
+ * The nearest way to the other cities: a red seal, like those on the travel map. It is always on the minimap:
+ * too far off, it waits inside the ring on the side to go to; right beside the traveller, it stands clear
+ * of the arrow.
+ */
+function drawBoard(ctx: CanvasRenderingContext2D, w: number, scale: number, turn: number) {
+  const far = (e: { x: number; z: number }) => Math.hypot(e.x - playerPosition.x, e.z - playerPosition.z)
+  const board = exits().reduce((a, b) => (far(b) < far(a) ? b : a))
+  const k = view.pxPerM * scale
+  const [dx, dy] = [(board.x - playerPosition.x) * k, (board.z - playerPosition.z) * k]
+  const a = Math.atan2(dy, dx) + turn
+  const r = w * 0.078
+  const d = Math.max(w * 0.165, Math.min(w * 0.4, Math.hypot(dx, dy)))
+  ctx.save()
+  ctx.translate(w / 2 + Math.cos(a) * d, w / 2 + Math.sin(a) * d)
+  ctx.beginPath()
+  ctx.arc(0, 0, r, 0, Math.PI * 2)
+  ctx.shadowColor = 'rgb(40 22 8 / 0.6)'
+  ctx.shadowBlur = r * 0.4
+  ctx.fillStyle = '#a3281f'
+  ctx.fill()
+  ctx.shadowBlur = 0
+  ctx.strokeStyle = '#f7ebca'
+  ctx.lineWidth = r * 0.16
+  ctx.stroke()
+  ctx.scale(r / 11.5, r / 11.5)
+  ctx.fillStyle = '#fbf0d2'
+  ctx.fill((boardPath ??= new Path2D(BOARD)))
   ctx.restore()
 }
 
@@ -325,6 +365,7 @@ function Mini({ map, icons, onOpen }: { map: Picture; icons: HTMLImageElement; o
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       drawMarks(ctx, icons, w, scale, turn)
       if (out) drawHome(ctx, w, turn)
+      drawBoard(ctx, w, scale, turn)
       drawHint(ctx, w, scale, turn)
       drawArrow(ctx, w / 2, w / 2, arrowAngle(playerHeading.value) + turn, w * 0.083)
       // The star of the north and the three diamonds ride the rim.
@@ -363,6 +404,24 @@ function HintOnMap() {
       style={{ left: `${left}%`, top: `${top}%`, width: size, height: size }}
       aria-hidden="true"
     />
+  )
+}
+
+/** The same seal on the whole map, with the board's name. (Madinah's portal has its name there already.) */
+function BoardOnMap() {
+  const { t } = useTranslation()
+  const board = boardOf(view.city)
+  const [left, top] = pct(board.x, board.z)
+  // The name stands on the right of the seal, or on the left where another name is in the way.
+  const taken = view.sheet.labels.some(([, x, z]) => x > board.x && x < board.x + 70 && Math.abs(z - board.z + 6) < 10)
+  return (
+    <span className="bigmap__board" data-side={taken ? 'left' : 'right'} style={{ left: `${left}%`, top: `${top}%` }}>
+      <svg viewBox="-12 -12 24 30" aria-hidden="true">
+        <path className="bigmap__pin" d="M0 17-5.600 9A10.600 10.600 0 1 1 5.600 9Z" />
+        <path d={BOARD} transform="scale(0.92)" />
+      </svg>
+      <em>{t('world.travel.board')}</em>
+    </span>
   )
 }
 
@@ -411,6 +470,7 @@ function Full({ map, sheet, onClose }: { map: Picture; sheet: MapSheet; onClose:
             </span>
           ))}
           <HintOnMap />
+          <BoardOnMap />
           <span ref={me} className="bigmap__me">
             <svg viewBox="-10 -10 20 20" aria-hidden="true">
               <path className="bigmap__edge" d="M0-9 7 7.500 0 4-7 7.500Z" />

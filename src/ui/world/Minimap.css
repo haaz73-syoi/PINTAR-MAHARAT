@@ -249,6 +249,48 @@
   border-radius: 999px;
 }
 
+/* Its tip stands on the spot, so the traveller beside it is not covered. */
+.bigmap__board {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -100%;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.bigmap__board svg {
+  width: clamp(1.5rem, 4.6vh, 2.3rem);
+  overflow: visible;
+  fill: #fbf0d2;
+  filter: drop-shadow(0 2px 3px rgb(40 22 8 / 0.6));
+}
+
+.bigmap__pin {
+  fill: #a3281f;
+  stroke: #f7ebca;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.bigmap__board em {
+  position: absolute;
+  top: 12%;
+  left: 112%;
+  font: 700 clamp(0.6rem, 1.75vh, 0.85rem) / 1 var(--font-display);
+  white-space: nowrap;
+  color: #fbf0d2;
+  background: rgb(134 31 24 / 0.94);
+  border: 1px solid #f0d49a;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+}
+
+.bigmap__board[data-side='left'] em {
+  left: auto;
+  right: 112%;
+}
+
 .bigmap__compass {
   position: absolute;
   z-index: 1;

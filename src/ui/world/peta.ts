@@ -50,7 +50,8 @@ export const MADINAH_SHEET: MapSheet = {
     { x: LAYOUT.well[0], z: LAYOUT.well[1], icon: 'telaga', size: 0.16 },
   ],
   labels: [
-    ['karavan', 0, 134, 'mid'],
+    // (Left of the board's seal.)
+    ['karavan', -28, 150, 'end'],
     ['pasar', 26, 95, 'mid'],
     ['masjid', 0, -66, 'mid'],
     ['rumah_ilmu', -82, -40, 'mid'],
