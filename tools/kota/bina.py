@@ -392,7 +392,26 @@ def room(w=12, d=9, h=4.9, m='tile', accent='jade', openfront=False):
     raw['room'](w, d, h, m, accent, openfront)
 
 
-for fn in (tree, canoe, hill, rock, road, pave, box, homestead, lantern, chandelier, mosque, room):
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'kaabah'))
+import ukuran  # noqa: E402
+
+
+def holy():
+    """The pack's court and arcades; the Kaabah in it is ours, true to its real measures (tools/kota/kaabah).
+
+    It is a model of its own (Kaabah.tsx): here only what is solid about it is written down.
+    """
+    ns['mosque'](61, 54, 1)
+    ns['use']('Kaabah | kiswah')
+    with ns['at'](*ukuran.TEMPAT, 0.053, ukuran.PUSING):
+        for x, y, a, w, d, h, tag in ukuran.kotak():
+            with ns['at'](x, y, 0, a):
+                ns['hit'](0, 0, 0, w, d, h, tag=tag)
+    ns['mark'](-4, -12)
+    ns['entry']['quietZone'] = {'center': [0, 0, 0], 'size': [64, 32, 58]}
+
+
+for fn in (tree, canoe, hill, rock, road, pave, box, homestead, lantern, chandelier, mosque, room, holy):
     ns[fn.__name__] = fn
 
 

@@ -155,7 +155,7 @@ const wrap = (t: THREE.Texture, low: boolean, colour = false) => {
 }
 
 /** Polished things mirror the sky and the ground: without it metal would be black. */
-const MIRROR = /* glsl */ `
+export const MIRROR = /* glsl */ `
 {
   vec3 eye = normalize(vViewPosition);
   vec3 back = inverseTransformDirection(reflect(-eye, normal), viewMatrix);

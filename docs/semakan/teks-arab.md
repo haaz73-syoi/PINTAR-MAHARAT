@@ -790,3 +790,7 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | [misi/fustat.md](misi/fustat.md) | FS-1 hingga FS-3 |
 | [misi/baghdad.md](misi/baghdad.md) | BG-1 hingga BG-3 |
 | [misi/sejarah.md](misi/sejarah.md) | H01 hingga H48, dengan jenis dan pautan sumber |
+
+## Tulisan pada Kaabah (26 Dis 2026)
+
+Senarai penuh ayat pada kiswah, sitarah dan pintu, dengan sumber ukuran: [kaabah.md](kaabah.md). Status: menunggu semakan.

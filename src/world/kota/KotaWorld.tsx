@@ -24,6 +24,8 @@ import { Zaitun } from './Zaitun'
 import type { City } from './masuk'
 import { cityCrowd } from './warga'
 
+/** Only Makkah's visitors fetch it. */
+const Kaabah = lazy(() => import('./Kaabah').then((m) => ({ default: m.Kaabah })))
 const Effects = lazy(() => import('../madinah/Effects').then((m) => ({ default: m.Effects })))
 
 /**
@@ -83,6 +85,7 @@ export default function KotaWorld({ city }: { city: City }) {
           <Suspense fallback={null}>
             <Tanah city={city} low={low} light={light} />
             <Bangunan city={city} low={low} phase={phase} />
+            {city.id === 'makkah' && <Kaabah low={low} />}
             {palms.length > 0 && <Palms list={palms} />}
             {olives.length > 0 && <Zaitun list={olives} />}
             <Serak />
@@ -113,11 +116,20 @@ export default function KotaWorld({ city }: { city: City }) {
   )
 }
 
+/** The lanterns on the wall of Hijr Ismail and in Maqam Ibrahim (Kaabah.tsx). */
+const HARAM_LAMPS: readonly (readonly [number, number, number, number])[] = [
+  [-8.33, 3, -10.4, 1],
+  [-16.72, 3, -5.94, 1],
+  [-13.2, 3, -13.9, 1],
+  [7.39, 2.4, -8.91, 1],
+]
+
 /** The pack's lamps as light: hung in the shops and rooms, and the great ones of the prayer halls. */
 function lampsOf(city: City, phase: Phase): Lamp[] {
   const board = boardOf(city)
   // (And the lamp on the travellers' board.)
-  return [...city.data.lamps, [board.x + 0.9, 2.5, board.z + 0.8, 1] as const].flatMap(([x, y, z, kind]) => {
+  const more = city.id === 'makkah' ? HARAM_LAMPS : []
+  return [...city.data.lamps, [board.x + 0.9, 2.5, board.z + 0.8, 1] as const, ...more].flatMap(([x, y, z, kind]) => {
     const inside = kind === 2 || city.here.room(x, z)
     const power = inside ? LANTERN_POWER[phase] * (kind === 2 ? 1 : 0.62) : OLD_POWER.tiang[phase]
     return power > 0 ? [{ pos: new THREE.Vector3(x, y - 0.35, z), power, distance: kind === 2 ? 17 : inside ? 13 : 10, decay: 1.65 }] : []
