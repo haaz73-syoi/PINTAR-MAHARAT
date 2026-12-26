@@ -6,8 +6,9 @@
  *   - src/main.ts starts it: reads the save, minds the pause, then opens the game.
  * The site on Firebase is built by ../vite.config.ts and knows nothing of this folder.
  */
+import { readdirSync } from 'node:fs'
 import { cp, readdir } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -29,6 +30,23 @@ const INSTEAD: Record<string, string> = {
 
 /** Never in this edition: a recording that is not ours to give away, notes, and models no code asks for. */
 const LEFT_OUT = [/^audio\/azan\.mp3$/, /\.md$/, /^models\/watak\/(hamzah|idris|umar|asiah)-v1\.glb$/, /^models\/watak\/asiah-v2\.glb$/, /^models\/haiwan\/kuda\.glb$/]
+
+/** The game has mounts.ts and Mounts.tsx side by side, which a Mac takes for one name. Here a name is spelled as the file is. */
+function spelled(): Plugin {
+  const names = new Map<string, Set<string>>()
+  return {
+    name: 'rawi-twilax-ejaan',
+    enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (!importer || !/^\.\.?\//.test(source) || importer.includes('node_modules')) return
+      const path = resolve(dirname(importer.split('?')[0]), source)
+      const folder = dirname(path)
+      if (!names.has(folder)) names.set(folder, new Set(readdirSync(folder)))
+      const end = ['.ts', '.tsx'].find((e) => names.get(folder)!.has(basename(path) + e))
+      return end && this.resolve(path + end, importer, { ...options, skipSelf: true })
+    },
+  }
+}
 
 function instead(): Plugin {
   return {
@@ -62,7 +80,7 @@ function publicFiles(): Plugin {
 export default defineConfig({
   root: HERE,
   publicDir: PUBLIC,
-  plugins: [instead(), react(), publicFiles()],
+  plugins: [instead(), spelled(), react(), publicFiles()],
   define: { __AZAN__: 'false', __TWILAX__: 'true' },
   server: { fs: { allow: [GAME] } },
   build: { outDir: join(HERE, 'dist'), emptyOutDir: true, copyPublicDir: false },
