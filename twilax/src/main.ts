@@ -1,8 +1,13 @@
 /* The start of the Twilax edition: read what is kept, open the game, and say when its first picture is there. */
 import { twilax } from '@twilax/sdk'
 import { dijeda } from './jeda'
+import { nota } from './nota'
 import { bacaSimpanan, rosak } from './simpanan'
 import { bacaTetapan } from './tetapan'
+import './jari'
+
+/** `packs` in twilax.json: files that only a later place asks for. */
+const PACKS = ['madinah', 'misi', 'kufah', 'makkah', 'basrah', 'damsyik', 'fustat', 'baghdad']
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 const picture = (src: string) => {
@@ -14,7 +19,7 @@ const picture = (src: string) => {
 async function begin() {
   await Promise.all([bacaTetapan(), bacaSimpanan()])
   await import('./permainan')
-  const [{ MENU_ART }, { useSession }, { default: i18n }] = await Promise.all([import('../../src/ui/MenuArt'), import('../../src/app/session'), import('../../src/i18n')])
+  const [{ MENU_ART }, { useSession }] = await Promise.all([import('../../src/ui/MenuArt'), import('../../src/app/session')])
 
   const known = new Promise<void>((done) => {
     if (useSession.getState().status !== 'loading') return done()
@@ -28,13 +33,10 @@ async function begin() {
   await Promise.race([Promise.all([picture(MENU_ART), picture('/brand/rawi-logo.webp'), document.fonts.ready, known]), wait(12_000)])
   await new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn)))
   await twilax.ready()
+  // The rest of the game comes while one plays, in the order of the journey.
+  for (const pack of PACKS) void twilax.packs.request(pack).catch(() => undefined)
 
-  if (rosak) {
-    const note = Object.assign(document.createElement('p'), { className: 'twilax-nota', textContent: i18n.t('twilax.rosak') })
-    note.setAttribute('role', 'status')
-    document.body.append(note)
-    setTimeout(() => note.remove(), 9000)
-  }
+  if (rosak) void nota('twilax.rosak')
   void tellTester()
 }
 

@@ -247,6 +247,12 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
     - Bab 1: teks Qalun dan Warsy yang kosong diisi daripada daftar bukti pemilik (draf)
     - **Belum:** semakan pemilik bagi semua teks (`docs/semakan/misi/`, 2,074 baris), semakan bukti dengan halaman imbasan, ujian di telefon dan laptop sebenar
   - ⏭️ **Sambung di sini:** pemilik menguji enam kota di telefon dan laptop sebenar (`?buka=semua` membuka semua kota tanpa menyimpan), dan semakan teks Arab (`docs/semakan/misi/`). Baki lama: semakan pemilik Bab 1 fasa A (teks Arab draf dalam `docs/semakan/teks-arab.md`) dan uji prestasi di laptop/telefon sebenar; kemudian kemasan kebun dan Ketibaan Kafilah; anak panah rekod, penanda emas; lampu malam; orang ramai/NPC (navmesh boleh dibina dari grid perlanggaran 25 cm masjid/pasar) dan haiwan kemudian. Belum diuji: pelayar tanpa WebGL dan fail watak gagal dimuat
+- 🟡 **Edisi Twilax** (pemilik, 26 Dis: "Bring my game to Twilax"), di cawangan `claude/twilax`, belum di `main` dan belum diterbitkan
+  - Folder `twilax/`: binaan berasingan yang memakai kod permainan yang sama. Suis `__TWILAX__` dalam `src` hanya benar untuk binaan itu; laman Firebase tidak berubah
+  - Berbeza daripada laman sendiri: tiada log masuk, nama atau kelas (Twilax menyimpan kemajuan dan tetapan, satu simpanan setiap watak); tiada butang lokasi dan tiada pautan keluar; kompas dan panel diturunkan sedikit untuk butang jeda Twilax; jari kedua boleh menekan butang semasa berjalan; rakaman azan tidak disertakan
+  - `id` = `rawi` (kekal selamanya), umur 12+. `version` dalam `twilax/twilax.json` mesti naik setiap kali terbit. Tanya pemilik sebelum setiap terbitan; pemilik sendiri yang log masuk dan menghantar semakan pertama
+  - Main setempat: `npm run dev` dalam `twilax/`. Teks khas edisi ini: `twilax/src/teks.ts` (semakan: belum)
+  - **Keputusan pemilik diperlukan sebelum dibuka kepada umum:** lesen Hunyuan3D bagi bentuk watak tidak meliputi EU, UK dan Korea Selatan (`public/models/watak/SUMBER.md`)
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu
 - Nota: nama repo kekal PINTAR-MAHARAT (Langkah -1 dibatalkan oleh pemilik).

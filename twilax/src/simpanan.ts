@@ -7,6 +7,7 @@
  */
 import { twilax, TwilaxError } from '@twilax/sdk'
 import type { HeroId, HeroSave } from '../../src/firebase/heroes'
+import { nota } from './nota'
 
 /** Raise it when an older edition could not read what is saved from now on. */
 const FORMAT = 1
@@ -76,19 +77,29 @@ export const bermula = () => HEROES.filter((id) => slotOf(id).rekod.hero)
 /** One write at a time for each character: Bab 1 and the missions share its save. */
 const queues = new Map<HeroId, Promise<void>>()
 
-/** Changes part of a character's save. Resolves when it is kept; rejects, with nothing changed, when it is not. */
+/** The last write did not go through (a full phone, saves switched off): said once, until one does again. */
+let gagal = false
+
+/**
+ * Changes part of a character's save. What cannot be kept just now is played on from memory, and goes
+ * along with the next write.
+ */
 export function tulis(id: HeroId, part: Partial<Rekod>): Promise<void> {
   const job = (queues.get(id) ?? Promise.resolve()).then(async () => {
-    const slot = slotOf(id)
-    const rekod = { ...slot.rekod, ...part }
-    if (slot.boleh) {
-      const text = JSON.stringify(rekod)
+    const slot = { ...slotOf(id), rekod: { ...slotOf(id).rekod, ...part } }
+    slots.set(id, slot)
+    if (!slot.boleh) return
+    const text = JSON.stringify(slot.rekod)
+    try {
       if (small) await twilax.storage.set(`simpanan-${id}`, text)
       else await twilax.saves.put(id, text, { format: FORMAT })
+      gagal = false
+    } catch {
+      if (!gagal) void nota('twilax.gagal')
+      gagal = true
     }
-    slots.set(id, { ...slot, rekod })
   })
-  queues.set(id, job.catch(() => undefined))
+  queues.set(id, job)
   return job
 }
 

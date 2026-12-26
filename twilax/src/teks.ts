@@ -16,7 +16,7 @@ const WORDS = {
       },
     },
     solat: { ask: { title: 'Waktu solat di tempat anda', body: 'Apabila masuk waktu solat di tempat anda, permainan memberitahu anda dan berhenti seketika.' } },
-    twilax: { rosak: 'Simpanan lama tidak dapat dibaca, jadi pengembaraan itu bermula semula.' },
+    twilax: { rosak: 'Simpanan lama tidak dapat dibaca, jadi pengembaraan itu bermula semula.', gagal: 'Kemajuan tidak dapat disimpan sekarang. Teruskan bermain; permainan akan cuba lagi.' },
   },
   en: {
     settings: {
@@ -29,7 +29,7 @@ const WORDS = {
       },
     },
     solat: { ask: { title: 'Prayer times where you are', body: 'When a prayer comes in where you are, the game tells you and pauses for a while.' } },
-    twilax: { rosak: 'An old save could not be read, so that journey begins anew.' },
+    twilax: { rosak: 'An old save could not be read, so that journey begins anew.', gagal: 'Progress cannot be saved right now. Play on; the game will try again.' },
   },
   ar: {
     settings: {
@@ -42,7 +42,7 @@ const WORDS = {
       },
     },
     solat: { ask: { title: 'مواقيت الصلاة في مكانك', body: 'عند دخول وقت الصلاة في مكانك تنبّهك اللعبة وتتوقف قليلًا.' } },
-    twilax: { rosak: 'تعذّرت قراءة حفظ قديم، فتبدأ تلك الرحلة من جديد.' },
+    twilax: { rosak: 'تعذّرت قراءة حفظ قديم، فتبدأ تلك الرحلة من جديد.', gagal: 'يتعذّر حفظ التقدّم الآن. واصل اللعب، وستحاول اللعبة مرة أخرى.' },
   },
 }
 

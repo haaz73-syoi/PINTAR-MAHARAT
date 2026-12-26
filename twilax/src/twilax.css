@@ -3,6 +3,11 @@
   top: calc(var(--safe-top) + 48px);
 }
 
+/* The panels of the journey begin below it as well. */
+.world .mh {
+  padding-top: calc(48px + env(safe-area-inset-top, 0px));
+}
+
 [data-dijeda] *,
 [data-dijeda] *::before,
 [data-dijeda] *::after {
@@ -10,6 +15,7 @@
 }
 
 .twilax-nota {
+  pointer-events: none;
   position: fixed;
   inset-inline: 0;
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
@@ -23,4 +29,42 @@
   background: #1d130be6;
   color: #f3e3c1;
   text-align: center;
+}
+
+/* On a phone the pages of Tetapan lie along the top edge: four before the pause button, five behind it. */
+@media (max-height: 500px) {
+  .settings .settings__panel {
+    --head: calc(146 * var(--u));
+    --half: calc(50vw - 16 * var(--u) - var(--safe-x) - 34px);
+    grid-template:
+      'side side' auto
+      'page page' minmax(0, 1fr)
+      'foot foot' auto
+      / auto minmax(0, 1fr);
+  }
+
+  .settings .settings__head {
+    grid-area: side;
+    justify-self: start;
+    pointer-events: none;
+  }
+
+  .settings .settings__side {
+    gap: 0;
+    padding-inline-start: var(--head);
+  }
+
+  .settings .tab {
+    flex: none;
+    width: calc((var(--half) - var(--head)) / 4);
+  }
+
+  .settings .tab:nth-of-type(n + 5) {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .settings .tab:nth-of-type(5) {
+    margin-inline-start: 68px;
+  }
 }

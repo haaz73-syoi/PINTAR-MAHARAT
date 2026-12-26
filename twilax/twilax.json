@@ -1,13 +1,26 @@
 {
-  "$schema": "https://twilax.com/schemas/twilax.json",
   "id": "rawi",
   "title": "RAWI",
   "version": "1.0.0",
+  "description": "Jejaki rantaian ilmu qiraat dari kota ke kota: pengembaraan 3D dari Madinah ke Makkah, Kufah, Basrah, Damsyik, Fustat dan Baghdad.",
+  "cover": "kulit.jpg",
+  "kinds": ["adventure", "educational"],
+  "subject": "history",
   "engine": "three",
   "entry": "index.html",
   "orientation": "landscape",
   "input": ["touch", "keyboard"],
   "capabilities": ["saves", "storage"],
   "ageRating": "12+",
-  "languages": ["ms", "en", "ar"]
+  "languages": ["ms", "en", "ar"],
+  "packs": {
+    "madinah": ["models/madinah-v2/01-Quba.glb", "models/madinah-v2/02-Qiblatain.glb", "models/madinah-v2/03-Al-Ghamamah.glb", "models/madinah-v2/04-Abu-Bakar.glb", "models/madinah-v2/05-Ali-bin-Abi-Talib.glb", "models/madinah-v2/06-Sayyid-al-Syuhada.glb", "models/madinah-v2/07-Al-Fath.glb", "models/madinah-v2/08-Bir-Ali.glb", "models/madinah-v2/17-Jannatul-Baqi.glb"],
+    "misi": ["models/misi/**"],
+    "kufah": ["models/kota/kufah.glb"],
+    "makkah": ["models/kota/makkah.glb", "models/kota/kaabah.glb", "textures/kota/kaabah/**"],
+    "basrah": ["models/kota/basrah.glb"],
+    "damsyik": ["models/kota/damsyik.glb"],
+    "fustat": ["models/kota/fustat.glb"],
+    "baghdad": ["models/kota/baghdad.glb"]
+  }
 }
