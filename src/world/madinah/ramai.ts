@@ -655,6 +655,8 @@ const quiet = (p: Person): Clip => (p.seat ? (p.holds === 'cup' ? 'Sip' : 'Rest'
 
 let tick = 0
 export function moveCrowd(dt: number, t: Traveller) {
+  // The same moment drawn twice: nobody has moved, which is not the same as standing still.
+  if (dt < 1e-4) return
   tick++
   CROWD.lead?.(dt, t)
   for (let i = 0; i < CROWD.people.length; i++) {

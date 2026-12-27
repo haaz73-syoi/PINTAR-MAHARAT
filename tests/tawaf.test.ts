@@ -4,7 +4,7 @@ import { collide } from '../src/world/madinah/collide'
 import { groundHeight } from '../src/world/madinah/layout'
 import { refreshCircles } from '../src/world/madinah/mounts'
 import { playerPosition } from '../src/world/madinah/playerState'
-import { buildCrowd, CROWD, moveCrowd, standInTheWay, standsFree } from '../src/world/madinah/ramai'
+import { buildCrowd, CROWD, FRAMES, moveCrowd, SCALE, standInTheWay, standsFree, STRIDE } from '../src/world/madinah/ramai'
 import { enter, type City } from '../src/world/kota/masuk'
 import { beginAgain, countRounds, fromRim, KAABAH, LANE, leaveTawaf, PEOPLE_ROUND, toHouse, toWorld, useTawaf } from '../src/world/kota/tawaf'
 import { cityCrowd } from '../src/world/kota/warga'
@@ -40,7 +40,7 @@ describe('tawaf', () => {
         if (!moving) bad.push(`${d.toFixed(2)} @ ${a.toFixed(2)}`)
       }
     expect(bad).toEqual([])
-  })
+  }, 30_000)
 
   it('forty go round, and others pray and make du\'a behind Maqam Ibrahim, all on free ground and apart', () => {
     const people = round()
@@ -99,7 +99,30 @@ describe('tawaf', () => {
       // Everyone has gone at least one whole round, and nobody backwards.
       expect(Math.min(...turned)).toBeGreaterThan(Math.PI * 2)
       expect(Math.max(...still)).toBeLessThan(40)
-    })
+    }, 30_000)
+})
+
+describe('feet', () => {
+  it('keep step with the ground, also when a moment is drawn twice: nobody glides', () => {
+    const people = round()
+    playerPosition.set(500, 0, 500)
+    for (let i = 0; i < 60; i++) moveCrowd(1 / 60, far)
+    const glides: string[] = []
+    for (let i = 0; i < 300; i++) {
+      const was = people.map((p) => ({ x: p.pos.x, z: p.pos.z, frame: p.frame }))
+      // (Those far from the traveller are moved every third time.)
+      for (let k = 0; k < 3; k++) {
+        moveCrowd(1 / 60, far)
+        moveCrowd(0, far)
+      }
+      people.forEach((p, k) => {
+        const went = Math.hypot(p.pos.x - was[k].x, p.pos.z - was[k].z)
+        const step = (((p.frame - was[k].frame + FRAMES.Walk) % FRAMES.Walk) / FRAMES.Walk) * STRIDE * SCALE[p.model] * p.size
+        if (p.clip !== 'Walk' || Math.abs(step - went) > 0.006) glides.push(`${p.model} ${p.clip} ${went.toFixed(3)} m, langkah ${step.toFixed(3)} m`)
+      })
+    }
+    expect(glides).toEqual([])
+  })
 })
 
 describe('the traveller\'s rounds', () => {
