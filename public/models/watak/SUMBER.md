@@ -47,3 +47,8 @@
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.
+
+## Gerakan baharu bagi empat fail `-v3.glb` (27 Dis 2026)
+- Idle, Walk, Brisk dan Run dibina semula oleh `tools/blender/gerak/langkah.py` + `orang.py`. Hanya klip ditukar (`tampal.mjs`): bentuk, tekstur, rangka dan berat tulang disahkan sama bait demi bait.
+- Caranya kod sendiri (numpy, scipy): tapak kekal di tanah dan bergolek dari tumit ke hujung kaki; sudut paha, lutut dan buku lali mengikut lengkung jalan manusia yang biasa diterbitkan dalam kajian gerak; pinggul, bahu dan lengan mengimbangi langkah. Tiada data rakaman gerak orang lain dipakai.
+- Jarak satu gelung (unit model): Walk 1.5, Brisk 1.9, Run 3.8. Nombor yang sama dalam `src/world/madinah/Player.tsx`.

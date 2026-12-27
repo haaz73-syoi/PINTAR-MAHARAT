@@ -45,7 +45,7 @@ export const SCALE: Record<ModelId, number> = {
 }
 /** Length of one walk cycle, in model units, and its frames. */
 export const STRIDE = 1.5
-export const FRAMES: Record<Clip, number> = { Idle: 90, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120, Rest: 180, Chat: 180, Sip: 210, Tend: 150, Doa: 150, Duduk: 150, Solat: 2460 }
+export const FRAMES: Record<Clip, number> = { Idle: 270, Walk: 32, Talk: 150, Fold: 120, Hoe: 66, Sort: 120, Carry: 120, Rest: 180, Chat: 180, Sip: 210, Tend: 150, Doa: 150, Duduk: 150, Solat: 2460 }
 const FPS = 30
 
 /** Other colours for the robe, the second cloth and the skin; without them, the owner's own colours. */
@@ -517,7 +517,7 @@ export function play(p: Person, clip: Clip) {
   p.wasFrame = p.frame
   p.mix = 0
   p.clip = clip
-  p.frame = clip === 'Walk' ? 4 : 0
+  p.frame = clip === 'Walk' ? 9 : 0 // the moment one leg passes the other: closest to standing
 }
 
 export const turnTo = (from: number, to: number, most: number) => {

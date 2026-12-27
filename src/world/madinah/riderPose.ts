@@ -138,8 +138,11 @@ function mirrored(pose: Record<Bone, Aim>): Record<Bone, Aim> {
 
 const Y = new THREE.Vector3(0, 1, 0)
 const X = new THREE.Vector3(1, 0, 0)
+const Z = new THREE.Vector3(0, 0, 1)
 
 export interface RiderPose {
+  /** In the saddle: how far the back leans forward and to the left of the seat (radians), set each frame. */
+  give: { lean: number; side: number }
   /**
    * Blend from pose a to pose b (t 0..1) over the animation; with a null, b is blended in by t
    * from the animated pose. mirror: getting on from the animal's right. Call after the mixer update.
@@ -177,7 +180,7 @@ export function makeRiderPose(model: THREE.Object3D): RiderPose {
     // A clip may leave a bone untouched (no track for it), so the bone would keep the
     // pose after dismounting: remember the bind pose and what was last written.
     const bind = bone ? bone.quaternion.clone() : new THREE.Quaternion()
-    return { bone, want, bind, last: new THREE.Quaternion(), wrote: false }
+    return { bone, want, bind, back: name === 'spine' ? 0.55 : name === 'chest' ? 1 : 0, last: new THREE.Quaternion(), wrote: false }
   })
   const hipsBone = model.getObjectByName('hips')
   const hips = new THREE.Vector3()
@@ -190,7 +193,12 @@ export function makeRiderPose(model: THREE.Object3D): RiderPose {
   const goal = new THREE.Quaternion()
   const tmp = new THREE.Vector3()
 
+  const give = { lean: 0, side: 0 }
+  const tip = new THREE.Quaternion()
+  const lay = new THREE.Quaternion()
+
   return {
+    give,
     hips,
     applyMix(a, b, t, mirror) {
       for (const bn of bones) {
@@ -212,6 +220,10 @@ export function makeRiderPose(model: THREE.Object3D): RiderPose {
         if (!bone || !bone.parent) continue
         if (a === null) goal.copy(bn.want[b][side])
         else goal.slerpQuaternions(bn.want[a][side], bn.want[b][side], t)
+        if (bn.back && (a === 'sit' || b === 'sit')) {
+          const share = bn.back * (b === 'sit' ? (a === null ? 1 : t) : 1 - t)
+          goal.premultiply(tip.setFromAxisAngle(X, give.lean * share)).premultiply(lay.setFromAxisAngle(Z, -give.side * share))
+        }
         modelQ(bone.parent, parentQ)
         local.copy(parentQ).invert().multiply(goal)
         bone.quaternion.slerp(local, weight)

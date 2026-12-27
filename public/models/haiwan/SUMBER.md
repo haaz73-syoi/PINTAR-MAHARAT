@@ -71,3 +71,8 @@ npx gltf-transform meshopt barq-mentah.glb public/models/haiwan/barq.glb
 ```bash
 python -I tools/blender/haiwan/barq.py -- RAWI-Barq.blend keluar/kuda-putih.glb --putih
 ```
+
+## Gerakan baharu (27 Dis 2026)
+- `barq.glb` dan `kuda-putih.glb`: Idle, Walk dan Run daripada `tools/blender/gerak/kuda.py` (kuku bergolek di hujungnya, kepala mengangguk, belakang melentur semasa memecut). Rear tidak disentuh. Jarak satu gelung: Walk 1.8 m, Run 5.2 m (`SPECS` dalam `src/world/madinah/mounts.ts`); saat setiap kuku memijak juga dalam `bunyi.ts` (`BEATS`).
+- `unta.glb`: langkah kaki 24 Dis dikekalkan; badan dan leher kini mengayun ikut langkah (`tools/blender/gerak/unta.mjs`). Idle dan Kneel tidak disentuh.
+- Klip dimasukkan dengan `tools/blender/gerak/tampal.mjs`: bentuk, bulu dan tekstur disahkan sama. `kuda.glb` yang lama tidak disentuh.

@@ -26,7 +26,7 @@ const MODELS = Object.keys(SCALE).filter((m): m is TownModel => !pilgrim(m))
 /** Those who also sit, in the tents. */
 const SITTERS = [...new Set(CAMP.flatMap((c) => c.who.filter((q) => q.seat !== 'none').map((q) => q.model)))]
 /** Slow movements keep every second frame; the shader glides between them. */
-const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2, Doa: 2, Duduk: 2, Solat: 5 }
+const EVERY: Record<Clip, number> = { Idle: 5, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2, Doa: 2, Duduk: 2, Solat: 5 }
 
 /** Metres from the camera: finest shape up to, middle shape up to, not drawn beyond. */
 const REACH = { high: [8, 26, 130], low: [0, 13, 80] }

@@ -81,8 +81,8 @@ function steps() {
 
 /* ------------------------------------------------------------------ animals */
 
-/** When each foot lands, in parts of a stride (tools/blender/haiwan/kuda_anim.py, unta_anim.py: LAND). */
-const BEATS = { kuda: { walk: [0, 0.25, 0.5, 0.75], run: [0, 0.1, 0.27, 0.37] }, unta: { walk: [0, 0.5], run: [0, 0.5] } }
+/** When each foot lands, in parts of a stride (tools/blender/gerak/kuda.py: pijak; tools/haiwan/langkah-unta.mjs). */
+const BEATS = { kuda: { walk: [0, 0.24, 0.5, 0.74], run: [0, 0.11, 0.33, 0.47] }, unta: { walk: [0, 0.5], run: [0, 0.5] } }
 
 interface Voice {
   phase: number

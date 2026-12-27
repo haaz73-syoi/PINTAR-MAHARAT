@@ -66,3 +66,7 @@ sh tools/blender/npc/ihram/buat.sh sulaiman RAWI-Sulaiman.blend <mpfb>/data kerj
 - `kain.py`: menjahit izar dan rida' sebagai kain rata, kemudian menjatuhkannya pada badan; `tutup` ialah rida' yang menutup kedua-dua bahu. Izar bermula di atas pusat dan turun hingga buku lali;
 - `model.py`: bahan, tekstur, rangka dan tiga tahap butiran. Kulit di bawah kain dibuang, jadi tiada apa-apa antara pusat dan lutut yang boleh kelihatan;
 - `gerak.py`: berdiri, berjalan (cara jalan Hamzah), berdoa, duduk berdoa, dan dua rakaat solat.
+
+## Gerakan baharu (27 Dis 2026)
+- Idle dan Walk (tiga wanita: Run juga) bagi `imran`, `nabil`, `sulaiman`, `hitam`, `purdah`, `gading`, `ihram-*` dan Idle bagi `solat-*` dibina semula oleh `tools/blender/gerak/orang.py`, cara yang sama seperti empat watak pemain. Klip lain (berbual, melipat, mencangkul, solat dan lain-lain) tidak disentuh; bentuk dan tekstur disahkan sama.
+- Bilangan bingkai (Idle 270, Walk 32) mesti sama dengan `FRAMES` dalam `src/world/madinah/ramai.ts`. Kalau `warga_gerak.py` atau `ihram/gerak.py` dijalankan semula, jalankan alat ini selepasnya.

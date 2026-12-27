@@ -8,6 +8,7 @@ import { Builder } from './kit'
 import { dress, type CoatTextures } from './bulu'
 import { useMadinahPbr } from './pbr'
 import { BARQ, HERD, POSTS, SPECS, poseAnimal, refreshCircles, ride, wander, type Animal } from './mounts'
+import { calmly } from './luwes'
 import './tambat'
 import { playerPosition } from './playerState'
 import { useGambar } from '../gambar'
@@ -224,6 +225,7 @@ export function Mounts({ fur }: { fur: boolean }) {
   const calm = useLessMotion()
   useFrame(({ camera }, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
+    calmly.on = calm
     HERD.forEach((a: Animal, i) => {
       // Mane and tail: they stream back as it gathers speed and settle slowly when it stops.
       const { hair, shells } = views[i]

@@ -6,6 +6,7 @@ import { CIRCLES, PEOPLE, ROUNDS } from './collide'
 import { playerPosition } from './playerState'
 import { bodyDepth, moveBody, TOUCH, type BodyPart, type Pose } from './badan'
 import { kini } from '../kota/kini'
+import { bank, calmly } from './luwes'
 
 /*
  * Animals the traveller can ride (every camel, the caravan's laden ones too, and the two horses)
@@ -42,7 +43,7 @@ const HEAD = 1.1
 
 export const SPECS: Record<AnimalKind, AnimalSpec> = {
   unta: { model: '/models/haiwan/unta.glb', walk: 2.0, run: 7.0, walkLoop: 1.75, runLoop: 4, radius: 0.62, reach: 0.7, parts: [{ at: 0.7, r: 0.62 }, { at: 0, r: 0.62 }, { at: -0.7, r: 0.62 }, { at: 1.2, r: 0.36, above: HEAD }], kneelSeconds: 2.1 },
-  kuda: { model: '/models/haiwan/kuda-putih.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 4.4, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
+  kuda: { model: '/models/haiwan/kuda-putih.glb', walk: 2.0, run: 11.0, walkLoop: 1.8, runLoop: 5.2, radius: 0.5, reach: 0.62, parts: [{ at: 0.62, r: 0.5 }, { at: 0, r: 0.5 }, { at: -0.62, r: 0.5 }, { at: 1.42, r: 0.32, above: HEAD }, { at: -1.2, r: 0.3 }], kneelSeconds: 0 },
 }
 
 /** Barq, the owner's bay horse (tools/blender/haiwan/barq.py). */
@@ -120,6 +121,9 @@ export interface Animal {
   phase: number
   /** How far its body tips with the slope (radians, nose up above zero). */
   tip: number
+  /** Leaning into a turn (radians, to its left above zero), and the way it faced a frame ago. */
+  bank?: number
+  faced?: number
   /** Carries the rider now (or is kneeling for them). */
   busy: boolean
   view?: AnimalView
@@ -346,7 +350,12 @@ export function poseAnimal(a: Animal, dt: number) {
   // On a hill the body lies along the slope, fore feet and hind feet on the ground.
   const tip = Math.atan(gradeAhead(a.pos.x, a.pos.z, a.heading, 0.75))
   a.tip += (tip - a.tip) * (1 - Math.exp(-dt * 7))
-  v.root.rotation.set(-a.tip, a.heading, 0, 'YXZ')
+  // Leaning into a turn, a horse more than a camel.
+  const turned = Math.atan2(Math.sin(a.heading - (a.faced ?? a.heading)), Math.cos(a.heading - (a.faced ?? a.heading)))
+  a.faced = a.heading
+  const over = dt > 1e-4 && !calmly.on ? bank(a.speed, turned / dt, a.kind === 'kuda' ? 0.15 : 0.07) : 0
+  a.bank = (a.bank ?? 0) + (over - (a.bank ?? 0)) * (1 - Math.exp(-dt * 4))
+  v.root.rotation.set(-a.tip, a.heading, -a.bank, 'YXZ')
   if (a.rear >= 0 && v.rear) {
     // The Rear clip starts and ends in the standing pose, so it cuts in and out cleanly.
     v.rear.setEffectiveWeight(1)
@@ -364,11 +373,11 @@ export function poseAnimal(a: Animal, dt: number) {
   } else {
     v.kneel?.setEffectiveWeight(0)
     v.rear?.setEffectiveWeight(0)
-    // A slow camel takes shorter steps, not slower ones: the walk is only partly laid over the standing
+    // A slow animal takes shorter steps, not slower ones: the walk is only partly laid over the standing
     // pose, and its loop then covers that much less ground, so the feet neither drag nor slide.
-    const short = a.kind === 'unta' ? 0.35 + 0.65 * smooth(0, 1.5, a.speed) : 1
-    const moving = a.kind === 'unta' ? Math.min(1, a.speed / 0.12) * short : smooth(0.05, 0.6, a.speed)
-    const running = smooth(s.walk + 0.4, s.run * 0.75, a.speed)
+    const short = 0.35 + 0.65 * smooth(0, 1.5, a.speed)
+    const moving = Math.min(1, a.speed / 0.12) * short
+    const running = smooth(s.walk + 0.4, s.run * 0.6, a.speed)
     const loop = s.walkLoop * short + (s.runLoop - s.walkLoop * short) * running
     a.phase = (a.phase + (a.speed * dt) / loop) % 1
     v.idle?.setEffectiveWeight(1 - moving)
