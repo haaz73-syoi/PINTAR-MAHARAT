@@ -569,8 +569,10 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       mesh.castShadow = true
       mesh.receiveShadow = false
       const m = (mesh.material as THREE.MeshStandardMaterial).clone()
-      m.emissive = new THREE.Color('#ffffff')
+      // The fill light takes the cloth's own colour: from its picture, or from the paint where there is none (trousers, cuffs).
+      m.emissive = m.map ? new THREE.Color('#ffffff') : m.color.clone()
       m.emissiveMap = m.map
+      m.userData.fill = true
       mesh.material = m
     })
     return { model: scene, setBare, setRobe: addRobe(scene) }
@@ -699,7 +701,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       s.fill = fill
       root.current.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-        if (m?.emissiveMap) m.emissiveIntensity = fill
+        if (m?.userData?.fill) m.emissiveIntensity = fill
       })
     }
     const g = root.current
