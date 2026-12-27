@@ -54,6 +54,15 @@ def paksi_tangan():
 
 
 LURUS = paksi_tangan()
+# tangan Hamzah sudah segaris selepas diluruskan; patung lain jarinya lebih melengkung, jadi genggamannya perlu diangkat
+ANGKAT = 0.1 if "hamzah" in os.path.basename(INFO) else 1.0
+
+
+# lengan dibuka sebanyak ini (darjah) semasa berdiri dan berjalan supaya tangan di luar jubah, bukan terbenam di dalamnya.
+# Dipilih bagi setiap patung dengan tools/gerak/tembus.py; RAWI_LEBAR untuk mencuba nilai lain.
+LEBAR = {"hamzah": 5.5, "idris": 7.5, "umar": 5.5, "asiah": 9.0, "imran": 7.0, "nabil": 6.0, "sulaiman": 6.0, "hitam": 13.0, "gading": 9.5, "purdah": 16.0,
+         "ihram-imran": 5.0, "ihram-nabil": 5.0, "ihram-sulaiman": 8.0, "solat-imran": 5.0, "solat-sulaiman": 7.0}
+LEBAR = float(os.environ.get("RAWI_LEBAR", LEBAR.get(os.path.basename(INFO)[:-5], 0.0)))
 
 
 def badan(p):
@@ -74,8 +83,9 @@ def badan(p):
         maju = p.get(f"bahu.{s}", 0.0)
         set_world(f"shoulder.{s}", euler_q(x=lean - DADA, y=cr - side * p.get("bahu_naik", 0.0), z=ct - side * maju))
         arm = p[f"arm.{s}"]
-        swing_aim(f"upperarm.{s}", arm, p["arm_out"] + p.get(f"buka.{s}", 0.0), side)
-        fore, luar = arm + p[f"elbow.{s}"], p["arm_out"] * 0.6 - p.get(f"cross.{s}", 0.0)
+        lebar = p.get("lebar", LEBAR)
+        swing_aim(f"upperarm.{s}", arm, p["arm_out"] + lebar + p.get(f"buka.{s}", 0.0), side)
+        fore, luar = arm + p[f"elbow.{s}"], p["arm_out"] * 0.6 + lebar * 1.25 - p.get(f"cross.{s}", 0.0)
         swing_aim(f"forearm.{s}", fore, luar, side)
         n = f"forearm.{s}"
         bpy.context.view_layer.update()
@@ -88,7 +98,7 @@ def badan(p):
         # tangan ialah sambungan lengan bawah: lurus, dengan lipatan kecil yang longgar ke arah tapak tangan
         lipat = p.get("lipat", 6.0) + p.get(f"kibas.{s}", 0.0)
         # angkat: genggaman naik segaris dengan lengan bawah, tidak jatuh di hujung
-        set_world(f"hand.{s}", q @ Quaternion((1, 0, 0), math.radians(-p.get("angkat", 0.0))) @ Quaternion((0, 1, 0), math.radians(side * lipat)) @ LURUS[s])
+        set_world(f"hand.{s}", q @ Quaternion((1, 0, 0), math.radians(-p.get("angkat", 0.0) * ANGKAT)) @ Quaternion((0, 1, 0), math.radians(side * lipat)) @ LURUS[s])
         lift, ahead = leg_ik(s, p[f"ik.{s}"])
         tilt = p[f"ankle.{s}"]
         if lift > 1e-5 and p.get(f"keep.{s}"):
@@ -111,7 +121,7 @@ def berjalan(D, beta, jadual, *, geser, pusing, sendeng, dada, lean, B, bias, si
         dz = L.tinggi(ph / TAU) - REST_HIP_H
         dx = -geser * math.sin(a + 0.35)                    # ke kanan (-X) semasa kaki kanan menanggung berat
         dy = -surung * math.sin(2 * a + 0.5)                # laju sedikit di puncak, perlahan semasa mendarat
-        p = {"lean": lean + angguk * math.cos(2 * a - 0.9), "breath": 0.0, "arm_out": arm_out, "lipat": lipat, "angkat": angkat,
+        p = {"lean": lean + angguk * math.cos(2 * a - 0.9), "breath": 0.0, "arm_out": arm_out, "lipat": lipat, "angkat": angkat, **({"lebar": 5.0 if "asiah" in INFO else 0.0} if lari else {}),   # lengan baju Asiah lebar: jauhkan dari tudung
              "geser": (dx, dy, dz), "hips_dz": dz,
              "hip_turn": pusing * math.cos(a + 0.2), "hip_roll": sendeng * math.sin(a + 0.45), "hip_pitch": lean * 0.6 + 0.8 * math.cos(2 * a - 0.4),
              "chest_turn": -dada * math.cos(a - 0.25), "chest_roll": -0.35 * sendeng * math.sin(a + 0.1),
