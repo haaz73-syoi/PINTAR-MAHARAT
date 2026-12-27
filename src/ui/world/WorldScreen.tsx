@@ -82,6 +82,8 @@ function Joystick() {
     setKnob({ x: 0, y: 0 })
     setStick(0, 0)
   }
+  // Taken off the screen under the thumb (a panel opened with the other hand): the walk ends with it.
+  useEffect(() => () => setStick(0, 0), [])
   return (
     <div
       ref={ring}
@@ -198,7 +200,8 @@ function MountNotice() {
 
 function RunButton() {
   const { t } = useTranslation()
-  const [on, setOn] = useState(false)
+  // It leaves the screen while a panel is open, and comes back as it was.
+  const [on, setOn] = useState(() => input.stickRun)
   return (
     <button
       className="world__run"

@@ -1,0 +1,60 @@
+/*
+ * A browser makes a click only of a finger that is alone on the screen. While the left thumb walks, the
+ * right one could therefore press nothing: not Lari, not a door, not the bag. Here a tap that shared the
+ * screen with another finger is a click as well. A tap that was alone stays the browser's own.
+ */
+const BUTTON = 'button, summary, a[href], [role="button"], [role="option"], [role="switch"]'
+/** A finger that slid further than this (CSS pixels) was not a tap. */
+const SLID = 18
+/** How long the browser may take to bring a click of its own after all. */
+const LATE = 500
+
+interface Tap {
+  button: HTMLElement | null
+  x: number
+  y: number
+  alone: boolean
+}
+const taps = new Map<number, Tap>()
+let made: { x: number; y: number; at: number } | null = null
+
+const near = (e: MouseEvent, p: { x: number; y: number }) => Math.hypot(e.clientX - p.x, e.clientY - p.y) <= SLID
+
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (e.pointerType !== 'touch') return
+    // The primary finger is by definition the first one down: whatever is still written here was lost.
+    if (e.isPrimary) taps.clear()
+    for (const other of taps.values()) other.alone = false
+    const button = e.target instanceof Element ? e.target.closest<HTMLElement>(BUTTON) : null
+    taps.set(e.pointerId, { button, x: e.clientX, y: e.clientY, alone: taps.size === 0 })
+  },
+  true,
+)
+window.addEventListener('pointercancel', (e) => void taps.delete(e.pointerId), true)
+window.addEventListener(
+  'pointerup',
+  (e) => {
+    const tap = taps.get(e.pointerId)
+    taps.delete(e.pointerId)
+    if (!tap?.button || tap.alone || !near(e, tap)) return
+    tap.button.click()
+    made = { x: e.clientX, y: e.clientY, at: performance.now() }
+  },
+  true,
+)
+// Should the browser make that click by itself after all, it is not a second one: not on the same button,
+// nor on whatever the first one opened under the finger.
+window.addEventListener(
+  'click',
+  (e) => {
+    if (!e.isTrusted || !made) return
+    const same = performance.now() - made.at < LATE && near(e, made)
+    made = null
+    if (!same) return
+    e.stopImmediatePropagation()
+    e.preventDefault()
+  },
+  true,
+)
