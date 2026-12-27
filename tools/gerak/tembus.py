@@ -15,7 +15,8 @@ rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 jala = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" for m in o.modifiers)]
 if any("L0" in o.name for o in jala):       # orang kota: versi paling terperinci sahaja
     jala = [o for o in jala if "L0" in o.name]
-LENGAN = {"upperarm", "forearm", "hand", "finger", "shoulder"}
+JARI = {"hand", "finger", "jari1", "jari2", "jari3", "ibu1", "ibu2"}
+LENGAN = {"upperarm", "forearm", "shoulder"} | JARI
 data = []
 for o in jala:
     nama = {g.index: g.name for g in o.vertex_groups}
@@ -40,7 +41,7 @@ for klip in sys.argv[2:]:
             V += P
             F += [tuple(n0 + i for i in p.vertices) for p in m.polygons if not any(b[i].split(".")[0] in LENGAN for i in p.vertices)]
             for i, n in enumerate(b):
-                if n[:-2] in ("hand", "finger"):
+                if n[:-2] in JARI:
                     T[n[-1]].append(P[i])
         pokok = BVHTree.FromPolygons(V, F)
         for s, P in T.items():

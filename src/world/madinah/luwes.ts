@@ -75,7 +75,7 @@ const JOG_GAIT = 3.2
 const RUN_START = 4
 export const RUN = 6.3
 /** Running, the robe hangs from the waist and only partly follows the legs: following them wholly it looks like trousers, and the body bent. */
-const ROBE_RUN = 0.3
+const ROBE_RUN = 0.15
 
 export interface Gait {
   walk: number

@@ -101,6 +101,20 @@ it('every traveller has all the steps the code mixes, or the body falls back to 
   for (const file of HEROES) expect(Object.keys(clips(file)), file).toEqual(expect.arrayContaining(['Idle', 'Walk', 'Brisk', 'Jog', 'Run']))
 })
 
+it('a runner closes the hands; walking and standing they are open (the owner, 27 Dec: "cuba time lari tangan genggam")', () => {
+  const fingers = ['L', 'R'].flatMap((s) => ['jari1', 'jari2', 'jari3', 'ibu1', 'ibu2'].map((b) => `${b}.${s}`))
+  for (const file of HEROES) {
+    const b = readFileSync(`public/models/${file}`)
+    const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString())
+    const bones = g.skins[0].joints.map((j: number) => g.nodes[j].name)
+    expect(bones, file).toEqual(expect.arrayContaining(fingers))
+    for (const a of g.animations) {
+      const moved = a.channels.map((c: { target: { node: number } }) => g.nodes[c.target.node].name).filter((n: string) => fingers.includes(n))
+      expect(moved.sort(), `${file} ${a.name}`).toEqual(/^(Jog|Run)$/.test(a.name) ? [...fingers].sort() : [])
+    }
+  }
+})
+
 it('the crowd counts the frames that are there', () => {
   for (const file of PEOPLE)
     for (const [name, c] of Object.entries(clips(file))) if (name in FRAMES) expect(Math.round(c.seconds * 30), `${file} ${name}`).toBe(FRAMES[name as keyof typeof FRAMES])
