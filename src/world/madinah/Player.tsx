@@ -74,7 +74,7 @@ const RUN_GAIT = 4.4
  */
 const WALK_LOOP = 1.5
 const BRISK_LOOP = 1.9
-const RUN_LOOP = 3.8
+const RUN_LOOP = 4.8
 /*
  * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
  * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
@@ -868,7 +868,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         const lean = Math.max(-0.12, Math.min(0.34, grade * 0.3)) * smooth(0.1, 1, s.speed)
         // Into the first strides of a run, back on the heels to stop; and over towards the inside of a turn.
         const give = lessMotion() ? 0 : 1
-        const push = Math.max(-0.1, Math.min(0.13, s.push * 0.011)) * give
+        const push = Math.max(-0.05, Math.min(0.05, s.push * 0.0045)) * give
         s.lean += (lean + push - s.lean) * (1 - Math.exp(-dt * 9))
         s.bank += (bank(s.speed, s.turning, 0.2) * give - s.bank) * (1 - Math.exp(-dt * 8))
         g.position.copy(s.pos)

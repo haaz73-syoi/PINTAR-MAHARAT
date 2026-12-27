@@ -68,5 +68,5 @@ sh tools/blender/npc/ihram/buat.sh sulaiman RAWI-Sulaiman.blend <mpfb>/data kerj
 - `gerak.py`: berdiri, berjalan (cara jalan Hamzah), berdoa, duduk berdoa, dan dua rakaat solat.
 
 ## Gerakan baharu (27 Dis 2026)
-- Idle dan Walk (tiga wanita: Run juga) bagi `imran`, `nabil`, `sulaiman`, `hitam`, `purdah`, `gading`, `ihram-*` dan Idle bagi `solat-*` dibina semula oleh `tools/blender/gerak/orang.py`, cara yang sama seperti empat watak pemain. Klip lain (berbual, melipat, mencangkul, solat dan lain-lain) tidak disentuh; bentuk dan tekstur disahkan sama.
+- Idle dan Walk (tiga wanita: Run juga) bagi `imran`, `nabil`, `sulaiman`, `hitam`, `purdah`, `gading`, `ihram-*` dan Idle bagi `solat-*` dibina semula oleh `tools/blender/gerak/orang.py`, cara yang sama seperti empat watak pemain. Klip lain (berbual, melipat, mencangkul, solat dan lain-lain) tidak disentuh; bentuk dan tekstur disahkan sama. Postur ditegakkan dan pergelangan tangan diluruskan pada hari yang sama (pemilik: "jangan pelik dan membongkok, tangan macam pelik dan patah, baiki semua karakter").
 - Bilangan bingkai (Idle 270, Walk 32) mesti sama dengan `FRAMES` dalam `src/world/madinah/ramai.ts`. Kalau `warga_gerak.py` atau `ihram/gerak.py` dijalankan semula, jalankan alat ini selepasnya.
