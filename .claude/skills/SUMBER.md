@@ -39,3 +39,16 @@ Dipanggil secara manual sahaja (`/rawi-game-dev rancang|bina|semak|istilah …`)
 | charbaby-director | github.com/directed-games/charbaby (commit cc93f62) | MIT |
 
 Semakan keselamatan: tiada arahan tersembunyi, muat turun automatik atau akses kelayakan dalam fail skill. Skill humanoit perlukan editor Humanoit yang dibuka; charbaby-director perlukan charbaby. Alat penuh (Handcraft, Mesh2Hair, Humanoit, charbaby) dipasang oleh `tools/alat-luar.sh` ke `alat-luar/`, yang tidak masuk repo kerana saiznya. Semak lesen aset sebelum apa-apa daripada alat ini masuk ke dalam game.
+
+## Alat gerakan watak (ditambah 27 Disember 2026, atas permintaan pemilik)
+
+Daripada siaran Meng To (threads.com/@mengto/post/Dhco-iGTPPP): empat alat, setiap satu dibaca dan disemak dahulu.
+
+| Alat | Sumber | Lesen | Keputusan |
+|---|---|---|---|
+| Gait Motion | github.com/na-bey/gait-motion (commit 2f1475b) | MIT | Dipasang: `gait-motion/` (SKILL.md ditulis oleh Claude, kod asal tidak diubah) |
+| Conceptual Smooth Rigging | github.com/gokayfem/conceptual-smooth-rigging (commit 82c346f) | Panduan tiada fail lesen; alat Blender di dalamnya GPL-3.0 | Dipasang di komputer kerja Claude sahaja (`~/.claude/skills/`), tidak disalin ke repo awam ini kerana tiada lesen. Pasang semula: `git clone`, checkout commit itu, salin `skills/conceptual-smooth-rigging` |
+| Motion Lab | patch.gg/blendi/motion-lab (commit 7fc0425) | MIT untuk kod; model dan klip tertakluk pada syarat lain | Alat `fit/` (video orang sebenar kepada gerakan 3D) dikaji, tidak disalin. Model dan klip demo tidak diambil |
+| Scenario for Blender | github.com/scenario-labs/blender-plugin (commit d3889f5) | GPL-3.0 | **Tidak dipasang:** perlukan akaun dan kredit berbayar, dan menghantar model ke pelayan mereka |
+
+Semakan keselamatan: tiada muat turun automatik, tiada penghantaran data, tiada akses kelayakan dalam dua yang dipasang.
