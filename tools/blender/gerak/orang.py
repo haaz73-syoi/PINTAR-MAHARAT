@@ -55,7 +55,7 @@ def paksi_tangan():
 
 LURUS = paksi_tangan()
 # tangan Hamzah sudah segaris selepas diluruskan; patung lain jarinya lebih melengkung, jadi genggamannya perlu diangkat
-ANGKAT = 0.1 if "hamzah" in os.path.basename(INFO) else 1.0
+ANGKAT = {"hamzah": 0.1, "idris": 0.55, "asiah": 0.85}.get(os.path.basename(INFO)[:-5], 1.0)
 
 
 # lengan dibuka sebanyak ini (darjah) semasa berdiri dan berjalan supaya tangan di luar jubah, bukan terbenam di dalamnya.
@@ -177,6 +177,8 @@ DIRI_X = LEG["L"]["hip"].x + math.sin(math.radians(2.5)) * REACH
 # Postur (darjah): dada dibuka sedikit, leher ditarik ke belakang supaya telinga di atas bahu. Patung warga dan ihram
 # diukir dengan kepala lebih ke depan, jadi leher mereka ditarik lebih.
 DADA, LEHER, KEPALA = {"watak": (1.5, 2.5, 0.5), "warga": (2.0, 5.0, 0.5), "ihram": (4.0, 9.0, 2.0)}[JENIS]
+# setiap patung berdiri lain: Idris asalnya menunduk, belakang atas Hamzah dan Asiah membulat
+DADA, LEHER, KEPALA = {"hamzah": (5.0, 3.0, 2.0), "idris": (5.0, 3.0, 6.0), "umar": (3.5, 2.5, 0.5), "asiah": (4.5, 3.5, 1.5)}.get(os.path.basename(INFO)[:-5], (DADA, LEHER, KEPALA))
 GAYA = dict(geser=0.024, pusing=4.4, sendeng=3.0, dada=4.6, bias=-4, siku0=9, siku1=12, arm_out=8, silang=7, lengah=0.035, foot_x=0.082)
 WANITA = any(n in os.path.basename(INFO) for n in ("asiah", "hitam", "purdah", "gading"))
 if JENIS == "ihram":

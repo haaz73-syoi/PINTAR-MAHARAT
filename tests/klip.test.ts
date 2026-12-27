@@ -101,3 +101,14 @@ it('the crowd counts the frames that are there', () => {
   for (const file of PEOPLE)
     for (const [name, c] of Object.entries(clips(file))) if (name in FRAMES) expect(Math.round(c.seconds * 30), `${file} ${name}`).toBe(FRAMES[name as keyof typeof FRAMES])
 })
+
+describe('nothing ends inside an empty robe', () => {
+  // rebuilt by tools/blender/watak/v3/seluar.mjs and manset.mjs: without them a runner's leg or hand looks cut off
+  it.each([['hamzah', 'Seluar'], ['idris', 'Seluar'], ['umar', 'Seluar'], ['asiah', 'Manset']])('%s keeps the part "%s"', (hero, part) => {
+    const b = readFileSync(`public/models/watak/${hero}-v3.glb`)
+    const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString())
+    const material = g.materials.findIndex((m: { name: string }) => m.name === part)
+    expect(material).toBeGreaterThanOrEqual(0)
+    expect(g.meshes.some((m: { primitives: { material: number }[] }) => m.primitives.some((p) => p.material === material))).toBe(true)
+  })
+})
