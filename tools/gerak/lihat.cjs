@@ -12,7 +12,7 @@ const [out, klip, lama, baru, jl, jb, skala, laju, n, dt = '0.0333'] = process.a
   await p.route('**/luar/**', (r) => r.fulfill({ path: new URL(r.request().url()).pathname.replace('/luar', ''), contentType: 'model/gltf-binary' }))
   await p.goto('http://127.0.0.1:' + (process.env.PORT || 4190) + '/tools/gerak/lihat.html')
   await p.waitForFunction(() => window.siap, null, { timeout: 30000 })
-  const robe = klip === 'Run' ? 1 : 0
+  const robe = +(process.env.JUBAH ?? (klip === 'Run' ? 1 : 0)) // 0 = jubah tergantung dari pinggang, 1 = ikut kaki
   const orang = [[lama, jl], [baru, jb]].filter((x) => x[0] !== '-').map(([url, jarak]) => ({ url: fs.existsSync(url) ? '/luar' + url : url, klip, jarak: +jarak, robe, skala: +skala }))
   await p.evaluate((a) => window.siap(a), { orang, kamera: kam, laju: +laju, lebar: W, tinggi: H })
   fs.mkdirSync(out, { recursive: true })

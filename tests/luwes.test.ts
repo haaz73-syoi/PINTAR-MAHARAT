@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { bank, footSpeed, footTurn, makeLuwes, stepsOver, turnPace } from '../src/world/madinah/luwes'
+import { type Gait, bank, footSpeed, footTurn, gaitAt, inward, makeLuwes, RUN, sidestep, stepsOver, turnPace } from '../src/world/madinah/luwes'
 
 /* Weight on foot: no jumps in speed, turning or leaning; and the look never piles up from frame to frame. */
 
@@ -28,21 +29,90 @@ describe('speed on foot', () => {
   })
 })
 
+const gait = (speed: number, free = 1): Gait => gaitAt(speed, free, { walk: 0, brisk: 0, jog: 0, run: 0, loop: 1, robe: 0 })
+/** Loops of the legs in a second. */
+const beat = (speed: number) => speed / gait(speed).loop
+
+/** Running (or walking) at `pace`, then wanting to go `degrees` to the left: every frame of two seconds. */
+function corner(degrees: number, pace: number, fps = 60) {
+  const seen: { left: number; speed: number; rate: number; lean: number }[] = []
+  let left = (degrees * Math.PI) / 180
+  let [speed, rate, lean] = [pace, 0, 0]
+  for (let i = 0; i < 2 * fps; i++) {
+    speed = footSpeed(speed, pace * turnPace(left), 1 / fps)
+    const [turned, next] = footTurn(left, rate, speed, 1 / fps)
+    left -= turned
+    rate = next
+    lean += (inward(speed, rate) - lean) * (1 - Math.exp(-7 / fps))
+    seen.push({ left, speed, rate, lean })
+  }
+  return seen
+}
+const settled = (c: { left: number }[], fps = 60) => c.findIndex((f) => Math.abs(f.left) < 0.06) / fps
+
 describe('turning on foot', () => {
-  it('turns right about within half a second, never past the goal', () => {
-    let left = Math.PI
-    for (let i = 0; i < 30; i++) left -= footTurn(left, 2, 1 / 60)
-    expect(left).toBeGreaterThanOrEqual(0)
-    expect(left).toBeLessThan(0.15)
+  it('turns right about within half a second at a walk and within one at a run, never past the goal', () => {
+    expect(settled(corner(180, 2))).toBeLessThan(0.5)
+    expect(settled(corner(180, RUN))).toBeLessThan(1)
+    expect(settled(corner(90, RUN))).toBeLessThan(0.5)
+    for (const degrees of [10, 45, 90, 135, 180]) for (const pace of [0.5, 2, RUN]) expect(Math.min(...corner(degrees, pace).map((f) => f.left))).toBeGreaterThan(-1e-6)
   })
-  it('slows for a sharp turn only', () => {
-    expect(turnPace(0.5)).toBe(1)
-    expect(turnPace(-Math.PI)).toBeCloseTo(0.35)
+  it('does not limp: in a corner the legs keep their beat (the owner, 27 Dec: "macam tempang tiba-tiba")', () => {
+    for (const degrees of [30, 45, 90]) {
+      const c = corner(degrees, RUN)
+      expect(Math.min(...c.map((f) => f.speed)) / RUN, `${degrees}`).toBeGreaterThan(0.95)
+      expect(Math.min(...c.map((f) => beat(f.speed))) / beat(RUN), `${degrees}`).toBeGreaterThan(0.97)
+    }
+    for (const degrees of [135, 180]) expect(Math.min(...corner(degrees, RUN).map((f) => beat(f.speed))) / beat(RUN), `${degrees}`).toBeGreaterThan(0.88)
   })
-  it('leans towards the inside, never far', () => {
+  it('does not snap round or tip over: the turn gathers, and one leans a few degrees at most', () => {
+    for (const degrees of [45, 90, 180]) {
+      const c = corner(degrees, RUN)
+      expect(c[0].rate).toBeLessThan(3.2)
+      expect(Math.max(...c.map((f) => f.rate))).toBeLessThan(6.5)
+      expect(Math.max(...c.map((f) => f.lean))).toBeLessThan(0.09)
+      expect(Math.max(...c.slice(1).map((f, i) => Math.abs(f.lean - c[i].lean) * 60))).toBeLessThan(0.6)
+    }
+  })
+  it('is the same at 20 and at 60 frames a second, near enough', () => {
+    for (const degrees of [45, 90, 180]) expect(Math.abs(settled(corner(degrees, RUN, 20), 20) - settled(corner(degrees, RUN)))).toBeLessThan(0.12)
+  })
+  it('keeps to one side when turning right back, though the stick wavers', () => {
+    let rate = footTurn(3.1, 0, 2, 1 / 60)[1]
+    for (let i = 0; i < 10; i++) rate = footTurn(i % 2 ? 3.1 : -3.1, rate, 2, 1 / 60)[1]
+    expect(rate).toBeGreaterThan(1)
+  })
+  it('runs the way one faces, or the feet drag sideways', () => {
+    expect(sidestep(RUN)).toBeLessThan(0.3)
+    expect(sidestep(1)).toBe(0.9)
+  })
+  it('an animal leans towards the inside, never far', () => {
     expect(bank(7, 1, 0.2)).toBeGreaterThan(0)
     expect(bank(7, -1, 0.2)).toBeLessThan(0)
     expect(bank(7, 50, 0.2)).toBe(0.2)
+  })
+})
+
+describe('the mixture of steps', () => {
+  it('is always one whole body', () => {
+    for (const free of [0, 0.4, 1])
+      for (let v = 0; v <= RUN + 1; v += 0.1) {
+        const g = gait(v, free)
+        expect(g.walk + g.brisk + g.jog + g.run).toBeCloseTo(1, 6)
+        expect(Math.min(g.walk, g.brisk, g.jog, g.run)).toBeGreaterThanOrEqual(0)
+      }
+  })
+  it('never runs where nobody runs', () => {
+    for (let v = 0; v <= 3; v += 0.1) expect(gait(v, 0).jog + gait(v, 0).run).toBe(0)
+  })
+  it('covers the ground the clips were made for, or the feet slide', () => {
+    const made = /LARI_D, LARI_KECIL_D = ([\d.]+), ([\d.]+)/.exec(readFileSync('tools/blender/gerak/orang.py', 'utf8'))
+    expect(gait(RUN).loop).toBeCloseTo(Number(made?.[1]), 6)
+    expect(gait(3.6).loop).toBeCloseTo(Number(made?.[2]), 6)
+  })
+  it('takes longer steps as it goes faster, at a beat that hardly changes', () => {
+    for (let v = 0; v < RUN; v += 0.1) expect(gait(v + 0.1).loop).toBeGreaterThanOrEqual(gait(v).loop)
+    for (let v = 4; v <= RUN; v += 0.1) expect(beat(v) / beat(RUN)).toBeGreaterThan(0.85)
   })
 })
 

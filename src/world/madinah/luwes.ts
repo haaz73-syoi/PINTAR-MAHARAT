@@ -20,13 +20,89 @@ export function footSpeed(speed: number, wanted: number, dt: number) {
   return speed + Math.max(-LOSE * dt, Math.min(GAIN * dt, (wanted - speed) * (1 - Math.exp(-dt * 8))))
 }
 
-/** Turning on foot: a small turn at once, right about in some 0.35 s. */
-export function footTurn(diff: number, speed: number, dt: number) {
-  return clamp(diff * (1 - Math.exp(-dt * 10)), (13 - Math.min(5, speed * 0.7)) * dt)
+/** 0 at a walk, 1 at a run. */
+const hurry = (speed: number) => smooth((speed - 2) / 3)
+
+/**
+ * Turning on foot. The turn itself gathers and fades (a critically damped spring), so the body never
+ * snaps round: at a walk right about takes some 0.4 s, at a run a corner is a small arc.
+ * `rate` is how fast one is turning already (rad/s). Returns what was turned now, and the new rate.
+ */
+export function footTurn(diff: number, rate: number, speed: number, dt: number): [turned: number, rate: number] {
+  if (dt <= 0) return [0, rate]
+  // Right about: once begun to one side, on that side, though the stick wavers across the middle.
+  if (Math.abs(diff) > 2.7 && diff * rate < 0) diff += Math.sign(rate) * Math.PI * 2
+  const fast = hurry(speed)
+  const time = 0.075 + 0.045 * fast
+  const most = 11 - 5.5 * fast
+  const w = 2 / time
+  const x = w * dt
+  const fade = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+  const left = clamp(diff, most * time)
+  const t = (rate - w * left) * dt
+  let next = (rate - w * t) * fade
+  let turned = left - (left - t) * fade
+  // Never past the way one wants to go.
+  if (diff > 0 ? turned > diff : turned < diff) {
+    turned = diff
+    next = 0
+  }
+  return [turned, next]
 }
 
-/** Nobody turns right about at full speed: slower while the way one faces is far from the way one wants. */
-export const turnPace = (diff: number) => 1 - 0.65 * smooth((Math.abs(diff) - 0.7) / 1.5)
+/** How far the way one goes may differ from the way one faces (radians): at a run hardly, or the feet drag sideways. */
+export const sidestep = (speed: number) => 0.9 - 0.65 * hurry(speed)
+
+/** A corner is run at full speed; only turning back slows one down, and never to a standstill. */
+export const turnPace = (diff: number) => 1 - 0.45 * smooth((Math.abs(diff) - 1.3) / 1.6)
+
+/** Leaning into a turn on foot (radians, + to the left): a little, and only as the turn itself grows. */
+export const inward = (speed: number, turning: number) => 0.085 * clamp((speed * turning) / 30, 1)
+
+/*
+ * Ground covered by one loop (two steps) of each clip: D in tools/blender/gerak/orang.py, in model units,
+ * x the character's scale. The legs advance by distance walked, so the standing foot stays put on the ground.
+ */
+const WALK_LOOP = 1.5
+const BRISK_LOOP = 1.9
+const JOG_LOOP = 3
+const RUN_LOOP = 4.2
+/** The pace of the walk clip itself; from here up to BRISK_GAIT the legs change to the brisk walk, then to a jog, then to the run. */
+export const STROLL = 1.3
+const BRISK_GAIT = 1.8
+const JOG_START = 2
+const JOG_GAIT = 3.2
+const RUN_START = 4
+export const RUN = 6.3
+/** Running, the robe hangs from the waist and only partly follows the legs: following them wholly it looks like trousers, and the body bent. */
+const ROBE_RUN = 0.3
+
+export interface Gait {
+  walk: number
+  brisk: number
+  jog: number
+  run: number
+  /** Ground covered by one loop of this mixture (model units). */
+  loop: number
+  /** How far the robe follows the legs. */
+  robe: number
+}
+/**
+ * The mixture of clips at a speed on foot. Steps grow longer with the speed while their beat hardly changes:
+ * legs that slow down in a corner look like a limp. `free`: 0 where nobody runs (houses, mosques).
+ */
+export function gaitAt(speed: number, free: number, out: Gait) {
+  const running = smooth((speed - JOG_START) / (JOG_GAIT - JOG_START)) * free
+  const fast = Math.max(0, Math.min(1, (speed - RUN_START) / (RUN - RUN_START)))
+  const brisk = smooth((speed - STROLL) / (BRISK_GAIT - STROLL))
+  out.walk = (1 - running) * (1 - brisk)
+  out.brisk = (1 - running) * brisk
+  out.jog = running * (1 - fast)
+  out.run = running * fast
+  out.loop = out.walk * WALK_LOOP + out.brisk * BRISK_LOOP + out.jog * JOG_LOOP + out.run * RUN_LOOP
+  out.robe = running * ROBE_RUN
+  return out
+}
 
 /**
  * How far the walking clip lies over the standing one. A slow step is a shorter step, not a slower long one,

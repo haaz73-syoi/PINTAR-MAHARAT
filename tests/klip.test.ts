@@ -93,8 +93,12 @@ describe.each([...HEROES, ...PEOPLE, ...ANIMALS])('%s', (file) => {
     for (const [name, c] of all()) expect(c.from, name).toBeCloseTo(0, 4)
   })
   it('moves its hips in every step', () => {
-    for (const [name, c] of all()) if (/^(Walk|Brisk|Run|Kneel)$/.test(name)) expect(c.moves.some((b) => /^(hips|pelvis)$/.test(b)), name).toBe(true)
+    for (const [name, c] of all()) if (/^(Walk|Brisk|Jog|Run|Kneel)$/.test(name)) expect(c.moves.some((b) => /^(hips|pelvis)$/.test(b)), name).toBe(true)
   })
+})
+
+it('every traveller has all the steps the code mixes, or the body falls back to its carved pose', () => {
+  for (const file of HEROES) expect(Object.keys(clips(file)), file).toEqual(expect.arrayContaining(['Idle', 'Walk', 'Brisk', 'Jog', 'Run']))
 })
 
 it('the crowd counts the frames that are there', () => {

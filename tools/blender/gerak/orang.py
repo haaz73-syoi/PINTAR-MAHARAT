@@ -12,7 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = os.path.dirname(HERE)
 SRC, DST, INFO, JENIS = sys.argv[1:5]
-MAHU = (sys.argv[5] if len(sys.argv) > 5 else "Idle,Walk,Brisk,Run").split(",")
+MAHU = (sys.argv[5] if len(sys.argv) > 5 else "Idle,Walk,Brisk,Jog,Run").split(",")
 sys.path.insert(0, HERE)
 import langkah as lk  # noqa: E402
 
@@ -171,7 +171,7 @@ def diri(ph):
     return p
 
 
-LARI_D = 4.8  # RUN_LOOP dalam Player.tsx: 3.8 dahulu bermakna 4.6 langkah sesaat, kaki berputar terlalu laju
+LARI_D, LARI_KECIL_D = 4.2, 3.0  # RUN_LOOP dan JOG_LOOP dalam luwes.ts
 DIRI_X = LEG["L"]["hip"].x + math.sin(math.radians(2.5)) * REACH
 
 # Postur (darjah): dada dibuka sedikit, leher ditarik ke belakang supaya telinga di atas bahu. Patung warga dan ihram
@@ -180,6 +180,8 @@ DADA, LEHER, KEPALA = {"watak": (1.5, 2.5, 0.5), "warga": (2.0, 5.0, 0.5), "ihra
 # setiap patung berdiri lain: Idris asalnya menunduk, belakang atas Hamzah dan Asiah membulat
 DADA, LEHER, KEPALA = {"hamzah": (5.0, 3.0, 2.0), "idris": (5.0, 3.0, 6.0), "umar": (3.5, 2.5, 0.5), "asiah": (4.5, 3.5, 1.5)}.get(os.path.basename(INFO)[:-5], (DADA, LEHER, KEPALA))
 GAYA = dict(geser=0.024, pusing=4.4, sendeng=3.0, dada=4.6, bias=-4, siku0=9, siku1=12, arm_out=8, silang=7, lengah=0.035, foot_x=0.082)
+LENGAN_LARI = {**GAYA, "siku0": 86, "siku1": 20, "bias": -15, "pusing": 6, "dada": 8, "geser": 0.014, "sendeng": 2.0, "silang": 30,
+               "arm_out": 9, "foot_x": 0.072, "lengah": -0.02, "putar": 8, "lipat": 5.0, "angkat": 8.0}
 WANITA = any(n in os.path.basename(INFO) for n in ("asiah", "hitam", "purdah", "gading"))
 if JENIS == "ihram":
     GAYA.update(arm_out=11)
@@ -189,10 +191,9 @@ KLIP = {
     "Walk": lambda: (34, berjalan(1.5, .59, lk.JALAN, lean=0.8, B=15, angguk=0.4, surung=0.006, **GAYA), 1.2, 2.2),
     "Brisk": lambda: (28, berjalan(1.9, .565, lk.LAJU, lean=1.8, B=20, ayun=0.058, angguk=0.5, surung=0.009,
                                    **{**GAYA, "siku0": 13, "siku1": 16, "bias": -5, "pusing": 5.6, "dada": 6.4, "geser": 0.02}), 1.5, 3),
-    # lari: siku kekal hampir 90 darjah, tangan dari sisi pinggul ke depan dada, badan condong lurus dari pinggul
-    "Run": lambda: (24, berjalan(LARI_D, .215, lk.LARI_JUBAH if WANITA else lk.LARI, lean=9.5, B=30, lari=True, laju=7 / 0.8, angguk=0.8, surung=0.0, putar=12,
-                                 lipat=4.0, angkat=15.0, **{**GAYA, "siku0": 88, "siku1": 30, "bias": -25, "pusing": 7.5, "dada": 11, "geser": 0.012, "sendeng": 2.4,
-                                    "silang": 30, "arm_out": 13, "foot_x": 0.06, "lengah": -0.03}), 2.0, 6),
+    # lari biasa: badan hampir tegak, siku separuh terlipat, tangan rendah di sisi pinggang
+    "Jog": lambda: (24, berjalan(LARI_KECIL_D, .29, lk.LARI_KECIL_JUBAH if WANITA else lk.LARI_KECIL, lean=1.0, B=15, lari=True, laju=4.2 / 0.8, angguk=0.5, surung=0.0, **LENGAN_LARI), 1.8, 4.5),
+    "Run": lambda: (24, berjalan(LARI_D, .225, lk.LARI_JUBAH if WANITA else lk.LARI, lean=1.5, B=19, lari=True, laju=6.3 / 0.8, angguk=0.6, surung=0.0, **LENGAN_LARI), 2.0, 6),
 }
 WARGAKOTA = JENIS != "watak"  # Ramai.tsx membaca bilangan bingkai ini (FRAMES dalam ramai.ts)
 for nama in MAHU:

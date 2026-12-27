@@ -34,7 +34,7 @@ import { afterResting, afterRunning } from './bab1/state'
 import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
 import { useSession } from '../../app/session'
 import { lessMotion } from '../../app/settings'
-import { bank, footSpeed, footTurn, makeLuwes, stepsOver, turnPace } from './luwes'
+import { type Gait, footSpeed, footTurn, gaitAt, inward, makeLuwes, RUN, sidestep, stepsOver, STROLL, turnPace } from './luwes'
 import type { HeroId } from '../../firebase/heroes'
 import { CHARACTERS } from './characters'
 import { addBareFeet } from './bareFeet'
@@ -60,21 +60,6 @@ import {
 const RADIUS = 0.35
 /** Outdoors: a brisk walk, quicker than the townspeople's stroll (the owner, 24 Dec: "bagi laju sikit"). */
 const WALK = 2.0
-/** The pace of the walk clip itself; from here up to BRISK_GAIT the legs change to the brisk walk. */
-const STROLL = 1.3
-const RUN = 7.0
-/** Speeds at which the legs have fully changed to a brisk walk, start to run (past WALK), and run. */
-const BRISK_GAIT = 1.8
-const RUN_START = 2.0
-const RUN_GAIT = 4.4
-/*
- * Ground covered by one loop of each clip (two steps): D in tools/blender/gerak/orang.py, in model
- * units, x the character's scale. The legs advance by distance walked, so the standing foot stays
- * put on the ground.
- */
-const WALK_LOOP = 1.5
-const BRISK_LOOP = 1.9
-const RUN_LOOP = 4.8
 /*
  * Masjid Nabawi is about 90 x 78 m, so it gets a brisk walk (Shift for a faster one) but
  * never a run. The other mosques are walked at the usual pace, a little faster with Shift; the houses are small rooms with stairs, so they stay slow.
@@ -282,6 +267,9 @@ const MOUNT: Record<'kuda' | 'unta', MountKey[]> = {
 const hold = { t: null as number | null }
 
 /** The pose the rider takes this frame: a blend from one pose to the next. */
+const GAITS = ['walk', 'brisk', 'jog', 'run'] as const
+/** The mixture of steps this frame (gaitAt). */
+const legs: Gait = { walk: 0, brisk: 0, jog: 0, run: 0, loop: 1, robe: 0 }
 const mix = { a: null as PoseName | null, b: null as PoseName | null, t: 0, mirror: false }
 const keyFrom = new THREE.Vector3()
 const keyTo = new THREE.Vector3()
@@ -582,6 +570,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     idle?: THREE.AnimationAction
     walk?: THREE.AnimationAction
     brisk?: THREE.AnimationAction
+    jog?: THREE.AnimationAction
     run?: THREE.AnimationAction
     phase: number
   } | null>(null)
@@ -624,22 +613,21 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     playerHand.bone = model.getObjectByName('handR') ?? model.getObjectByName('hand.R') ?? null
     const mixer = new THREE.AnimationMixer(model)
     const clip = (name: string) => gltf.animations.find((a) => a.name === name)
-    const idleClip = clip('Idle')
-    const walkClip = clip('Walk')
-    const briskClip = clip('Brisk')
-    const runClip = clip('Run')
-    const idle = idleClip ? mixer.clipAction(idleClip) : undefined
-    const walk = walkClip ? mixer.clipAction(walkClip) : undefined
-    const brisk = briskClip ? mixer.clipAction(briskClip) : undefined
-    const run = runClip ? mixer.clipAction(runClip) : undefined
-    // All of them always play; their weights follow the speed. The walks and the run share one
+    const act = (name: string) => {
+      const c = clip(name)
+      return c && mixer.clipAction(c)
+    }
+    const idle = act('Idle')
+    const steps = { walk: act('Walk'), brisk: act('Brisk'), jog: act('Jog'), run: act('Run') }
+    // All of them always play; their weights follow the speed. The walks and the runs share one
     // step phase (set by hand each frame), so blending them never crosses the legs.
-    for (const a of [idle, walk, brisk, run]) a?.play()
-    for (const a of [walk, brisk, run]) if (a) a.timeScale = 0
-    walk?.setEffectiveWeight(0)
-    brisk?.setEffectiveWeight(0)
-    run?.setEffectiveWeight(0)
-    rig.current = { mixer, idle, walk, brisk, run, phase: 0 }
+    idle?.play()
+    for (const a of Object.values(steps)) {
+      a?.play()
+      if (a) a.timeScale = 0
+      a?.setEffectiveWeight(0)
+    }
+    rig.current = { mixer, idle, ...steps, phase: 0 }
     // The camera looks the way the traveller faces.
     input.yaw = (arrival().heading + Math.PI) % (Math.PI * 2)
     input.pitch = 0.32
@@ -758,12 +746,13 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         else live.energy = afterResting(live.energy, dt)
       }
       if (amount > 0.05) {
-        const turned = footTurn(diff, s.speed, dt)
+        const [turned, rate] = footTurn(diff, s.turning, s.speed, dt)
         s.heading += turned
-        s.turning += (turned / Math.max(dt, 1e-3) - s.turning) * (1 - Math.exp(-dt * 9))
+        s.turning = rate
         // One steps the way one faces, or nearly so: turning right about goes round a small arc, not backwards.
         const left = diff - turned
-        const way = s.heading + Math.max(-0.9, Math.min(0.9, left))
+        const most = sidestep(s.speed)
+        const way = s.heading + Math.max(-most, Math.min(most, left))
         const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, way)) * dt
         moveOnFoot(s.pos, s.level, RADIUS, Math.sin(way) * pace, Math.cos(way) * pace)
       } else if (s.speed > 0.02) {
@@ -771,7 +760,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         moveOnFoot(s.pos, s.level, RADIUS, Math.sin(s.heading) * pace, Math.cos(s.heading) * pace)
       } else collide(s.pos, s.level, RADIUS)
       if (amount <= 0.05) s.turning *= Math.exp(-dt * 9)
-      s.look += (Math.max(-0.6, Math.min(0.6, diff * 0.7)) - s.look) * (1 - Math.exp(-dt * 9))
+      s.look += (Math.max(-0.45, Math.min(0.45, diff * 0.6)) - s.look) * (1 - Math.exp(-dt * 9))
       s.push += ((s.speed - was) / Math.max(dt, 1e-3) - s.push) * (1 - Math.exp(-dt * 10))
       // Held by a wall: the legs go only as fast as the feet really move.
       const went = Math.hypot(s.pos.x - prevX, s.pos.z - prevZ)
@@ -870,9 +859,9 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         const lean = Math.max(-0.12, Math.min(0.34, grade * 0.3)) * smooth(0.1, 1, s.speed)
         // Into the first strides of a run, back on the heels to stop; and over towards the inside of a turn.
         const give = lessMotion() ? 0 : 1
-        const push = Math.max(-0.05, Math.min(0.05, s.push * 0.0045)) * give
+        const push = Math.max(-0.03, Math.min(0.03, s.push * 0.003)) * give
         s.lean += (lean + push - s.lean) * (1 - Math.exp(-dt * 9))
-        s.bank += (bank(s.speed, s.turning, 0.2) * give - s.bank) * (1 - Math.exp(-dt * 8))
+        s.bank += (inward(s.speed, s.turning) * give - s.bank) * (1 - Math.exp(-dt * 7))
         g.position.copy(s.pos)
         g.rotation.set(s.lean, s.heading, -s.bank, 'YXZ')
       }
@@ -889,35 +878,27 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       (ride.phase === 'none' ? ride.near : ride.animal)?.kind,
     )
 
-    // Idle → walk → brisk walk → run, blended by speed; legs advance with the distance covered.
+    // Idle → walk → brisk walk → jog → run, blended by speed; legs advance with the distance covered.
     // On an animal: the idle clip (breathing) under the riding pose.
     if (r) {
       const speed = ride.phase === 'none' || ride.phase === 'approach' ? s.speed : 0
       const moving = stepsOver(speed)
-      const running = smooth(RUN_START, RUN_GAIT, speed) * s.gait
-      const brisk = r.brisk ? smooth(STROLL, BRISK_GAIT, speed) : 0
-      const walkLoop = WALK_LOOP + (BRISK_LOOP - WALK_LOOP) * brisk
-      const loop = (walkLoop + (RUN_LOOP - walkLoop) * running) * playerScale.value
+      const gait = gaitAt(speed, s.gait, legs)
+      const loop = gait.loop * playerScale.value
       // Standing, the legs wait at the moment one passes the other, so the first step starts from there.
       if (speed < 0.02) r.phase = 0.3
       else r.phase = (r.phase + (speed * dt) / (loop * Math.max(0.2, moving))) % 1
       playerGait.phase = r.phase
       playerGait.speed = speed
       r.idle?.setEffectiveWeight(1 - moving)
-      if (r.walk) {
-        r.walk.setEffectiveWeight(moving * (1 - running) * (1 - brisk))
-        r.walk.time = r.phase * r.walk.getClip().duration
+      for (const n of GAITS) {
+        const a = r[n]
+        if (!a) continue
+        a.setEffectiveWeight(moving * gait[n])
+        a.time = r.phase * a.getClip().duration
       }
-      if (r.brisk) {
-        r.brisk.setEffectiveWeight(moving * (1 - running) * brisk)
-        r.brisk.time = r.phase * r.brisk.getClip().duration
-      }
-      if (r.run) {
-        r.run.setEffectiveWeight(moving * running)
-        r.run.time = r.phase * r.run.getClip().duration
-      }
-      // The robe hangs from the waist on foot; running and in the saddle it follows the legs.
-      setRobe?.(ride.phase === 'none' || ride.phase === 'approach' ? running : 1, dt)
+      // The robe hangs from the waist on foot; running it partly, and in the saddle wholly, follows the legs.
+      setRobe?.(ride.phase === 'none' || ride.phase === 'approach' ? gait.robe : 1, dt)
       luwes.undo()
       r.mixer.update(dt)
       rider.applyMix(pose.a, pose.b, pose.t, pose.mirror)
