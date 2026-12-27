@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { GURU } from '../src/world/misi/alir'
-import { BUKTI, IMAM } from '../src/world/misi/bukti'
+import { GURU, lanjutTerbuka } from '../src/world/misi/alir'
+import { BUKTI, IMAM, kodOf } from '../src/world/misi/bukti'
 import type { Bahagian, Benda, KandunganKota, Misi, Peringkat, V3 } from '../src/world/misi/jenis'
 import { fromSaved, JOURNEY, MISSIONS, missionsOf, newState, toSaved } from '../src/world/misi/keadaan'
 import { gerakIring, laluan, mulaIring, sampai } from '../src/world/misi/iring'
@@ -292,6 +292,19 @@ describe('misi: Tasmi‘', () => {
     }
     for (const i of IMAM) for (const k of [...i.bukti, ...(i.bawah ?? []).flatMap((q) => q.bukti)]) if (!BUKTI[k]) salah.push(`profile ${i.id}: ${k}`)
     expect(salah).toEqual([])
+  })
+
+  it('no statement of the register is out of reach: each is met in a mission, or is further reading once one has been accepted', () => {
+    const kandungan = Object.fromEntries(semuaMisi.map(({ id, m }) => [id, m]))
+    const awal = newState()
+    expect(lanjutTerbuka(awal, kandungan).size).toBe(0)
+    const terbuka = lanjutTerbuka({ ...awal, done: Object.keys(kandungan) }, kandungan)
+    const jumpa = new Set(semuaMisi.flatMap(({ m }) => [...m.a.bukti, ...m.b.bukti, ...m.ajar]))
+    const profil = IMAM.flatMap((i) => [i, ...(i.bawah ?? [])])
+    const lanjut = profil.flatMap((q) => q.lanjut ?? [])
+    expect(Object.keys(BUKTI).filter((k) => !jumpa.has(k) && !(lanjut.includes(k) && terbuka.has(kodOf(k))))).toEqual([])
+    // Extra reading is never asked about: nothing in it is also a lesson.
+    expect(lanjut.filter((k) => jumpa.has(k))).toEqual([])
   })
 })
 

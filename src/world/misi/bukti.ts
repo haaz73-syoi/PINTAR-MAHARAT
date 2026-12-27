@@ -88,15 +88,21 @@ export const kodOf = (id: string) => id.slice(0, 2)
 export const tempatOf = (id: string) => BUKTI[id].dari.map((k) => ({ kitab: k, ...RUJUKAN[kodOf(id)][k]! }))
 
 /** The ten imams, each with one profile, in the order the journey meets them; and the readers under them. */
-export const IMAM: { id: string; bukti: string[]; bawah?: { id: string; bukti: string[] }[] }[] = [
-  { id: 'abujafar', bukti: ['AJ1', 'AJ2', 'AJ3', 'AJ5'] },
-  { id: 'nafi', bukti: ['NF1', 'NF2', 'NF3', 'NF4'], bawah: [{ id: 'qalun', bukti: ['QL1', 'QL2', 'QL3'] }, { id: 'warsy', bukti: ['WR1', 'WR2', 'WR3'] }] },
+export interface Profil {
+  id: string
+  bukti: string[]
+  /** Further reading: offered once a mission about them has been accepted, never asked about. */
+  lanjut?: string[]
+}
+export const IMAM: (Profil & { bawah?: Profil[] })[] = [
+  { id: 'abujafar', bukti: ['AJ1', 'AJ3'], lanjut: ['AJ2', 'AJ5'] },
+  { id: 'nafi', bukti: ['NF1', 'NF3', 'NF4'], lanjut: ['NF2'], bawah: [{ id: 'qalun', bukti: ['QL1', 'QL2'], lanjut: ['QL3'] }, { id: 'warsy', bukti: ['WR1', 'WR2', 'WR3'] }] },
   { id: 'asim', bukti: ['AS1', 'AS2'] },
-  { id: 'hamzah', bukti: ['HZ1', 'HZ2', 'HZ3'] },
-  { id: 'kisai', bukti: ['KS1', 'KS2', 'KS3'] },
+  { id: 'hamzah', bukti: ['HZ1', 'HZ3'], lanjut: ['HZ2'] },
+  { id: 'kisai', bukti: ['KS1', 'KS2'], lanjut: ['KS3'] },
   { id: 'ibnkathir', bukti: ['IK1', 'IK2', 'IK3', 'IK4'] },
   { id: 'abuamr', bukti: ['AM1', 'AM2', 'AM3'] },
   { id: 'yaqub', bukti: ['YQ1', 'YQ2', 'YQ3'] },
-  { id: 'ibnamir', bukti: ['IA1', 'IA2', 'IA3', 'IA4', 'IA5'] },
-  { id: 'khalaf', bukti: ['KH1', 'KH2', 'KH3', 'KH4'] },
+  { id: 'ibnamir', bukti: ['IA1', 'IA4', 'IA5'], lanjut: ['IA2', 'IA3'] },
+  { id: 'khalaf', bukti: ['KH1', 'KH2', 'KH3'], lanjut: ['KH4'] },
 ]
