@@ -47,8 +47,13 @@ Daripada siaran Meng To (threads.com/@mengto/post/Dhco-iGTPPP): empat alat, seti
 | Alat | Sumber | Lesen | Keputusan |
 |---|---|---|---|
 | Gait Motion | github.com/na-bey/gait-motion (commit 2f1475b) | MIT | Dipasang: `gait-motion/` (SKILL.md ditulis oleh Claude, kod asal tidak diubah) |
-| Conceptual Smooth Rigging | github.com/gokayfem/conceptual-smooth-rigging (commit 82c346f) | Panduan tiada fail lesen; alat Blender di dalamnya GPL-3.0 | Dipasang di komputer kerja Claude sahaja (`~/.claude/skills/`), tidak disalin ke repo awam ini kerana tiada lesen. Pasang semula: `git clone`, checkout commit itu, salin `skills/conceptual-smooth-rigging` |
-| Motion Lab | patch.gg/blendi/motion-lab (commit 7fc0425) | MIT untuk kod; model dan klip tertakluk pada syarat lain | Alat `fit/` (video orang sebenar kepada gerakan 3D) dikaji, tidak disalin. Model dan klip demo tidak diambil |
+| Conceptual Smooth Rigging | github.com/gokayfem/conceptual-smooth-rigging (commit 82c346f) | Panduan tiada fail lesen; alat Blender di dalamnya GPL-3.0 | Tidak disalin ke repo awam ini kerana tiada lesen. Dipasang ke `~/.claude/skills/` komputer sendiri dengan satu arahan: `bash tools/skill/pasang.sh`. Alat ukurnya dipakai melalui `tools/gerak/audit.py` |
+| Motion Lab | patch.gg/blendi/motion-lab (tag v1.0.0, commit 7fc0425) | MIT untuk kod; model dan klip tertakluk pada syarat lain | Dipasang: `motion-lab/` (kod `fit/` asal tidak diubah, SKILL.md ditulis oleh Claude). Model contoh (Meshy) dan datanya **tidak** masuk repo (`.gitignore`); ambil ke komputer sendiri dengan `bash tools/skill/pasang.sh motion-lab`. Model pengesan badan (405-774 MB) belum dimuat turun |
 | Scenario for Blender | github.com/scenario-labs/blender-plugin (commit d3889f5) | GPL-3.0 | **Tidak dipasang:** perlukan akaun dan kredit berbayar, dan menghantar model ke pelayan mereka |
 
-Semakan keselamatan: tiada muat turun automatik, tiada penghantaran data, tiada akses kelayakan dalam dua yang dipasang.
+Semakan keselamatan: tiada muat turun automatik, tiada penghantaran data, tiada akses kelayakan dalam yang dipasang. `motion-lab/fit/tracking/fetch.py` memuat turun model hanya jika dijalankan sendiri, dan menyemak SHA-256.
+
+**Apa yang benar-benar dipakai untuk gerakan dalam game (semakan jujur, 27 Dis 2026):**
+- Gait Motion: jadual jalan orang (`JALAN` dalam `tools/blender/gerak/langkah.py`) sama tepat dengan jadual `WALK` skill itu. Jalan laju, lari dan lari berjubah ialah jadual sendiri dalam format yang sama. Skill itu untuk makhluk dua kaki, jadi kuda dan unta dibuat dengan kod sendiri.
+- Conceptual Smooth Rigging: pada mulanya hanya panduannya diikut. Kemudian alat ukurnya dijalankan pada klip lama dan baharu; ia menjumpai kuku kuda yang meluncur rendah sebelum memijak, dan itu dibaiki.
+- Motion Lab: tidak dipakai untuk mana-mana gerakan dalam game setakat ini. Ia menunggu rakaman video sebenar daripada pemilik.

@@ -1,0 +1,8 @@
+# Tested on Windows, Python 3.12. The two included solves work with no learned weights.
+numpy==2.3.5
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+moderngl==5.13.0
+threadpoolctl==3.8.0
+pillow==13.0.0
+

@@ -108,8 +108,8 @@ def langkah(k, u, p):
     angkat = p["angkat"][0 if f else 1]
     lipat = p["lipat"][0 if f else 1]
     c = p["puncak"]
-    w = s / c * 0.5 if s < c else 0.5 + (s - c) / (1 - c) * 0.5
-    z = angkat * math.sin(math.pi * w) ** 2 * (1 if s < c else 1)
+    # naik lembut, turun lebih tegak: kuku tidak meluncur rendah di atas tanah sebelum memijak (dijumpai oleh audit gelincir)
+    z = angkat * (math.sin(math.pi * s / c * 0.5) ** 2 if s < c else (1 - ((s - c) / (1 - c)) ** 2) ** p["tegak"])
     g0 = golek * lembut(p["mula_golek"], 1.12, 1.0)
     # kuku dilipat ke belakang selepas diangkat, kemudian menghala ke depan sebelum mendarat
     q = g0 * (1 - lembut(0, 0.5, s)) + lipat * math.sin(math.pi * min(1, s / 0.82)) ** 1.6 - p["jejak"] * math.sin(math.pi * lembut(0.55, 1, s))
@@ -160,9 +160,9 @@ def pecut(c, w):
 
 
 JALAN = dict(D=1.8, beta=0.60, pijak={"L.b": 0.0, "L.f": 0.24, "R.b": 0.5, "R.f": 0.74}, pusat=(-0.06, 0.05), golek=(26, 24), mula_golek=0.62,
-             angkat=(0.10, 0.085), lipat=(48, 30), puncak=0.42, jejak=7, ikut=(0.75, 0.40), naik=(0.05, 0.03), condong=(0.50, 0.42), turun=(0.10, 0), badan=jalan)
+             angkat=(0.10, 0.085), lipat=(48, 30), puncak=0.42, jejak=7, tegak=1.25, ikut=(0.75, 0.70), naik=(0.05, 0.03), condong=(0.50, 0.42), turun=(0.10, 0), badan=jalan)
 PECUT = dict(D=5.2, beta=0.225, pijak={"L.b": 0.0, "R.b": 0.11, "L.f": 0.33, "R.f": 0.47}, pusat=(-0.06, 0.0), golek=(34, 30), mula_golek=0.5,
-             angkat=(0.40, 0.30), lipat=(92, 58), puncak=0.45, jejak=10, ikut=(0.28, 0.22), naik=(0.10, 0.06), condong=(0.48, 0.44), turun=(0.10, 0), badan=pecut)
+             angkat=(0.40, 0.30), lipat=(92, 58), puncak=0.45, jejak=10, tegak=1.25, ikut=(0.28, 0.45), naik=(0.10, 0.06), condong=(0.48, 0.44), turun=(0.10, 0), badan=pecut)
 
 
 def berdiri(u):
