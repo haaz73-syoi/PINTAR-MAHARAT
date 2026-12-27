@@ -1,10 +1,11 @@
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { Suspense, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { MOUNTAINS, SURFACES, Surface, lowHills, type Mountain } from './medan'
 import { ROCK_TEX, rockMaterial, type RockTex } from './gunungMaterial'
 import { useWorldReady } from './ready'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
 
 /** Jabal Uhud, Jabal Sila' and the low hills: seen from the town, and climbed (medan.ts). */
 function Peak({ id, material }: { id: Mountain; material: THREE.Material }) {
@@ -40,7 +41,7 @@ function LowHills({ material }: { material: THREE.Material }) {
 
 export function Gunung() {
   const low = useLowQuality()
-  const tex = useTexture(ROCK_TEX) as RockTex
+  const tex = useGambar(ROCK_TEX) as RockTex
   const material = useMemo(() => rockMaterial(tex, low), [tex, low])
   useEffect(() => () => material.dispose(), [material])
   // The mountains are fetched once the town has opened, and kept.

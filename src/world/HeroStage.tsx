@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Environment, PerformanceMonitor, useGLTF, useTexture } from '@react-three/drei'
+import { Environment, PerformanceMonitor, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
@@ -10,6 +10,7 @@ import type { HeroId } from '../firebase/heroes'
 import { CHARACTERS } from './madinah/characters'
 import { NABAWI, STAGE_LIGHT, STAGE_SKY, STAGE_SUN } from './pentasLight'
 import { Platform, PLATFORM_HEIGHT } from './Platform'
+import { useGambar } from './gambar'
 
 /*
  * The open court before Masjid Nabawi on a clear morning, where the four travellers wait: the same
@@ -152,7 +153,7 @@ const COURT = 420
 
 /** Paved court. Pale dry stone. */
 function Courtyard() {
-  const maps = useTexture(FLOOR)
+  const maps = useGambar(FLOOR)
   const material = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ ...maps, color: '#e3d8c6', roughness: 1, metalness: 0 })
     for (const t of Object.values(maps)) {
@@ -186,7 +187,7 @@ const PICTURE = { x0: -37, x1: 79, y0: 0, y1: 59, z: -150 }
 
 /** Masjid Nabawi seen from its court. */
 function Nabawi({ rtl }: { rtl: boolean }) {
-  const picture = useTexture(NABAWI_PICTURE)
+  const picture = useGambar(NABAWI_PICTURE)
   const material = useMemo(() => {
     const map = picture.clone()
     map.colorSpace = THREE.SRGBColorSpace
@@ -274,7 +275,7 @@ const COURT_PALMS = [[-19, -26, 0.4, 1.35], [-27, -40, 2.1, 1.5], [21, -29, 1.3,
 /** The date palms of the world outside (built in Blender), at the sides of the court. */
 function CourtPalms() {
   const { nodes } = useGLTF(PALM_MODEL)
-  const tex = useTexture(PALM_TEX)
+  const tex = useGambar(PALM_TEX)
   const parts = useMemo(() => {
     const colour = (t: THREE.Texture) => {
       const c = t.clone()
@@ -441,4 +442,4 @@ export default function HeroStage({
 }
 
 useGLTF.preload([PALM_MODEL, ...Object.values(CHARACTERS).map((c) => c.url)])
-useTexture.preload([NABAWI_PICTURE, ...Object.values(FLOOR), ...Object.values(PALM_TEX)])
+useGambar.preload([NABAWI_PICTURE, ...Object.values(FLOOR), ...Object.values(PALM_TEX)])

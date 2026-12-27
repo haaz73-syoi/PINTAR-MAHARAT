@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useLessMotion } from '../../app/settings'
 import { noise } from './adobe'
 import { SHADES, type Shade } from './teduh'
+import { useGambar } from '../gambar'
 
 /*
  * The shade cloths over the lanes (teduh.ts): sun-faded woven stripes, slack between their ropes,
@@ -132,10 +132,10 @@ function clothMaterial(weave: THREE.Texture) {
   return m
 }
 
-useTexture.preload(WEAVE)
+useGambar.preload(WEAVE)
 
 export function Teduh() {
-  const weave = useTexture(WEAVE)
+  const weave = useGambar(WEAVE)
   const still = useLessMotion()
   const cloth = useMemo(() => {
     const t = weave.clone()

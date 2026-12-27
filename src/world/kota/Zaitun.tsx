@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { playerPosition } from '../madinah/playerState'
 import { useLowQuality } from '../madinah/worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * Olive trees: one tree built in Blender (tools/blender/zaitun/zaitun.py), drawn many times. Near ones in
@@ -17,7 +18,7 @@ const CELL = 60
 export function Zaitun({ list }: { list: [x: number, z: number, size: number][] }) {
   const low = useLowQuality()
   const { scene } = useGLTF(MODEL)
-  const pics = useTexture(PICTURES)
+  const pics = useGambar(PICTURES)
   const parts = useMemo(() => {
     const leaf = pics.leaf.clone()
     leaf.colorSpace = THREE.SRGBColorSpace

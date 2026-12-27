@@ -1,4 +1,4 @@
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -6,6 +6,7 @@ import { useLessMotion } from '../../app/settings'
 import { TENTS } from './khemah'
 import { playerPosition } from './playerState'
 import type { Phase } from './worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * The tents of the caravan ground: the owner's Blender model (RAWI-Khemah-Karavan.blend, made ready
@@ -16,7 +17,7 @@ import type { Phase } from './worldStore'
 const MODEL = '/models/khemah/khemah.glb'
 const WEAVE = '/textures/madinah/khemah_kain_nrm.webp'
 useGLTF.preload(MODEL)
-useTexture.preload(WEAVE)
+useGambar.preload(WEAVE)
 
 /** Metres at which the near and the middle model give way to the next; a little less on the way back. */
 const REACH = [17, 52]
@@ -88,7 +89,7 @@ const levelOf = (part: string) => Number(part.at(-1))
 
 export function Khemah({ phase }: { phase: Phase }) {
   const { nodes } = useGLTF(MODEL)
-  const weave = useTexture(WEAVE)
+  const weave = useGambar(WEAVE)
   const still = useLessMotion()
   const mats = useMemo(() => {
     const t = weave.clone()

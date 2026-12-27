@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { usePhase } from '../madinah/cahaya'
 import type { Perabot as Benda } from './orang'
 import { MEJA_TEX, bahanMeja } from './meja/bahan'
 import { bukaKedai } from './meja/kedai'
+import { useGambar } from '../gambar'
+import { stillRef } from '../ringan'
+import { Sedia } from '../Sedia'
 
 /*
  * The furniture of the journey out in the world: each teacher's corner, the residents' book cases, the
@@ -34,9 +37,12 @@ export interface Sudut {
   perabot: Benda[]
 }
 
+// One list for good: a new one in every drawing would build all the furniture afresh.
+const GAMBAR = { kayu: MEJA_TEX.kayu, kayuN: MEJA_TEX.kayuN, kainN: MEJA_TEX.kainN }
+
 export function Perabot({ sudut }: { sudut: Sudut[] }) {
   const { scene } = useGLTF(GLB)
-  const tex = useTexture({ kayu: MEJA_TEX.kayu, kayuN: MEJA_TEX.kayuN, kainN: MEJA_TEX.kainN })
+  const tex = useGambar(GAMBAR)
   const phase = usePhase()
   const { kumpulan, api, buang } = useMemo(() => {
     const kedai = bukaKedai([scene], bahanMeja(tex), true)
@@ -92,11 +98,13 @@ export function Perabot({ sudut }: { sudut: Sudut[] }) {
     for (const g of semua.current?.children ?? []) g.visible = Math.hypot(camera.position.x - g.userData.x, camera.position.z - g.userData.z) < JAUH
   })
   return (
-    <>
-      <group ref={semua}>
-        {kumpulan.map((g) => (
-          <primitive key={g.name} object={g} />
-        ))}
+    <Sedia>
+      <group ref={stillRef}>
+        <group ref={semua}>
+          {kumpulan.map((g) => (
+            <primitive key={g.name} object={g} />
+          ))}
+        </group>
       </group>
       {phase !== 'day' && api.length > 0 && (
         <instancedMesh ref={lidah} args={[undefined, undefined, api.length]}>
@@ -104,6 +112,6 @@ export function Perabot({ sudut }: { sudut: Sudut[] }) {
           <meshBasicMaterial color="#ffcf87" toneMapped={false} />
         </instancedMesh>
       )}
-    </>
+    </Sedia>
   )
 }

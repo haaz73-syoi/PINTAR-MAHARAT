@@ -1,7 +1,7 @@
-import { useTexture } from '@react-three/drei'
 import { useLayoutEffect } from 'react'
 import * as THREE from 'three'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * A real surface for the owner's models that are painted in flat colours (Masjid Nabawi, its gates,
@@ -11,7 +11,7 @@ import { useLowQuality } from './worldStore'
  * market and the masjids, so every look at the picture is dear: two on High, one on Low, no more.
  */
 const GRAIN = '/textures/madinah/plaster_halus_nrm.webp'
-useTexture.preload(GRAIN)
+useGambar.preload(GRAIN)
 
 /** masjid: clean and cared for. pasar: a working street, worn and dusty. */
 type Wear = 'masjid' | 'pasar'
@@ -119,7 +119,7 @@ export function lay(tex: THREE.Texture, roots: THREE.Object3D[], wear: Wear = 'm
 
 /** Lays the surface on every plain-coloured material of one or two models. */
 export function useGrain(model: THREE.Object3D, other?: THREE.Object3D, wear: Wear = 'masjid') {
-  const tex = useTexture(GRAIN)
+  const tex = useGambar(GRAIN)
   const low = useLowQuality()
   // Before the first drawing, so the shaders are built once.
   useLayoutEffect(() => lay(tex, other ? [model, other] : [model], wear, low), [tex, model, other, wear, low])

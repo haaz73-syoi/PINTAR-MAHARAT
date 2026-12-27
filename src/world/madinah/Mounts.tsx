@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { useLessMotion } from '../../app/settings'
@@ -10,6 +10,7 @@ import { useMadinahPbr } from './pbr'
 import { BARQ, HERD, POSTS, SPECS, poseAnimal, refreshCircles, ride, wander, type Animal } from './mounts'
 import './tambat'
 import { playerPosition } from './playerState'
+import { useGambar } from '../gambar'
 
 /*
  * The camels of the caravan ground and the horses (models from the owner's Blender files,
@@ -128,7 +129,7 @@ const COAT = {
 }
 
 function useCoat(): CoatTextures {
-  const tex = useTexture(COAT)
+  const tex = useGambar(COAT)
   return useMemo(() => {
     const out = {} as CoatTextures
     for (const k of ['hair', 'dots', 'strands'] as const) {
@@ -272,4 +273,4 @@ export function Mounts({ fur }: { fur: boolean }) {
 useGLTF.preload(SPECS.unta.model)
 useGLTF.preload(SPECS.kuda.model)
 useGLTF.preload(BARQ)
-useTexture.preload(Object.values(COAT))
+useGambar.preload(Object.values(COAT))

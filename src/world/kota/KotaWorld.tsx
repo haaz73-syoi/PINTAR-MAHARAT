@@ -16,6 +16,7 @@ import { attachKeyboard, attachLook } from '../madinah/input'
 import { useUndrawn } from '../madinah/still'
 import { MisiWorld } from '../misi/MisiWorld'
 import { boardOf } from '../misi/tempat'
+import { Jauh } from '../jauh'
 import { useWorldReady } from '../madinah/ready'
 import { useLowQuality, type Phase } from '../madinah/worldStore'
 import { Bangunan } from './Bangunan'
@@ -74,7 +75,8 @@ export default function KotaWorld({ city }: { city: City }) {
         gl={{ antialias: !low, alpha: false, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [spawn.x, 4, spawn.z + 6] }}
       >
-        <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
+        {/* Not before the world has opened: loading is slow on every machine. */}
+        {opened && <PerformanceMonitor {...sharp.watch} />}
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <Sky light={light} phase={phase} />
@@ -112,6 +114,7 @@ export default function KotaWorld({ city }: { city: City }) {
             <Effects full={sharp.effects} shade={1.2} />
           </Suspense>
         )}
+        <Jauh />
         <Warmup low={low} />
       </Canvas>
     </div>

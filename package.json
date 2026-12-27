@@ -12,7 +12,7 @@
     "test:bab1": "vitest run tests/bab1.state.test.ts",
     "test:solat": "vitest run tests/solat.test.ts",
     "test:misi": "vitest run tests/misi.test.ts tests/misi.perjalanan.test.ts tests/misi.simpanan.test.ts",
-    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts tests/tambat.test.ts tests/pepejal.test.ts tests/laluan.test.ts tests/ramai.test.ts tests/tawaf.test.ts tests/jari.test.ts"
+    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts tests/tambat.test.ts tests/pepejal.test.ts tests/laluan.test.ts tests/ramai.test.ts tests/tawaf.test.ts tests/jari.test.ts tests/ringan.test.ts"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",
@@ -25,6 +25,7 @@
     "adhan": "^4.4.6",
     "firebase": "^13.4.0",
     "i18next": "^27.2.11",
+    "meshoptimizer": "^1.3.0",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

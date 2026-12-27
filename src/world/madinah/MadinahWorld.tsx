@@ -31,6 +31,7 @@ import { WorldSound } from './WorldSound'
 import { useLowQuality } from './worldStore'
 import { useUndrawn } from './still'
 import { useWorldReady } from './ready'
+import { Jauh } from '../jauh'
 
 // High quality only, so its code is not part of the menu's or the light version's download.
 const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
@@ -69,7 +70,8 @@ export default function MadinahWorld() {
         gl={{ antialias: !low, alpha: false, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
       >
-        <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
+        {/* Not before the world has opened: loading is slow on every machine. */}
+        {opened && <PerformanceMonitor {...sharp.watch} />}
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <Sky light={light} phase={phase} />
@@ -122,6 +124,7 @@ export default function MadinahWorld() {
             <Effects full={sharp.effects} />
           </Suspense>
         )}
+        <Jauh />
         <Warmup low={low} />
       </Canvas>
     </div>

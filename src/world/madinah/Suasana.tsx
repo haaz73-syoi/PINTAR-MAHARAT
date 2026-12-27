@@ -9,6 +9,7 @@ import { inCountry } from './medan'
 import { cameraOverride, playerPosition } from './playerState'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
 import { useWorld, type Phase } from './worldStore'
+import { hantarGambar, mintaShader } from '../siap'
 
 /*
  * What every place of the game has: sun and shadows, sky, exposure, and the signs that a part of the
@@ -137,10 +138,10 @@ export function Warmup({ low }: { low: boolean }) {
     }
     // A slow or missing parallel compile must not keep the player waiting for ever.
     const guard = window.setTimeout(finish, 8000)
-    // With effects the world is drawn into a picture first, with shaders of its own that cannot be
-    // asked for ahead: the frames drawn behind the loading screen build them instead.
-    if (low) gl.compileAsync(scene, camera).then(finish, finish)
-    else raf = requestAnimationFrame(() => (raf = requestAnimationFrame(finish)))
+    // Shaders and pictures of everything, also of what is not in view yet: turning round must not stop the walk.
+    mintaShader(gl, scene, camera, scene, low)
+      .then(() => hantarGambar(gl, scene, () => live, 100))
+      .then(finish, finish)
     return () => {
       live = false
       window.clearTimeout(guard)

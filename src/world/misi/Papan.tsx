@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { TALL, WIDE, drawLands, drawRoad } from '../../ui/world/rantau'
 import { usePhase } from '../madinah/cahaya'
+import { useGambar } from '../gambar'
 
 /*
  * The travellers' board: a parchment map of the seven cities under a little roof of planks, by the
@@ -71,7 +71,7 @@ function lanterns() {
 const BURN = { day: [0, 0], dusk: [1.5, 0.2], night: [2.3, 0.4] } as const
 
 export function Papan({ at, turn }: { at: [number, number, number]; turn: number }) {
-  const wood = useTexture(WOOD)
+  const wood = useGambar(WOOD)
   const phase = usePhase()
   const { frame, timber, sheet, paper, brass, metal, glass, flame } = useMemo(() => {
     const map = wood.map.clone()

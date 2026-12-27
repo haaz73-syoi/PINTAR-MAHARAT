@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useWorldReady } from '../madinah/ready'
 import { MIRROR, cityUniforms } from './bahan'
+import { useGambar } from '../gambar'
 
 /*
  * The Kaabah, to its real measures and facing its real way (tools/kota/kaabah): the woven kiswah in its
@@ -154,7 +155,7 @@ function dress(m: THREE.MeshStandardMaterial, map: THREE.Texture, normalMap: THR
 
 export function Kaabah({ low }: { low: boolean }) {
   const { scene } = useGLTF(MODEL)
-  const tex = useTexture(LIGHT)
+  const tex = useGambar(LIGHT)
   const mats = useMemo(() => {
     const m = materials(low)
     m.sulam.map = setUp(tex.sulam, true, low)
@@ -221,7 +222,7 @@ export function Kaabah({ low }: { low: boolean }) {
   useEffect(
     () => () => {
       useGLTF.clear(MODEL)
-      Object.values(LIGHT).forEach((url) => useTexture.clear(url))
+      Object.values(LIGHT).forEach((url) => useGambar.clear(url))
       Object.values(tex).forEach((t) => t.dispose())
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
     },

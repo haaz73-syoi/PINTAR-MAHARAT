@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Mat } from './kit'
 import { MUD_TEX, mudMaterial } from './mud'
+import { useGambar } from '../gambar'
 
 /*
  * Photographed materials (Poly Haven, CC0; see public/textures/madinah/SUMBER.md).
@@ -153,6 +153,6 @@ function materialsFor(tex: Record<string, THREE.Texture>): Materials {
 }
 
 export function useMadinahPbr(): Materials {
-  const tex = useTexture(paths) as Record<string, THREE.Texture>
+  const tex = useGambar(paths) as Record<string, THREE.Texture>
   return useMemo(() => materialsFor(tex), [tex])
 }

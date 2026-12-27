@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { lessMotion } from '../../app/settings'
@@ -12,6 +11,7 @@ import { SAND_TEX, sandMaterials, type SandTex } from '../madinah/sand'
 import { roadShape } from './jalan'
 import type { Paint } from './medan'
 import type { City } from './masuk'
+import { useGambar } from '../gambar'
 
 /** The colours of a mountain: darker in its folds, paler where the wind keeps it bare. */
 function stonePaint(tones: [string, string, string]): Paint {
@@ -54,8 +54,8 @@ function bankStones(city: City) {
 
 /** The land of a city: earth, caravan ways, mountains and its river or canal. */
 export function Tanah({ city, low, light }: { city: City; low: boolean; light: Light }) {
-  const sandTex = useTexture(SAND_TEX) as SandTex
-  const rockTex = useTexture(ROCK_TEX) as RockTex
+  const sandTex = useGambar(SAND_TEX) as SandTex
+  const rockTex = useGambar(ROCK_TEX) as RockTex
   const sand = useMemo(() => sandMaterials(sandTex, low, '#fffaf2'), [sandTex, low])
   const rock = useMemo(() => rockMaterial(rockTex, low), [rockTex, low])
   const { land } = city

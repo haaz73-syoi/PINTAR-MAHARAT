@@ -523,6 +523,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   // Our own copy of the model, so shadows and animation never touch the cached original.
   const { model, setBare, setRobe } = useMemo(() => {
     const scene = cloneSkinned(gltf.scene)
+    // Never far from the camera: always drawn in full (jauh.tsx).
+    scene.userData.penuh = true
     const setBare = feet ? addBareFeet(scene, feetGltf.scene, feet.cut) : null
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh

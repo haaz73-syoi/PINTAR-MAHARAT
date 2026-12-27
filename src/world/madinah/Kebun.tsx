@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { lessMotion } from '../../app/settings'
@@ -13,6 +12,7 @@ import { playerPosition } from './playerState'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { pool, sheet, spoutAt, waterMaterial, waterTime, withFlow } from './air'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * The date garden, built in code (see kebun.ts for where things stand): mud wall and gateways, a stone
@@ -656,7 +656,7 @@ function dampEarth() {
 export function Kebun() {
   const m = useMadinahPbr()
   const low = useLowQuality()
-  const tex = useTexture(SAND_TEX) as SandTex
+  const tex = useGambar(SAND_TEX) as SandTex
   const wet = useMemo(() => sandMaterials(tex, low).wet, [tex, low])
   const damp = useMemo(() => dampEarth(), [])
   const parts = useMemo(() => {

@@ -1,6 +1,6 @@
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, useCallback, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import NPC from './npc.json'
 import { Builder, Frame, type Mat } from './kit'
@@ -11,6 +11,8 @@ import { ride } from './mounts'
 import { useWorldReady } from './ready'
 import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, PRAYING, ROUND, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type PilgrimModel, type TownModel, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
+import { Sedia } from '../Sedia'
 
 /*
  * Draws the townspeople (ramai.ts): the owner's three men and three women made to the owner's
@@ -528,13 +530,13 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
   }, [casts])
   useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
   return (
-    <>
+    <Sedia>
       {casts.map((c) => (
         <primitive key={c.meshes[0].name} object={c.group} />
       ))}
       <Held casts={casts} />
       <Logs casts={casts} />
-    </>
+    </Sedia>
   )
 }
 
@@ -542,7 +544,7 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
 function Pilgrims({ low }: { low: boolean }) {
   const [models] = useState(() => (Object.keys(SCALE) as ModelId[]).filter((m): m is PilgrimModel => pilgrim(m) && CROWD.people.some((p) => p.model === m)))
   const gltfs = useGLTF(models.map(url))
-  const masks = useTexture(models.map(maskUrl))
+  const masks = useGambar(models.map(maskUrl))
   const [small] = useState(low)
   const casts = useMemo(
     () =>
@@ -560,24 +562,24 @@ function Pilgrims({ low }: { low: boolean }) {
       casts.forEach((c) => c.dispose())
       models.forEach((m) => {
         useGLTF.clear(url(m))
-        useTexture.clear(maskUrl(m))
+        useGambar.clear(maskUrl(m))
       })
     }
   }, [casts, models])
   useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
   return (
-    <>
+    <Sedia>
       {casts.map((c) => (
         <primitive key={c.meshes[0].name} object={c.group} />
       ))}
-    </>
+    </Sedia>
   )
 }
 
 function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number; plan: () => CrowdPlan }) {
   const low = useLowQuality()
   const gltfs = useGLTF(MODELS.map(url))
-  const masks = useTexture(MODELS.map(maskUrl))
+  const masks = useGambar(MODELS.map(maskUrl))
   const get = useThree((s) => s.get)
   const [small] = useState(low)
   const casts = useMemo(() => {
@@ -589,15 +591,17 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
       return new Cast(m, gltfs[i], mask, small)
     })
   }, [gltfs, masks, small, plan])
-  useEffect(() => {
+  const arrive = useCallback(() => {
     standInTheWay(true)
     onShown()
+  }, [onShown])
+  useEffect(() => {
     if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiRamai?: object }).__rawiRamai = { CROWD, casts, get }
     return () => {
       standInTheWay(false)
       casts.forEach((c) => c.dispose())
     }
-  }, [casts, get, onShown])
+  }, [casts, get])
   useFrame(({ camera }, raw) => {
     const dt = Math.min(raw, 0.1)
     fill.value = lit
@@ -608,10 +612,12 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
   })
   return (
     <group name="orang-ramai">
-      {casts.map((c) => (
-        <primitive key={c.meshes[0].name} object={c.group} />
-      ))}
-      <Held casts={casts} />
+      <Sedia onReady={arrive}>
+        {casts.map((c) => (
+          <primitive key={c.meshes[0].name} object={c.group} />
+        ))}
+        <Held casts={casts} />
+      </Sedia>
       <Quiet onFail={() => undefined}>
         <Suspense fallback={null}>
           <Seated standing={casts} low={low} />
