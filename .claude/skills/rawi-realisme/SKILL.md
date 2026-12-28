@@ -19,6 +19,13 @@ Baca `docs/REALISME.md` dahulu (eksperimen lama, termasuk yang gagal) dan tambah
 3. Baca jadual untuk setiap model. Semakan matriks tulang dan sasaran IK statik tidak membuktikan gerakan natural. Morph kosong bermakna perlu semak rig wajah. Lihat juga animasi tulang atau shader tersuai. Jangan menganggap jumlah morph ialah jumlah ekspresi wajah.
 4. Rakam laluan asas dalam game boleh main. Ulang selepas setiap perubahan dengan kamera, kawalan, kualiti dan waktu sama. Guna sudut belakang pemain, sisi dan dekat. Bezakan bukti sebenar, pemeriksaan fail dan hipotesis.
 
+## Alat yang sudah terbukti
+
+- **Gelincir kaki:** `NODE_PATH=$(npm root -g) node tools/gerak/jejak.cjs <port> [babak] ['&watak=umar' | '&tanpa-pijak']` pada binaan emulator. Semak baris `model … skala` untuk pastikan watak yang betul diukur.
+- **Bahan pada model pemilik tanpa mengubah bentuk:** `tools/pasar/bahan.mjs` (jenis bahan, teduhan dan cahaya pelita pada bucu) bersama `src/world/madinah/bahanPasar.ts`.
+- **Kelajuan dua binaan:** `tools/uji/laju.cjs`.
+- Tiga nombor yang sama tepat bagi tiga watak bermaksud alat mengukur benda yang sama. Semak alat dahulu.
+
 ## Pilih satu fokus
 
 - **Kaki dan pusingan.** Dalam Player.tsx dan luwes.ts bandingkan fasa langkah dengan jarak yang ditempuh selepas collision dan slopePace. Semak pemain mula, berjalan, jog, lari, belok 45°, 90°, 180°, berhenti di kaunter, cerun dan tangga. Dalam ramai.ts bandingkan got dengan kadar Walk ketika memberi laluan. Asingkan tolakan, teleport dan pertukaran aras. Ukur gelincir tumit atau hujung kasut ketika menampung berat. Bezakan pivot daripada gelinciran.

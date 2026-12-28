@@ -121,7 +121,7 @@ Sesuatu ciri **tidak** dibina hanya kerana namanya ada di sini. Eksperimen dan h
 | **Modular kit/prefab** | modul guna semula | Dinding rumah, papan kedai | `src/world/madinah/kit.ts` | - | `tests/ringan.test.ts` | ✅ |
 | **.blend** | fail kerja Blender | Fail pemilik; tidak diubah | `tools/blender` | Besar; jangan masuk repo | sha256 | ✅ |
 | **.glb** | eksport model | Watak, kota, haiwan | `public/models/watak/SUMBER.md` | Uji semula selepas mampat | `tests/klip.test.ts` | ✅ |
-| **LOD** | versi model ikut jarak | L0/L1/L2 orang ramai; versi jauh benda berat | `src/world/jauh.tsx` | Pertukaran mesti tidak nampak | `tests/ringan.test.ts` | ✅ |
+| **LOD** | versi model ikut jarak | L0/L1/L2 orang ramai; telefon: L0 untuk seorang yang paling dekat; versi jauh benda berat; masjid Madinah dari jauh | `src/world/jauh.tsx`, `tools/madinah/jauh.mjs` | Pertukaran mesti tidak nampak | `tests/ringan.test.ts`, `tests/jauh.test.ts` | ✅ |
 | **Culling** | tidak lukis yang tidak perlu | Petak kota, orang di luar pandangan | `src/world/madinah/Ramai.tsx` | Bayang boleh hilang | pusing kamera 360° | ✅ |
 
 ### Produksi
@@ -161,9 +161,9 @@ Sesuatu ciri **tidak** dibina hanya kerana namanya ada di sini. Eksperimen dan h
 | Istilah | Maksud | Dalam RAWI | Fail | Bila / kos / risiko | Bukti atau ujian | |
 |---|---|---|---|---|---|---|
 | **Procedural locomotion / Gait cycle** | gerak ikut keadaan/kitaran langkah | Adunan jalan, jog, lari ikut laju | `src/world/madinah/luwes.ts` | - | `tests/luwes.test.ts` | ✅ |
-| **Foot placement / Foot contact detection** | sasaran tapak/masa mencecah tanah | Diukur pada klip; belum dalam game | `tools/gerak/audit.py` | Asas sebelum foot locking | gelincir dalam cm | 🟡 |
-| **Foot IK / Two-Bone IK** | kira paha dan betis supaya tapak kena | Diuji di luar game sahaja | `tools/realisme/semak.mjs` | Lutut boleh tersentap | `tools/realisme/semak.mjs` | 📖 |
-| **Foot locking / Foot sliding** | kekalkan pijakan/kaki meluncur | Fasa langkah ikut jarak sebenar | `src/world/madinah/Player.tsx` | Baiki punca dahulu, IK kemudian | gelincir dalam cm | 🟡 |
+| **Foot placement / Foot contact detection** | sasaran tapak/masa mencecah tanah | Tapak yang sudah rehat dikenal ikut tinggi dan laju | `src/world/madinah/pijak.ts` | Jangan kunci tapak yang masih meluncur turun | `tools/gerak/jejak.cjs` | ✅ |
+| **Foot IK / Two-Bone IK** | kira paha dan betis supaya tapak kena | Paha dan betis pemain dikira semula apabila tapak dikunci | `src/world/madinah/pijak.ts` | Lutut boleh tersentap; hadkan jarak | `tests/pijak.test.ts` | ✅ |
+| **Foot locking / Foot sliding** | kekalkan pijakan/kaki meluncur | Langkah ikut jarak sebenar, kemudian tapak dikunci | `src/world/madinah/luwes.ts`, `pijak.ts` | Baiki punca dahulu, IK kemudian | `tools/gerak/jejak.cjs` | ✅ |
 | **Pelvis height adjustment / Body weight transfer** | pelarasan pinggul/pindah berat | Dalam klip jalan | `tools/blender/gerak/langkah.py` | - | filem 0.25× | ✅ |
 | **Heel-to-toe motion / Toe clearance** | gulung tumit ke hujung/ruang jari | Dalam klip jalan | `tools/blender/gerak/langkah.py` | Tiada tulang jari kaki | filem sisi 0.25× | ✅ |
 | **Stride warping / Phase synchronization** | panjang langkah/fasa sepadan | gaitAt: tiga klip satu fasa | `src/world/madinah/luwes.ts` | - | `tests/luwes.test.ts` | ✅ |
@@ -191,7 +191,7 @@ Sesuatu ciri **tidak** dibina hanya kerana namanya ada di sini. Eksperimen dan h
 | **PBR / Base color / Photo texture** | bahan ikut fizik/warna asal/foto | Plaster, pasir CC0 | `src/world/madinah/pbr.ts` | Catat sumber | siang, senja, malam | ✅ |
 | **Normal mapping / Roughness / Metalness** | arah cahaya/kekasaran/logam | Dinding dan pasir | `src/world/madinah/plaster.ts` | Setiap bacaan gambar ada kos | siang, senja, malam | ✅ |
 | **Material mask / Material variation / Decals** | asing jenis bahan/pelbagai/kesan setempat | Topeng pakaian warga | `src/world/madinah/Ramai.tsx` | - | lihat dekat | 🟡 |
-| **Texture baking / Baked lighting / Indirect lighting** | simpan butiran atau cahaya awal | Tekstur enam kota | `tools/kota` | Cahaya bakar salah bila waktu berubah | siang, senja, malam | 🟡 |
+| **Texture baking / Baked lighting / Indirect lighting** | simpan butiran atau cahaya awal | Tekstur enam kota; teduhan dan cahaya pelita pasar pada bucu | `tools/kota`, `tools/pasar/bahan.mjs` | Cahaya matahari yang dibakar salah bila waktu berubah; pelita boleh dimatikan | siang, senja, malam | ✅ |
 | **UV seams / Texel density / Mipmaps** | sempadan UV/kepadatan piksel/skala | Anisotropi 8 pada pasir dan dinding | `src/world/madinah/pbr.ts` | - | 1 m, 3 m, 20 m | ✅ |
 | **sRGB / Linear color space** | tafsiran warna/ruang kira | Peta warna sRGB, peta normal dan kasar kekal linear | `src/world/madinah/pbr.ts` | Salah = kusam | banding warna | ✅ |
 | **Ambient occlusion / N8AO / Contact shadows** | teduhan celah/bayang sentuhan | N8AO pada kualiti Tinggi | `src/world/madinah/Effects.tsx` | Jangan gandakan dengan AO bakar | Tinggi lawan Rendah | ✅ |

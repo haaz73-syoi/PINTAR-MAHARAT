@@ -31,7 +31,11 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 
 | Teknik atau rujukan | Tahap | Nota |
 |---|---|---|
-| three-procedural-locomotion 0.12.0 (TwoBoneIK) | diuji terpencil | 20 sasaran statik lulus pada 10 model; belum dalam game |
+| three-procedural-locomotion 0.12.0 (TwoBoneIK) | diuji terpencil | 20 sasaran statik lulus pada 10 model. Dalam game dipakai pengiraan sendiri yang lebih ringkas (R-006) |
+| Pegangan tapak + IK dua tulang sendiri | digunakan dalam game | `src/world/madinah/pijak.ts`; Hamzah, Idris, Umar (R-006) |
+| Topeng bahan pada bucu + tekstur berlapis | digunakan dalam game | Pasar Madinah (R-008) |
+| Cahaya pelita dibakar pada bucu | digunakan dalam game | 14 pelita kedai (R-009) |
+| Bentuk jauh daripada model penuh (sinar luar + meshoptimizer) | digunakan dalam game | 13 tempat di Madinah (R-011) |
 | Yuka 0.7.8 (Arrive) | diuji terpencil | `moveCrowd` sudah ada tiba dan mengelak; tiada sebab menukar |
 | TalkingHead 1.8.2 | diuji terpencil | API pandangan sahaja; avatar dan suara tidak dipakai |
 | IK-test | dibaca | Lesen belum disahkan: konsep sahaja |
@@ -73,3 +77,89 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 - **Bukti A/B:** `tools/uji/peta-akaun.cjs` langkah terakhir gagal pada A (`aktif: madinah`), lulus pada B (`aktif: kufah`).
 - **Pelajaran:** pepijat ini tidak kelihatan dalam mod `?buka=semua` atau sebagai tetamu. Uji juga dengan akaun dan simpanan sebenar pada emulator setempat.
 - **Kos:** tiada. **Keputusan:** kekal.
+
+### R-004 · Kaki mengira laju, bukan jarak yang benar-benar dilalui
+
+- **Tarikh, commit diuji:** 28 Dis 2026, asas `53d7893` (A).
+- **Simptom:** berjalan rapat dinding, badan bergerak perlahan di sepanjang dinding tetapi kaki melangkah laju ke arah dinding. Di cerun, tapak meluncur.
+- **Alat:** `tools/gerak/jejak.cjs`. Ia mengira berapa cm titik kasut yang menampung berat beralih di atas tanah, dalam permainan sebenar dengan masa dikawal.
+- **Punca:** fasa langkah dikira daripada laju yang diminta pemain. Perlanggaran dan cerun mengurangkan jarak selepas itu.
+- **Perubahan:** `wallTurn` dan `legsKeep` dalam `luwes.ts`; badan berpaling ikut dinding, langkah ikut jarak sebenar selepas perlanggaran dan cerun.
+- **Bukti:** jadual di R-006. **Kos:** tiada yang terukur. **Keputusan:** kekal.
+- **Pelajaran alat:** versi pertama alat silap dua kali: tinggi diukur menegak (tapak di cerun tidak dikira), dan luncuran semasa mendarat dikira sebagai pijakan. Kemudian satu pijakan palsu 3 bingkai memberi 50.7 cm. Semak nombor ganjil dahulu, baru ubah permainan.
+
+### R-005 · Orang ramai melompat pose
+
+- **Simptom:** seorang warga yang memberi laluan bertukar daripada berjalan kepada berdiri dalam satu bingkai; tapaknya meluncur ketika berundur.
+- **Perubahan:** `ramai.ts` (`play` menukar arah campuran, langkah memberi laluan ikut jarak ke depan yang sebenar), `tawaf.ts` (laju sebenar berhampiran Kaabah).
+- **Bukti A/B:** gelincir 1.2% → 0.3% daripada jarak; lompatan pose 8 → 0. **Ulang:** `tests/langkah.test.ts`, `tests/ramai.test.ts`.
+- **Keputusan:** kekal.
+
+### R-006 · Tapak dipegang di tempat ia dipijak
+
+- **Simptom:** apabila Hamzah berhenti atau berpusing, tapaknya menggelongsor ke pose berdiri.
+- **Rujukan:** konsep TwoBoneIK daripada three-procedural-locomotion; kod ditulis sendiri.
+- **Perubahan:** `src/world/madinah/pijak.ts`. Tapak yang sudah rehat dikunci di tanah; paha dan betis dikira semula supaya buku lali kekal di situ. Jika badan pergi lebih 15 cm, tapak itu melangkah sekali, satu kaki pada satu masa. Dimatikan ketika menunggang dan di rak kasut. Tidak menyentuh perlanggaran.
+- **Bukti A/B** (gelincir cm, median / terburuk):
+
+| Babak | A (live) | B |
+|---|---|---|
+| jalan | 0.2 / 0.4 | 0.2 / 0.3 |
+| lari | 0.5 / 0.7 | 0.2 / 0.3 |
+| rapat dinding | 38.5 / 40.6 | 0.2 / 0.2 |
+| rapat dinding, lari | 36.2 / 36.2 | 0.2 / 0.3 |
+| naik bukit | 15.1 / 17.4 | 0.5 / 0.7 |
+| naik bukit, lari | 11.8 / 14.1 | 0.4 / 0.5 |
+| turun bukit | 4.8 / 8.0 | 0.2 / 0.4 |
+| berhenti dan mula | 10.5 / 58.3 | 0.2 / 5.1 |
+| selekoh | 0.5 / 24.7 | 0.5 / 7.7 |
+| selekoh, lari | 3.7 / 16.8 | 0.5 / 3.2 |
+
+- **Watak lain, berhenti:** Idris 0.2 / 1.3. Umar 11.9 / 44.8 tanpa pegangan, 0.2 / 3.9 dengan pegangan; tetapi dalam tiga ulangan lain dua daripadanya ada satu langkah mula yang jauh (26.7 dan 17.7). Asiah tidak diukur: jubahnya sampai ke tanah dan modelnya tiada kasut, jadi pegangan dimatikan untuknya.
+- **Percubaan yang gagal:** (1) mengunci tapak yang masih meluncur turun menjadikan gelincir lebih teruk; ia mesti rehat dahulu. (2) Sentakan 13.5 cm pada bingkai pertama berjalan datang daripada berat langkah yang melompat 0 → 0.4, bukan daripada IK.
+- **Kesilapan ukuran:** ukuran pertama tiga watak lain ialah Hamzah tiga kali, kerana `&watak=` belum wujud. Tiga nombor yang sama tepat ialah tandanya. Alat kini mencetak model dan skala yang diukur.
+- **Had:** belum diuji pada tangga rumah C secara berangka. Sentakan sedikit naik semasa selekoh (5.4 → 6.3 cm).
+- **Ulang:** `NODE_PATH=$(npm root -g) node tools/gerak/jejak.cjs <port>`; banding dengan `'&tanpa-pijak'`, watak lain `'&watak=umar'`. `RINCI=1` menunjukkan bingkai setiap gelincir. Ujian: `tests/pijak.test.ts`.
+
+### R-007 · Penjual menyambut pelanggan
+
+- **Simptom:** Imran memeluk tangan selama-lamanya walaupun pemain berdiri di depan kaunternya.
+- **Perubahan:** `src/world/madinah/layan.ts`. Pelanggan yang berdiri dekat dan perlahan di sebelah kaunter disambut: bercakap 2–4 s, menunggu 3–6 s, kemudian kembali bekerja dan berehat ±25 s. Hanya penjual yang paling dekat. Senyap ketika azan atau permainan berhenti seketika. Dalam Bab 1 hanya peniaga yang menjual bertindak balas.
+- **Bukti:** `tests/layan.test.ts`; rakaman dekat dalam permainan (Fold → Talk → Idle).
+- **Had:** Salim (kedai kurma) ialah model tanpa rangka gerak, jadi ia belum menyambut. Tiada suara baharu.
+
+### R-008 · Pasar nampak seperti plastik dari dekat
+
+- **Simptom:** kaunter, bakul, tempayan dan botol berwarna rata, tempayan bersegi.
+- **Kaedah:** bentuk pemilik tidak diubah. `tools/pasar/bahan.mjs` mengenal 3,458 keping ikut warna dan saiz, kemudian menulis jenis bahan, arah serat dan teduhan pada setiap bucu. `tools/pasar/tekstur.py` membuat empat lapisan (kayu, tenunan, anyaman, tanah liat). Shader dalam `bahanPasar.ts` memilih lapisan. Tiada lukisan (draw call) tambahan.
+- **Semakan:** alat itu menolak fail jika kedudukan, UV, segi tiga atau atribut lain berubah ("SAMA").
+- **Percubaan yang gagal:** teduhan pertama terlalu gelap (pemilik tidak suka tempat suram) dan botol minyak wangi mendapat gelang seperti kayu; teduhan dilembutkan dan botol diberi bahan berkilat sendiri.
+- **Kos:** model 1.26 → 1.84 MB, tekstur +0.18 MB. Masa sebingkai pada Rendah tidak berubah (376 → 370 ms di mesin ujian).
+- **Ulang:** `tests/pasar.test.ts`; arahan dalam `public/models/pasar/SUMBER.md`.
+
+### R-009 · Pasar gelap pada waktu malam walaupun pelita menyala
+
+- **Simptom:** 14 pelita kedai bercahaya, tetapi kaunter, barang dan muka penjual di bawahnya hitam.
+- **Punca:** pelita itu hanya kaca bercahaya. Lampu sebenar dihadkan kepada satu (Rendah) atau empat (Tinggi).
+- **Perubahan:** cahaya 14 pelita dibakar pada bucu model (dengan bayang), dan dinyalakan ikut waktu. Orang di pasar menerimanya melalui `lampsAt`.
+- **Percubaan yang gagal:** (1) lampu sebenar di setiap kedai: pada telefon hanya satu lampu ada, jadi muka Imran kekal gelap. (2) Warna api yang asal terlalu oren; botol biru menjadi hijau. Warnanya dilembutkan.
+- **Kos:** tiada lampu tambahan; satu atribut kecil setiap orang.
+
+### R-010 · Imran tanpa kening pada telefon
+
+- **Simptom:** pada mutu Rendah semua orang memakai bentuk sederhana (9 ribu segi tiga). Pada bentuk itu kening hilang dan mata nampak pecah, walaupun dari jarak 2 m.
+- **Perubahan:** pada Rendah, seorang sahaja, iaitu yang paling dekat dengan kamera (6.5 m), memakai bentuk halus. Dia dilepaskan pada 7.5 m supaya bentuk tidak bertukar-tukar.
+- **Kos:** +39 ribu segi tiga, paling banyak seorang. Masa sebingkai di kedai minyak wangi 302 → 282 ms (dalam hingar ukuran).
+- **Langkah seterusnya:** kening pada bentuk sederhana itu sendiri, supaya orang kedua dan ketiga juga nampak elok.
+
+### R-011 · Masjid bertukar bentuk di depan mata
+
+- **Tarikh / commit asas:** 28 Dis 2026, atas `53d7893`.
+- **Simptom:** Quba' dan tujuh masjid lain ialah kotak putih tanpa tingkap dari jauh, dan bertukar menjadi masjid penuh pada 140 m. Bukit Pemanah, Baqi', Salman, Khandaq dan bangunan wuduk langsung tiada dari jauh, lalu muncul tiba-tiba.
+- **Punca:** fail `-jauh` daripada pek hanya 120 hingga 3,132 segi tiga. Lima tempat lain tiada fail jauh.
+- **Perubahan:** `tools/madinah/jauh.mjs` membuat bentuk jauh daripada model penuh itu sendiri. Ia membuang bahagian yang tidak nampak dari luar (16 arah sinar bagi setiap segi tiga), membuang barang kecil, meringkaskan bentuk pada ralat 20 cm (kira-kira satu piksel pada 140 m), dan menyimpan warna bahan pada bucu. Setiap tempat menjadi satu lukisan.
+- **Bukti A/B (Quba', kamera sama pada 141 m, beza bentuk jauh dengan model penuh):** purata beza warna 7.0 → 2.7 daripada 255; piksel yang jelas berbeza 7.3% → 3.0%. Nilai ini termasuk khemah berdekatan yang turut bertukar.
+- **Kos:** 13 fail, 1.33 MB (dahulu 8 fail, 0.76 MB). Masa sebingkai mutu Rendah sama: 367 → 365 ms di tepi Quba', 153 → 151 ms di barat kota (mesin tanpa kad grafik, hanya untuk perbandingan). Lukisan 490 → 487 dan 180 → 166.
+- **Percubaan yang diundur:** ralat 40 cm untuk Baqi' menghapuskan semua batu nisan. Kini 25 cm.
+- **Batasan:** batu nisan Baqi' masih lebih jarang dari jauh, dan bukit Pemanah sedikit lebih cerah dari jauh. Belum diuji pada telefon sebenar.
+- **Cara ulang:** `GT=<folder> node tools/madinah/jauh.mjs quba <folder keluar>`; ujian `tests/jauh.test.ts`.
