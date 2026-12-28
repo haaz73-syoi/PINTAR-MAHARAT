@@ -196,3 +196,9 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 - **Keputusan:** kekal, kerana bahan pasar ialah peningkatan rupa terbesar dalam fasa ini. Jika telefon sebenar terasa berat di pasar, langkah pertama: pada mutu Rendah, buang `slow`, `open` dan `foot` dalam `SURFACE`.
 - **Pelajaran:** ukur dua binaan berselang-seli, bukan satu demi satu. Satu pusingan yang bertindih dengan kerja lain hampir membuat saya salah menilai.
 - **Ulang:** `node tools/uji/selang.cjs <port lama> <port baharu>`.
+
+### Status terbitan R-004 hingga R-013
+
+- **Commit di `main`:** `1364e7c`, 28 Dis 2026. Robot "Terbit ke Firebase" hijau.
+- **Disahkan live sebagai pelawat:** 15 fail baharu (pasar, bahan, 13 bentuk jauh) dan `hamzah-v1.glb` sama bait demi bait; 93 daripada 94 fail kod sama dengan binaan yang diuji. Satu yang berbeza ialah kod azan: komputer kerja ada rakaman yang tidak diterbitkan, laman hidup tiada. Muka depan dibuka tanpa ralat.
+- **Belum disahkan live:** bermain di dalam dunia, kerana ia memerlukan akaun atau tetamu. **Belum diuji:** telefon dan laptop sebenar.
