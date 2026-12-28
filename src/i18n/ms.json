@@ -109,6 +109,60 @@
     "scene": "Babak {{n}} daripada {{total}}",
     "fiction": "Cerita rekaan"
   },
+  "peta": {
+    "tajuk": "Peta tujuh kota",
+    "jejak": "JEJAK PARA IMAM",
+    "utara": "U",
+    "masuk": "Masuk kota",
+    "masukKe": "Masuk {{city}}",
+    "menuju": "Menuju ke",
+    "sebelum": "Kota sebelumnya",
+    "seterus": "Kota seterusnya",
+    "panduan": "Panduan",
+    "penuh": "Skrin penuh",
+    "kecilkan": "Keluar skrin penuh",
+    "tutup": "Kembali ke peta",
+    "koordinat": "{{lat}}° U · {{lon}}° T",
+    "cara": "Tekan masjid, nama kota atau tanda berlian untuk terus masuk. Anak panah membolehkan anda melihat setiap kota dahulu.",
+    "syarat": "Kota bermangga terbuka selepas tiga misi di kota sebelumnya selesai.",
+    "nota": "Tanda berlian menunjukkan letak kota. Masjid dibesarkan supaya mudah dilihat, dan laluan putus-putus hanya hiasan. Garis pantai dan sungai mengikut data moden Natural Earth; letak kota mengikut GeoNames dan tapak Fustat di Kaherah Lama. Miniatur ialah lukisan mercu tanda daripada pelbagai zaman, bukan replika zaman para imam.",
+    "wilayah": {
+      "hijaz": "Hijaz",
+      "iraq": "Iraq",
+      "syam": "Syam",
+      "mesir": "Mesir"
+    },
+    "alam": {
+      "mediterranean": "LAUT MEDITERRANEAN",
+      "merah": "LAUT MERAH",
+      "teluk": "TELUK PARSI",
+      "nil": "Sungai Nil",
+      "syam": "SYAM",
+      "iraq": "IRAQ",
+      "sinai": "SINAI",
+      "mesir": "MESIR",
+      "najd": "NAJD",
+      "hijaz": "HIJAZ"
+    },
+    "masjid": {
+      "madinah": "Masjid Nabawi",
+      "kufah": "Masjid Agung Kufah",
+      "makkah": "Masjidil Haram",
+      "basrah": "Masjid Jamek Basrah",
+      "damsyik": "Masjid Umawi",
+      "fustat": "Masjid ‘Amr ibn al-‘As",
+      "baghdad": "Masjid al-Mansur"
+    },
+    "imam": {
+      "madinah": "Nafi‘ dan Abu Ja‘far",
+      "kufah": "‘Asim, Hamzah dan al-Kisa’i",
+      "makkah": "Ibn Kathir al-Makki",
+      "basrah": "Abu ‘Amr dan Ya‘qub",
+      "damsyik": "Ibn ‘Amir al-Syami",
+      "fustat": "Warsy · Riwayat Nafi‘",
+      "baghdad": "Khalaf al-‘Asyir"
+    }
+  },
   "menu2": {
     "heroes": "Pilih watak",
     "comingSoonHero": "Pengembaraan {{name}} ke Madinah sedang dibina. Nantikan peringkat seterusnya."
@@ -380,30 +434,18 @@
       "fustat": "Fustat",
       "baghdad": "Baghdad"
     },
-    "cityNote": {
-      "madinah": "Tempat perjalanan bermula",
-      "kufah": "Pasar penyalin dan tiga halaqah",
-      "makkah": "Lembah dan khidmat kepada jemaah",
-      "basrah": "Bandar terusan dan surat untuk Tok",
-      "damsyik": "Dari bukit ke halaman masjid",
-      "fustat": "Mesir dan perjalanan Warsy",
-      "baghdad": "Bab pendek untuk imam kesepuluh"
-    },
     "travel": {
-      "title": "Peta Perjalanan",
       "prompt": "Buka peta perjalanan",
       "touch": "Peta",
       "board": "Papan perjalanan",
       "ask": "Mengembara ke kota lain",
       "here": "Anda di sini",
-      "go": "Berangkat ke {{city}}",
       "stay": "Kekal di sini",
       "locked": "Selesaikan misi di {{city}} dahulu.",
       "optional": "Bab pilihan",
       "done": "Selesai",
       "progress": "Misi {{n}}/3",
       "guest": "Tetamu boleh bermain di Madinah sahaja. Daftar akaun untuk mengembara ke kota lain; kemajuan anda ikut sekali.",
-      "note": "Lakaran peta. Jarak dan jalan bukan ukuran sebenar.",
       "preview": "Pratonton: semua kota dibuka"
     },
     "tawaf": {
@@ -905,6 +947,8 @@
       "tapSlot": "Ketik petak"
     },
     "leave": {
+      "peta": "Peta tujuh kota",
+      "petaInfo": "Tinggalkan kota ini dan pilih kota lain pada peta besar.",
       "menu": "Kembali ke menu utama",
       "menuInfo": "Tinggalkan kota dan kembali ke skrin pertama.",
       "heroes": "Tukar watak",

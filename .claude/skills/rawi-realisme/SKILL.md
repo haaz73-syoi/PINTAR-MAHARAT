@@ -10,6 +10,8 @@ Permintaan pengguna ialah $ARGUMENTS
 
 Ikut arahan pengguna, CLAUDE.md dan docs/GATES.md. Jawab dalam BM. Jika diminta semak, laksanakan semakan sahaja. Apabila tiada sasaran, mulakan dengan Hamzah dan Imran di pasar. Jika pengguna minta bina, lakukan perubahan kecil yang boleh dibandingkan dengan asas selepas semakan. Jangan timpa kerja orang lain. Jangan push, deploy atau hantar model dan rakaman ke luar tanpa arahan.
 
+Baca `docs/REALISME.md` dahulu (eksperimen lama, termasuk yang gagal) dan tambah rekod selepas setiap eksperimen. Istilah: `docs/ISTILAH.md`.
+
 ## Ujian asas
 
 1. Dari akar repo, semak git status dan baca tools/realisme/README.md. Kenal pasti model sebenar dalam src/world/madinah/characters.ts, Player.tsx dan Ramai.tsx. Semak sumber dan lesen sebelum mengubah aset.

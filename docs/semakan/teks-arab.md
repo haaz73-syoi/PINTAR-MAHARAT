@@ -794,3 +794,56 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 ## Tulisan pada Kaabah (26 Dis 2026)
 
 Senarai penuh ayat pada kiswah, sitarah dan pintu, dengan sumber ukuran: [kaabah.md](kaabah.md). Status: menunggu semakan.
+
+## Peta tujuh kota (28 Dis 2026, draf Claude)
+
+Nama masjid, nama imam dan nama tempat datang daripada peta rujukan pemilik; terjemahan Arab dan Inggeris ialah draf Claude. `semakan: belum`.
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `peta.tajuk` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
+| `peta.jejak` | JEJAK PARA IMAM | <span dir="rtl">على خُطى الأئمّة</span> | menunggu semakan |  |
+| `peta.utara` | U | <span dir="rtl">ش</span> | menunggu semakan |  |
+| `peta.masuk` | Masuk kota | <span dir="rtl">ادخل المدينة</span> | menunggu semakan |  |
+| `peta.masukKe` | Masuk {{city}} | <span dir="rtl">ادخل {{city}}</span> | menunggu semakan |  |
+| `peta.menuju` | Menuju ke | <span dir="rtl">في الطريق إلى</span> | menunggu semakan |  |
+| `peta.sebelum` | Kota sebelumnya | <span dir="rtl">المدينة السابقة</span> | menunggu semakan |  |
+| `peta.seterus` | Kota seterusnya | <span dir="rtl">المدينة التالية</span> | menunggu semakan |  |
+| `peta.panduan` | Panduan | <span dir="rtl">الدليل</span> | menunggu semakan |  |
+| `peta.penuh` | Skrin penuh | <span dir="rtl">ملء الشاشة</span> | menunggu semakan |  |
+| `peta.kecilkan` | Keluar skrin penuh | <span dir="rtl">الخروج من ملء الشاشة</span> | menunggu semakan |  |
+| `peta.tutup` | Kembali ke peta | <span dir="rtl">العودة إلى الخريطة</span> | menunggu semakan |  |
+| `peta.koordinat` | {{lat}}° U · {{lon}}° T | <span dir="rtl">⁦{{lat}}°⁩ شمالًا · ⁦{{lon}}°⁩ شرقًا</span> | menunggu semakan |  |
+| `peta.cara` | Tekan masjid, nama kota atau tanda berlian untuk terus masuk. Anak panah membolehkan anda melihat setiap kota dahulu. | <span dir="rtl">اضغط على المسجد أو اسم المدينة أو علامة المعيّن لتدخلها مباشرة. والسهمان يتيحان لك النظر إلى كل مدينة أولًا.</span> | menunggu semakan |  |
+| `peta.syarat` | Kota bermangga terbuka selepas tiga misi di kota sebelumnya selesai. | <span dir="rtl">تُفتح المدينة المقفلة بعد إكمال المهامّ الثلاث في المدينة التي قبلها.</span> | menunggu semakan |  |
+| `peta.nota` | Tanda berlian menunjukkan letak kota. Masjid dibesarkan supaya mudah dilihat, dan laluan putus-putus hanya hiasan. Garis pantai dan sungai mengikut data moden Natural Earth; letak kota mengikut GeoNames dan tapak Fustat di Kaherah Lama. Miniatur ialah lukisan mercu tanda daripada pelbagai zaman, bukan replika zaman para imam. | <span dir="rtl">علامة المعيّن تبيّن موقع المدينة. كُبّرت المساجد ليسهل رؤيتها، والطرق المتقطّعة للزينة فقط. السواحل والأنهار وفق بيانات Natural Earth الحديثة، ومواقع المدن وفق GeoNames وموقع الفسطاط في مصر القديمة. والمجسّمات رسوم لمعالم من عصور مختلفة، وليست نماذج مطابقة لعصر الأئمّة.</span> | menunggu semakan |  |
+| `peta.wilayah.hijaz` | Hijaz | <span dir="rtl">الحجاز</span> | menunggu semakan |  |
+| `peta.wilayah.iraq` | Iraq | <span dir="rtl">العراق</span> | menunggu semakan |  |
+| `peta.wilayah.syam` | Syam | <span dir="rtl">الشام</span> | menunggu semakan |  |
+| `peta.wilayah.mesir` | Mesir | <span dir="rtl">مصر</span> | menunggu semakan |  |
+| `peta.alam.mediterranean` | LAUT MEDITERRANEAN | <span dir="rtl">البحر المتوسّط</span> | menunggu semakan |  |
+| `peta.alam.merah` | LAUT MERAH | <span dir="rtl">البحر الأحمر</span> | menunggu semakan |  |
+| `peta.alam.teluk` | TELUK PARSI | <span dir="rtl">الخليج</span> | menunggu semakan |  |
+| `peta.alam.nil` | Sungai Nil | <span dir="rtl">نهر النيل</span> | menunggu semakan |  |
+| `peta.alam.syam` | SYAM | <span dir="rtl">الشام</span> | menunggu semakan |  |
+| `peta.alam.iraq` | IRAQ | <span dir="rtl">العراق</span> | menunggu semakan |  |
+| `peta.alam.sinai` | SINAI | <span dir="rtl">سيناء</span> | menunggu semakan |  |
+| `peta.alam.mesir` | MESIR | <span dir="rtl">مصر</span> | menunggu semakan |  |
+| `peta.alam.najd` | NAJD | <span dir="rtl">نجد</span> | menunggu semakan |  |
+| `peta.alam.hijaz` | HIJAZ | <span dir="rtl">الحجاز</span> | menunggu semakan |  |
+| `peta.masjid.madinah` | Masjid Nabawi | <span dir="rtl">المسجد النبوي</span> | menunggu semakan |  |
+| `peta.masjid.kufah` | Masjid Agung Kufah | <span dir="rtl">مسجد الكوفة الكبير</span> | menunggu semakan |  |
+| `peta.masjid.makkah` | Masjidil Haram | <span dir="rtl">المسجد الحرام</span> | menunggu semakan |  |
+| `peta.masjid.basrah` | Masjid Jamek Basrah | <span dir="rtl">جامع البصرة</span> | menunggu semakan |  |
+| `peta.masjid.damsyik` | Masjid Umawi | <span dir="rtl">الجامع الأموي</span> | menunggu semakan |  |
+| `peta.masjid.fustat` | Masjid ‘Amr ibn al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
+| `peta.masjid.baghdad` | Masjid al-Mansur | <span dir="rtl">جامع المنصور</span> | menunggu semakan |  |
+| `peta.imam.madinah` | Nafi‘ dan Abu Ja‘far | <span dir="rtl">نافع وأبو جعفر</span> | menunggu semakan |  |
+| `peta.imam.kufah` | ‘Asim, Hamzah dan al-Kisa’i | <span dir="rtl">عاصم وحمزة والكسائي</span> | menunggu semakan |  |
+| `peta.imam.makkah` | Ibn Kathir al-Makki | <span dir="rtl">ابن كثير المكي</span> | menunggu semakan |  |
+| `peta.imam.basrah` | Abu ‘Amr dan Ya‘qub | <span dir="rtl">أبو عمرو ويعقوب</span> | menunggu semakan |  |
+| `peta.imam.damsyik` | Ibn ‘Amir al-Syami | <span dir="rtl">ابن عامر الشامي</span> | menunggu semakan |  |
+| `peta.imam.fustat` | Warsy · Riwayat Nafi‘ | <span dir="rtl">ورش · الراوي عن نافع</span> | menunggu semakan |  |
+| `peta.imam.baghdad` | Khalaf al-‘Asyir | <span dir="rtl">خلف العاشر</span> | menunggu semakan |  |
+| `settings.leave.peta` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
+| `settings.leave.petaInfo` | Tinggalkan kota ini dan pilih kota lain pada peta besar. | <span dir="rtl">غادر هذه المدينة واختر غيرها من الخريطة الكبرى.</span> | menunggu semakan |  |

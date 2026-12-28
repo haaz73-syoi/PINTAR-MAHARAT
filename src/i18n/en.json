@@ -109,6 +109,60 @@
     "scene": "Scene {{n}} of {{total}}",
     "fiction": "A fictional story"
   },
+  "peta": {
+    "tajuk": "Map of the seven cities",
+    "jejak": "TRAILS OF THE IMAMS",
+    "utara": "N",
+    "masuk": "Enter city",
+    "masukKe": "Enter {{city}}",
+    "menuju": "On the way to",
+    "sebelum": "Previous city",
+    "seterus": "Next city",
+    "panduan": "Guide",
+    "penuh": "Full screen",
+    "kecilkan": "Leave full screen",
+    "tutup": "Back to the map",
+    "koordinat": "{{lat}}° N · {{lon}}° E",
+    "cara": "Press a mosque, a city’s name or its diamond to go straight in. The arrows let you look at each city first.",
+    "syarat": "A locked city opens once the three missions in the city before it are complete.",
+    "nota": "The diamond marks where the city lies. The mosques are drawn large so they are easy to see, and the dashed roads are only decoration. Coasts and rivers follow modern Natural Earth data; the cities follow GeoNames and the site of Fustat in Old Cairo. The miniatures are paintings of landmarks from different ages, not replicas of the imams’ time.",
+    "wilayah": {
+      "hijaz": "Hijaz",
+      "iraq": "Iraq",
+      "syam": "Syria",
+      "mesir": "Egypt"
+    },
+    "alam": {
+      "mediterranean": "MEDITERRANEAN SEA",
+      "merah": "RED SEA",
+      "teluk": "PERSIAN GULF",
+      "nil": "River Nile",
+      "syam": "SYRIA",
+      "iraq": "IRAQ",
+      "sinai": "SINAI",
+      "mesir": "EGYPT",
+      "najd": "NAJD",
+      "hijaz": "HIJAZ"
+    },
+    "masjid": {
+      "madinah": "The Prophet’s Mosque",
+      "kufah": "Great Mosque of Kufa",
+      "makkah": "The Sacred Mosque",
+      "basrah": "Great Mosque of Basra",
+      "damsyik": "Umayyad Mosque",
+      "fustat": "Mosque of ‘Amr ibn al-‘As",
+      "baghdad": "Mosque of al-Mansur"
+    },
+    "imam": {
+      "madinah": "Nafi‘ and Abu Ja‘far",
+      "kufah": "‘Asim, Hamzah and al-Kisa’i",
+      "makkah": "Ibn Kathir al-Makki",
+      "basrah": "Abu ‘Amr and Ya‘qub",
+      "damsyik": "Ibn ‘Amir al-Shami",
+      "fustat": "Warsh · narrator from Nafi‘",
+      "baghdad": "Khalaf al-‘Ashir"
+    }
+  },
   "menu2": {
     "heroes": "Choose character",
     "comingSoonHero": "{{name}}'s journey to Madinah is being built. Look out for the next stage."
@@ -380,30 +434,18 @@
       "fustat": "Fustat",
       "baghdad": "Baghdad"
     },
-    "cityNote": {
-      "madinah": "Where the journey begins",
-      "kufah": "The copyists' market and three study circles",
-      "makkah": "A valley in the service of its guests",
-      "basrah": "A city of canals and a letter for Grandfather",
-      "damsyik": "From the hills to the mosque courtyard",
-      "fustat": "Egypt and the journey of Warsh",
-      "baghdad": "A short chapter for the tenth imam"
-    },
     "travel": {
-      "title": "Travel Map",
       "prompt": "Open the travel map",
       "touch": "Map",
       "board": "Travel board",
       "ask": "Travel to another city",
       "here": "You are here",
-      "go": "Set out for {{city}}",
       "stay": "Stay here",
       "locked": "Complete the missions in {{city}} first.",
       "optional": "Optional chapter",
       "done": "Complete",
       "progress": "Missions {{n}}/3",
       "guest": "Guests can play in Madinah only. Register to travel to the other cities; your progress comes with you.",
-      "note": "A sketch map. Distances and roads are not to scale.",
       "preview": "Preview: every city is open"
     },
     "tawaf": {
@@ -905,6 +947,8 @@
       "tapSlot": "Tap a slot"
     },
     "leave": {
+      "peta": "Map of the seven cities",
+      "petaInfo": "Leave this city and choose another on the great map.",
       "menu": "Back to the main menu",
       "menuInfo": "Leave the city and return to the first screen.",
       "heroes": "Change character",

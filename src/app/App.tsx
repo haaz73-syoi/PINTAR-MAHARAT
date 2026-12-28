@@ -15,7 +15,7 @@ import './App.css'
 // The 3D world is heavy; load it after the interface so the menu appears at once.
 const DesertBackdrop = lazy(() => import('../world/DesertBackdrop'))
 const HeroSelect = lazy(() => import('../ui/heroes/HeroSelect').then((m) => ({ default: m.HeroSelect })))
-const WorldScreen = lazy(() => import('../ui/world/WorldScreen').then((m) => ({ default: m.WorldScreen })))
+const Perjalanan = lazy(() => import('../ui/peta/Perjalanan').then((m) => ({ default: m.Perjalanan })))
 const Settings = lazy(() => import('../ui/settings/Settings').then((m) => ({ default: m.Settings })))
 const Prologue = lazy(() => import('../ui/heroes/Prologue').then((m) => ({ default: m.Prologue })))
 
@@ -31,9 +31,10 @@ function useMenuArt() {
   return state
 }
 
-// Test builds only (emulators): open straight into Madinah with #dunia, for screenshots.
-if (import.meta.env.VITE_USE_EMULATORS === '1' && window.location.hash === '#dunia') {
-  useAppStore.getState().showWorld()
+// Test builds only (emulators): open straight into Madinah with #dunia, or at the map with #peta, for screenshots.
+if (import.meta.env.VITE_USE_EMULATORS === '1') {
+  if (window.location.hash === '#dunia') useAppStore.getState().showWorld()
+  if (window.location.hash === '#peta') useAppStore.getState().showPeta()
 }
 
 export function App() {
@@ -66,7 +67,7 @@ export function App() {
         <Suspense fallback={null}>
           {screen === 'heroes' && <HeroSelect />}
           {screen === 'prologue' && prologueHero && <Prologue hero={prologueHero} />}
-          {screen === 'world' && <WorldScreen />}
+          {(screen === 'peta' || screen === 'world') && <Perjalanan />}
         </Suspense>
       </div>
       <Suspense fallback={null}>{settings && <Settings />}</Suspense>

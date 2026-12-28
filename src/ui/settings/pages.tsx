@@ -150,6 +150,11 @@ function Game({ leave }: { leave: (then: () => void) => void }) {
         <Section title={t('settings.section.leave')} plain>
           <div className="ways">
             {inWorld && (
+              <Way name="leave.peta" about="petaInfo" icon={<Piece name="ikon-peta" />} onClick={() => leave(useAppStore.getState().showPeta)}>
+                {t('settings.leave.peta')}
+              </Way>
+            )}
+            {inWorld && (
               <Way name="leave.menu" about="menuInfo" icon={<Piece name="i-permainan" />} onClick={() => leave(useAppStore.getState().showMenu)}>
                 {t('settings.leave.menu')}
               </Way>

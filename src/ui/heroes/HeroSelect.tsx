@@ -61,7 +61,7 @@ export function HeroSelect() {
       if (save) {
         await m.playHero(uid, selected)
         await useSession.getState().refreshHeroes()
-        useAppStore.getState().showWorld()
+        useAppStore.getState().showPeta()
       } else {
         await m.startHero(uid, selected)
         await useSession.getState().refreshHeroes()
