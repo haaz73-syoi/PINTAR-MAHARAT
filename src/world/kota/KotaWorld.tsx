@@ -2,7 +2,8 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
-import { AssetBoundary, Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from '../madinah/Suasana'
+import { AssetBoundary, Diam } from '../jaga'
+import { Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from '../madinah/Suasana'
 import { dustColor, LANTERN_POWER, LIGHTS, OLD_POWER, type Light, usePhase, useSharpness } from '../madinah/cahaya'
 import { Dust } from '../madinah/Dust'
 import { LightPool, type Lamp } from '../madinah/LampPool'
@@ -110,9 +111,11 @@ export default function KotaWorld({ city }: { city: City }) {
         <WorldSound phase={phase} />
         <Ramai fill={light.fill} plan={people} />
         {!low && (
-          <Suspense fallback={null}>
-            <Effects full={sharp.effects} shade={1.2} />
-          </Suspense>
+          <Diam>
+            <Suspense fallback={null}>
+              <Effects full={sharp.effects} shade={1.2} />
+            </Suspense>
+          </Diam>
         )}
         <Jauh />
         <Warmup low={low} />

@@ -11,6 +11,7 @@ import { CHARACTERS } from './madinah/characters'
 import { NABAWI, STAGE_LIGHT, STAGE_SKY, STAGE_SUN } from './pentasLight'
 import { Platform, PLATFORM_HEIGHT } from './Platform'
 import { useGambar } from './gambar'
+import './cubaLagi'
 
 /*
  * The open court before Masjid Nabawi on a clear morning, where the four travellers wait: the same

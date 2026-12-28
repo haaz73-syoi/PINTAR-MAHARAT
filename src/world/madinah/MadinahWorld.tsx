@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { AssetBoundary, Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from './Suasana'
+import { AssetBoundary, Diam } from '../jaga'
+import { Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from './Suasana'
 import { LIGHTS, dustColor, usePhase, useSharpness } from './cahaya'
 import { Bab1World } from './bab1/Bab1World'
 import { MisiWorld } from '../misi/MisiWorld'
@@ -81,27 +82,27 @@ export default function MadinahWorld() {
         {/* The masjid's lanterns and gate lamps: a few lights, hung at the lamps nearest the player. */}
         <LampPool phase={phase} low={low} />
         <HouseLight phase={phase} />
-        <Suspense fallback={null}>
-          <Buildings />
-          <Gunung />
-          <MasjidModel />
-          <Gates phase={phase} />
-          <MasjidLamps phase={phase} />
-          <ShoeRacks />
-          <Pasar />
-          <Teduh />
-          <Serak />
-          <Doors />
-          <Khemah phase={phase} />
-          <Pelita phase={phase} />
-          <Ready part="city" />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AsetMadinah />
-          <TapakV2 />
-          <Ready part="places" />
-        </Suspense>
         <AssetBoundary>
+          <Suspense fallback={null}>
+            <Buildings />
+            <Gunung />
+            <MasjidModel />
+            <Gates phase={phase} />
+            <MasjidLamps phase={phase} />
+            <ShoeRacks />
+            <Pasar />
+            <Teduh />
+            <Serak />
+            <Doors />
+            <Khemah phase={phase} />
+            <Pelita phase={phase} />
+            <Ready part="city" />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AsetMadinah />
+            <TapakV2 />
+            <Ready part="places" />
+          </Suspense>
           <Suspense fallback={null}>
             <Player fill={light.fill} />
             {/* After the player, so what it carries follows the hand in the same frame. */}
@@ -120,9 +121,11 @@ export default function MadinahWorld() {
         <WorldSound phase={phase} />
         <Ramai fill={light.fill} plan={people} />
         {!low && (
-          <Suspense fallback={null}>
-            <Effects full={sharp.effects} />
-          </Suspense>
+          <Diam>
+            <Suspense fallback={null}>
+              <Effects full={sharp.effects} />
+            </Suspense>
+          </Diam>
         )}
         <Jauh />
         <Warmup low={low} />

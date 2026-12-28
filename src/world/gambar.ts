@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { JEDA } from './cubaLagi'
 
 /*
  * Pictures for the surfaces of the world. Every picture is loaded and sent to the graphics card once,
@@ -32,15 +33,26 @@ function once(t: THREE.Texture) {
 function load(url: string) {
   let one = loaded.get(url)
   if (!one) {
-    one = loader.loadAsync(url).then((t) => {
+    const cuba = (kali: number): Promise<THREE.Texture> =>
+      loader.loadAsync(url).catch(async () => {
+        if (kali >= JEDA.length) throw new Error(`Could not load ${url}: picture`)
+        await new Promise((go) => setTimeout(go, JEDA[kali]))
+        return cuba(kali + 1)
+      })
+    one = cuba(0).then((t) => {
       once(t)
       here.set(url, t)
       return t
     })
     loaded.set(url, one)
+    // Not remembered as failed for good: a later visit may ask again.
+    one.catch(() => loaded.delete(url))
   }
   return one
 }
+
+/** After a failed visit: let the pictures that would not come be asked for again. */
+export const lupaGagal = () => failed.clear()
 
 export function useGambar<T extends Senarai>(input: T): Hasil<T> {
   const list = urls(input)

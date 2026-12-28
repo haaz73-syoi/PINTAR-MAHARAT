@@ -8,6 +8,7 @@ import { playerPosition } from './playerState'
 import { useWorldReady } from './ready'
 import { stillRef } from '../ringan'
 import { Sedia } from '../Sedia'
+import { Diam } from '../jaga'
 
 /*
  * The other places of Madinah, from the owner's models (aset.ts). Each place has a light model
@@ -88,15 +89,17 @@ function Site({ l }: { l: Landmark }) {
         (eager ? (
           <Model url={l.model} cast receive show={near} />
         ) : (
-          <Suspense fallback={null}>
-            <Sedia
-              onReady={() => {
-                ready.current = true
-              }}
-            >
-              <Model url={l.model} cast receive show={near} />
-            </Sedia>
-          </Suspense>
+          <Diam url={l.model}>
+            <Suspense fallback={null}>
+              <Sedia
+                onReady={() => {
+                  ready.current = true
+                }}
+              >
+                <Model url={l.model} cast receive show={near} />
+              </Sedia>
+            </Suspense>
+          </Diam>
         ))}
     </group>
   )
@@ -109,9 +112,11 @@ function Backdrop({ l }: { l: Landmark }) {
   if (!opened) return null
   return (
     <group position={[x, y, z]}>
-      <Suspense fallback={null}>
-        <Model url={l.model} cast={false} receive={false} />
-      </Suspense>
+      <Diam url={l.model}>
+        <Suspense fallback={null}>
+          <Model url={l.model} cast={false} receive={false} />
+        </Suspense>
+      </Diam>
     </group>
   )
 }

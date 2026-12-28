@@ -6,6 +6,7 @@ import { ROCK_TEX, rockMaterial, type RockTex } from './gunungMaterial'
 import { useWorldReady } from './ready'
 import { useLowQuality } from './worldStore'
 import { useGambar } from '../gambar'
+import { Diam } from '../jaga'
 
 /** Jabal Uhud, Jabal Sila' and the low hills: seen from the town, and climbed (medan.ts). */
 function Peak({ id, material }: { id: Mountain; material: THREE.Material }) {
@@ -51,8 +52,12 @@ export function Gunung() {
       <LowHills material={material} />
       {opened && (
         <Suspense fallback={null}>
-          <Peak id="uhud" material={material} />
-          <Peak id="sila" material={material} />
+          <Diam url={MOUNTAINS.uhud.model}>
+            <Peak id="uhud" material={material} />
+          </Diam>
+          <Diam url={MOUNTAINS.sila.model}>
+            <Peak id="sila" material={material} />
+          </Diam>
         </Suspense>
       )}
     </group>

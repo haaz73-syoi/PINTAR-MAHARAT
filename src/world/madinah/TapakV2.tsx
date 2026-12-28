@@ -9,6 +9,7 @@ import { V2_SITES, type V2Site } from './tapakV2'
 import { beku, stillRef } from '../ringan'
 import { siapkan } from '../siap'
 import { useLowQuality } from './worldStore'
+import { Diam } from '../jaga'
 
 /*
  * The V2 places (tapakV2.ts), drawn: from afar a light shape made from the full model itself
@@ -279,11 +280,17 @@ function Site({ site }: { site: V2Site }) {
 
   return (
     <group position={[site.x, site.y, site.z]} rotation={[0, site.yaw, 0]}>
-      {site.farModel && <Far url={site.farModel} show={far} shared={site.shared} />}
+      {site.farModel && (
+        <Diam url={site.farModel}>
+          <Far url={site.farModel} show={far} shared={site.shared} />
+        </Diam>
+      )}
       {fetchNear && (
-        <Suspense fallback={null}>
-          <Near site={site} visible={nearShown} loaded={loaded} />
-        </Suspense>
+        <Diam url={site.model}>
+          <Suspense fallback={null}>
+            <Near site={site} visible={nearShown} loaded={loaded} />
+          </Suspense>
+        </Diam>
       )}
     </group>
   )

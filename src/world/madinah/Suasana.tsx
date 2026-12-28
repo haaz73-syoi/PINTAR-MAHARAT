@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
@@ -8,7 +8,7 @@ import type { Light } from './cahaya'
 import { inCountry } from './medan'
 import { cameraOverride, playerPosition } from './playerState'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
-import { useWorld, type Phase } from './worldStore'
+import { type Phase } from './worldStore'
 import { hantarGambar, mintaShader } from '../siap'
 
 /*
@@ -51,20 +51,6 @@ export function Exposure({ value }: { value: number }) {
     gl.toneMappingExposure = value
   })
   return null
-}
-
-/** If the character model cannot load, say so plainly instead of a blank world. */
-export class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch(error: unknown) {
-    useWorld.getState().setAssetError(String((error as Error)?.message ?? error))
-  }
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
 }
 
 /** One frame is several drawings (shadows, the world, the effects): count them together. */

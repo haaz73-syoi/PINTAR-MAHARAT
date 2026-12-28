@@ -2,6 +2,7 @@ import { useLoader } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useWorld } from './madinah/worldStore'
+import { lupaGagal } from './gambar'
 
 /*
  * After a file of the world could not be fetched: the loaders remember the failure for good, so the next
@@ -17,5 +18,6 @@ export function pulihAset() {
     useGLTF.clear(fail)
     useLoader.clear(THREE.TextureLoader, fail)
   }
+  lupaGagal()
   setAssetError(null)
 }

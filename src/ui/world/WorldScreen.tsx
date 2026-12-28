@@ -8,6 +8,7 @@ import { input, setPaused, setStick, setStickRun } from '../../world/madinah/inp
 import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
 import { isMosque } from '../../world/kota/kota'
+import { AssetBoundary } from '../../world/jaga'
 import { useMisi } from '../../world/misi/store'
 import { BackIcon, CamelIcon, HorseIcon, DoorIcon, RunIcon } from '../icons'
 import { TawafHud } from './TawafHud'
@@ -338,9 +339,10 @@ export function WorldScreen() {
 
   return (
     <div className="world">
-      <Suspense fallback={null}>
-        {open && known && (city ? <KotaWorld key={visit} city={city} /> : <MadinahWorld key={visit} />)}
-      </Suspense>
+      {/* Whatever goes wrong in the 3D world, the page stays and says so. */}
+      <AssetBoundary key={visit}>
+        <Suspense fallback={null}>{open && known && (city ? <KotaWorld city={city} /> : <MadinahWorld />)}</Suspense>
+      </AssetBoundary>
       <div className="world__hud kit" style={{ '--hud-size': hudSize / 100, '--hud-alpha': hudAlpha / 100 } as CSSProperties}>
         <HeroPlate />
         <ShoeChip />
@@ -375,7 +377,7 @@ export function WorldScreen() {
       </div>
       <Loading key={visit} />
       <AskPlace />
-      {(assetError || failed) && (failed ? <Problem message={t('world.cityError')} retry={() => void travel(place)} /> : <Problem message={t('world.assetError')} />)}
+      {(assetError || failed) && (failed ? <Problem message={t('world.cityError')} retry={() => void travel(place)} /> : <Problem message={t(assetError?.includes('/watak/') ? 'world.assetError' : 'world.cityError')} />)}
     </div>
   )
 }
