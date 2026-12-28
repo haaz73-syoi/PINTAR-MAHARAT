@@ -391,8 +391,8 @@ export const WORKERS: { x: number; z: number; face: number; model: ModelId; clip
   { x: -13.3, z: 167.7, face: -2.58, model: 'sulaiman', clip: 'Carry', holds: 'basket' },
 ]
 
-/** The people of Bab 1 (their solid posts and what they say belong to bab1/). */
-const STORY: { id: TargetId; model: ModelId; clip: Clip; tones?: Tones }[] = [
+/** The people of Bab 1 (their solid posts and what they say belong to bab1/; their portraits: tools/pentas/potret-orang.ts). */
+export const STORY: { id: TargetId; model: ModelId; clip: Clip; tones?: Tones }[] = [
   { id: 'penjaga', model: 'nabil', clip: 'Idle' },
   { id: 'tuan', model: 'imran', clip: 'Idle', tones: { robe: '#cbbd9e', cloth: '#6f5b46' } },
   { id: 'kain', model: 'imran', clip: 'Fold', tones: { robe: '#535c70', cloth: '#cfc3aa', skin: 0.86 } },

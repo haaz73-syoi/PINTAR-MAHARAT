@@ -10,6 +10,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { litByLamps } from '../bahanPasar'
+import { bual } from '../bual'
 import { EXTRA_SOLIDS } from '../collide'
 import { input } from '../input'
 import { HOUSE_OF_LEARNING, houseAt, insideHouse, type Box } from '../layout'
@@ -577,6 +578,7 @@ function Reach() {
     const st = useBab1.getState()
     const on = (st.status === 'ready' || st.status === 'local') && st.panel === null && !input.paused
     const hit = on ? nearest() : null
+    bual.bab1 = st.panel === 'talk' ? (PLACES.find((p) => p.person && p.id === st.target) ?? null) : null
     // A little ahead of an animal at the same distance: the caravan's people and the trough
     // stand among the camels and the horse, and should not be hard to reach.
     questNear.bab1 = hit ? hit.dist * QUEST_BIAS : Infinity
@@ -603,6 +605,7 @@ export function Bab1World() {
         if (i >= 0) EXTRA_SOLIDS.splice(i, 1)
       }
       questNear.bab1 = Infinity
+      bual.bab1 = null
     }
   }, [])
 

@@ -24,6 +24,8 @@ export const input = {
   interact: false,
   /** True while something is open over the world: the traveller stands still. */
   paused: false,
+  /** Told when `paused` may have changed (tetikus.ts gives the pointer back, or takes it). */
+  onPause: null as (() => void) | null,
 }
 
 /** How the camera answers a drag (Tetapan, Kawalan): 1 is the usual speed. */
@@ -66,6 +68,7 @@ export function setPaused(on: boolean, why: Wait = 'panel') {
   else waits.delete(why)
   input.paused = waits.size > 0
   sync()
+  input.onPause?.()
 }
 
 export function setStickRun(on: boolean) {
@@ -117,8 +120,17 @@ export function attachKeyboard() {
   }
 }
 
+/** Turns the view by so many pixels, k radians each. */
+export function turnView(dx: number, dy: number, k: number) {
+  k *= lookFeel.speed
+  input.yaw -= dx * k
+  // Below zero the player looks up (sky, domes, minarets); see Player.tsx.
+  input.pitch = Math.min(1.05, Math.max(LOOK_UP_MIN, input.pitch + dy * k * (lookFeel.invert ? -0.7 : 0.7)))
+}
+
 /**
- * Drag anywhere on the world to look around (mouse or a finger off the joystick).
+ * Drag anywhere on the world to look around (a finger off the joystick, or a mouse button held; a mouse
+ * alone does it too: tetikus.ts).
  * Mouse wheel / two-finger trackpad scroll, or pinching with two fingers, zooms in and
  * out, right up to the character's face.
  */
@@ -130,7 +142,8 @@ export function attachLook(el: HTMLElement) {
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
   const start = (e: PointerEvent) => {
-    if (pts.size >= 2) return
+    // The pointer is held (tetikus.ts): a button pressed is no drag.
+    if (pts.size >= 2 || document.pointerLockElement) return
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     el.setPointerCapture(e.pointerId)
     if (pts.size === 2) pinch = spread()
@@ -148,10 +161,7 @@ export function attachLook(el: HTMLElement) {
       pinch = d
       return
     }
-    const k = 0.0055 * lookFeel.speed
-    input.yaw -= dx * k
-    // Below zero the player looks up (sky, domes, minarets); see Player.tsx.
-    input.pitch = Math.min(1.05, Math.max(LOOK_UP_MIN, input.pitch + dy * k * (lookFeel.invert ? -0.7 : 0.7)))
+    turnView(dx, dy, 0.0055)
   }
   const end = (e: PointerEvent) => {
     pts.delete(e.pointerId)

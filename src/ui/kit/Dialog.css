@@ -1,0 +1,770 @@
+/*
+ * The dialogue box after RAWI-Dialog.html (the owner, 28 Dec 2026). One --c is a hundredth of the
+ * drawing's width, whatever the window; words never shrink below what a phone can show. Each moving
+ * part (the words) lies on a layer of its own, so writing them out never repaints the frame.
+ */
+@import '@fontsource/lora/latin-400.css';
+@import '@fontsource/lora/latin-700.css';
+@import '@fontsource/jost/latin-400.css';
+@import '@fontsource/jost/latin-600.css';
+
+.dlg {
+  --c: min(1vw, 1.7778vh);
+  --loyang: linear-gradient(120deg, #885320, #f7d388 12%, #ae732a 22%, #fff1b0 39%, #ab6d2c 57%, #f4c871 72%, #885320 89%, #ffdc8c);
+  --zamrud: linear-gradient(120deg, #082a24, #175546 48%, #062f29);
+  --tulisan: 'Lora', 'Amiri', Georgia, serif;
+  --papar: 'Jost', 'Amiri', sans-serif;
+  --tepi: max(3.5 * var(--c), 0.8rem);
+  --mula: calc(16 * var(--c));
+
+  pointer-events: auto;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  color: #392214;
+  background: linear-gradient(rgb(18 12 7 / 0.63), transparent 21%, transparent 60%, rgb(22 13 7 / 0.73));
+  animation: dlg-masuk 0.3s var(--ease-out) both;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes dlg-masuk {
+  from {
+    opacity: 0;
+  }
+}
+
+.dlg svg {
+  display: block;
+}
+
+.dlg__lukisan {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* While people talk, the screen is theirs: the rest of the HUD steps back. */
+.world__hud:has(> .dlg) > :not(.dlg, .b1toast, .b1sleep, .world__problem) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
+}
+
+.world__hud:has(> .dlg) > .b1toast {
+  z-index: 5;
+  top: max(12%, 4.2rem);
+  bottom: auto;
+}
+
+/* ---------------------------------------------------------------- the mark and the city */
+.dlg__jenama {
+  position: absolute;
+  top: max(calc(2 * var(--c)), env(safe-area-inset-top));
+  inset-inline-start: max(var(--tepi), env(safe-area-inset-left), env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: calc(0.7 * var(--c));
+  color: #ffedbe;
+  filter: drop-shadow(0 2px 4px rgb(40 18 2 / 0.75));
+}
+
+.dlg__jenama > svg {
+  width: max(calc(4.2 * var(--c)), 2.1rem);
+}
+
+.dlg__jenama > div {
+  display: grid;
+  justify-items: center;
+}
+
+/* The owner's logo, shown from the first letter to the last: its motto is too fine to read this small. */
+.dlg__logo {
+  position: relative;
+  display: block;
+  width: max(calc(11.6 * var(--c)), 5.6rem);
+  aspect-ratio: 1160 / 462;
+  overflow: hidden;
+}
+
+.dlg__logo img {
+  position: absolute;
+  left: -23.4%;
+  top: -3%;
+  width: 149.5%;
+  max-width: none;
+}
+
+.dlg__jenama b {
+  margin-top: 0.15em;
+  padding-inline-start: 0.36em;
+  font: 400 max(calc(1 * var(--c)), 0.62rem) / 1.2 var(--papar);
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px #371c02;
+}
+
+/* ---------------------------------------------------------------- the task */
+.dlg__tugas {
+  position: absolute;
+  top: max(calc(2.1 * var(--c)), env(safe-area-inset-top));
+  inset-inline-end: max(var(--tepi), env(safe-area-inset-left), env(safe-area-inset-right));
+  width: max(calc(29 * var(--c)), 16rem);
+  filter: drop-shadow(0 calc(0.24 * var(--c)) calc(0.25 * var(--c)) rgb(37 21 4 / 0.67));
+}
+
+.dlg__plat,
+.dlg__plat > div {
+  clip-path: polygon(0 12%, 3% 0, 97% 0, 100% 12%, 100% 88%, 97% 100%, 3% 100%, 0 88%);
+}
+
+.dlg__plat {
+  padding: max(calc(0.18 * var(--c)), 1.5px);
+  background: var(--loyang);
+}
+
+.dlg__plat > div {
+  min-height: calc(6 * var(--c));
+  display: grid;
+  align-content: center;
+  padding-block: calc(0.95 * var(--c));
+  padding-inline: calc(4.7 * var(--c)) calc(1.2 * var(--c));
+  background: linear-gradient(100deg, rgb(6 41 34 / 0.98), rgb(10 56 47 / 0.93), rgb(9 36 31 / 0.97));
+  box-shadow: inset 0 0 0 max(calc(0.16 * var(--c)), 1px) #391f0e;
+}
+
+.dlg__tugas b {
+  font: 700 max(calc(1.5 * var(--c) * var(--t)), 0.82rem) / 1.3 var(--tulisan);
+  color: #ffe19f;
+}
+
+.dlg__tugas p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0.1em 0 0;
+  font: 400 max(calc(1.25 * var(--c) * var(--t)), 0.74rem) / 1.35 var(--papar);
+  color: #fff5d7;
+}
+
+.dlg__lencana {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(-2.4 * var(--c));
+  width: calc(6.2 * var(--c));
+  transform: translateY(-50%);
+  filter: drop-shadow(0 2px 3px #1e0f00);
+}
+
+.dlg__tugas[data-baharu='true'] {
+  animation: dlg-denyut 0.7s ease both;
+}
+
+@keyframes dlg-denyut {
+  40% {
+    transform: scale(1.055);
+    filter: brightness(1.45);
+  }
+}
+
+/* ---------------------------------------------------------------- the box */
+.dlg__kotak {
+  position: absolute;
+  bottom: max(calc(3.8 * var(--c)), env(safe-area-inset-bottom));
+  left: 50%;
+  width: 86vw;
+  min-height: calc(12.6 * var(--c));
+  max-height: calc(100% - 15.5 * var(--c));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(2.7 * var(--c)) calc(1.15 * var(--c));
+  padding-inline: var(--mula) calc(5.4 * var(--c));
+  animation: dlg-naik 0.36s var(--ease-out) both;
+}
+
+.dlg[data-potret='false'] {
+  --mula: calc(4.6 * var(--c));
+}
+
+@keyframes dlg-naik {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1.1rem);
+  }
+}
+
+.dlg__bingkai {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 calc(0.35 * var(--c)) calc(0.56 * var(--c)) rgb(20 14 6 / 0.8));
+}
+
+.dlg__bingkai i {
+  --s: calc(1 * var(--c));
+
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 var(--s), var(--s) 0, calc(100% - var(--s)) 0, 100% var(--s), 100% calc(100% - var(--s)), calc(100% - var(--s)) 100%, var(--s) 100%, 0 calc(100% - var(--s)));
+  background: var(--loyang);
+}
+
+.dlg__bingkai i i {
+  inset: max(calc(0.24 * var(--c)), 2px);
+  background: linear-gradient(55deg, #051f1b, #164536, #04231b);
+}
+
+.dlg__bingkai i i i {
+  inset: max(calc(0.36 * var(--c)), 3px);
+  color: #895220;
+  background: radial-gradient(ellipse at 40% 20%, rgb(255 242 211 / 0.72) 4%, rgb(245 226 184 / 0.62) 62%, rgb(214 178 114 / 0.62) 100%), url('/hud/perkamen.webp') center / cover, #f2dfb6;
+  box-shadow:
+    inset 0 0 0 calc(0.12 * var(--c)) #3e2412,
+    inset 0 0 0 calc(0.27 * var(--c)) #ebbd69,
+    inset 0 0 0 calc(0.34 * var(--c)) #744921,
+    inset 0 0 calc(1.5 * var(--c)) rgb(114 55 18 / 0.5);
+}
+
+/* The lace of stars, fading in towards the far side. */
+.dlg__bingkai i i i::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 18%;
+  background: url('/dialog/renda.svg') 0 0 / calc(4.2 * var(--c));
+  opacity: 0.18;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+.dlg__bingkai i i i:dir(rtl)::before {
+  mask-image: linear-gradient(-90deg, transparent, #000);
+}
+
+.dlg__bingkai svg {
+  position: absolute;
+  top: calc(0.41 * var(--c));
+  inset-inline-end: calc(0.41 * var(--c));
+  width: calc(3.4 * var(--c));
+}
+
+.dlg__bingkai svg + svg {
+  top: auto;
+  bottom: calc(0.41 * var(--c));
+  transform: scaleY(-1);
+}
+
+.dlg__bingkai svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.dlg__bingkai svg + svg:dir(rtl) {
+  transform: scale(-1);
+}
+
+/* ---------------------------------------------------------------- who is speaking */
+.dlg__potret {
+  position: absolute;
+  top: calc(-2.2 * var(--c));
+  inset-inline-start: calc(1.7 * var(--c));
+  width: calc(12 * var(--c));
+  height: calc(14.8 * var(--c));
+  filter: drop-shadow(0 calc(0.2 * var(--c)) calc(0.2 * var(--c)) rgb(56 35 9 / 0.6));
+}
+
+.dlg__potret > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dlg__muka {
+  position: absolute;
+  inset: 8% 9% 11%;
+  clip-path: url(#dlg-gerbang);
+  background: url('/dialog/latar.webp') center / cover, #d9a25f;
+}
+
+.dlg__muka img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 96%;
+  object-fit: cover;
+  object-position: 50% 0;
+  animation: dlg-muka 0.3s ease both;
+}
+
+/* Always turned to the words. */
+.dlg__muka:dir(rtl) img {
+  scale: -1 1;
+}
+
+@keyframes dlg-muka {
+  from {
+    opacity: 0;
+  }
+}
+
+.dlg__nama {
+  position: absolute;
+  top: calc(-1.75 * var(--c));
+  inset-inline-start: calc(14.8 * var(--c));
+  max-width: calc(100% - 24 * var(--c));
+  margin: 0;
+  filter: drop-shadow(0 calc(0.18 * var(--c)) calc(0.1 * var(--c)) rgb(58 32 10 / 0.65));
+}
+
+.dlg[data-potret='false'] .dlg__nama {
+  inset-inline-start: calc(3 * var(--c));
+}
+
+.dlg__nama::before,
+.dlg__nama > span {
+  --s: calc(1.4 * var(--c));
+
+  clip-path: polygon(0 50%, var(--s) 0, calc(100% - var(--s)) 0, 100% 50%, calc(100% - var(--s)) 100%, var(--s) 100%);
+}
+
+.dlg__nama::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--loyang);
+}
+
+.dlg__nama > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1.1 * var(--c));
+  min-width: calc(17 * var(--c));
+  min-height: calc(3.1 * var(--c));
+  margin: max(calc(0.19 * var(--c)), 1.5px);
+  padding: calc(0.35 * var(--c)) calc(2.1 * var(--c));
+  font: 700 max(calc(1.48 * var(--c) * var(--t)), 0.84rem) / 1.3 var(--tulisan);
+  color: #ffe2a0;
+  text-shadow: 0 0.1em 0.15em #000;
+  background: var(--zamrud);
+}
+
+.dlg__nama > span::before,
+.dlg__nama > span::after {
+  content: '';
+  flex: none;
+  width: 0.43em;
+  height: 0.43em;
+  background: #f4cb73;
+  transform: rotate(45deg);
+}
+
+.dlg__nama small {
+  font: 400 0.82em / 1.3 var(--papar);
+  color: #f3e6c4;
+}
+
+.dlg__tutup {
+  position: absolute;
+  top: calc(-1.35 * var(--c));
+  inset-inline-end: calc(2.6 * var(--c));
+  display: grid;
+  place-items: center;
+  width: max(calc(2.7 * var(--c)), 1.7rem);
+  aspect-ratio: 1;
+  color: #ffe2a0;
+  background: radial-gradient(circle at 40% 30%, #1d5f4e, #062f29 75%);
+  border: max(calc(0.16 * var(--c)), 1.5px) solid #d9a655;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #4a2b0f, 0 calc(0.2 * var(--c)) calc(0.4 * var(--c)) rgb(40 20 5 / 0.6);
+}
+
+/* A thumb finds it without looking. */
+.dlg__tutup::after {
+  content: '';
+  position: absolute;
+  inset: -0.6rem;
+}
+
+.dlg__tutup svg {
+  width: 78%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* ---------------------------------------------------------------- the words */
+.dlg__isi {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(137 82 32 / 0.6) transparent;
+}
+
+.dlg__kata {
+  position: relative;
+  margin: 0;
+  font: 400 max(calc(1.86 * var(--c) * var(--t)), 0.98rem) / 1.38 var(--tulisan);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  text-wrap: pretty;
+}
+
+:root[lang='ar'] .dlg__kata {
+  font-size: max(calc(1.95 * var(--c) * var(--t)), 1.06rem);
+  line-height: 1.75;
+}
+
+.dlg__baki {
+  visibility: hidden;
+}
+
+/* For screen readers: the whole speech at once. */
+.dlg__baca {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dlg__bawah {
+  display: grid;
+  gap: calc(0.7 * var(--c));
+  padding: calc(0.8 * var(--c)) 2px 2px;
+  font: 400 max(calc(1.35 * var(--c) * var(--t)), 0.82rem) / 1.4 var(--papar);
+  animation: dlg-masuk 0.3s ease both;
+}
+
+/* ---------------------------------------------------------------- what may be asked */
+.dlg__soalan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(0.6 * var(--c)) calc(0.8 * var(--c));
+}
+
+.dlg__soalan[data-n='1'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dlg__soalan[data-n='3'],
+.dlg__soalan[data-n='5'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dlg__soalan button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: max(calc(3.1 * var(--c)), 2.3rem);
+  padding-block: 0.3em;
+  padding-inline: 2em 0.8em;
+  text-align: start;
+  color: #3f2410;
+  background: linear-gradient(100deg, rgb(255 250 232 / 0.85), rgb(255 243 212 / 0.42));
+  border: 1px solid rgb(166 108 39 / 0.62);
+  border-radius: calc(0.35 * var(--c));
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dlg__soalan button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.85em;
+  width: 0.42em;
+  height: 0.42em;
+  background: #b4782c;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.dlg__soalan b {
+  font: 600 1em / 1.3 var(--papar);
+}
+
+.dlg__soalan small {
+  font: 400 0.87em / 1.3 var(--papar);
+  color: #6d4a27;
+}
+
+.dlg__soalan button:hover:not(:disabled) {
+  background: linear-gradient(100deg, #fffaf0, rgb(255 246 222 / 0.8));
+  border-color: #175546;
+}
+
+.dlg__soalan button[data-sudah] b {
+  font-weight: 400;
+  color: #6d4a27;
+}
+
+.dlg__soalan button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dlg__soalan button[data-utama] {
+  color: #ffe5ab;
+  background: var(--zamrud);
+  border-color: #be924c;
+}
+
+.dlg__soalan button[data-utama]::before {
+  background: #f4cb73;
+}
+
+.dlg__soalan button[data-utama] small {
+  color: #eadfb9;
+}
+
+.dlg__soalan button[data-salah] {
+  background: linear-gradient(100deg, #f3cdb6, #ecbda1);
+  border-color: #a2482a;
+}
+
+/* ---------------------------------------------------------------- what lies under the words */
+.dlg__sebab {
+  margin: 0;
+  padding: 0.45em 0.9em;
+  background: rgb(255 249 230 / 0.6);
+  border-inline-start: calc(0.3 * var(--c)) solid #b4782c;
+  border-radius: calc(0.25 * var(--c));
+}
+
+.dlg__sebab p {
+  margin: 0;
+}
+
+.dlg__sebab p + p {
+  margin-top: 0.25em;
+  color: #6d4a27;
+}
+
+.dlg__catatan {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0.5em 1em 0.6em;
+  text-align: center;
+  background: url('/hud/perkamen.webp') center / cover, #efdcb1;
+  border: 1px solid #b98a48;
+  box-shadow: inset 0 0 0 calc(0.22 * var(--c)) rgb(255 246 220 / 0.7), 0 calc(0.15 * var(--c)) calc(0.4 * var(--c)) rgb(60 30 8 / 0.35);
+}
+
+.dlg__catatan small {
+  font: 400 0.82em / 1.3 var(--papar);
+  color: #7d5426;
+}
+
+.dlg__catatan b {
+  font: 700 1.12em / 1.35 var(--tulisan);
+}
+
+/* A stall's goods, laid out side by side. */
+.dlg .b1goods {
+  grid-template-columns: repeat(auto-fit, minmax(max(calc(21 * var(--c)), 12.5rem), 1fr));
+  gap: calc(0.6 * var(--c));
+}
+
+.dlg .b1goods li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1em 0.7em;
+  padding: 0.4em 0.5em 0.4em 0.8em;
+  padding-inline: 0.8em 0.5em;
+  background: linear-gradient(100deg, rgb(255 250 232 / 0.85), rgb(255 243 212 / 0.42));
+  border: 1px solid rgb(166 108 39 / 0.62);
+  border-radius: calc(0.35 * var(--c));
+}
+
+.dlg .b1goods__name b {
+  font: 600 1em / 1.3 var(--papar);
+}
+
+.dlg .b1goods__name small,
+.dlg .b1small {
+  font: 400 0.87em / 1.3 var(--papar);
+  color: #6d4a27;
+}
+
+.dlg .b1goods__price {
+  grid-area: 2 / 1;
+  font: 600 1em / 1.3 var(--papar);
+  color: #8a4c12;
+}
+
+.dlg .b1goods .b1action {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  min-height: max(calc(2.5 * var(--c)), 2rem);
+  padding: 0.2em 1.1em;
+  font: 600 1em / 1.2 var(--papar);
+  color: #ffe5ab;
+  background: var(--zamrud);
+  border: 1px solid #be924c;
+  border-radius: 0.25em;
+}
+
+.dlg .b1goods .b1action:disabled {
+  color: #7d5a30;
+  background: transparent;
+  border-color: rgb(166 108 39 / 0.45);
+}
+
+.dlg .b1money {
+  margin: 0;
+  font: 600 1em / 1.3 var(--papar);
+  color: #603a18;
+}
+
+.dlg .b1money img {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.dlg .b1note {
+  font: 400 1em / 1.45 var(--tulisan);
+  background: rgb(255 249 230 / 0.7);
+  border: 1px solid #b98a48;
+}
+
+/* ---------------------------------------------------------------- the way on */
+.dlg__nav {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(0.5 * var(--c)) calc(1.2 * var(--c));
+  padding-top: calc(0.7 * var(--c));
+}
+
+.dlg__garis {
+  flex: 1 1 8rem;
+  display: flex;
+  align-items: center;
+  color: #956028;
+  opacity: 0.71;
+}
+
+.dlg__garis::before,
+.dlg__garis::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a66c27);
+}
+
+.dlg__garis::after {
+  transform: scaleX(-1);
+}
+
+.dlg__garis svg {
+  width: calc(5.9 * var(--c));
+  margin: 0 calc(0.2 * var(--c));
+}
+
+.dlg__butang {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.56em;
+  min-height: max(calc(2.6 * var(--c)), 2rem);
+  padding: 0.2em 0.5em;
+  font: 400 max(calc(1.33 * var(--c) * var(--t)), 0.84rem) / 1.25 var(--papar);
+  letter-spacing: 0.03em;
+  text-align: start;
+  color: #603a18;
+}
+
+:root[lang='ar'] .dlg__butang {
+  letter-spacing: 0;
+}
+
+.dlg__butang::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem -0.2rem;
+}
+
+.dlg__butang svg {
+  flex: none;
+  width: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+
+.dlg__butang svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.dlg__butang:hover {
+  color: #08604a;
+}
+
+.dlg__butang:active {
+  transform: translateY(1px);
+}
+
+.dlg__butang[data-utama] {
+  font-weight: 600;
+  color: #134b3c;
+}
+
+.dlg__butang[data-utama]:not([data-terus]) {
+  padding: 0.26em 1.25em;
+  color: #ffe5ab;
+  background: var(--zamrud);
+  border-radius: 0.25em;
+  box-shadow: 0 0 0 1px #be924c, 0 1px 3px #4a2506;
+}
+
+.dlg__butang[data-utama]:not([data-terus]):hover {
+  filter: brightness(1.24);
+}
+
+.dlg__butang:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dlg button:focus-visible {
+  outline: 2px solid #ab7429;
+  outline-offset: 2px;
+}
+
+/* What scrolls would cut an outline that lies outside it. */
+.dlg__isi button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------------------------------------------------------------- phones held sideways */
+@media (max-height: 500px) {
+  .dlg__kotak {
+    bottom: max(0.7rem, env(safe-area-inset-bottom));
+    width: 92vw;
+    max-height: calc(100% - 5.4rem);
+    padding-block: calc(2.9 * var(--c)) 0.45rem;
+  }
+
+  .dlg__nav {
+    padding-top: 0.2rem;
+  }
+
+  .dlg__jenama {
+    top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  .dlg__tugas {
+    top: max(0.5rem, env(safe-area-inset-top));
+  }
+}

@@ -14,7 +14,7 @@
   "howTo": {
     "title": "Cara bermain",
     "move": "Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin.",
-    "look": "Lihat sekeliling: seret dengan tetikus atau jari.",
+    "look": "Lihat sekeliling: gerakkan tetikus, atau seret dengan jari.",
     "interact": "Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya.",
     "journal": "Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul."
   },
@@ -316,7 +316,7 @@
       "masjid": "Berjalan dengan tenang di dalam masjid.",
       "baqi": "Tanah perkuburan: berjalan dengan tenang dan hormat."
     },
-    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · gerakkan tetikus untuk melihat sekeliling · tahan Alt untuk penunjuk tetikus · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",
     "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu · butang Naik/Turun dekat unta atau kuda",
     "run": "Lari",
     "doorOpen": "Buka pintu",
@@ -350,6 +350,7 @@
       "tembikar": "Tembikar"
     },
     "open": "Buka",
+    "next": "Seterusnya",
     "close": "Tutup",
     "time": {
       "label": "Waktu",
@@ -841,7 +842,7 @@
       },
       "look": {
         "label": "Kelajuan Kamera",
-        "info": "Berapa laju pandangan berpusing apabila anda menyeret."
+        "info": "Berapa laju pandangan berpusing apabila anda menggerakkan tetikus atau menyeret jari."
       },
       "invertY": {
         "label": "Songsangkan Atas dan Bawah",
@@ -926,6 +927,7 @@
       "walk": "Berjalan",
       "run": "Berlari",
       "look": "Lihat sekeliling",
+      "pointer": "Penunjuk tetikus (tahan)",
       "zoom": "Zum",
       "act": "Buka pintu, naik dan turun tunggangan",
       "map": "Peta besar",
@@ -935,7 +937,7 @@
       "tasks": "Tugasan",
       "hint": "Petunjuk",
       "settings": "Tetapan",
-      "dragMouse": "Seret tetikus",
+      "dragMouse": "Gerakkan tetikus",
       "wheel": "Roda, + dan −",
       "arrows": "W A S D atau anak panah",
       "stick": "Kayu bedik",

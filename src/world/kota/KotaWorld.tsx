@@ -14,6 +14,7 @@ import { Ramai } from '../madinah/Ramai'
 import { Serak } from '../madinah/Serak'
 import { WorldSound } from '../madinah/WorldSound'
 import { attachKeyboard, attachLook } from '../madinah/input'
+import { attachTetikus } from '../madinah/tetikus'
 import { useUndrawn } from '../madinah/still'
 import { MisiWorld } from '../misi/MisiWorld'
 import { boardOf } from '../misi/tempat'
@@ -59,6 +60,7 @@ export default function KotaWorld({ city }: { city: City }) {
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+  useEffect(() => (wrap.current ? attachTetikus(wrap.current) : undefined), [])
   useEffect(() => () => useWorldReady.getState().reset(), [])
 
   const { spawn } = city.here

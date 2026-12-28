@@ -14,7 +14,7 @@
   "howTo": {
     "title": "How to play",
     "move": "Move: WASD or arrow keys, or the on-screen stick.",
-    "look": "Look around: drag with the mouse or your finger.",
+    "look": "Look around: move the mouse, or drag with your finger.",
     "interact": "Interact: press E near a glowing person or object.",
     "journal": "Journal: press J to reread the records you have collected."
   },
@@ -316,7 +316,7 @@
       "masjid": "Walk calmly inside the mosque.",
       "baqi": "A cemetery: walk calmly and respectfully."
     },
-    "hintKeys": "W A S D or arrow keys to walk · Shift to run · drag to look around · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · move the mouse to look around · hold Alt for the mouse pointer · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
     "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door · Ride/Get off button near a camel or horse",
     "run": "Run",
     "doorOpen": "Open the door",
@@ -350,6 +350,7 @@
       "tembikar": "Pottery"
     },
     "open": "Open",
+    "next": "Next",
     "close": "Close",
     "time": {
       "label": "Time",
@@ -841,7 +842,7 @@
       },
       "look": {
         "label": "Camera Speed",
-        "info": "How fast the view turns when you drag."
+        "info": "How fast the view turns when you move the mouse or drag your finger."
       },
       "invertY": {
         "label": "Invert Up and Down",
@@ -926,6 +927,7 @@
       "walk": "Walk",
       "run": "Run",
       "look": "Look around",
+      "pointer": "Mouse pointer (hold)",
       "zoom": "Zoom",
       "act": "Open doors, get on and off a mount",
       "map": "Whole map",
@@ -935,7 +937,7 @@
       "tasks": "Tasks",
       "hint": "Hint",
       "settings": "Settings",
-      "dragMouse": "Drag the mouse",
+      "dragMouse": "Move the mouse",
       "wheel": "Wheel, + and −",
       "arrows": "W A S D or arrow keys",
       "stick": "Thumb stick",

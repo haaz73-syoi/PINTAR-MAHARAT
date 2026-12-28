@@ -135,12 +135,6 @@
   color: var(--vellum-dim);
 }
 
-.b1row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 .b1action {
   justify-self: start;
   min-height: 2.6rem;
@@ -163,10 +157,6 @@
 .b1action--small {
   min-height: 2.3rem;
   padding-block: 0.3rem;
-}
-
-.b1action[data-wrong='true'] {
-  background: linear-gradient(180deg, #e0a48f, #b5684f);
 }
 
 .b1money {
@@ -226,52 +216,6 @@
   font-size: var(--step--1);
   color: var(--mihrab-bright);
   white-space: nowrap;
-}
-
-.b1clue {
-  display: grid;
-  gap: 0.4rem;
-  padding: 0.5rem 0.6rem;
-  border-inline-start: 2px solid var(--mihrab);
-  background: rgb(198 161 91 / 0.07);
-  border-radius: 6px;
-}
-
-.b1quiz {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.b1quiz__q {
-  margin: 0;
-  font: 500 var(--step-0) / 1.4 var(--font-body);
-}
-
-.b1quiz__choices {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.b1quiz__choices .b1action {
-  justify-self: stretch;
-  text-align: start;
-}
-
-.b1quiz__why {
-  padding: 0.5rem 0.7rem;
-  font-size: var(--step--1);
-  background: rgb(201 120 91 / 0.12);
-  border: 1px solid rgb(201 120 91 / 0.5);
-  border-radius: 8px;
-}
-
-.b1quiz__why p {
-  margin: 0;
-}
-
-.b1quiz__why p + p {
-  margin-top: 0.3rem;
-  color: var(--vellum-dim);
 }
 
 .b1note {
@@ -384,10 +328,6 @@
 
   .b1goods li {
     padding: 0.3rem 0.5rem;
-  }
-
-  .b1clue {
-    padding: 0.35rem 0.5rem;
   }
 
   .b1action {

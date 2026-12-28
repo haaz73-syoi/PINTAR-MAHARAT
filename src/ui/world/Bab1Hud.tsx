@@ -1,7 +1,8 @@
 /*
- * Bab 1 on screen: the E / tap prompt; short messages; and the panels (talk, shops, halaqah,
- * writing desk, Timeline, Book, Items). What shows while walking is in Hud.tsx. Every panel
- * works with the keyboard (Tab, Enter, Esc) and by touch, and gives movement back on closing.
+ * Bab 1 on screen: the E / tap prompt; short messages; talking, shops, the halaqah and the writing
+ * desk (all in the dialogue box, kit/Dialog.tsx); and the panels Timeline, Book and Items. What
+ * shows while walking is in Hud.tsx. Every panel works with the keyboard (Tab, Enter, Esc) and by
+ * touch, and gives movement back on closing.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
@@ -12,6 +13,7 @@ import * as R from '../../world/madinah/bab1/state'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { useWorldReady } from '../../world/madinah/ready'
 import { CloseIcon, DoorIcon, UserIcon } from '../icons'
+import { Dialog, Pilih, Soalan } from '../kit/Dialog'
 import { Piece } from '../kit/Piece'
 import './Bab1Hud.css'
 
@@ -145,14 +147,7 @@ function Line({ children }: { children: ReactNode }) {
   return <p className="b1line">{children}</p>
 }
 
-function Action({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button className="b1action" onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
-  )
-}
-
+/** What there is to spend. */
 function Money() {
   const { t } = useTranslation()
   const dinar = useBab1((s) => s.state.dinar)
@@ -200,41 +195,88 @@ function Goods({ items }: { items: (R.ItemId | 'dakwat')[] }) {
   )
 }
 
-/** A clue told at a stall: anyone may listen (no book or pen needed). */
-function ClueBox({ from }: { from: 'manuskrip' | 'kurma' }) {
+/* ---------------------------------------------------------------- talking */
+
+/** What somebody has to say now, what lies under it, and what can be done about it. */
+interface Bicara {
+  ucapan: string[]
+  bawah?: ReactNode
+  aksi?: ReactNode
+}
+const tutup = () => useBab1.getState().close()
+
+function Tutup() {
   const { t } = useTranslation()
-  const heard = useBab1((s) => s.state.heard)
-  const act = useBab1((s) => s.act)
-  const clue = CLUES.find((c) => c.from === from)
-  if (!clue) return null
-  const done = heard.includes(clue.id)
+  return <Pilih onClick={tutup}>{t('bab1.close')}</Pilih>
+}
+
+/** The dialogue box with the day's task above it, as the card shows it. */
+function Bual({ target, ucapan, bawah, aksi }: { target: TargetId } & Bicara) {
+  const { t } = useTranslation()
+  const state = useBab1((s) => s.state)
+  // Their models could not be fetched: plain figures stand in for them.
+  const plain = useWorldReady((w) => w.people === 'failed')
+  const person = PEOPLE.includes(target)
+  const who = personTitle(t, target)
+  const goal = objective(state)
+  const arah = goal ? `${t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa })}${goal.total > 1 ? ` (${goal.done}/${goal.total})` : ''}` : t('bab1.goal.finished')
   return (
-    <div className="b1clue">
-      {done ? <Line>{t(`bab1.content.${clue.id}.text`)}</Line> : null}
-      <Action disabled={done} onClick={() => act((s) => R.hear(s, clue.id), 'heard')}>
-        {done ? t('bab1.heard') : t('bab1.listen')}
-      </Action>
-    </div>
+    <Dialog
+      nama={who.name}
+      kerja={who.role ?? (person && plain ? t('bab1.placeholderNpc') : undefined)}
+      potret={person ? target : undefined}
+      ucapan={ucapan.map((kata) => ({ kata }))}
+      tugas={{ tajuk: t('bab1.title'), arah }}
+      tutup={tutup}
+      aksi={aksi}
+    >
+      {bawah}
+    </Dialog>
   )
+}
+
+/** A clue told at a stall: anyone may listen (no book or pen needed), as often as they like. */
+function useClue(from: 'manuskrip' | 'kurma') {
+  const { t } = useTranslation()
+  const act = useBab1((s) => s.act)
+  const heard = useBab1((s) => s.state.heard)
+  const [dengar, setDengar] = useState(false)
+  const clue = CLUES.find((c) => c.from === from)
+  if (!clue) return { kata: [] as string[], butang: null }
+  return {
+    kata: dengar ? [t(`bab1.content.${clue.id}.text`)] : [],
+    butang: dengar ? null : (
+      <Pilih
+        utama={!heard.includes(clue.id)}
+        onClick={() => {
+          if (heard.includes(clue.id) || act((s) => R.hear(s, clue.id), 'heard')) setDengar(true)
+        }}
+      >
+        {t('bab1.listen')}
+      </Pilih>
+    ),
+  }
 }
 
 function Keeper() {
   const { t } = useTranslation()
-  const state = useBab1((s) => s.state)
+  const told = useBab1((s) => s.state.flags.includes('hint'))
   const act = useBab1((s) => s.act)
-  const told = state.flags.includes('hint')
+  const hello = t('bab1.say.penjaga.hello')
+  if (told) return <Bual target="penjaga" ucapan={[hello, t('bab1.say.penjaga.hint', { price: R.PRICE.sewa }), t('bab1.say.penjaga.sack')]} />
   return (
-    <>
-      <Line>{t('bab1.say.penjaga.hello')}</Line>
-      {told ? (
+    <Bual
+      target="penjaga"
+      ucapan={[hello]}
+      aksi={
         <>
-          <Line>{t('bab1.say.penjaga.hint', { price: R.PRICE.sewa })}</Line>
-          <Line>{t('bab1.say.penjaga.sack')}</Line>
+          <Tutup />
+          <Pilih utama onClick={() => act(R.askCaravan, 'hint')}>
+            {t('bab1.say.penjaga.ask')}
+          </Pilih>
         </>
-      ) : (
-        <Action onClick={() => act(R.askCaravan, 'hint')}>{t('bab1.say.penjaga.ask')}</Action>
-      )}
-    </>
+      }
+    />
   )
 }
 
@@ -244,52 +286,62 @@ function Host() {
   const act = useBab1((s) => s.act)
   const [confirm, setConfirm] = useState(false)
   const goal = objective(state)
-  const rentRow = R.rented(state) ? (
-    <Line>{t('bab1.say.tuan.rented')}</Line>
-  ) : confirm ? (
-    <div className="b1confirm">
-      <Line>{t('bab1.say.tuan.rentConfirm', { price: R.PRICE.sewa, have: state.dinar })}</Line>
-      <div className="b1row">
-        <Action
-          onClick={() => {
-            if (act(R.rentRoom, 'rented')) setConfirm(false)
-          }}
-        >
-          {t('bab1.say.tuan.rentYes')}
-        </Action>
-        <Action onClick={() => setConfirm(false)}>{t('bab1.cancel')}</Action>
-      </div>
-    </div>
-  ) : (
-    <>
-      <Line>{t('bab1.say.tuan.rentOffer', { price: R.PRICE.sewa })}</Line>
-      <Action onClick={() => setConfirm(true)}>
-        {t('bab1.say.tuan.rent')} · {t('bab1.shop.price', { n: R.PRICE.sewa })}
-      </Action>
-    </>
-  )
+  const { water } = state
+  const rented = R.rented(state)
+  const boleh = !rented && (water === 'paid' || state.dinar >= R.PRICE.sewa)
+  if (confirm && !rented)
+    return (
+      <Bual
+        target="tuan"
+        ucapan={[t('bab1.say.tuan.rentConfirm', { price: R.PRICE.sewa, have: state.dinar })]}
+        aksi={
+          <>
+            <Pilih onClick={() => setConfirm(false)}>{t('bab1.cancel')}</Pilih>
+            <Pilih
+              utama
+              onClick={() => {
+                if (act(R.rentRoom, 'rented')) setConfirm(false)
+              }}
+            >
+              {t('bab1.say.tuan.rentYes')}
+            </Pilih>
+          </>
+        }
+      />
+    )
+  const ucapan = [t('bab1.say.tuan.hello')]
+  if (water === 'none') ucapan.push(t('bab1.say.tuan.offer', { n: R.WAGE.air, price: R.PRICE.sewa }))
+  else if (water === 'returned') ucapan.push(t('bab1.say.tuan.claimLine'))
+  else if (water === 'paid') ucapan.push(t('bab1.say.tuan.paid'))
+  else if (goal) ucapan.push(t('bab1.say.tuan.working', { goal: t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) }))
+  if (rented) ucapan.push(t('bab1.say.tuan.rented'))
+  else if (boleh) ucapan.push(t('bab1.say.tuan.rentOffer', { price: R.PRICE.sewa }))
   return (
-    <>
-      <Line>{t('bab1.say.tuan.hello')}</Line>
-      {state.water === 'none' && (
+    <Bual
+      target="tuan"
+      ucapan={ucapan}
+      bawah={<Money />}
+      aksi={
         <>
-          <Line>{t('bab1.say.tuan.offer', { n: R.WAGE.air, price: R.PRICE.sewa })}</Line>
-          <Action onClick={() => act(R.acceptWaterJob, 'accepted')}>{t('bab1.say.tuan.accept')}</Action>
+          <Tutup />
+          {water === 'none' && (
+            <Pilih utama={!boleh} onClick={() => act(R.acceptWaterJob, 'accepted')}>
+              {t('bab1.say.tuan.accept')}
+            </Pilih>
+          )}
+          {boleh && (
+            <Pilih utama={water !== 'returned'} onClick={() => setConfirm(true)}>
+              {t('bab1.say.tuan.rent')} · {t('bab1.shop.price', { n: R.PRICE.sewa })}
+            </Pilih>
+          )}
+          {water === 'returned' && (
+            <Pilih utama onClick={() => act(R.claimWaterWage, 'paid', { n: R.WAGE.air })}>
+              {t('bab1.say.tuan.claim', { n: R.WAGE.air })}
+            </Pilih>
+          )}
         </>
-      )}
-      {['offered', 'borrowed', 'full', 'poured'].includes(state.water) && goal && (
-        <Line>{t('bab1.say.tuan.working', { goal: t(`bab1.goal.${goal.key}`, { price: R.PRICE.sewa }) })}</Line>
-      )}
-      {state.water === 'returned' && (
-        <>
-          <Line>{t('bab1.say.tuan.claimLine')}</Line>
-          <Action onClick={() => act(R.claimWaterWage, 'paid', { n: R.WAGE.air })}>{t('bab1.say.tuan.claim', { n: R.WAGE.air })}</Action>
-        </>
-      )}
-      {state.water === 'paid' && <Line>{t('bab1.say.tuan.paid')}</Line>}
-      {state.water === 'paid' || state.dinar >= R.PRICE.sewa || R.rented(state) ? rentRow : null}
-      <Money />
-    </>
+      }
+    />
   )
 }
 
@@ -297,24 +349,67 @@ function Bed() {
   const { t } = useTranslation()
   const state = useBab1((s) => s.state)
   const act = useBab1((s) => s.act)
-  if (!R.rented(state)) return <Line>{t('bab1.say.katil.notRented', { price: R.PRICE.sewa })}</Line>
+  if (!R.rented(state)) return <Bual target="katil" ucapan={[t('bab1.say.katil.notRented', { price: R.PRICE.sewa })]} />
   return (
-    <>
-      <Line>{t('bab1.say.katil.ask')}</Line>
-      <div className="b1row">
-        <Action
-          onClick={() => {
-            if (act(R.sleep, 'slept', { n: state.day + 1 })) {
-              useBab1.setState({ sleptAt: performance.now() })
-              useBab1.getState().close()
-            }
-          }}
-        >
-          {t('bab1.say.katil.yes')}
-        </Action>
-        <Action onClick={() => useBab1.getState().close()}>{t('bab1.cancel')}</Action>
-      </div>
-    </>
+    <Bual
+      target="katil"
+      ucapan={[t('bab1.say.katil.ask')]}
+      aksi={
+        <>
+          <Pilih onClick={tutup}>{t('bab1.cancel')}</Pilih>
+          <Pilih
+            utama
+            onClick={() => {
+              if (act(R.sleep, 'slept', { n: state.day + 1 })) {
+                useBab1.setState({ sleptAt: performance.now() })
+                tutup()
+              }
+            }}
+          >
+            {t('bab1.say.katil.yes')}
+          </Pilih>
+        </>
+      }
+    />
+  )
+}
+
+function ClothSeller() {
+  const { t } = useTranslation()
+  return (
+    <Bual
+      target="kain"
+      ucapan={[t('bab1.say.kain.hello')]}
+      bawah={
+        <>
+          <Goods items={['beg']} />
+          <Money />
+        </>
+      }
+    />
+  )
+}
+
+function ManuscriptSeller() {
+  const { t } = useTranslation()
+  const clue = useClue('manuskrip')
+  return (
+    <Bual
+      target="manuskrip"
+      ucapan={[t('bab1.say.manuskrip.hello'), ...clue.kata]}
+      bawah={
+        <>
+          <Goods items={['kitab', 'pena', 'dakwat']} />
+          <Money />
+        </>
+      }
+      aksi={
+        <>
+          <Tutup />
+          {clue.butang}
+        </>
+      }
+    />
   )
 }
 
@@ -322,16 +417,23 @@ function DateSeller() {
   const { t } = useTranslation()
   const sack = useBab1((s) => s.state.sack)
   const act = useBab1((s) => s.act)
+  const clue = useClue('kurma')
   return (
-    <>
-      <Line>{t('bab1.say.kurma.hello')}</Line>
-      <ClueBox from="kurma" />
-      {sack ? (
-        <Action onClick={() => act(R.deliverSack, 'sackDelivered', { n: R.WAGE.karung })}>{t('bab1.say.kurma.deliver', { n: R.WAGE.karung })}</Action>
-      ) : (
-        <Line>{t('bab1.say.kurma.noSack', { n: R.WAGE.karung })}</Line>
-      )}
-    </>
+    <Bual
+      target="kurma"
+      ucapan={[t('bab1.say.kurma.hello'), ...(sack ? [] : [t('bab1.say.kurma.noSack', { n: R.WAGE.karung })]), ...clue.kata]}
+      aksi={
+        <>
+          <Tutup />
+          {clue.butang}
+          {sack && (
+            <Pilih utama onClick={() => act(R.deliverSack, 'sackDelivered', { n: R.WAGE.karung })}>
+              {t('bab1.say.kurma.deliver', { n: R.WAGE.karung })}
+            </Pilih>
+          )}
+        </>
+      }
+    />
   )
 }
 
@@ -351,40 +453,34 @@ function Teacher() {
   const ready = q.needs.every((c) => state.heard.includes(c))
   const done = state.answered.includes(q.id)
   const base = `bab1.content.${q.id}`
+  const hello = t('bab1.say.guru.hello')
+  if (done || !ready) return <Bual target="guru" ucapan={[hello, t(done ? 'bab1.say.guru.done' : 'bab1.say.guru.needClues')]} />
   return (
-    <>
-      <Line>{t('bab1.say.guru.hello')}</Line>
-      {done ? (
-        <Line>{t('bab1.say.guru.done')}</Line>
-      ) : !ready ? (
-        <Line>{t('bab1.say.guru.needClues')}</Line>
-      ) : (
-        <div className="b1quiz">
-          <p className="b1quiz__q">{t(`${base}.question`)}</p>
-          <div className="b1quiz__choices">
-            {choices.map((c) => (
-              <button
-                key={c}
-                className="b1action"
-                data-wrong={wrong === c}
-                onClick={() => {
-                  if (c === q.choices[0]) act((s) => R.confirmAnswer(s, q.id), 'correct')
-                  else setWrong(c)
-                }}
-              >
-                {t(`${base}.choices.${c}`)}
-              </button>
-            ))}
-          </div>
+    <Bual
+      target="guru"
+      ucapan={[hello, t(`${base}.question`)]}
+      bawah={
+        <>
+          <Soalan
+            senarai={choices.map((c) => ({
+              id: c,
+              label: t(`${base}.choices.${c}`),
+              salah: wrong === c,
+              onClick: () => {
+                if (c === q.choices[0]) act((s) => R.confirmAnswer(s, q.id), 'correct')
+                else setWrong(c)
+              },
+            }))}
+          />
           {wrong && (
-            <div className="b1quiz__why" role="status">
+            <div className="dlg__sebab" role="status">
               <p>{t('bab1.say.guru.wrong', { answer: t(`${base}.choices.${q.choices[0]}`) })}</p>
               <p>{t(`${base}.reason`)}</p>
             </div>
           )}
-        </div>
-      )}
-    </>
+        </>
+      }
+    />
   )
 }
 
@@ -395,85 +491,52 @@ function WritingDesk() {
   const note = FIRST_NOTE
   const written = state.notes.includes(note.id)
   const ready = state.answered.includes(note.after)
+  const ink = R.has(state, 'pena') && <p className="b1small">{t('bab1.shop.ink', { n: state.ink, max: R.INK_MAX })}</p>
+  if (written || !ready) return <Bual target="meja" ucapan={[t(written ? 'bab1.say.meja.written' : 'bab1.say.meja.notYet')]} bawah={ink} />
   let blocker: string | null = null
-  if (!written && ready) {
-    if (!R.has(state, 'kitab')) blocker = t('bab1.say.meja.noBook', { n: R.PRICE.kitab })
-    else if (!R.has(state, 'pena')) blocker = t('bab1.say.meja.noPen', { n: R.PRICE.pena })
-    else if (state.ink < 1) blocker = t('bab1.say.meja.noInk', { n: R.PRICE.dakwat })
-  }
+  if (!R.has(state, 'kitab')) blocker = t('bab1.say.meja.noBook', { n: R.PRICE.kitab })
+  else if (!R.has(state, 'pena')) blocker = t('bab1.say.meja.noPen', { n: R.PRICE.pena })
+  else if (state.ink < 1) blocker = t('bab1.say.meja.noInk', { n: R.PRICE.dakwat })
   return (
-    <>
-      {written ? (
-        <Line>{t('bab1.say.meja.written')}</Line>
-      ) : !ready ? (
-        <Line>{t('bab1.say.meja.notYet')}</Line>
-      ) : (
+    <Bual
+      target="meja"
+      ucapan={[t('bab1.say.meja.ready')]}
+      bawah={
         <>
-          <Line>{t('bab1.say.meja.ready')}</Line>
           <blockquote className="b1note">
             <b>{t(`bab1.content.${note.id}.title`)}</b>
             <span>{t(`bab1.content.${note.id}.text`)}</span>
           </blockquote>
-          {blocker ? <Line>{blocker}</Line> : <Action onClick={() => act((s) => R.record(s, note.id), 'recorded')}>{t('bab1.say.meja.write')}</Action>}
+          {blocker && <p className="dlg__sebab">{blocker}</p>}
+          {ink}
         </>
-      )}
-      {R.has(state, 'pena') && <p className="b1small">{t('bab1.shop.ink', { n: state.ink, max: R.INK_MAX })}</p>}
-    </>
+      }
+      aksi={
+        <>
+          <Tutup />
+          {!blocker && (
+            <Pilih utama onClick={() => act((s) => R.record(s, note.id), 'recorded')}>
+              {t('bab1.say.meja.write')}
+            </Pilih>
+          )}
+        </>
+      }
+    />
   )
 }
 
-function Talk({ target }: { target: TargetId }) {
-  const { t } = useTranslation()
-  const person = PEOPLE.includes(target)
-  // Their models could not be fetched: plain figures stand in for them.
-  const plain = useWorldReady((w) => w.people === 'failed')
-  const who = personTitle(t, target)
-  let body: ReactNode = null
-  switch (target) {
-    case 'penjaga':
-      body = <Keeper />
-      break
-    case 'tuan':
-      body = <Host />
-      break
-    case 'katil':
-      body = <Bed />
-      break
-    case 'kain':
-      body = (
-        <>
-          <Line>{t('bab1.say.kain.hello')}</Line>
-          <Goods items={['beg']} />
-          <Money />
-        </>
-      )
-      break
-    case 'manuskrip':
-      body = (
-        <>
-          <Line>{t('bab1.say.manuskrip.hello')}</Line>
-          <ClueBox from="manuskrip" />
-          <Goods items={['kitab', 'pena', 'dakwat']} />
-          <Money />
-        </>
-      )
-      break
-    case 'kurma':
-      body = <DateSeller />
-      break
-    case 'guru':
-      body = <Teacher />
-      break
-    case 'meja':
-      body = <WritingDesk />
-      break
-  }
-  return (
-    <Sheet title={who.name} subtitle={who.role ?? (person && plain ? t('bab1.placeholderNpc') : undefined)}>
-      {body}
-    </Sheet>
-  )
+const TALK: Partial<Record<TargetId, () => ReactNode>> = {
+  penjaga: Keeper,
+  tuan: Host,
+  katil: Bed,
+  kain: ClothSeller,
+  manuskrip: ManuscriptSeller,
+  kurma: DateSeller,
+  guru: Teacher,
+  meja: WritingDesk,
 }
+
+/* ---------------------------------------------------------------- the journal, the book, the bag */
 
 function TimelinePanel() {
   const { t } = useTranslation()
@@ -575,6 +638,6 @@ export function Bab1Panels() {
   if (panel === 'timeline') return <TimelinePanel />
   if (panel === 'kitab') return <BookPanel />
   if (panel === 'barang') return <BagPanel />
-  if (panel === 'talk' && target) return <Talk key={target} target={target} />
-  return null
+  const Talk = panel === 'talk' && target ? TALK[target] : undefined
+  return Talk ? <Talk key={target} /> : null
 }

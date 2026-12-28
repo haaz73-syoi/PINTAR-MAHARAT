@@ -14,6 +14,7 @@ import { HouseLight } from './HouseLight'
 import { Mounts } from './Mounts'
 import { Player } from './Player'
 import { attachKeyboard, attachLook } from './input'
+import { attachTetikus } from './tetikus'
 import { Gunung } from './Gunung'
 import { Khemah } from './KhemahBadwi'
 import { LampPool } from './LampPool'
@@ -58,6 +59,7 @@ export default function MadinahWorld() {
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+  useEffect(() => (wrap.current ? attachTetikus(wrap.current) : undefined), [])
   // A fresh visit loads (and lifts its loading screen) afresh.
   useEffect(() => () => useWorldReady.getState().reset(), [])
 

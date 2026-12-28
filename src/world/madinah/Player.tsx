@@ -18,13 +18,13 @@ import {
   slopePace,
   worldToHouse,
   zoneAt,
-  type Box,
 } from './layout'
 import { kini } from '../kota/kini'
 import { insideTent, tentRayHit } from './khemah'
 import { moveOnFoot } from './badan'
 import { collide, solids } from './collide'
 import { insideMasjid, masjidRoofed } from './masjid'
+import { lawanBual, rayBox, sudutBual, type Lawan, type Sudut } from './bual'
 import { input } from './input'
 import { HERD, SPECS, bodyForbidden, kneels, mountWins, moveAnimal, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
@@ -74,30 +74,6 @@ const EYE = 1.35
 /** Closest the camera comes (face close-up), and the height it then looks at (on Hamzah). */
 const CAMERA_MIN = 0.85
 const FACE = 1.45
-
-/** Distance along a ray before it enters a box (slab test), or Infinity. */
-function rayBox(o: THREE.Vector3, d: THREE.Vector3, b: Box) {
-  let t0 = 0
-  let t1 = Infinity
-  const axes: [number, number, number, number][] = [
-    [o.x, d.x, b.minX, b.maxX],
-    [o.y, d.y, b.base ?? 0, b.height],
-    [o.z, d.z, b.minZ, b.maxZ],
-  ]
-  for (const [oo, dd, lo, hi] of axes) {
-    if (Math.abs(dd) < 1e-8) {
-      if (oo < lo || oo > hi) return Infinity
-      continue
-    }
-    let a = (lo - oo) / dd
-    let c = (hi - oo) / dd
-    if (a > c) [a, c] = [c, a]
-    t0 = Math.max(t0, a)
-    t1 = Math.min(t1, c)
-    if (t0 > t1) return Infinity
-  }
-  return t0
-}
 
 function underRoof(x: number, z: number) {
   if (kini.kota) return kini.kota.roofed(x, z)
@@ -609,6 +585,10 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     ray: new THREE.Vector3(),
     fill: -1,
     leftBarefoot: false,
+    /** Whom one talks to, the camera's place beside the two, and how far it has gone there (0..1). */
+    lawan: null as Lawan | null,
+    sudut: null as Sudut | null,
+    sisi: 0,
   })
 
   // Every visit starts at the city gate, with shoes on.
@@ -666,6 +646,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         input.yaw = yaw
         input.pitch = pitch
       }
+      ;(window as unknown as { __rawiInput?: () => typeof input }).__rawiInput = () => input
       ;(window as unknown as { __rawiPos?: () => number[] }).__rawiPos = () => [stateRef.current.pos.x, stateRef.current.pos.z, stateRef.current.pos.y, stateRef.current.level, stateRef.current.speed]
       ;(window as unknown as { __rawiRide?: () => object }).__rawiRide = () => ({
         phase: ride.phase,
@@ -775,8 +756,15 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         moveOnFoot(s.pos, s.level, RADIUS, Math.sin(s.heading) * pace, Math.cos(s.heading) * pace)
       } else collide(s.pos, s.level, RADIUS)
       if (amount <= 0.05) {
-        s.turning *= Math.exp(-dt * 9)
         s.hug = 0
+        // Talking: one turns to the other.
+        const ke = s.lawan && s.speed < 0.05 ? Math.atan2(s.lawan.x - s.pos.x, s.lawan.z - s.pos.z) - s.heading : 0
+        const beza = Math.atan2(Math.sin(ke), Math.cos(ke))
+        if (Math.abs(beza) > 0.12) {
+          const [turned, rate] = footTurn(beza, s.turning, 0, dt * 0.5)
+          s.heading += turned
+          s.turning = rate
+        } else s.turning *= Math.exp(-dt * 9)
       }
       s.look += (Math.max(-0.45, Math.min(0.45, diff * 0.6)) - s.look) * (1 - Math.exp(-dt * 9))
       s.push += ((s.speed - was) / Math.max(dt, 1e-3) - s.push) * (1 - Math.exp(-dt * 10))
@@ -995,10 +983,23 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     s.camPos.copy(s.target).addScaledVector(s.ray, dist)
     // Never below the floor under the camera.
     s.camPos.y = Math.max(s.camPos.y, (s.level ? s.pos.y : groundHeight(s.camPos.x, s.camPos.z)) + 0.3)
+    // Talking to somebody: from beside the two of them, there and back in an easy move.
+    const lawan = ride.phase === 'none' ? lawanBual(s.pos.x, s.pos.z) : null
+    if (lawan !== s.lawan) {
+      s.lawan = lawan
+      if (lawan) s.sudut = sudutBual(s.pos, lawan, s.pos.y, s.level)
+    }
+    const beside = lawan && s.sudut ? 1 : 0
+    s.sisi = lessMotion() ? beside : s.sisi + Math.max(-dt / 0.6, Math.min(dt / 0.8, beside - s.sisi))
+    const sisi = s.sisi * s.sisi * (3 - 2 * s.sisi)
+    if (sisi > 0 && s.sudut) {
+      s.camPos.lerp(s.sudut.mata, sisi)
+      s.target.lerp(s.sudut.sasar, sisi)
+    }
     if (!cameraOverride.on) {
-      camera.position.lerp(s.camPos, 1 - Math.exp(-dt * 12))
+      camera.position.lerp(s.camPos, sisi > 0 && lessMotion() ? 1 : 1 - Math.exp(-dt * 12))
       camera.lookAt(s.target)
-      if (up > 0) camera.rotateX(up * 0.6)
+      if (up > 0) camera.rotateX(up * 0.6 * (1 - sisi))
     }
 
     setZone(zoneAt(s.pos.x, s.pos.z))

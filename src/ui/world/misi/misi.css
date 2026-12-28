@@ -123,81 +123,6 @@
   color: #7c3a1c;
 }
 
-.mkata[data-saya='true'] {
-  justify-self: end;
-  max-width: 88%;
-  color: #f7ecd2;
-  background: linear-gradient(180deg, #1c5445, #113b31);
-  border-radius: calc(16 * var(--u)) calc(4 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));
-}
-
-.mkata[data-saya='true'] b {
-  color: var(--hud-gold-lit);
-}
-
-.mtanya,
-.mguru {
-  display: grid;
-  gap: calc(9 * var(--u));
-}
-
-.mguru {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.mtanya button,
-.mguru button {
-  display: grid;
-  gap: calc(3 * var(--u));
-  min-height: max(2.6rem, calc(52 * var(--u)));
-  align-content: center;
-  padding: calc(10 * var(--u)) calc(18 * var(--u));
-  font: 600 calc(21.5 * var(--t) * var(--u)) / 1.35 var(--font-body);
-  text-align: start;
-  color: var(--hud-ivory);
-  background: linear-gradient(180deg, rgb(255 226 170 / 0.09), rgb(20 9 3 / 0.28));
-  border: 1px solid rgb(198 161 91 / 0.45);
-  border-radius: calc(10 * var(--u));
-  cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease;
-}
-
-.mtanya button:hover,
-.mguru button:not(:disabled):hover {
-  border-color: var(--hud-gold-lit);
-  background: linear-gradient(180deg, rgb(255 226 170 / 0.18), rgb(20 9 3 / 0.2));
-}
-
-.mtanya button[data-siap='true'],
-.mtanya .mtanya__tempat {
-  font-weight: 500;
-  color: var(--hud-dim);
-}
-
-.mguru button b {
-  font: 700 calc(22.5 * var(--t) * var(--u)) / 1.25 var(--font-display);
-  color: var(--hud-gold-lit);
-}
-
-.mguru button small {
-  font: 500 calc(18 * var(--t) * var(--u)) / 1.35 var(--font-body);
-  color: var(--hud-dim);
-}
-
-.mguru button:disabled {
-  opacity: 0.62;
-  cursor: default;
-}
-
-.mguru button[data-kini='true'] {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 48%, rgb(0 14 9 / 0.35)), url('/hud/zamrud.webp') center / cover;
-  border-color: var(--hud-gold);
-}
-
-.mguru button[data-kini='true'] small {
-  color: #e9e2c4;
-}
-
 /* ---------------------------------------------------------------- notes, evidence */
 .mnota {
   margin: 0;
@@ -925,12 +850,6 @@
 
 .marah [data-arah='T'] {
   grid-area: t;
-}
-
-@media (max-height: 500px) {
-  .mguru {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
