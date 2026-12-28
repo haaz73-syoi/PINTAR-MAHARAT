@@ -11,7 +11,8 @@ import { siapkan } from '../siap'
 import { useLowQuality } from './worldStore'
 
 /*
- * The V2 places (tapakV2.ts), drawn: the pack's light silhouette from afar, the full model near
+ * The V2 places (tapakV2.ts), drawn: from afar a light shape made from the full model itself
+ * (tools/madinah/jauh.mjs: outside only, one coloured mesh), near by the full model
  * (fetched only once the world has opened and the traveller comes within reach), and the doors
  * swinging in the model's own clips, driven by the game's door state (Doors.tsx).
  *
@@ -219,20 +220,15 @@ function Near({ site, visible, loaded }: { site: V2Site; visible: RefObject<bool
   )
 }
 
-function Far({ url, show }: { url: string; show: RefObject<THREE.Group | null> }) {
-  const { scene } = useGLTF(url)
+function Far({ url, show, shared }: { url: string; show: RefObject<THREE.Group | null>; shared: boolean }) {
+  const gltf = useGLTF(url)
+  // The washrooms stand at four places: each needs its own.
+  const scene = useMemo(() => (shared ? gltf.scene.clone(true) : gltf.scene), [gltf, shared])
   useGrain(scene)
   useLayoutEffect(() => {
     scene.traverse((o) => {
       o.matrixAutoUpdate = false
       o.updateMatrix()
-      // The silhouette's dark stone has a picture but no place in it, and came out pitch black.
-      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-      if (m?.name === 'slate') {
-        m.map = null
-        m.color.set('#75695f')
-        m.needsUpdate = true
-      }
     })
     scene.updateMatrixWorld(true)
   }, [scene])
@@ -271,7 +267,7 @@ function Site({ site }: { site: V2Site }) {
         setFetchNear(false)
       }
     }
-    // Without a silhouette (context buildings, hill, washrooms) the model shows as soon as it is there.
+    // Without a far shape the model shows as soon as it is there.
     nearShown.current = fetchNear && (!site.farModel || (nearShown.current ? d < NEAR_BACK : d < NEAR))
   })
   // The silhouette stands in until the full model is there and near.
@@ -283,7 +279,7 @@ function Site({ site }: { site: V2Site }) {
 
   return (
     <group position={[site.x, site.y, site.z]} rotation={[0, site.yaw, 0]}>
-      {site.farModel && <Far url={site.farModel} show={far} />}
+      {site.farModel && <Far url={site.farModel} show={far} shared={site.shared} />}
       {fetchNear && (
         <Suspense fallback={null}>
           <Near site={site} visible={nearShown} loaded={loaded} />

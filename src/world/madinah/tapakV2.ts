@@ -183,7 +183,8 @@ function build(r: Raw): V2Site {
     s,
     foot: r.foot as V2Site['foot'],
     model: `${BASE}${r.asset}.glb`,
-    farModel: r.far ? `${BASE}${r.asset}-jauh.glb` : null,
+    // Made from the full model itself (tools/madinah/jauh.mjs), so nothing appears or changes before one's eyes.
+    farModel: r.backdrop ? null : `${BASE}${r.asset}-jauh2.glb`,
     hide: r.hide,
     solids: [],
     floors: [],

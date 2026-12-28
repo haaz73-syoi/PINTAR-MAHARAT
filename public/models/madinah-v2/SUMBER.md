@@ -25,7 +25,9 @@ Model di sini dibina oleh **pemilik dalam Blender** dan dihantar sebagai pek `RA
 | `14-Wuduk-WC.glb` | `models/` (1.9 MB) | 4 tempat: offset `facilitiesLocal` pek dari Quba', Qiblatain, Syuhada', Bir Ali | 0.5 MB |
 | `17-Jannatul-Baqi.glb` | `models/` (10.8 MB) | pintu barat (titik asal model) di (215, 26), timur kebun kurma; meliputi hingga x ≈ 780 | 3.5 MB |
 
-Jarak dimuat dan dipapar (nilai permulaan pek, `TEKNIKAL.md`): masjid dimuat bila pemain dalam 230 m, model penuh dipapar dalam 140 m (kembali ke model jauh selepas 175 m) dan dilepaskan dari memori GPU selepas 320 m. Konteks (Salman, Khandaq, Pemanah) dimuat bersama zon induk (al-Fath / Syuhada') dan terus dipapar. Uhud dan Sila dimuat selepas dunia dibuka, tanpa bayang. Baqi' (tiada model jauh dalam pek) dimuat bila pemain dalam 230 m dari tepi tapaknya dan terus dipapar.
+**Bentuk jauh (`*-jauh2.glb`, 28 Dis 2026):** 13 fail, 1.33 MB, dibuat daripada model penuh yang sama dengan `tools/madinah/jauh.mjs`. Ia yang dipakai dalam permainan. Fail `*-jauh.glb` daripada pek disimpan tetapi tidak lagi dimuat.
+
+Jarak dimuat dan dipapar (nilai permulaan pek, `TEKNIKAL.md`): masjid dimuat bila pemain dalam 230 m, model penuh dipapar dalam 140 m (kembali ke model jauh selepas 175 m) dan dilepaskan dari memori GPU selepas 320 m. Konteks (Salman, Khandaq, Pemanah) dimuat bersama zon induk (al-Fath / Syuhada'). Uhud dan Sila dimuat selepas dunia dibuka, tanpa bayang. Baqi' (tiada model jauh dalam pek) dimuat bila pemain dalam 230 m dari tepi tapaknya.
 
 **Jannatul Baqi'** (pemilik, 21 Dis 2026: saiz penuh, peta dibesarkan ke timur hingga x +840, jadi 1240 × 800 m):
 - suasana tenang: tiada misi, barang kutipan atau penanda Bab 1; tiada nama pada mana-mana kubur;
