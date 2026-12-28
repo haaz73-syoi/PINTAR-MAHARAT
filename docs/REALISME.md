@@ -173,3 +173,26 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 - **Perubahan:** (1) fail dan gambar diminta sekali lagi selepas 0.8 s, kemudian selepas 2.5 s, kecuali fail memang tiada (404); (2) masjid, gunung dan kesan cahaya yang gagal tidak menjatuhkan dunia, dan diminta semula setiap 15 s; (3) jika kota atau watak sendiri gagal, pemain nampak mesej dengan butang "Cuba lagi" dan "Peta".
 - **Bukti:** `node tools/uji/rangkaian.cjs <port> <folder>` (empat keadaan: gagal seketika, gagal terus, gagal ketika berjalan, gambar gagal), `tests/cubaLagi.test.ts`.
 - **Batasan:** diuji dengan menyekat fail dalam pelayar, bukan dengan rangkaian telefon sebenar.
+
+### R-013 · Kos bahan pasar dan orang terdekat
+
+- **Tarikh, commit diuji:** 28 Dis 2026, lama `53d7893`, baharu `bdb445a` dan pembetulan selepasnya. Mutu Rendah, siang, mesin tanpa kad grafik.
+- **Simptom:** sepanjang laluan ujian, binaan baharu lebih berat: median +8%, dan +14% di lorong pasar ketika berdiri.
+- **Cara mencari punca:** matikan satu bahagian pada satu masa (dunia, bentuk jauh, bahan). Kod permainan: tiada kos yang terukur. Bentuk jauh masjid: 0 hingga 3%. Bakinya bahan pasar.
+- **Punca:** satu shader memilih antara dinding dan barang dengan `if`. Kad grafik mengira titik secara berkumpulan, jadi di sempadan kedua-dua cabang dikira. Bacaan gambar dalam cabang juga perlu `textureGrad` yang mahal.
+- **Perubahan:** `wallsAndThings` dalam `bahanPasar.ts` melukis dinding dan barang berasingan, setiap satu dengan shader sendiri (+1 panggilan lukis). Orang yang dilukis dengan bentuk paling halus mesti berada di depan kamera (`Ramai.tsx`).
+- **Bukti rupa:** beza purata 1.4 hingga 1.6/255 antara sebelum dan selepas pembetulan (kamera dan orang bergerak sedikit).
+
+| Ukuran | Lama | Baharu |
+|---|---|---|
+| Berdiri, jumlah 7 titik (`punca`, nilai terbaik) | 1792 ms | 1768 ms |
+| Berselang-seli, purata bingkai kedua dan ketiga | 237 ms | 248 ms (+4.6%) |
+| Berselang-seli, bingkai pertama selepas berpindah | 245 ms | 252 ms (+3%) |
+| Lorong pasar sahaja, berselang-seli | 243 ms | 261 ms (+7%) |
+| `laluan.cjs jalan`, median dua pusingan | 468 / 459 ms | 503 / 503 ms (+8.5%) |
+| `laluan.cjs jalan`, p95 dua pusingan | 629 / 618 ms | 648 / 681 ms (+6.6%) |
+
+- **Penilaian jujur:** ada kos, antara 3 dan 8.5% mengikut cara mengukur, dan ia tertumpu di lorong pasar. `laluan.cjs` melebihi had percubaan 5%; ukuran berselang-seli berada di bawahnya. Kesan sebenar pada telefon **belum diuji**.
+- **Keputusan:** kekal, kerana bahan pasar ialah peningkatan rupa terbesar dalam fasa ini. Jika telefon sebenar terasa berat di pasar, langkah pertama: pada mutu Rendah, buang `slow`, `open` dan `foot` dalam `SURFACE`.
+- **Pelajaran:** ukur dua binaan berselang-seli, bukan satu demi satu. Satu pusingan yang bertindih dengan kerja lain hampir membuat saya salah menilai.
+- **Ulang:** `node tools/uji/selang.cjs <port lama> <port baharu>`.

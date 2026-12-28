@@ -44,11 +44,16 @@ const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
  */
 const NEAR = 6.5
 let nearest: Person | null = null
+const facing = new THREE.Vector3()
+const toward = new THREE.Vector3()
 function chooseNearest(camera: THREE.Camera) {
   let best: Person | null = null
   let least = NEAR
+  camera.getWorldDirection(facing)
   for (const p of CROWD.people) {
-    let d = camera.position.distanceTo(p.pos)
+    // Behind the camera (or beside it) nobody sees a face.
+    if (toward.subVectors(p.pos, camera.position).dot(facing) < 0) continue
+    let d = toward.length()
     if (p === nearest) d -= 1
     if (d < least) {
       least = d

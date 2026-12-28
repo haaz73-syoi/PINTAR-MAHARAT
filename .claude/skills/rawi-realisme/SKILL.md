@@ -23,7 +23,7 @@ Baca `docs/REALISME.md` dahulu (eksperimen lama, termasuk yang gagal) dan tambah
 
 - **Gelincir kaki:** `NODE_PATH=$(npm root -g) node tools/gerak/jejak.cjs <port> [babak] ['&watak=umar' | '&tanpa-pijak']` pada binaan emulator. Semak baris `model … skala` untuk pastikan watak yang betul diukur.
 - **Bahan pada model pemilik tanpa mengubah bentuk:** `tools/pasar/bahan.mjs` (jenis bahan, teduhan dan cahaya pelita pada bucu) bersama `src/world/madinah/bahanPasar.ts`.
-- **Kelajuan dua binaan:** `tools/uji/laju.cjs` (satu tempat), `tools/uji/laluan.cjs muat|jalan` (masa muat, dan median/p95/p99 sepanjang laluan ujian).
+- **Kelajuan dua binaan:** `tools/uji/laju.cjs` (satu tempat), `tools/uji/laluan.cjs muat|jalan` (masa muat, dan median/p95/p99 sepanjang laluan ujian), `tools/uji/selang.cjs` (dua binaan berselang-seli, paling adil). Shader dengan dua permukaan: lukis berasingan, jangan pilih dengan `if` (R-013).
 - **Pusingan fungsi sebelum push:** `tools/uji/pusingan.cjs` (rumah, kasut, kuda, unta) dan `tools/uji/rangkaian.cjs` (fail gagal dimuat).
 - **Bentuk jauh daripada model penuh:** `tools/madinah/jauh.mjs`; bandingkan dari 141 m dengan kamera yang sama.
 - Tiga nombor yang sama tepat bagi tiga watak bermaksud alat mengukur benda yang sama. Semak alat dahulu.

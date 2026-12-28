@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { shopLamps } from './bahanPasar'
+import { shopLamps, wallsAndThings } from './bahanPasar'
 import { SHOP_LAMPS, usePhase } from './cahaya'
 import { useGrain } from './plaster'
 import { PASAR, PASAR_MODEL, SHOP_SIGNS } from './pasar'
@@ -183,17 +183,8 @@ function Signs() {
 
 export function Pasar() {
   const gltf = useGLTF(PASAR_MODEL)
-  useGrain(gltf.scene, undefined, 'pasar')
-  const phase = usePhase()
-  useEffect(() => {
-    shopLamps.value = SHOP_LAMPS[phase]
-    // The other cities have no such shops.
-    return () => {
-      shopLamps.value = 0
-    }
-  }, [phase])
   const scene = useMemo(() => {
-    const scene = gltf.scene.clone(true)
+    const scene = wallsAndThings(gltf.scene)
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
@@ -202,6 +193,15 @@ export function Pasar() {
     })
     return scene
   }, [gltf])
+  useGrain(scene, undefined, 'pasar')
+  const phase = usePhase()
+  useEffect(() => {
+    shopLamps.value = SHOP_LAMPS[phase]
+    // The other cities have no such shops.
+    return () => {
+      shopLamps.value = 0
+    }
+  }, [phase])
   return (
     <group position={[PASAR.x, 0, PASAR.z]} rotation-y={PASAR.rotY}>
       <primitive object={scene} dispose={null} />

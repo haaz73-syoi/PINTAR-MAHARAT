@@ -49,13 +49,57 @@ varying float vPelita;
 varying vec4 vBahan;
 varying vec3 vArah;`
 
-/** Before the plaster: which kind this is, and how large a dot of the screen is here (metres). */
+/**
+ * The walls and the things on them are drawn apart, each with a surface of its own. In one piece every dot
+ * of the market was worked out both ways (graphics cards run dots in groups), a tenth more work in the lane.
+ */
+const apart = new WeakMap<THREE.Object3D, THREE.Object3D>()
+export function wallsAndThings(model: THREE.Object3D) {
+  const before = apart.get(model)
+  if (before) return before
+  const scene = model.clone(true)
+  const meshes: THREE.Mesh[] = []
+  scene.traverse((o) => void ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.hasAttribute('_bahan') && meshes.push(o as THREE.Mesh)))
+  const own = new Map<THREE.Material, THREE.Material>()
+  for (const mesh of meshes) {
+    const { index } = mesh.geometry
+    const bahan = mesh.geometry.getAttribute('_bahan')
+    if (!index || Array.isArray(mesh.material)) continue
+    const walls: number[] = []
+    const things: number[] = []
+    for (let i = 0; i < index.count; i += 3) {
+      const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)]
+      ;(Math.floor(bahan.getX(a) * 7.97 + 0.5) > 0 ? things : walls).push(a, b, c)
+    }
+    if (!things.length) continue
+    const with_ = (list: number[]) => {
+      const g = new THREE.BufferGeometry()
+      for (const [name, a] of Object.entries(mesh.geometry.attributes)) g.setAttribute(name, a)
+      g.setIndex(list)
+      return g
+    }
+    let material = own.get(mesh.material)
+    if (!material) {
+      material = mesh.material.clone()
+      material.userData.barang = true
+      own.set(mesh.material, material)
+    }
+    const other = new THREE.Mesh(with_(things), material)
+    other.name = `${mesh.name}-barang`
+    mesh.geometry = with_(walls)
+    mesh.add(other)
+  }
+  apart.set(model, scene)
+  return scene
+}
+
+/** Before the surface: which kind this is, and how large a dot of the screen is here (metres). */
 export const KIND = /* glsl */ `
 float kind = floor(vBahan.x * 7.97 + 0.5);
 vec3 stepX = dFdx(vGrainAt);
 vec3 stepY = dFdy(vGrainAt);`
 
-/** In place of the plaster, for wood (1), cloth (2), basket (3), clay (4), leaves (5) and glazed bottles (6). `wn`: the face's direction. */
+/** The surface of wood (1), cloth (2), basket (3), clay (4), leaves (5) and glazed bottles (6). `wn`: the face's direction. */
 export const SURFACE = /* glsl */ `
 if (kind > 5.5) {
   // Glazed: thick at the foot, thin and bright at the neck, and it shines.
@@ -116,6 +160,15 @@ if (kind > 5.5) {
   float foot = (1.0 - smoothstep(0.0, 0.34, vGrainAt.y + tone * 0.35)) * (1.0 - smoothstep(0.35, 0.7, abs(wn.y)));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.375, 0.235) * (1.0 + tone * 0.6), foot * 0.5);
   normal = normalize((viewMatrix * vec4(normalize(wn + across * d.x + along * d.y), 0.0)).xyz);
+}`
+
+/** The whole of it, for the drawing that holds only things. */
+export const THINGS = /* glsl */ `
+#include <normal_fragment_maps>
+{
+  vec3 wn = inverseTransformDirection(normal, viewMatrix);
+${KIND}
+${SURFACE}
 }`
 
 /** An oil flame, softened: a stronger orange turned blue glass green and the whole row one colour. */

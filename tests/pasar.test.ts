@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { wallsAndThings } from '../src/world/madinah/bahanPasar'
 import { lampsAt, PASAR_MODEL, SHOP_LAMP_SPOTS } from '../src/world/madinah/pasar'
 
 /** The JSON part of a GLB file. */
@@ -34,5 +36,22 @@ describe('market: materials and shop lamps', () => {
     const lane = strong(0, 1.35, z)
     expect(seller).toBeGreaterThan(lane * 1.5)
     expect(strong(0, 1.35, 0)).toBe(0)
+  })
+
+  it('draws walls and things apart without losing a triangle', () => {
+    const g = new THREE.BufferGeometry()
+    const corners = 12
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(corners * 3), 3))
+    // Four triangles: wall, wood, wall, clay (the kind is stored in eighths, as in the file).
+    g.setAttribute('_bahan', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 4].flatMap((k) => Array(3).fill([k / 7.97, 0, 0, 0]).flat())), 4))
+    g.setIndex([...Array(corners).keys()])
+    const model = new THREE.Group().add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'Palette' })))
+    const drawn: THREE.Mesh[] = []
+    const apart = wallsAndThings(model)
+    apart.traverse((o) => void ((o as THREE.Mesh).isMesh && drawn.push(o as THREE.Mesh)))
+    expect(drawn.map((m) => [...m.geometry.index!.array])).toEqual([[0, 1, 2, 6, 7, 8], [3, 4, 5, 9, 10, 11]])
+    // The owner's own model stays as it was read, and a second visit takes the same pieces.
+    expect(g.index!.count).toBe(corners)
+    expect(wallsAndThings(model)).toBe(apart)
   })
 })

@@ -41,6 +41,7 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, lo
   const w = WEAR[wear]
   // The market knows of every piece what it is made of (bahanPasar.ts).
   const known = wear === 'pasar' && own !== null
+  const things = known && m.userData.barang === true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.tGrain = { value: tex }
     if (known) Object.assign(sh.uniforms, { tBahan: { value: own }, uPelita: PASAR.shopLamps })
@@ -59,31 +60,26 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, lo
       .replace('#include <common>', `#include <common>\nuniform sampler2D tGrain;\nvarying vec3 vGrainAt;${known ? PASAR.HEAD : ''}`)
       .replace(
         '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>
+        things
+          ? PASAR.THINGS
+          : `#include <normal_fragment_maps>
         {
           float rough = smoothstep(0.45, 0.75, roughnessFactor) * (1.0 - smoothstep(0.1, 0.4, metalnessFactor));
           // The face's own direction (north, east or up) picks the plane the picture lies on.
           vec3 wn = inverseTransformDirection(normal, viewMatrix);
-          ${known ? `${PASAR.KIND}
-          if (kind > 0.5) {
-${PASAR.SURFACE}
-          } else {` : ''}
           vec3 an = abs(wn);
           bool flatOn = an.y > max(an.x, an.z);
           vec2 at = flatOn ? vGrainAt.xz : an.x > an.z ? vGrainAt.zy : vGrainAt.xy;
           float high = vGrainAt.y;
           float wall = 1.0 - smoothstep(0.35, 0.7, an.y);
-          vec3 fine = ${
-            // (Inside a branch the card cannot tell by itself how far apart the dots lie.)
-            known ? 'textureGrad(tGrain, at / 2.6, (flatOn ? stepX.xz : an.x > an.z ? stepX.zy : stepX.xy) / 2.6, (flatOn ? stepY.xz : an.x > an.z ? stepY.zy : stepY.xy) / 2.6)' : 'texture2D(tGrain, at / 2.6)'
-          }.rgb;
+          vec3 fine = texture2D(tGrain, at / 2.6).rgb;
           float broad = 0.5 + 0.14 * sin(at.x * 0.83 + 1.9 * sin(at.y * 0.47)) + 0.1 * sin(at.y * 1.21 - 1.6 * sin(at.x * 0.61 + 2.0));
           float run = 0.0;
           #ifndef GRAIN_LOW
             // One more look at the picture: drawn long down a wall for the rain's runs, wide over a floor. The blur is
             // chosen here, so the card takes one sample, not the eight a stretched picture would cost it.
             vec2 far = flatOn ? at / 11.0 + 0.31 : at * vec2(1.0 / 3.1, 1.0 / 34.0) + 0.17;
-            vec2 span = ${known ? '(flatOn ? (abs(stepX.xz) + abs(stepY.xz)) / 11.0 : (abs(an.x > an.z ? stepX.zy : stepX.xy) + abs(an.x > an.z ? stepY.zy : stepY.xy)) * vec2(1.0 / 3.1, 1.0 / 34.0))' : 'fwidth(far)'} * 1024.0;
+            vec2 span = fwidth(far) * 1024.0;
             float wide = textureLod(tGrain, far, log2(max(max(span.x, span.y), 1.0))).b;
             broad = flatOn ? wide : broad;
             run = flatOn ? 0.0 : wide;
@@ -103,12 +99,11 @@ ${PASAR.SURFACE}
           vec2 d = (fine.xy * 2.0 - 1.0) * ${w.bump} * rough;
           vec3 push = flatOn ? vec3(d.x, 0.0, d.y) : an.x > an.z ? vec3(0.0, d.y, d.x) : vec3(d.x, d.y, 0.0);
           normal = normalize((viewMatrix * vec4(normalize(wn + push), 0.0)).xyz);
-          ${known ? '}' : ''}
         }`,
       )
     if (known) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', PASAR.SHADE).replace('#include <emissivemap_fragment>', PASAR.LAMPS)
   }
-  m.customProgramCacheKey = () => `plaster-grain-${wear}`
+  m.customProgramCacheKey = () => `plaster-grain-${wear}${things ? '-barang' : ''}`
   m.needsUpdate = true
 }
 
