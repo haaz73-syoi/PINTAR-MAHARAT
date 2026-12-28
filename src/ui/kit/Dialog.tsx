@@ -212,10 +212,13 @@ export function Dialog({ nama, potret, kerja, saya, ucapan, tugas, children, aks
     const el = akar.current
     ;(el?.querySelector<HTMLElement>('[data-utama]:not(:disabled)') ?? el?.querySelector<HTMLElement>('.dlg__bawah button:not(:disabled)') ?? el?.querySelector<HTMLElement>('.dlg__nav button'))?.focus({ preventScroll: true })
   }, [kunci, letak.i])
-  // E, which began the talk, also goes on with it.
+  // E, which began the talk, also goes on with it: to the next speech, and at the end the emerald way on
+  // (never goods or an answer: those are chosen).
   useEffect(() => {
     const tekan = (e: globalThis.KeyboardEvent) => {
-      if (e.code === 'KeyE' && !e.repeat && !covered()) terus()
+      if (e.code !== 'KeyE' || e.repeat || covered()) return
+      if (akhir && !siapkan.current()) akar.current?.querySelector<HTMLElement>('.dlg__butang[data-utama]:not(:disabled)')?.click()
+      else terus()
     }
     window.addEventListener('keydown', tekan)
     return () => window.removeEventListener('keydown', tekan)

@@ -496,7 +496,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.item.time.dusk` | Senja | <span dir="rtl">غروب</span> | menunggu semakan |  |
 | `settings.item.time.night` | Malam | <span dir="rtl">ليل</span> | menunggu semakan |  |
 | `settings.item.look.label` | Kelajuan Kamera | <span dir="rtl">سرعة الكاميرا</span> | menunggu semakan |  |
-| `settings.item.look.info` | Berapa laju pandangan berpusing apabila anda menyeret. | <span dir="rtl">سرعة دوران المشهد عند السحب.</span> | menunggu semakan |  |
+| `settings.item.look.info` | Berapa laju pandangan berpusing apabila anda menggerakkan tetikus atau menyeret jari. | <span dir="rtl">سرعة دوران المشهد عند تحريك الفأرة أو السحب بالإصبع.</span> | menunggu semakan |  |
 | `settings.item.invertY.label` | Songsangkan Atas dan Bawah | <span dir="rtl">عكس الأعلى والأسفل</span> | menunggu semakan |  |
 | `settings.item.invertY.info` | Seret ke atas untuk memandang ke bawah, dan sebaliknya. | <span dir="rtl">اسحب إلى الأعلى لتنظر إلى الأسفل، والعكس.</span> | menunggu semakan |  |
 | `settings.item.compass.label` | Kompas | <span dir="rtl">البوصلة</span> | menunggu semakan |  |
@@ -548,7 +548,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.key.tasks` | Tugasan | <span dir="rtl">المهام</span> | menunggu semakan |  |
 | `settings.key.hint` | Petunjuk | <span dir="rtl">تلميح</span> | menunggu semakan |  |
 | `settings.key.settings` | Tetapan | <span dir="rtl">الإعدادات</span> | menunggu semakan |  |
-| `settings.key.dragMouse` | Seret tetikus | <span dir="rtl">السحب بالفأرة</span> | menunggu semakan |  |
+| `settings.key.dragMouse` | Gerakkan tetikus | <span dir="rtl">تحريك الفأرة</span> | menunggu semakan |  |
 | `settings.key.wheel` | Roda, + dan − | <span dir="rtl">العجلة و + و −</span> | menunggu semakan |  |
 | `settings.key.arrows` | W A S D atau anak panah | <span dir="rtl">W A S D أو الأسهم</span> | menunggu semakan |  |
 | `settings.key.stick` | Kayu bedik | <span dir="rtl">عصا التحكم</span> | menunggu semakan |  |
@@ -643,7 +643,7 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `menu.comingSoon` | Pengembaraan ke Madinah sedang dibina. Nantikan peringkat seterusnya. | <span dir="rtl">رحلة المدينة المنورة قيد البناء. المرحلة التالية قادمة قريبًا.</span> | menunggu semakan |  |
 | `howTo.title` | Cara bermain | <span dir="rtl">طريقة اللعب</span> | menunggu semakan |  |
 | `howTo.move` | Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin. | <span dir="rtl">الحركة: مفاتيح WASD أو الأسهم، أو عصا التحكم على الشاشة.</span> | menunggu semakan |  |
-| `howTo.look` | Lihat sekeliling: seret dengan tetikus atau jari. | <span dir="rtl">النظر حولك: اسحب بالفأرة أو بإصبعك.</span> | menunggu semakan |  |
+| `howTo.look` | Lihat sekeliling: gerakkan tetikus, atau seret dengan jari. | <span dir="rtl">النظر حولك: حرّك الفأرة أو اسحب بإصبعك.</span> | menunggu semakan |  |
 | `howTo.interact` | Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya. | <span dir="rtl">التفاعل: اضغط E بالقرب من شخص أو شيء متوهّج.</span> | menunggu semakan |  |
 | `howTo.journal` | Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul. | <span dir="rtl">الدفتر: اضغط J لإعادة قراءة السجلات التي جمعتها.</span> | menunggu semakan |  |
 | `menu2.heroes` | Pilih watak | <span dir="rtl">اختر الشخصية</span> | menunggu semakan |  |
@@ -656,7 +656,7 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `world.areas.portal` | Portal ke Kota Seterusnya | <span dir="rtl">البوابة إلى المدينة التالية</span> | menunggu semakan |  |
 | `world.areaNote.masjid` | Berjalan dengan tenang di dalam masjid. | <span dir="rtl">امشِ بسكينة داخل المسجد.</span> | menunggu semakan |  |
 | `world.portalLocked` | Portal berkunci. Kota seterusnya akan dibuka selepas Madinah. | <span dir="rtl">البوابة مغلقة. تُفتح المدينة التالية بعد المدينة المنورة.</span> | menunggu semakan |  |
-| `world.hintKeys` | W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda | <span dir="rtl">W A S D أو الأسهم للمشي · Shift للجري · اسحب للنظر حولك · عجلة الفأرة أو + / − للتقريب والتبعيد · M للخريطة · E لفتح الباب أو لركوب الجمل أو الحصان والنزول عنه</span> | menunggu semakan |  |
+| `world.hintKeys` | W A S D atau anak panah untuk berjalan · Shift untuk berlari · gerakkan tetikus untuk melihat sekeliling · tahan Alt untuk penunjuk tetikus · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda | <span dir="rtl">W A S D أو الأسهم للمشي · Shift للجري · حرّك الفأرة للنظر حولك · اضغط مطوّلًا على Alt لإظهار مؤشر الفأرة · عجلة الفأرة أو + / − للتقريب والتبعيد · M للخريطة · E لفتح الباب أو لركوب الجمل أو الحصان والنزول عنه</span> | menunggu semakan |  |
 | `world.hintTouch` | Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu · butang Naik/Turun dekat unta atau kuda | <span dir="rtl">عصا التحكم للمشي · زر الجري · اسحب الشاشة للنظر حولك · قرّب أو باعد بإصبعين للتكبير والتصغير · المس الخريطة لفتحها · زر افتح عند الباب · زر اركب/انزل قرب الجمل أو الحصان</span> | menunggu semakan |  |
 | `world.time.auto` | Ikut jam peranti | <span dir="rtl">ساعة الجهاز</span> | menunggu semakan |  |
 | `world.assetError` | Model watak tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi. | <span dir="rtl">تعذّر تحميل نموذج الشخصية. تحقّق من الاتصال بالإنترنت ثم حاول مجددًا.</span> | menunggu semakan |  |
@@ -847,3 +847,5 @@ Nama masjid, nama imam dan nama tempat datang daripada peta rujukan pemilik; ter
 | `peta.imam.baghdad` | Khalaf al-‘Asyir | <span dir="rtl">خلف العاشر</span> | menunggu semakan |  |
 | `settings.leave.peta` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
 | `settings.leave.petaInfo` | Tinggalkan kota ini dan pilih kota lain pada peta besar. | <span dir="rtl">غادر هذه المدينة واختر غيرها من الخريطة الكبرى.</span> | menunggu semakan |  |
+| `world.next` | Seterusnya | <span dir="rtl">التالي</span> | menunggu semakan |  |
+| `settings.key.pointer` | Penunjuk tetikus (tahan) | <span dir="rtl">مؤشر الفأرة (اضغط مطوّلًا)</span> | menunggu semakan |  |
