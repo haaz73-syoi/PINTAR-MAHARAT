@@ -57,3 +57,7 @@ Semakan keselamatan: tiada muat turun automatik, tiada penghantaran data, tiada 
 - Gait Motion: jadual jalan orang (`JALAN` dalam `tools/blender/gerak/langkah.py`) sama tepat dengan jadual `WALK` skill itu. Jalan laju, lari dan lari berjubah ialah jadual sendiri dalam format yang sama. Skill itu untuk makhluk dua kaki, jadi kuda dan unta dibuat dengan kod sendiri.
 - Conceptual Smooth Rigging: pada mulanya hanya panduannya diikut. Kemudian alat ukurnya dijalankan pada klip lama dan baharu; ia menjumpai kuku kuda yang meluncur rendah sebelum memijak, dan itu dibaiki.
 - Motion Lab: tidak dipakai untuk mana-mana gerakan dalam game setakat ini. Ia menunggu rakaman video sebenar daripada pemilik.
+
+## Realisme watak RAWI (28 Disember 2026)
+
+`rawi-realisme` ialah skill projek asal untuk semakan dan kerja watak utama serta NPC. Cuba `/rawi-realisme semak Hamzah dan Imran`. Senarai sumber, versi, ujian dan had alat ada dalam [panduan realisme](../../tools/realisme/README.md). Three Procedural Locomotion, Yuka, TalkingHead dan Three.js kekal dalam persekitaran ujian berasingan di `tools/realisme`.

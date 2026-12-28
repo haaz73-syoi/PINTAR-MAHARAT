@@ -1,0 +1,19 @@
+{
+  "name": "rawi-realisme",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bina": "tsc -p node_modules/three-procedural-locomotion/tsconfig.lib.json --noCheck",
+    "semak": "node semak.mjs",
+    "mula": "npm ci --ignore-scripts --include=dev --no-audit --no-fund && npm run bina && npm run semak"
+  },
+  "dependencies": {
+    "@met4citizen/talkinghead": "1.8.2",
+    "three": "0.187.0",
+    "three-procedural-locomotion": "https://codeload.github.com/PabloMesquida/three-procedural-locomotion/tar.gz/55513e46e0998af456953eefc95942ba53b1b90c",
+    "yuka": "0.7.8"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
