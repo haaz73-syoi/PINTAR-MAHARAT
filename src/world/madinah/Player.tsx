@@ -27,6 +27,9 @@ import { insideMasjid, masjidRoofed } from './masjid'
 import { lawanBual, rayBox, sudutBual, type Lawan, type Sudut } from './bual'
 import { input } from './input'
 import { HERD, SPECS, bodyForbidden, kneels, mountWins, moveAnimal, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
+import { makeIdrisCarry } from './idrisCarry'
+import { useBab1 } from './bab1/store'
+import { inHand } from './bab1/plan'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
@@ -558,6 +561,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     phase: number
     moving: number
   } | null>(null)
+  const carry = useMemo(() => hero === 'idris' ? makeIdrisCarry(model) : null, [model, hero])
+  const held = useBab1((s) => hero === 'idris' && inHand(s.state) !== null)
   const rider = useMemo(() => makeRiderPose(model), [model])
   const luwes = useMemo(() => makeLuwes(model), [model])
   const pijak = useMemo(() => makePijak(model), [model])
@@ -913,12 +918,14 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       }
       // The robe hangs from the waist on foot; running it partly, and in the saddle wholly, follows the legs.
       setRobe?.(ride.phase === 'none' || ride.phase === 'approach' ? gait.robe : 1, dt)
+      carry?.undo()
       pijak?.undo()
       luwes.undo()
       r.mixer.update(dt)
       rider.applyMix(pose.a, pose.b, pose.t, pose.mirror)
       if (ride.phase !== 'none') s.look += (rideLook.yaw - s.look) * (1 - Math.exp(-dt * 6))
       if (!lessMotion() && !change.rack) luwes.apply(s.look, ride.phase === 'none' ? 0 : -rider.give.lean * 0.7)
+      carry?.apply(held && ride.phase === 'none' && !change.rack, dt)
       if (pose.a || pose.b) rider.hands(ride.hands)
       // Last, over everything: the foot that carries the weight stays where it was put down.
       if (!TANPA_PIJAK) pijak?.apply(dt, ride.phase === 'none' && !change.rack, speed, s.turning)

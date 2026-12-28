@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { MeshoptDecoder } from 'meshoptimizer'
+import { Object3D, Vector3 } from 'three'
+import { CHARACTERS } from '../src/world/madinah/characters'
+import { makeIdrisCarry } from '../src/world/madinah/idrisCarry'
 import { FRAMES } from '../src/world/madinah/ramai'
 
 /*
@@ -74,7 +77,7 @@ function clips(file: string): Record<string, Clip> {
   return out
 }
 
-const HEROES = ['hamzah', 'idris', 'umar', 'asiah'].map((n) => `watak/${n}-v3.glb`)
+const HEROES = Object.values(CHARACTERS).map(({ url }) => url.replace('/models/', ''))
 const PEOPLE = ['imran', 'nabil', 'sulaiman', 'hitam', 'purdah', 'gading', 'ihram-imran', 'ihram-nabil', 'ihram-sulaiman', 'solat-imran', 'solat-sulaiman'].map((n) => `npc/${n}.glb`)
 const ANIMALS = ['barq', 'kuda-putih', 'unta'].map((n) => `haiwan/${n}.glb`)
 
@@ -123,10 +126,70 @@ it('the crowd counts the frames that are there', () => {
 describe('nothing ends inside an empty robe', () => {
   // rebuilt by tools/blender/watak/v3/seluar.mjs and manset.mjs: without them a runner's leg or hand looks cut off
   it.each([['hamzah', 'Seluar'], ['idris', 'Seluar'], ['umar', 'Seluar'], ['asiah', 'Manset']])('%s keeps the part "%s"', (hero, part) => {
-    const b = readFileSync(`public/models/watak/${hero}-v3.glb`)
+    const b = readFileSync(`public${CHARACTERS[hero as keyof typeof CHARACTERS].url}`)
     const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString())
     const material = g.materials.findIndex((m: { name: string }) => m.name === part)
     expect(material).toBeGreaterThanOrEqual(0)
     expect(g.meshes.some((m: { primitives: { material: number }[] }) => m.primitives.some((p) => p.material === material))).toBe(true)
+  })
+})
+
+describe('Idris in Madinah', () => {
+  function modelAt(url: string) {
+    const b = readFileSync('public' + url)
+    return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString())
+  }
+
+  it('keeps the same phase lengths at 30 fps, with no extra frame at the start', () => {
+    const data = clips(CHARACTERS.idris.url.replace('/models/', ''))
+    for (const [name, frames] of Object.entries({ Idle: 270, Walk: 34, Brisk: 28, Jog: 24, Run: 24 })) {
+      expect(data[name].seconds, name).toBeCloseTo(frames / 30, 4)
+    }
+  })
+
+  it('binds the second set of robe weights and every bare-foot joint to the player', () => {
+    const hero = CHARACTERS.idris
+    const g = modelAt(hero.url)
+    const feet = modelAt(hero.feet!.url)
+    const names = g.skins[0].joints.map((i: number) => g.nodes[i].name)
+    expect(new Set(names).size).toBe(39)
+    for (const i of feet.skins[0].joints) expect(names).toContain(feet.nodes[i].name)
+    const attrib = g.meshes[0].primitives[0].attributes
+    for (const key of ['_SENDI_B', '_BERAT_B']) {
+      expect(g.accessors[attrib[key]].count).toBe(g.accessors[attrib.POSITION].count)
+    }
+  })
+
+  it('releases the carried load without leaving a stuck arm or curled fingers', () => {
+    const g = modelAt(CHARACTERS.idris.url)
+    const all = g.nodes.map((n: { name?: string; translation?: number[]; rotation?: number[]; extras?: object }) => {
+      const node = new Object3D()
+      node.name = (n.name ?? '').replaceAll('.', '')
+      if (n.translation) node.position.fromArray(n.translation)
+      if (n.rotation) node.quaternion.fromArray(n.rotation)
+      Object.assign(node.userData, n.extras)
+      return node
+    }) as Object3D[]
+    const model = new Object3D()
+    for (const [i, node] of all.entries()) for (const c of g.nodes[i].children ?? []) node.add(all[c])
+    for (const node of all) if (!node.parent) model.add(node)
+    model.rotation.y = 1.2
+    model.scale.setScalar(CHARACTERS.idris.scale)
+    const before = all.map((b) => b.quaternion.clone())
+    const carry = makeIdrisCarry(model)!
+    for (let i = 0; i < 45; i++) {
+      carry.undo()
+      carry.apply(true, 1 / 30)
+    }
+    const hand = model.worldToLocal(model.getObjectByName('handR')!.getWorldPosition(new Vector3()))
+    expect(hand.x).toBeLessThan(-0.42)
+    expect(hand.z).toBeGreaterThan(0.16)
+    expect(hand.y * CHARACTERS.idris.scale).toBeGreaterThan(0.56)
+    expect(model.getObjectByName('jari1R')!.quaternion.w).toBeLessThan(0.95)
+    for (let i = 0; i < 45; i++) {
+      carry.undo()
+      carry.apply(false, 1 / 30)
+    }
+    all.forEach((b, i) => expect(b.quaternion.equals(before[i]), b.name).toBe(true))
   })
 })
