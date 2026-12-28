@@ -36,6 +36,7 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 | Topeng bahan pada bucu + tekstur berlapis | digunakan dalam game | Pasar Madinah (R-008) |
 | Cahaya pelita dibakar pada bucu | digunakan dalam game | 14 pelita kedai (R-009) |
 | Bentuk jauh daripada model penuh (sinar luar + meshoptimizer) | digunakan dalam game | 13 tempat di Madinah (R-011) |
+| Cuba semula muat turun + sempadan ralat | digunakan dalam game | `src/world/cubaLagi.ts`, `src/world/jaga.tsx` (R-012) |
 | Yuka 0.7.8 (Arrive) | diuji terpencil | `moveCrowd` sudah ada tiba dan mengelak; tiada sebab menukar |
 | TalkingHead 1.8.2 | diuji terpencil | API pandangan sahaja; avatar dan suara tidak dipakai |
 | IK-test | dibaca | Lesen belum disahkan: konsep sahaja |
@@ -163,3 +164,12 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 - **Percubaan yang diundur:** ralat 40 cm untuk Baqi' menghapuskan semua batu nisan. Kini 25 cm.
 - **Batasan:** batu nisan Baqi' masih lebih jarang dari jauh, dan bukit Pemanah sedikit lebih cerah dari jauh. Belum diuji pada telefon sebenar.
 - **Cara ulang:** `GT=<folder> node tools/madinah/jauh.mjs quba <folder keluar>`; ujian `tests/jauh.test.ts`.
+
+### R-012 · Satu fail gagal, seluruh permainan menjadi skrin kosong
+
+- **Tarikh / commit asas:** 28 Dis 2026; dijumpai semasa QA, ada juga dalam `53d7893` yang hidup.
+- **Simptom:** apabila satu fail 3D Madinah gagal dimuat turun (internet lemah), seluruh halaman menjadi biru kosong tanpa mesej. Ia boleh berlaku di tengah permainan, contohnya ketika berjalan ke arah Quba'.
+- **Punca:** ralat pemuat tidak ditangkap di Madinah (enam kota lain sudah dilindungi), dan pemuat mengingati kegagalan itu selama-lamanya.
+- **Perubahan:** (1) fail dan gambar diminta sekali lagi selepas 0.8 s, kemudian selepas 2.5 s, kecuali fail memang tiada (404); (2) masjid, gunung dan kesan cahaya yang gagal tidak menjatuhkan dunia, dan diminta semula setiap 15 s; (3) jika kota atau watak sendiri gagal, pemain nampak mesej dengan butang "Cuba lagi" dan "Peta".
+- **Bukti:** `node tools/uji/rangkaian.cjs <port> <folder>` (empat keadaan: gagal seketika, gagal terus, gagal ketika berjalan, gambar gagal), `tests/cubaLagi.test.ts`.
+- **Batasan:** diuji dengan menyekat fail dalam pelayar, bukan dengan rangkaian telefon sebenar.

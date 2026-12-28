@@ -152,7 +152,7 @@ Sesuatu ciri **tidak** dibina hanya kerana namanya ada di sini. Eksperimen dan h
 | **Hit testing / Raycasting** | uji sasaran di bawah jari | Butang peta; barang di meja 3D | `src/world/misi/meja/Main.tsx` | - | `tools/uji/peta-sentuh.cjs` | ✅ |
 | **Hit area / Focus / Hover** | kawasan tekan, sasaran kekunci, sorotan | Tapak tekan lebih besar daripada rupa | `src/ui/peta/PetaKota.css` | Sorotan tidak boleh masuk kota | `tools/uji/peta-fungsi.cjs` | ✅ |
 | **Scene transition / Camera easing** | pertukaran dunia/kamera beransur | Peta mendekat 0.7 s, tabir "Menuju ke" | `src/ui/peta/masuk.ts` | Pudar sahaja jika gerakan dikurangkan | filem satu tekan | ✅ |
-| **Preload / Lazy loading / Fallback** | muat awal/bila perlu/sandaran | Dunia diambil semasa peta dilihat; cuba lagi jika gagal | `src/world/pulih.ts` | Kegagalan mesti boleh dipulihkan | `tools/uji/peta-fungsi.cjs` | ✅ |
+| **Preload / Lazy loading / Fallback** | muat awal/bila perlu/sandaran | Dunia diambil semasa peta dilihat; cuba lagi jika gagal | `src/world/pulih.ts`, `cubaLagi.ts`, `jaga.tsx` | Kegagalan mesti boleh dipulihkan, tiada skrin kosong | `tools/uji/peta-fungsi.cjs`, `rangkaian.cjs` | ✅ |
 | **Collision detection / Collision response** | kesan pertembungan/cara bergerak selepasnya | Gelongsor di dinding | `src/world/madinah/badan.ts` | Semua pergerakan melalui fail ini | `tests/pepejal.test.ts` | ✅ |
 | **Camera collision / Occlusion handling** | kamera tidak menembusi dinding | Kamera mendekat di lorong sempit | `src/world/madinah/Player.tsx` | - | filem dalam rumah | ✅ |
 

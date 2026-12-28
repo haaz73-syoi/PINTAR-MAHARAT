@@ -53,6 +53,7 @@ Permainan 3D pendidikan tentang imam qiraat dan rawi mereka. Fail ini merekod ke
   - Benda diam yang memakai bahan sama dicantum dengan `gabung()`, dan bahagian yang tidak bergerak dibekukan dengan `stillRef`/`beku()` (`src/world/ringan.ts`). Panggil `cair()` apabila sesuatu di dalamnya bergerak, contohnya pintu.
   - Gambar permukaan hanya melalui `useGambar()` (`src/world/gambar.ts`), bukan `useTexture` drei: satu gambar dihantar sekali sahaja. Senarai gambar mesti pemalar di luar komponen.
   - Apa-apa yang muncul selepas dunia terbuka dibungkus `<Sedia>` (`src/world/Sedia.tsx`), supaya gambar dan shadernya siap dahulu.
+  - Fail 3D yang dimuat ketika bermain mesti berada dalam `<Diam url>`, dan bahagian kota dalam `<AssetBoundary>` (`src/world/jaga.tsx`). Tanpa itu, satu fail gagal menjadikan skrin kosong. Uji dengan `tools/uji/rangkaian.cjs`.
   - Masjid dan tempat V2 di Madinah: bentuk jauh `*-jauh2.glb` dibuat daripada model penuhnya sendiri (`tools/madinah/jauh.mjs`). Selepas model penuh berubah, jana semula dan bandingkan dari 141 m. Jangan kembali kepada kotak tanpa tingkap.
   - `<Jauh />` (`src/world/jauh.tsx`) membuat versi ringan bagi benda jauh dalam benang lain, dan memakainya hanya apabila bezanya kurang daripada satu titik skrin. `userData.penuh = true` untuk benda yang mesti sentiasa penuh (pemain).
   - Ujian: `tests/ringan.test.ts` (dalam `npm run test:tapak`).
