@@ -8,7 +8,8 @@ import type { Box } from './layout'
  * (north-south): coming up from the caravans, the date seller is the first shop on the left.
  */
 
-export const PASAR_MODEL = '/models/pasar/pasar.glb'
+/** The same model with what each piece is made of written into it (tools/pasar/bahan.mjs). */
+export const PASAR_MODEL = '/models/pasar/pasar-v2.glb'
 export const PASAR = { x: 0, z: 95, rotY: Math.PI / 2 }
 
 export type ShopId = 'kurma' | 'minyak' | 'kain' | 'manuskrip' | 'daging' | 'sayur' | 'tembikar'
@@ -57,6 +58,36 @@ export function insidePasar(x: number, z: number) {
 export function pasarFloor(x: number, z: number) {
   const k = cell(x, z)
   return k < 0 ? 0 : FLOOR[k] / 100
+}
+
+/** The two lamps hanging before each shop (world): their light is baked into the model; the people near them are lit by lampsAt(). */
+export const SHOP_LAMP_SPOTS: [number, number, number][] = SHOP_SIGNS.flatMap((s) =>
+  [-1.73, 1.73].map((dx): [number, number, number] => {
+    const [x, z] = toWorld(s.x + dx, Math.sign(s.z) * 4.28)
+    return [x, 2.12, z]
+  }),
+)
+
+const LAMP_REACH = 6.5
+/** The shop lamps' light on somebody at x, y, z: its direction, as long as it is strong (the bake's own measure, tools/pasar/bahan.mjs). */
+export function lampsAt(x: number, y: number, z: number, out: Float32Array | number[], at = 0) {
+  let a = 0
+  let b = 0
+  let c = 0
+  for (const l of SHOP_LAMP_SPOTS) {
+    const dx = l[0] - x
+    const dy = l[1] - y
+    const dz = l[2] - z
+    const d2 = dx * dx + dy * dy + dz * dz
+    if (d2 > LAMP_REACH * LAMP_REACH) continue
+    const k = (1 - d2 / (LAMP_REACH * LAMP_REACH)) ** 2 / ((d2 + 0.12) * Math.sqrt(d2 + 0.01))
+    a += dx * k
+    b += dy * k
+    c += dz * k
+  }
+  out[at] = a
+  out[at + 1] = b
+  out[at + 2] = c
 }
 
 /** Shop fronts, counters, posts, benches, jars and palms, as world boxes. */

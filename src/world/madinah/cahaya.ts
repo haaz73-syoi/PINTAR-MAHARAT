@@ -137,6 +137,8 @@ export function useSharpness(low: boolean) {
 
 /** Lanterns inside the masjid: a soft fill by day, the main light after sunset. */
 export const LANTERN_POWER: Record<Phase, number> = { day: 16, dusk: 28, night: 42 }
+/** The lamps of the market's shops: how much of their baked light is seen (bahanPasar.ts). */
+export const SHOP_LAMPS: Record<Phase, number> = { day: 0, dusk: 0.7, night: 1.25 }
 /** Old-style lamps (pelita.ts): torches, hanging lamps, braziers; dark by day. */
 export const OLD_POWER: Record<LampKind, Record<Phase, number>> = {
   obor: { day: 0, dusk: 9, night: 16 },

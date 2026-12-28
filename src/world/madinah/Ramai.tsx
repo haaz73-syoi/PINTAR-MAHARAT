@@ -7,8 +7,15 @@ import { Builder, Frame, type Mat } from './kit'
 import { basket } from './bakul'
 import { useMadinahPbr } from './pbr'
 import { playerPosition } from './playerState'
+import { input } from './input'
+import { LAMP_TINT, shopLamps } from './bahanPasar'
+import { openShops, serve } from './layan'
+import { lampsAt } from './pasar'
 import { ride } from './mounts'
 import { useWorldReady } from './ready'
+import { live } from './bab1/live'
+import { useBab1 } from './bab1/store'
+import { calling } from '../../audio/azan'
 import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, PRAYING, ROUND, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type PilgrimModel, type TownModel, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
 import { useGambar } from '../gambar'
@@ -30,6 +37,26 @@ const EVERY: Record<Clip, number> = { Idle: 5, Walk: 1, Talk: 2, Fold: 2, Hoe: 1
 
 /** Metres from the camera: finest shape up to, middle shape up to, not drawn beyond. */
 const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
+/**
+ * A phone draws nobody in the finest shape but the one nearest the camera: without it a face close by has
+ * no eyebrows and poor eyes. Chosen within NEAR metres, let go beyond NEAR + 1, and changed only for somebody
+ * clearly nearer, so the shape does not flicker between two people.
+ */
+const NEAR = 6.5
+let nearest: Person | null = null
+function chooseNearest(camera: THREE.Camera) {
+  let best: Person | null = null
+  let least = NEAR
+  for (const p of CROWD.people) {
+    let d = camera.position.distanceTo(p.pos)
+    if (p === nearest) d -= 1
+    if (d < least) {
+      least = d
+      best = p
+    }
+  }
+  nearest = best
+}
 /** People out of view this near still throw a shadow into it. */
 const SHADOW_NEAR = 14
 
@@ -176,12 +203,13 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
     s.uniforms.mask = { value: mask }
     s.uniforms.light = { value: new THREE.Vector3(...light) }
     s.uniforms.fill = fill
+    s.uniforms.uPelita = shopLamps
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\n${BEND}attribute vec4 toneRobe;\nattribute vec4 toneCloth;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;`)
-      .replace('#include <beginnormal_vertex>', 'bendBody();\nvec3 objectNormal = mat3(bend) * normal;\nvRobe = toneRobe;\nvCloth = toneCloth;\nvSkin = toneSkin.x;')
+      .replace('#include <common>', `#include <common>\n${BEND}attribute vec4 toneRobe;\nattribute vec4 toneCloth;\nattribute vec3 lamps;\nvarying float vLamps;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;`)
+      .replace('#include <beginnormal_vertex>', 'bendBody();\nvec3 objectNormal = mat3(bend) * normal;\nvRobe = toneRobe;\nvCloth = toneCloth;\nvSkin = toneSkin.x;\nvLamps = max(0., 0.3 * length(lamps) + 0.7 * dot(normalize(mat3(instanceMatrix) * objectNormal), lamps));')
       .replace('#include <begin_vertex>', 'vec3 transformed = (bend * vec4(position, 1.)).xyz * step(_barang * toneSkin.y, 0.5);')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D mask;\nuniform vec3 light;\nuniform float fill;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D mask;\nuniform vec3 light;\nuniform float fill;\nuniform float uPelita;\nvarying float vLamps;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -191,7 +219,7 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
         diffuseColor.rgb = mix(diffuseColor.rgb, vCloth.rgb * min(lit / light.y, 1.6), part.g * vCloth.a);
         diffuseColor.rgb *= mix(1., vSkin, part.b);`,
       )
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * fill;')
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += diffuseColor.rgb * (fill + ${LAMP_TINT} * (vLamps * uPelita));`)
   }
   body.customProgramCacheKey = () => 'warga'
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
@@ -207,7 +235,7 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
 
 /* ------------------------------------------------------------------ one character, many people */
 
-const INSTANCED: [string, number][] = [['pose', 3], ['toneRobe', 4], ['toneCloth', 4], ['toneSkin', 2]]
+const INSTANCED: [string, number][] = [['pose', 3], ['toneRobe', 4], ['toneCloth', 4], ['toneSkin', 2], ['lamps', 3]]
 const colour = new THREE.Color()
 
 interface Shape {
@@ -314,6 +342,7 @@ class Cast {
     }
     a.toneSkin.array[k * 2] = t[8]
     a.toneSkin.array[k * 2 + 1] = p.bare ? 1 : 0
+    if (shopLamps.value) lampsAt(p.pos.x, p.pos.y + 1.35, p.pos.z, a.lamps.array as Float32Array, k * 3)
   }
 
   update(camera: THREE.Camera, view: THREE.Frustum, reach: number[], shadows: boolean) {
@@ -327,7 +356,7 @@ class Cast {
         if (shadows && d < SHADOW_NEAR) extra.push(i)
         return
       }
-      const l = d < reach[0] ? 0 : d < reach[1] ? 1 : 2
+      const l = d < reach[0] || p === nearest ? 0 : d < reach[1] ? 1 : 2
       this.put(l, i)
       if (shadows && l !== 1 && d < 45) extra.push(i)
     })
@@ -584,6 +613,7 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
   const [small] = useState(low)
   const casts = useMemo(() => {
     buildCrowd(plan())
+    openShops(CROWD.people)
     return MODELS.map((m, i) => {
       const mask = masks[i].clone()
       mask.flipY = false
@@ -605,9 +635,17 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
   useFrame(({ camera }, raw) => {
     const dt = Math.min(raw, 0.1)
     fill.value = lit
-    moveCrowd(dt, follow(raw))
+    const t = follow(raw)
+    // Bab 1: whom one speaks with, and who has just made a sale.
+    const { panel, target } = useBab1.getState()
+    const speaking = panel === 'talk' ? target : null
+    serve(dt, t, { hush: calling() || (input.paused && !speaking), with: speaking, sold: live.soldBy })
+    live.soldBy = null
+    moveCrowd(dt, t)
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    if (low) chooseNearest(camera)
+    else nearest = null
     for (const c of casts) c.update(camera, frustum, low ? REACH.low : REACH.high, !low)
   })
   return (
