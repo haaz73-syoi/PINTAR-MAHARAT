@@ -53,6 +53,24 @@ export function footTurn(diff: number, rate: number, speed: number, dt: number):
 /** How far the way one goes may differ from the way one faces (radians): at a run hardly, or the feet drag sideways. */
 export const sidestep = (speed: number) => 0.9 - 0.65 * hurry(speed)
 
+/**
+ * Which way to face (radians from the way one wants to go) when a wall has turned the step aside: along the
+ * wall, as anyone would walk, not gliding sideways against it. Straight at a wall one keeps facing it.
+ * `way` and `asked` are the step that was meant, mx and mz the step that was made.
+ */
+export function wallTurn(goal: number, way: number, asked: number, mx: number, mz: number) {
+  const went = Math.hypot(mx, mz)
+  if (asked < 1e-6 || went < 1e-6) return 0
+  const made = Math.atan2(mx, mz)
+  const bent = Math.abs(Math.atan2(Math.sin(made - way), Math.cos(made - way)))
+  if (bent < 0.02) return 0
+  const off = Math.atan2(Math.sin(made - goal), Math.cos(made - goal))
+  return clamp(off, 1.2) * smooth((went / asked - 0.3) / 0.25)
+}
+
+/** The share of the wanted speed that the body really makes over the ground: walls and hills hold it back, and the legs with it. */
+export const legsKeep = (asked: number, mx: number, mz: number) => (asked < 1e-6 ? 1 : Math.min(1, Math.hypot(mx, mz) / asked))
+
 /** A corner is run at full speed; only turning back slows one down, and never to a standstill. */
 export const turnPace = (diff: number) => 1 - 0.45 * smooth((Math.abs(diff) - 1.3) / 1.6)
 

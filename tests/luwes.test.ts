@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { type Gait, bank, footSpeed, footTurn, gaitAt, inward, makeLuwes, RUN, sidestep, stepsOver, turnPace } from '../src/world/madinah/luwes'
+import { type Gait, bank, footSpeed, footTurn, gaitAt, inward, legsKeep, makeLuwes, RUN, sidestep, stepsOver, turnPace, wallTurn } from '../src/world/madinah/luwes'
 
 /* Weight on foot: no jumps in speed, turning or leaning; and the look never piles up from frame to frame. */
 
@@ -90,6 +90,59 @@ describe('turning on foot', () => {
     expect(bank(7, 1, 0.2)).toBeGreaterThan(0)
     expect(bank(7, -1, 0.2)).toBeLessThan(0)
     expect(bank(7, 50, 0.2)).toBe(0.2)
+  })
+})
+
+/** Walking towards `degrees` into a wall along the z axis (x = 0) or up a slope, as Player.tsx does it. */
+function held(degrees: number, pace: number, { slope = 1, wall = true, fps = 60, seconds = 2 } = {}) {
+  const goal = (-degrees * Math.PI) / 180
+  const dt = 1 / fps
+  let [x, z, heading, rate, hug, share] = [0, 0, goal, 0, 0, 1]
+  const seen: { sideways: number; legs: number; went: number; heading: number }[] = []
+  for (let i = 0; i < seconds * fps; i++) {
+    const [turned, next] = footTurn(goal + hug - heading, rate, pace, dt)
+    heading += turned
+    rate = next
+    const most = sidestep(pace)
+    const way = heading + Math.max(-most, Math.min(most, goal - heading))
+    const asked = pace * slope * dt
+    const [x0, z0] = [x, z]
+    x += Math.sin(way) * asked
+    z += Math.cos(way) * asked
+    if (wall && x < 0) x = 0
+    hug += (wallTurn(goal, way, asked, x - x0, z - z0) - hug) * (1 - Math.exp(-dt * 8))
+    share += (legsKeep(pace * dt, x - x0, z - z0) - share) * (1 - Math.exp(-dt * 14))
+    seen.push({ sideways: Math.abs((x - x0) * Math.cos(heading) - (z - z0) * Math.sin(heading)) / dt, legs: pace * share, went: Math.hypot(x - x0, z - z0) / dt, heading })
+  }
+  return seen
+}
+
+describe('held by a wall or a hill', () => {
+  it('the legs go as fast as the body gets on, not as fast as the stick asks', () => {
+    for (const [degrees, pace] of [[20, 2], [40, 2], [55, 2], [40, RUN]]) {
+      const f = held(degrees, pace).at(-1)!
+      expect(Math.abs(f.legs - f.went), `${degrees} pada ${pace}`).toBeLessThan(0.02)
+    }
+    const up = held(0, 2, { slope: 0.7, wall: false }).at(-1)!
+    expect(up.legs).toBeCloseTo(1.4, 2)
+  })
+  it('one turns to walk along the wall instead of gliding sideways against it', () => {
+    for (const [degrees, pace] of [[20, 2], [40, 2], [55, 2], [40, RUN]]) {
+      const seen = held(degrees, pace)
+      expect(seen.at(-1)!.sideways, `${degrees} pada ${pace}`).toBeLessThan(0.08 * seen.at(-1)!.went)
+      // Turned within half a second, and then steady: no shaking against the wall.
+      const calm = seen.slice(40).map((f) => f.heading)
+      expect(Math.max(...calm) - Math.min(...calm), `${degrees}`).toBeLessThan(0.06)
+    }
+  })
+  it('walking straight at a wall one keeps facing it', () => {
+    expect(Math.abs(held(85, 2).at(-1)!.heading + (85 * Math.PI) / 180)).toBeLessThan(0.1)
+  })
+  it('on open ground nothing changes at all', () => {
+    expect(wallTurn(1, 0.8, 0.03, Math.sin(0.8) * 0.03, Math.cos(0.8) * 0.03)).toBe(0)
+    expect(legsKeep(0.03, Math.sin(0.8) * 0.03, Math.cos(0.8) * 0.03)).toBeCloseTo(1, 6)
+    // Pushed along by someone, the legs do not race.
+    expect(legsKeep(0.03, 0.2, 0)).toBe(1)
   })
 })
 

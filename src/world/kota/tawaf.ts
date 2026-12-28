@@ -263,7 +263,8 @@ export function moveRound(dt: number, t: Traveller) {
     p.circle.x = p.pos.x
     p.circle.z = p.pos.z
     const got = Math.hypot(p.pos.x - x0, p.pos.z - z0) / Math.max(step, 1e-3)
-    p.laju = q.speed
+    // The legs go as fast as the feet get on, the way one faces.
+    p.laju = near ? Math.max(0, (p.pos.x - x0) * Math.sin(p.heading) + (p.pos.z - z0) * Math.cos(p.heading)) / Math.max(step, 1e-3) : q.speed
     if (got < 0.16) play(p, 'Idle')
     else if (got > 0.28) play(p, 'Walk')
   })

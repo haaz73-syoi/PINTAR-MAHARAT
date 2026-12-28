@@ -57,6 +57,8 @@ export interface Tones {
 }
 
 export interface Person {
+  /** Who this is in the story of Bab 1. */
+  id?: string
   model: ModelId
   tones: Tones
   size: number
@@ -448,6 +450,7 @@ export const madinahCrowd = (): CrowdPlan => ({
     STORY.map((q, i) => {
       const { x, z, face } = placeOf(q.id)
       const p = person(q.model, x, z, face ?? 0, q.clip, 200 + i, true)
+      p.id = q.id
       p.tones = q.tones ?? {}
       return p
     }),
@@ -513,6 +516,11 @@ export function buildCrowd(plan: CrowdPlan = madinahCrowd()) {
 /** Change what someone is doing, passing smoothly from one movement to the next. */
 export function play(p: Person, clip: Clip) {
   if (p.clip === clip) return
+  // Back to what one was doing a moment ago: the same change, the other way round, from where it had got to.
+  if (p.mix < 1 && p.was === clip) {
+    ;[p.clip, p.was, p.frame, p.wasFrame, p.mix] = [p.was, p.clip, p.wasFrame, p.frame, 1 - p.mix]
+    return
+  }
   p.was = p.clip
   p.wasFrame = p.frame
   p.mix = 0
@@ -561,10 +569,19 @@ function step(p: Person, w: Walk, dt: number, near: boolean, t: Traveller) {
   if (w.pause > 0) {
     w.pause -= dt
     if (w.pause > 0) {
+      w.speed = 0
+      const { x, z } = p.pos
+      if (near) giveWay(p, dt, t)
+      const dx = p.pos.x - x
+      const dz = p.pos.z - z
+      // Making room is a step or two aside, not a glide.
+      if (Math.hypot(dx, dz) > 0.3 * dt) {
+        play(p, 'Walk')
+        p.heading = turnTo(p.heading, Math.atan2(dx, dz), 7 * dt)
+        return
+      }
       play(p, w.errand ? w.errand.clip : 'Idle')
       if (w.errand) p.heading = turnTo(p.heading, Math.atan2(w.errand.x - p.pos.x, w.errand.z - p.pos.z), 2.2 * dt)
-      w.speed = 0
-      if (near) giveWay(p, dt, t)
       return
     }
   }
@@ -663,6 +680,8 @@ export function moveCrowd(dt: number, t: Traveller) {
     const p = CROWD.people[i]
     const x = p.pos.x
     const z = p.pos.z
+    /** How fast the feet get on over the ground. */
+    let v = p.laju
     if (p.walk) {
       const near = Math.hypot(x - t.x, z - t.z) < NEAR
       // Far away nobody sees every step: a third of them each frame.
@@ -671,6 +690,8 @@ export function moveCrowd(dt: number, t: Traveller) {
       if (p.pos.x !== x || p.pos.z !== z) p.pos.y = groundHeight(p.pos.x, p.pos.z)
       p.circle.x = p.pos.x
       p.circle.z = p.pos.z
+      // Seen from near by: what was really covered, the way one faces. Held up or going round someone, the legs slow down too.
+      v = near ? Math.max(0, (p.pos.x - x) * Math.sin(p.heading) + (p.pos.z - z) * Math.cos(p.heading)) / dt : p.walk.speed
     }
     const c = p.chat
     if (c && c.members[0] === p) {
@@ -683,7 +704,6 @@ export function moveCrowd(dt: number, t: Traveller) {
       }
     }
     // The walk keeps step with the ground, so feet do not slide.
-    const v = p.walk?.speed ?? p.laju
     const rate = p.clip === 'Walk' && v !== undefined ? (v / (STRIDE * SCALE[p.model] * p.size)) * FRAMES.Walk : FPS
     p.frame = (p.frame + rate * dt) % FRAMES[p.clip]
     if (p.mix < 1) {

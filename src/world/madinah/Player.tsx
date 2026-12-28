@@ -34,7 +34,8 @@ import { afterResting, afterRunning } from './bab1/state'
 import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
 import { useSession } from '../../app/session'
 import { lessMotion } from '../../app/settings'
-import { type Gait, footSpeed, footTurn, gaitAt, inward, makeLuwes, RUN, sidestep, stepsOver, STROLL, turnPace } from './luwes'
+import { type Gait, footSpeed, footTurn, gaitAt, inward, legsKeep, makeLuwes, RUN, sidestep, stepsOver, STROLL, turnPace, wallTurn } from './luwes'
+import { makePijak } from './pijak'
 import type { HeroId } from '../../firebase/heroes'
 import { CHARACTERS } from './characters'
 import { addBareFeet } from './bareFeet'
@@ -534,8 +535,14 @@ function rideStep(dt: number, s: { pos: THREE.Vector3; heading: number; level: n
   }
 }
 
+/** Test builds only: the same build without the held feet, to compare (tools/gerak/jejak.cjs). */
+const TANPA_PIJAK = import.meta.env.VITE_USE_EMULATORS === '1' && new URLSearchParams(window.location.search).has('tanpa-pijak')
+/** Test builds: ?watak=idris plays as Idris without an account, so all four can be measured. */
+const TRY_HERO = import.meta.env.VITE_USE_EMULATORS === '1' ? (new URLSearchParams(window.location.search).get('watak') as HeroId | null) : null
+
 export function Player({ fill = 0.3 }: { fill?: number }) {
-  const hero = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
+  const mine = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
+  const hero = TRY_HERO && TRY_HERO in CHARACTERS ? TRY_HERO : mine
   const { url, scale, feet } = CHARACTERS[hero]
   const gltf = useGLTF(url)
   // Without bare feet of its own (Asiah), the body's file stands in and nothing is swapped.
@@ -573,9 +580,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     jog?: THREE.AnimationAction
     run?: THREE.AnimationAction
     phase: number
+    moving: number
   } | null>(null)
   const rider = useMemo(() => makeRiderPose(model), [model])
   const luwes = useMemo(() => makeLuwes(model), [model])
+  const pijak = useMemo(() => makePijak(model), [model])
   const setZone = useWorld((s) => s.setZone)
   const setMount = useWorld((s) => s.setMount)
 
@@ -585,6 +594,9 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     heading: arrival().heading,
     speed: 0,
     lean: 0,
+    /** Turned aside by a wall (radians), and the share of the wanted speed that is really made. */
+    hug: 0,
+    share: 1,
     /** Leaning into a turn, how fast one turns (rad/s), gains speed (m/s²), and where one looks (radians, + left). */
     bank: 0,
     turning: 0,
@@ -627,7 +639,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       if (a) a.timeScale = 0
       a?.setEffectiveWeight(0)
     }
-    rig.current = { mixer, idle, ...steps, phase: 0 }
+    rig.current = { mixer, idle, ...steps, phase: 0.3, moving: 0 }
     // The camera looks the way the traveller faces.
     input.yaw = (arrival().heading + Math.PI) % (Math.PI * 2)
     input.pitch = 0.32
@@ -746,7 +758,9 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         else live.energy = afterResting(live.energy, dt)
       }
       if (amount > 0.05) {
-        const [turned, rate] = footTurn(diff, s.turning, s.speed, dt)
+        // Along a wall one faces the way it leads (s.hug), though the stick still points into it.
+        const face = Math.atan2(Math.sin(diff + s.hug), Math.cos(diff + s.hug))
+        const [turned, rate] = footTurn(face, s.turning, s.speed, dt)
         s.heading += turned
         s.turning = rate
         // One steps the way one faces, or nearly so: turning right about goes round a small arc, not backwards.
@@ -755,15 +769,21 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
         const way = s.heading + Math.max(-most, Math.min(most, left))
         const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, way)) * dt
         moveOnFoot(s.pos, s.level, RADIUS, Math.sin(way) * pace, Math.cos(way) * pace)
+        s.hug += (wallTurn(goal, way, pace, s.pos.x - prevX, s.pos.z - prevZ) - s.hug) * (1 - Math.exp(-dt * 8))
       } else if (s.speed > 0.02) {
         const pace = s.speed * slopePace(gradeAhead(s.pos.x, s.pos.z, s.heading)) * dt
         moveOnFoot(s.pos, s.level, RADIUS, Math.sin(s.heading) * pace, Math.cos(s.heading) * pace)
       } else collide(s.pos, s.level, RADIUS)
-      if (amount <= 0.05) s.turning *= Math.exp(-dt * 9)
+      if (amount <= 0.05) {
+        s.turning *= Math.exp(-dt * 9)
+        s.hug = 0
+      }
       s.look += (Math.max(-0.45, Math.min(0.45, diff * 0.6)) - s.look) * (1 - Math.exp(-dt * 9))
       s.push += ((s.speed - was) / Math.max(dt, 1e-3) - s.push) * (1 - Math.exp(-dt * 10))
       // Held by a wall: the legs go only as fast as the feet really move.
       const went = Math.hypot(s.pos.x - prevX, s.pos.z - prevZ)
+      if (s.speed < 0.05) s.share = 1
+      else s.share += (legsKeep(s.speed * dt, s.pos.x - prevX, s.pos.z - prevZ) - s.share) * (1 - Math.exp(-dt * 14))
       if (went < s.speed * dt * 0.5 && !onSlope(s.pos.x, s.pos.z)) s.speed += (went / Math.max(dt, 1e-3) - s.speed) * (1 - Math.exp(-dt * 14))
       const shoes = useShoes.getState()
       // Nobody walks into Masjid Nabawi with shoes on (someone already inside is not held there).
@@ -881,13 +901,19 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     // Idle → walk → brisk walk → jog → run, blended by speed; legs advance with the distance covered.
     // On an animal: the idle clip (breathing) under the riding pose.
     if (r) {
-      const speed = ride.phase === 'none' || ride.phase === 'approach' ? s.speed : 0
-      const moving = stepsOver(speed)
+      // On a slope or along a wall the body gets on more slowly than it wants to, and so do the legs.
+      const speed = ride.phase === 'none' ? s.speed * s.share : ride.phase === 'approach' ? s.speed : 0
+      // How much of the stepping is seen: eased, or the legs jump into it (and out of it) in a single frame.
+      const stepping = stepsOver(speed)
+      r.moving += (stepping - r.moving) * (1 - Math.exp(-dt * 16))
+      const moving = r.moving
       const gait = gaitAt(speed, s.gait, legs)
       const loop = gait.loop * playerScale.value
       // Standing, the legs wait at the moment one passes the other, so the first step starts from there.
-      if (speed < 0.02) r.phase = 0.3
-      else r.phase = (r.phase + (speed * dt) / (loop * Math.max(0.2, moving))) % 1
+      if (speed < 0.02) {
+        if (moving < 0.02) r.phase = 0.3
+      }
+      else r.phase = (r.phase + (speed * dt) / (loop * Math.max(0.2, moving, stepping))) % 1
       playerGait.phase = r.phase
       playerGait.speed = speed
       r.idle?.setEffectiveWeight(1 - moving)
@@ -899,12 +925,15 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       }
       // The robe hangs from the waist on foot; running it partly, and in the saddle wholly, follows the legs.
       setRobe?.(ride.phase === 'none' || ride.phase === 'approach' ? gait.robe : 1, dt)
+      pijak?.undo()
       luwes.undo()
       r.mixer.update(dt)
       rider.applyMix(pose.a, pose.b, pose.t, pose.mirror)
       if (ride.phase !== 'none') s.look += (rideLook.yaw - s.look) * (1 - Math.exp(-dt * 6))
       if (!lessMotion() && !change.rack) luwes.apply(s.look, ride.phase === 'none' ? 0 : -rider.give.lean * 0.7)
       if (pose.a || pose.b) rider.hands(ride.hands)
+      // Last, over everything: the foot that carries the weight stays where it was put down.
+      if (!TANPA_PIJAK) pijak?.apply(dt, ride.phase === 'none' && !change.rack, speed, s.turning)
     }
 
     // Camera: orbit behind, closer under roofs, pulled in front of walls.
