@@ -24,8 +24,6 @@ export const input = {
   interact: false,
   /** True while something is open over the world: the traveller stands still. */
   paused: false,
-  /** Told when `paused` may have changed (tetikus.ts gives the pointer back, or takes it). */
-  onPause: null as (() => void) | null,
 }
 
 /** How the camera answers a drag (Tetapan, Kawalan): 1 is the usual speed. */
@@ -68,7 +66,6 @@ export function setPaused(on: boolean, why: Wait = 'panel') {
   else waits.delete(why)
   input.paused = waits.size > 0
   sync()
-  input.onPause?.()
 }
 
 export function setStickRun(on: boolean) {
@@ -142,8 +139,7 @@ export function attachLook(el: HTMLElement) {
     return Math.hypot(a.x - b.x, a.y - b.y)
   }
   const start = (e: PointerEvent) => {
-    // The pointer is held (tetikus.ts): a button pressed is no drag.
-    if (pts.size >= 2 || document.pointerLockElement) return
+    if (pts.size >= 2) return
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     el.setPointerCapture(e.pointerId)
     if (pts.size === 2) pinch = spread()

@@ -316,7 +316,7 @@
       "masjid": "Berjalan dengan tenang di dalam masjid.",
       "baqi": "Tanah perkuburan: berjalan dengan tenang dan hormat."
     },
-    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · gerakkan tetikus untuk melihat sekeliling · tahan Alt untuk penunjuk tetikus · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",
+    "hintKeys": "W A S D atau anak panah untuk berjalan · Shift untuk berlari · gerakkan tetikus untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda",
     "hintTouch": "Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu · butang Naik/Turun dekat unta atau kuda",
     "run": "Lari",
     "doorOpen": "Buka pintu",
@@ -927,7 +927,6 @@
       "walk": "Berjalan",
       "run": "Berlari",
       "look": "Lihat sekeliling",
-      "pointer": "Penunjuk tetikus (tahan)",
       "zoom": "Zum",
       "act": "Buka pintu, naik dan turun tunggangan",
       "map": "Peta besar",

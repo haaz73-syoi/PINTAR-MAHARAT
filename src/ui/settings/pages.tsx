@@ -58,7 +58,6 @@ const KEYS: [string[] | string, string][] = [
   ['arrows', 'walk'],
   [['Shift'], 'run'],
   ['dragMouse', 'look'],
-  [['Alt'], 'pointer'],
   ['wheel', 'zoom'],
   [['E'], 'act'],
   [['M'], 'map'],

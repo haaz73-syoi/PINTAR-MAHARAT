@@ -12,7 +12,6 @@
 .world__canvas {
   position: absolute;
   inset: 0;
-  cursor: grab;
 }
 
 .world__canvas:active {

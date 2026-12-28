@@ -91,6 +91,7 @@ export function Settings() {
       if (closing || document.querySelector('dialog[open]')) return
       if (e.key === 'Escape') {
         e.preventDefault()
+        if (e.repeat) return
         if (ask) setAsk(null)
         else leave()
       } else if (e.key === 'Enter' && !e.repeat) {

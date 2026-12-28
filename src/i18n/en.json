@@ -316,7 +316,7 @@
       "masjid": "Walk calmly inside the mosque.",
       "baqi": "A cemetery: walk calmly and respectfully."
     },
-    "hintKeys": "W A S D or arrow keys to walk · Shift to run · move the mouse to look around · hold Alt for the mouse pointer · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
+    "hintKeys": "W A S D or arrow keys to walk · Shift to run · move the mouse to look around · mouse wheel or + / − to zoom · M for the map · E to open a door or ride/get off a camel or horse",
     "hintTouch": "Joystick to walk · run button · drag the screen to look around · pinch with two fingers to zoom · tap the map to open it · Open button at a door · Ride/Get off button near a camel or horse",
     "run": "Run",
     "doorOpen": "Open the door",
@@ -927,7 +927,6 @@
       "walk": "Walk",
       "run": "Run",
       "look": "Look around",
-      "pointer": "Mouse pointer (hold)",
       "zoom": "Zoom",
       "act": "Open doors, get on and off a mount",
       "map": "Whole map",

@@ -304,7 +304,8 @@ export function WorldScreen() {
   // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it goes back to the map.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || covered()) return
+      // Held down, the key would open Tetapan and close it again and again.
+      if (e.key !== 'Escape' || e.repeat || covered()) return
       if (useWorldReady.getState().opened) useSettings.getState().open()
       else showPeta()
     }

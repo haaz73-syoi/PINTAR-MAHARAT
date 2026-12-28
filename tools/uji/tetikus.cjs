@@ -1,5 +1,5 @@
 /*
- * Melihat sekeliling dengan tetikus sahaja, dalam pelayar sebenar: node tools/uji/tetikus.cjs <port> [folder gambar]
+ * Melihat sekeliling dengan tetikus sahaja, penunjuk sentiasa nampak, dan Esc, dalam pelayar sebenar: node tools/uji/tetikus.cjs <port> [folder gambar]
  * Perlu binaan ujian (VITE_USE_EMULATORS=1) yang dihidangkan pada port itu.
  */
 const { chromium } = require('playwright')
@@ -31,69 +31,78 @@ const semak = (nama, ok, isi = '') => {
     return p
   }
   const yaw = (p) => p.evaluate(() => window.__rawiInput().yaw)
-  const dipegang = (p) => p.evaluate(() => document.pointerLockElement !== null)
+  /** Penunjuk mesti sentiasa ada: tidak dipegang pelayar dan tidak disembunyikan. */
+  const nampak = (p) => p.evaluate(() => document.pointerLockElement === null && ![...document.querySelectorAll('.world, .world__canvas, .world canvas')].some((e) => getComputedStyle(e).cursor === 'none'))
+  const tetapan = (p) => p.locator('.settings').count()
   const p = await buka({})
-  // 1. Sebelum apa-apa ditekan: geser sahaja sudah memusingkan pandangan.
+  // 1. Geser tanpa klik: ke kanan, ke kiri, ke atas.
   await p.mouse.move(500, 300)
   let a = await yaw(p)
   await p.mouse.move(620, 300, { steps: 6 })
   let c = await yaw(p)
-  semak('geser tanpa klik memusingkan pandangan', c < a - 0.1, `${a.toFixed(2)} -> ${c.toFixed(2)}`)
-  // 2. Satu kekunci: tetikus dipegang, geser terus berfungsi, tiada tepi skrin.
+  semak('geser ke kanan memusingkan pandangan', Math.abs(a - c - 120 * 0.0026) < 0.01, `${a.toFixed(2)} -> ${c.toFixed(2)}`)
+  await p.mouse.move(500, 300, { steps: 6 })
+  semak('geser balik mengembalikan pandangan', Math.abs((await yaw(p)) - a) < 0.01)
+  semak('penunjuk nampak', await nampak(p))
+  // 2. Selepas menekan kekunci dan klik, penunjuk masih ada dan geser masih berfungsi.
   await p.keyboard.press('KeyW')
-  await p.waitForTimeout(1500)
-  await p.keyboard.press('KeyW')
+  await p.mouse.click(500, 300)
   await p.waitForTimeout(400)
-  semak('selepas satu kekunci tetikus dipegang', await dipegang(p))
-  // Playwright tidak memberi jarak semasa tetikus dipegang: peristiwanya dibuat di sini.
-  const geser = (px) => p.evaluate((px) => {
-    for (let i = 0; i < 10; i++) document.pointerLockElement?.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse', movementX: px / 10, movementY: 0, bubbles: true }))
-  }, px)
   a = await yaw(p)
-  await geser(300)
+  await p.mouse.move(400, 300, { steps: 6 })
   c = await yaw(p)
-  semak('geser semasa dipegang', c < a - 0.1, `${a.toFixed(2)} -> ${c.toFixed(2)}`)
-  // 3. Alt: penunjuk ada selama ia ditahan.
-  await p.keyboard.down('Alt')
-  await p.waitForTimeout(300)
-  a = await yaw(p)
-  await p.mouse.move(700, 400, { steps: 4 })
-  c = await yaw(p)
-  semak('Alt memberi penunjuk, pandangan diam', !(await dipegang(p)) && a === c)
-  await p.keyboard.up('Alt')
-  await p.waitForTimeout(500)
-  semak('Alt dilepaskan: dipegang semula', await dipegang(p))
-  // 4. Dialog: penunjuk kembali, butang boleh diklik, pandangan tidak berpusing.
-  await p.evaluate(() => window.__rawiBab1.setState({ target: 'penjaga' }))
+  semak('selepas kekunci dan klik: geser berfungsi, penunjuk nampak', c > a + 0.1 && (await nampak(p)), `${a.toFixed(2)} -> ${c.toFixed(2)}`)
+  // 3. Di tengah skrin pandangan diam; di tepi ia terus berpusing; kembali ke tengah ia berhenti.
+  const lama = async () => {
+    const q = await yaw(p)
+    await p.waitForTimeout(1200)
+    return (await yaw(p)) - q
+  }
+  semak('tetikus berhenti: pandangan diam', (await lama()) === 0)
+  await p.mouse.move(1279, 330, { steps: 8 })
+  let d = await lama()
+  semak('di tepi kanan pandangan terus berpusing', d < -0.05, d.toFixed(2))
+  await p.mouse.move(0, 330, { steps: 8 })
+  d = await lama()
+  semak('di tepi kiri pandangan terus berpusing', d > 0.05, d.toFixed(2))
+  await p.mouse.move(640, 330, { steps: 8 })
+  semak('kembali ke tengah: berhenti', (await lama()) === 0)
+  // 4. Butang HUD boleh terus diklik, tanpa menahan apa-apa kekunci.
+  const gear = p.locator('.world__hud button').filter({ has: p.locator('svg, img') })
+  semak('ada butang HUD', (await gear.count()) > 0)
+  // 5. Dialog: penunjuk ada, pandangan tidak berpusing, butang boleh diklik.
   await p.evaluate(() => window.__rawiBab1.getState().interact('penjaga'))
   await p.waitForSelector('.dlg')
-  await p.waitForTimeout(400)
   a = await yaw(p)
   await p.mouse.move(300, 200, { steps: 4 })
-  c = await yaw(p)
-  semak('dialog terbuka: penunjuk ada, pandangan diam', !(await dipegang(p)) && a === c)
+  semak('dialog terbuka: pandangan diam, penunjuk nampak', a === (await yaw(p)) && (await nampak(p)))
   if (OUT) await p.screenshot({ path: `${OUT}/dialog.png` })
   await p.click('.dlg__tutup')
-  await p.waitForTimeout(500)
-  semak('dialog ditutup dengan klik, dipegang semula', (await p.locator('.dlg').count()) === 0 && (await dipegang(p)))
-  // 5. Peta besar.
-  await p.keyboard.press('KeyM')
-  await p.waitForSelector('.bigmap')
-  await p.waitForTimeout(400)
-  semak('peta terbuka: penunjuk ada', !(await dipegang(p)))
-  await p.keyboard.press('KeyM')
-  await p.waitForTimeout(600)
-  semak('peta ditutup: dipegang semula', await dipegang(p))
-  // 6. Pelayar melepaskannya sendiri (Esc): Tetapan terbuka, sekali sahaja.
-  await p.evaluate(() => Document.prototype.exitPointerLock.call(document))
+  await p.waitForSelector('.dlg', { state: 'detached' })
+  // 6. Esc: buka, tutup, buka, tutup. Selepas setiap kali tutup, tunggu: ia tidak boleh terbuka semula sendiri.
+  for (let i = 1; i <= 3; i++) {
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.settings', { timeout: 15000 }).catch(() => {})
+    const buka = await tetapan(p)
+    await p.waitForTimeout(500)
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('.settings', { state: 'detached', timeout: 15000 }).catch(() => {})
+    await p.waitForTimeout(1200)
+    semak(`Esc membuka dan menutup Tetapan, kali ${i}`, buka === 1 && (await tetapan(p)) === 0 && (await nampak(p)))
+  }
+  await p.keyboard.down('Escape')
+  for (let i = 0; i < 6; i++) await p.keyboard.down('Escape')
   await p.waitForSelector('.settings', { timeout: 15000 }).catch(() => {})
-  semak('Esc membuka Tetapan', (await p.locator('.settings').count()) === 1 && !(await dipegang(p)))
+  await p.waitForTimeout(800)
+  semak('Esc ditahan: Tetapan terbuka sekali dan kekal', (await tetapan(p)) === 1)
+  await p.keyboard.up('Escape')
   await p.keyboard.press('Escape')
   await p.waitForSelector('.settings', { state: 'detached', timeout: 15000 }).catch(() => {})
-  await p.waitForTimeout(1600)
-  await p.keyboard.press('KeyW')
-  await p.waitForFunction(() => document.pointerLockElement, null, { timeout: 15000 }).catch(() => {})
-  semak('Tetapan ditutup: dipegang semula', await dipegang(p))
+  await p.mouse.move(600, 300)
+  a = await yaw(p)
+  await p.mouse.move(700, 300, { steps: 5 })
+  c = await yaw(p)
+  semak('selepas Tetapan ditutup: terus boleh geser', (await tetapan(p)) === 0 && c < a - 0.1, `${a.toFixed(2)} -> ${c.toFixed(2)}`)
   semak('tiada ralat', p.ralat.length === 0, p.ralat.join(' | '))
   await p.context().close()
   // 7. Telefon: tiada apa-apa berubah.
@@ -107,7 +116,7 @@ const semak = (nama, ok, isi = '') => {
   c = await yaw(t)
   semak('telefon: seret jari seperti dahulu', Math.abs(a - c - 72 * 0.0055) < 0.08, `${(a - c).toFixed(3)}`)
   await t.waitForTimeout(300)
-  semak('telefon: tetikus tidak pernah dipegang', !(await dipegang(t)))
+  semak('telefon: tetikus tidak pernah dipegang', await nampak(t))
   semak('telefon: tiada ralat', t.ralat.length === 0, t.ralat.join(' | '))
   await b.close()
   console.log(gagal.length ? `GAGAL ${gagal.length}` : 'SEMUA LULUS')
