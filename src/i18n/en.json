@@ -759,7 +759,8 @@
       "account": "Account",
       "kept": "What is saved",
       "reset": "Reset",
-      "prayer": "Prayer Times"
+      "prayer": "Prayer Times",
+      "sources": "Sources"
     },
     "volume": {
       "main": {
@@ -956,6 +957,7 @@
       "heroesInfo": "Choose another character. Each one has a save of its own."
     },
     "soon": "Quiz levels (easy, medium and hard) will be here once the quizzes are built.",
+    "tanzil": "Quran text on the Kiswah of the Kaabah: Tanzil Project,",
     "account": {
       "who": "Player",
       "guest": "Guest",

@@ -848,3 +848,5 @@ Nama masjid, nama imam dan nama tempat datang daripada peta rujukan pemilik; ter
 | `settings.leave.peta` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
 | `settings.leave.petaInfo` | Tinggalkan kota ini dan pilih kota lain pada peta besar. | <span dir="rtl">غادر هذه المدينة واختر غيرها من الخريطة الكبرى.</span> | menunggu semakan |  |
 | `world.next` | Seterusnya | <span dir="rtl">التالي</span> | menunggu semakan |  |
+| `settings.section.sources` | Sumber | <span dir="rtl">المصادر</span> | menunggu semakan |  |
+| `settings.tanzil` | Teks al-Quran pada kiswah Kaabah: Tanzil Project, | <span dir="rtl">نص الآيات على كسوة الكعبة: مشروع تنزيل (Tanzil Project)،</span> | menunggu semakan |  |

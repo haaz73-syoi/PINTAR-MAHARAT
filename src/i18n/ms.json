@@ -759,7 +759,8 @@
       "account": "Akaun",
       "kept": "Apa yang disimpan",
       "reset": "Set semula",
-      "prayer": "Waktu Solat"
+      "prayer": "Waktu Solat",
+      "sources": "Sumber"
     },
     "volume": {
       "main": {
@@ -956,6 +957,7 @@
       "heroesInfo": "Pilih watak lain. Setiap watak ada simpanannya sendiri."
     },
     "soon": "Tahap kuiz (mudah, sederhana dan sukar) akan ada di sini apabila kuiz siap dibina.",
+    "tanzil": "Teks al-Quran pada kiswah Kaabah: Tanzil Project,",
     "account": {
       "who": "Pemain",
       "guest": "Tetamu",

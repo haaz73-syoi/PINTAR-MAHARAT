@@ -177,6 +177,15 @@ function Game({ leave }: { leave: (then: () => void) => void }) {
           </div>
         </Section>
       )}
+      {/* Tanzil gives its text away on two conditions: name the source, and link to it. */}
+      <Section title={t('settings.section.sources')} plain>
+        <p className="settings__note">
+          {t('settings.tanzil')}{' '}
+          <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer" dir="ltr">
+            tanzil.net
+          </a>
+        </p>
+      </Section>
     </>
   )
 }

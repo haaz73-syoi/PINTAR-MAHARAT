@@ -1089,6 +1089,15 @@
   color: #e0cfa8;
 }
 
+.settings__note a {
+  display: inline-block;
+  /* A finger's worth of height without moving the line. */
+  margin-block: calc(-14 * var(--u));
+  padding-block: calc(14 * var(--u));
+  color: var(--hud-gold-lit);
+  text-underline-offset: 0.2em;
+}
+
 .settings__offer {
   display: flex;
   align-items: center;
