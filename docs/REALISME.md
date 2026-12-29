@@ -41,7 +41,7 @@ Tahap bukti, jangan dicampur: **dibaca → dipasang → diuji terpencil → digu
 | TalkingHead 1.8.2 | diuji terpencil | API pandangan sahaja; avatar dan suara tidak dipakai |
 | IK-test | dibaca | Lesen belum disahkan: konsep sahaja |
 | MPFB2, FreeMoCap | dibaca | Tidak dipasang; tidak perlu setakat ini |
-| MakeHuman CC0 (kepala asas) | diuji terpencil | Kepala baharu Hamzah menunggu persetujuan pemilik; tidak masuk repo |
+| MakeHuman CC0 (kepala asas) | diuji terpencil | Kepala baharu Hamzah dibatalkan pemilik (29 Dis 2026): pemilik memuat naik model baharu bagi semua watak; tidak masuk repo |
 | Gait Motion, Conceptual Smooth Rigging | digunakan dalam game | Jadual jalan dan alat ukur; lihat `.claude/skills/SUMBER.md` |
 | Motion Lab | dipasang | Menunggu rakaman dewasa yang bersetuju |
 | Morph target muka | dibaca | Tiada satu pun model mempunyainya |

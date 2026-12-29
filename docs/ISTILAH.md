@@ -187,7 +187,7 @@ Sesuatu ciri **tidak** dibina hanya kerana namanya ada di sini. Eksperimen dan h
 | Istilah | Maksud | Dalam RAWI | Fail | Bila / kos / risiko | Bukti atau ujian | |
 |---|---|---|---|---|---|---|
 | **Stylized realism / Art direction** | meyakinkan dalam gaya sendiri | Lukisan Arab hangat, cahaya emas | `docs/brand` | Realistik ≠ foto | semakan pemilik | ✅ |
-| **Human anatomy / Facial proportions / Base mesh** | struktur badan dan muka | Kepala asas MakeHuman CC0 (belum diluluskan) | `docs/REALISME.md` | Bentuk besar dahulu | perbandingan sebelah-menyebelah | 🟡 |
+| **Human anatomy / Facial proportions / Base mesh** | struktur badan dan muka | Kepala asas MakeHuman CC0 (dibatalkan 29 Dis 2026) | `docs/REALISME.md` | Bentuk besar dahulu | perbandingan sebelah-menyebelah | 🟡 |
 | **PBR / Base color / Photo texture** | bahan ikut fizik/warna asal/foto | Plaster, pasir CC0 | `src/world/madinah/pbr.ts` | Catat sumber | siang, senja, malam | ✅ |
 | **Normal mapping / Roughness / Metalness** | arah cahaya/kekasaran/logam | Dinding dan pasir | `src/world/madinah/plaster.ts` | Setiap bacaan gambar ada kos | siang, senja, malam | ✅ |
 | **Material mask / Material variation / Decals** | asing jenis bahan/pelbagai/kesan setempat | Topeng pakaian warga | `src/world/madinah/Ramai.tsx` | - | lihat dekat | 🟡 |
