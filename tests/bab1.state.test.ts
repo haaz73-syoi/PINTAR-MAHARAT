@@ -4,6 +4,8 @@ import {
   afterResting,
   BENCH_ENERGY,
   afterRunning,
+  BREATH,
+  outOfBreath,
   arrive,
   askCaravan,
   buy,
@@ -143,6 +145,26 @@ describe('room, sleep and energy', () => {
     expect(afterResting(10, 2)).toBeCloseTo(11)
     expect(afterResting(59, 10)).toBe(BENCH_ENERGY)
     expect(afterResting(80, 10)).toBe(80)
+  })
+
+  it('with no energy left one walks, and does not run again on the first crumb', () => {
+    // Lari held down for a minute, sixty frames a second, beginning with nothing.
+    const dt = 1 / 60
+    let energy = 0
+    let tired = false
+    const run: boolean[] = []
+    for (let i = 0; i < 60 * 60; i++) {
+      tired = outOfBreath(tired, energy)
+      run.push(!tired)
+      energy = tired ? afterResting(energy, dt) : afterRunning(energy, dt)
+    }
+    expect(run.slice(0, 9.9 * 60)).not.toContain(true)
+    // Breath again after ten seconds; then turns of running and walking, never a flutter between the two.
+    expect(run[10.1 * 60]).toBe(true)
+    expect(run.filter((r, i) => i > 0 && r !== run[i - 1]).length).toBeLessThan(12)
+    // Whoever is merely low, and never ran dry, may still run; and rest at the bench ends it at once.
+    expect(outOfBreath(false, BREATH - 1)).toBe(false)
+    expect(outOfBreath(true, BENCH_ENERGY)).toBe(false)
   })
 })
 

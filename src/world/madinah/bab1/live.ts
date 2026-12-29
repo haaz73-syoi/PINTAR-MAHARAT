@@ -6,6 +6,8 @@ export const live = {
   /** Bab 1 is loaded for this character (otherwise running costs nothing). */
   active: false,
   energy: 100,
+  /** Energy ran out and has not come back enough yet: walking only (state.ts, outOfBreath). */
+  tired: false,
   /** A full water container or a sack: running is a little slower. */
   heavy: false,
   /** When (performance.now) the traveller last tried to run with no energy left: the HUD says why. */
