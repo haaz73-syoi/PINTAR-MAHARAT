@@ -57,3 +57,11 @@
 - Lari biasa (pemilik, 27 Dis 2026, "macam bongkok lagi ... Cuba macam biasa je"): klip Run dibina semula (condong 9.5 ke 1.5 darjah, langkah 4.8 ke 4.2, lutut dan tumit tidak diangkat tinggi, tangan rapat ke badan) dan klip Jog ditambah untuk lari perlahan. Idle, Walk dan Brisk tidak disentuh. Jubah kini tergantung semasa lari.
 - Tangan genggam semasa lari (pemilik, 27 Dis 2026, "cuba time lari tangan genggam"): `tools/blender/watak/v3/jari.mjs` menambah tulang jari (tiga sendi) dan ibu jari (dua sendi) pada setiap tangan; genggaman ada dalam klip Jog dan Run sahaja. Bentuk patung, tekstur dan klip lain disahkan sama.
 - Hamzah, Idris dan Umar: seluar kecil (252 titik) di dalam jubah oleh `tools/blender/watak/v3/seluar.mjs`, warna jubah masing-masing. Kaki mereka dahulu berakhir di tengah betis, jadi semasa lari kaki nampak terpotong seperti batang kayu. Bentuk lain tidak diubah.
+
+## Idris baharu — idris-v4.glb dan idris-kaki-v2.glb (28 Dis 2026)
+
+- Model T-pose dan tekstur 2K daripada rujukan Idris V3 pemilik yang diproses dengan Tripo. Nombor v4 membezakan fail permainan ini daripada idris-v3.glb yang lama.
+- Blender menggunakan 19 tulang badan, 10 segmen jubah dan 10 sendi jari. Lengan baju mengikut lengan bawah. Bahu terbuka 9° untuk berjalan dan 12.5° untuk larian bagi mengelak beg di pinggang.
+- Lima klip pada 30 fps mengikut langkah RAWI. Idle menggunakan 270 sela bingkai, Walk 34, Brisk 28, Jog dan Run 24 setiap satu. Setiap klip bermula pada saat sifar. Untuk gerakan asas gunakan pengadun Player dengan jarak gelung dalam luwes.ts.
+- Jubah menggunakan dua set pemberat. Set kedua melalui _SENDI_B dan _BERAT_B dalam robe.ts untuk larian dan tunggangan. riderPose.ts mengawal pelana dan aksi membongkok. Kaki tanpa kasut dipasang pada potongan 0.192 m sebelum skala 0.69.
+- idrisCarry.ts menggunakan pose lengan kanan dan genggaman sedia ada untuk bekas air serta guni Bab 1. Pose ini dilepaskan ketika menukar kasut atau menunggang. Fail permainan tidak memuatkan salinan animasi pelana atau objek yang dipegang.

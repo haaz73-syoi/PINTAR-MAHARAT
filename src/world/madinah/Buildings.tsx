@@ -13,7 +13,7 @@ import { useMadinahPbr } from './pbr'
 import { GROUND_EDGE, LINE_X, LINE_Z, dune, valueNoise } from './medan'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
-import { Kebun } from './Kebun'
+import { Kebun } from './Kebun.tsx'
 import { ribbon } from './jalan'
 import { Palms } from './Kurma'
 import {
