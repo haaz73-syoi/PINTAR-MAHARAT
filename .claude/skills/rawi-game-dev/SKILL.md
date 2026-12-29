@@ -69,6 +69,8 @@ Ini reka bentuk sasaran, bukan dakwaan semua ciri sudah wujud. Guna bila permint
 
 ## Glosari cepat
 
+Glosari penuh dengan fail sebenar, kos dan ujian: `docs/ISTILAH.md`.
+
 - **Dunia:** Open world = dunia luas bebas diteroka; open-zone = bandar berasingan tetapi terbuka dalam zon; sandbox = kebebasan cipta cara bermain. Third-person = kamera luar watak; first-person = dari mata watak. Hub = pusat ulang-alik; zone = kawasan; POI = lokasi menarik; landmark = tanda visual arah; spawn/checkpoint = titik muncul/sambung; waypoint/map marker = pin arah; fast travel = pindah segera. Exterior/interior = luar/dalam; enterable = boleh masuk; seamless = tiada jeda muat ketara; world streaming = muat kawasan ikut keperluan.
 - **Ruang:** Level design = reka laluan dan aktiviti; layout = susun atur; blockout/greybox = binaan awal kasar; collider = bentuk penghalang; trigger zone = ruang yang mengaktifkan tindakan; navmesh = permukaan yang NPC boleh lalui; pathfinding = mencari laluan. Clipping = kamera/mesh tembus; occlusion = pandangan terlindung; interaction range = jarak boleh interaksi; hitbox = ruang kesan sentuhan/serangan.
 - **Watak:** Player character = dikawal pemain; NPC = dikawal game; quest giver = pemberi tugas; vendor = peniaga; routine = jadual NPC; dialogue tree = pilihan dialog bercabang; prompt = arahan interaksi; mount/dismount = naik/turun tunggangan.

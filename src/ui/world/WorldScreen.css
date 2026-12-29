@@ -12,7 +12,6 @@
 .world__canvas {
   position: absolute;
   inset: 0;
-  cursor: grab;
 }
 
 .world__canvas:active {
@@ -323,7 +322,8 @@
   gap: var(--space-2);
   padding: var(--space-3);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 40%, #1d2b52, var(--lazuardi-deep) 70%);
+  /* The green of the map's own farewell (PetaKota.css), so that the two are one screen. */
+  background: radial-gradient(ellipse at center, #194c3f, #041713);
   transition: opacity 0.35s var(--ease-out);
 }
 

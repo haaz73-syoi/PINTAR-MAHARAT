@@ -6,6 +6,9 @@ import { CACTUS_MODEL, LANDMARKS, type Landmark } from './aset'
 import { LAYOUT } from './layout'
 import { playerPosition } from './playerState'
 import { useWorldReady } from './ready'
+import { stillRef } from '../ringan'
+import { Sedia } from '../Sedia'
+import { Diam } from '../jaga'
 
 /*
  * The other places of Madinah, from the owner's models (aset.ts). Each place has a light model
@@ -47,7 +50,9 @@ function Model({ url, cast, receive, show }: { url: string; cast: boolean; recei
   useStatic(scene, cast, receive)
   return (
     <group ref={show} matrixAutoUpdate={false}>
-      <primitive object={scene} />
+      <group ref={stillRef}>
+        <primitive object={scene} />
+      </group>
     </group>
   )
 }
@@ -60,6 +65,7 @@ function Site({ l }: { l: Landmark }) {
   const near = useRef<THREE.Group>(null)
   const far = useRef<THREE.Group>(null)
   const showingNear = useRef(true)
+  const ready = useRef(eager)
   const wait = useRef(0)
 
   useFrame((_, dt) => {
@@ -70,7 +76,7 @@ function Site({ l }: { l: Landmark }) {
       if (d < FETCH && useWorldReady.getState().opened) setFetchNear(true)
     }
     if (!l.farModel) return
-    showingNear.current = near.current !== null && (showingNear.current ? d < NEAR_BACK : d < NEAR)
+    showingNear.current = ready.current && near.current !== null && (showingNear.current ? d < NEAR_BACK : d < NEAR)
     if (near.current) near.current.visible = showingNear.current
     if (far.current) far.current.visible = !showingNear.current
   })
@@ -83,9 +89,17 @@ function Site({ l }: { l: Landmark }) {
         (eager ? (
           <Model url={l.model} cast receive show={near} />
         ) : (
-          <Suspense fallback={null}>
-            <Model url={l.model} cast receive show={near} />
-          </Suspense>
+          <Diam url={l.model}>
+            <Suspense fallback={null}>
+              <Sedia
+                onReady={() => {
+                  ready.current = true
+                }}
+              >
+                <Model url={l.model} cast receive show={near} />
+              </Sedia>
+            </Suspense>
+          </Diam>
         ))}
     </group>
   )
@@ -98,9 +112,11 @@ function Backdrop({ l }: { l: Landmark }) {
   if (!opened) return null
   return (
     <group position={[x, y, z]}>
-      <Suspense fallback={null}>
-        <Model url={l.model} cast={false} receive={false} />
-      </Suspense>
+      <Diam url={l.model}>
+        <Suspense fallback={null}>
+          <Model url={l.model} cast={false} receive={false} />
+        </Suspense>
+      </Diam>
     </group>
   )
 }

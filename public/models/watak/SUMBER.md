@@ -47,3 +47,21 @@
 ## hamzah-v0.glb (dibuang, 15 Dis 2026)
 - Model ujian pertama, dijana daripada lakaran lama (depan dan belakang sahaja).
 - Diganti kerana tiada gambar sisi, jadi muka kabur bila dilihat dari tepi.
+
+## Gerakan baharu bagi empat fail `-v3.glb` (27 Dis 2026)
+- Idle, Walk, Brisk dan Run dibina semula oleh `tools/blender/gerak/langkah.py` + `orang.py`. Hanya klip ditukar (`tampal.mjs`): bentuk, tekstur, rangka dan berat tulang disahkan sama bait demi bait.
+- Caranya kod sendiri (numpy, scipy): tapak kekal di tanah dan bergolek dari tumit ke hujung kaki; sudut paha, lutut dan buku lali mengikut lengkung jalan manusia yang biasa diterbitkan dalam kajian gerak; pinggul, bahu dan lengan mengimbangi langkah. Tiada data rakaman gerak orang lain dipakai.
+- Jarak satu gelung (unit model): Walk 1.5, Brisk 1.9, Jog 3.0, Run 4.2. Nombor yang sama dalam `src/world/madinah/luwes.ts`.
+- Postur dan tangan (pemilik, 27 Dis 2026, "jangan pelik dan membongkok, tangan macam pelik dan patah"): badan tegak semasa berdiri dan berjalan; semasa lari condong datang dari pinggul, sebaris sampai ke leher. Tangan diluruskan dengan lengan bawah (patung asal bengkok 7 hingga 28 darjah di pergelangan), siku pelari kekal hampir 90 darjah, dan langkah lari dipanjangkan 3.8 ke 4.8. Dada, leher dan kepala ditegakkan berlainan bagi setiap patung (Idris asalnya menunduk). Lengan dibuka sedikit (`LEBAR`) supaya tangan tidak terbenam dalam jubah; semak dengan `tools/gerak/tembus.py`. Kaki belakang Asiah tidak lagi dilipat mendatar, supaya jubah labuhnya mengalir dan tidak terangkat seperti kotak.
+- Asiah sahaja: manset gelap kecil (216 titik) ditambah di dalam kedua-dua lengan baju oleh `tools/blender/watak/v3/manset.mjs`, kerana tangannya dahulu berakhir di hujung lengan baju yang kosong dan nampak terputus. Muka, tudung, tangan dan baju tidak diubah.
+- Lari biasa (pemilik, 27 Dis 2026, "macam bongkok lagi ... Cuba macam biasa je"): klip Run dibina semula (condong 9.5 ke 1.5 darjah, langkah 4.8 ke 4.2, lutut dan tumit tidak diangkat tinggi, tangan rapat ke badan) dan klip Jog ditambah untuk lari perlahan. Idle, Walk dan Brisk tidak disentuh. Jubah kini tergantung semasa lari.
+- Tangan genggam semasa lari (pemilik, 27 Dis 2026, "cuba time lari tangan genggam"): `tools/blender/watak/v3/jari.mjs` menambah tulang jari (tiga sendi) dan ibu jari (dua sendi) pada setiap tangan; genggaman ada dalam klip Jog dan Run sahaja. Bentuk patung, tekstur dan klip lain disahkan sama.
+- Hamzah, Idris dan Umar: seluar kecil (252 titik) di dalam jubah oleh `tools/blender/watak/v3/seluar.mjs`, warna jubah masing-masing. Kaki mereka dahulu berakhir di tengah betis, jadi semasa lari kaki nampak terpotong seperti batang kayu. Bentuk lain tidak diubah.
+
+## Idris baharu — idris-v4.glb dan idris-kaki-v2.glb (28 Dis 2026)
+
+- Model T-pose dan tekstur 2K daripada rujukan Idris V3 pemilik yang diproses dengan Tripo. Nombor v4 membezakan fail permainan ini daripada idris-v3.glb yang lama.
+- Blender menggunakan 19 tulang badan, 10 segmen jubah dan 10 sendi jari. Lengan baju mengikut lengan bawah. Bahu terbuka 9° untuk berjalan dan 12.5° untuk larian bagi mengelak beg di pinggang.
+- Lima klip pada 30 fps mengikut langkah RAWI. Idle menggunakan 270 sela bingkai, Walk 34, Brisk 28, Jog dan Run 24 setiap satu. Setiap klip bermula pada saat sifar. Untuk gerakan asas gunakan pengadun Player dengan jarak gelung dalam luwes.ts.
+- Jubah menggunakan dua set pemberat. Set kedua melalui _SENDI_B dan _BERAT_B dalam robe.ts untuk larian dan tunggangan. riderPose.ts mengawal pelana dan aksi membongkok. Kaki tanpa kasut dipasang pada potongan 0.192 m sebelum skala 0.69.
+- idrisCarry.ts menggunakan pose lengan kanan dan genggaman sedia ada untuk bekas air serta guni Bab 1. Pose ini dilepaskan ketika menukar kasut atau menunggang. Fail permainan tidak memuatkan salinan animasi pelana atau objek yang dipegang.

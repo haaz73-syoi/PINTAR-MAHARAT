@@ -1,9 +1,9 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { mudWall } from './adobe'
+import { blok, jauhkah, petak, stillRef } from '../ringan'
 import { buildHouses, HOUSE_PROPS, type RoomChunk } from './houses'
 import { ROCKS } from './batu'
 import { DOORS } from './doors'
@@ -13,7 +13,7 @@ import { useMadinahPbr } from './pbr'
 import { GROUND_EDGE, LINE_X, LINE_Z, dune, valueNoise } from './medan'
 import { SAND_TEX, sandMaterials, type SandTex } from './sand'
 import { useLowQuality } from './worldStore'
-import { Kebun } from './Kebun'
+import { Kebun } from './Kebun.tsx'
 import { ribbon } from './jalan'
 import { Palms } from './Kurma'
 import {
@@ -26,6 +26,7 @@ import {
   PORTAL,
 } from './layout'
 import { madinahMaterials } from './materials'
+import { useGambar } from '../gambar'
 
 /*
  * Madinah blockout: everything is built from code. Shapes are deliberately
@@ -37,7 +38,7 @@ import { madinahMaterials } from './materials'
 function Ground() {
   const m = madinahMaterials()
   const low = useLowQuality()
-  const tex = useTexture(SAND_TEX) as SandTex
+  const tex = useGambar(SAND_TEX) as SandTex
   const sand = useMemo(() => sandMaterials(tex, low), [tex, low])
   const ground = useMemo(() => {
     // Past the end of Uhud, with its dunes as medan.ts has them (they are walked on).
@@ -73,7 +74,7 @@ function Ground() {
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     g.setAttribute('wind', new THREE.BufferAttribute(wind, 1))
     g.computeVertexNormals()
-    return g
+    return petak(g, 5)
   }, [])
   const roads = useMemo(
     // The main street runs on into the ring road at both ends, so its cut ends are never seen.
@@ -89,7 +90,8 @@ function Ground() {
     return g
   }, [])
   const rocks = useMemo(() => {
-    const geos: THREE.BufferGeometry[] = []
+    // By stretches of the lava field, so that those out of view are skipped.
+    const cells = new Map<string, THREE.BufferGeometry[]>()
     for (const { x, z, size, seed, flat, turn } of ROCKS) {
       // A rounded lump, dented all over: worn basalt, not a cut gem.
       const g = new THREE.IcosahedronGeometry(size, 1)
@@ -103,15 +105,20 @@ function Ground() {
       g.rotateY(turn)
       g.translate(x, size * 0.15, z)
       g.computeVertexNormals()
-      geos.push(g)
+      const key = `${Math.sign(x)} ${Math.floor(z / 100)}`
+      cells.set(key, [...(cells.get(key) ?? []), g])
     }
-    return mergeGeometries(geos)!
+    return [...cells.values()].map((list) => mergeGeometries(list)!)
   }, [])
   return (
-    <group>
-      <mesh geometry={ground} material={sand.ground} receiveShadow />
+    <group ref={stillRef}>
+      {ground.map((g, i) => (
+        <mesh key={i} geometry={g} material={sand.ground} receiveShadow />
+      ))}
       <mesh geometry={roads} material={sand.road} receiveShadow />
-      <mesh geometry={rocks} material={m.lava} castShadow receiveShadow />
+      {rocks.map((g, i) => (
+        <mesh key={i} geometry={g} material={m.lava} castShadow receiveShadow />
+      ))}
       {/* Harrah: darker ground under the lava field. */}
       {[-1, 1].map((side) => (
         <mesh key={side} position={[side < 0 ? BOUNDS.x0 - 2 : BOUNDS.x1 + 2, 0.015, 0]} rotation-x={-Math.PI / 2} geometry={harrah} material={sand.harrah} receiveShadow />
@@ -129,12 +136,12 @@ const NO_SHADOW = new Set<Mat>(['fabric', 'cloth', 'carpet', 'dark', 'gold', 'gl
 const INDOORS = new Set<Mat>(['clay', 'plaster'])
 
 /** One mesh per material for a merged group of pieces. */
-function Merged({ parts, shadows = true, low = false, house = false }: { parts: Map<Mat, THREE.BufferGeometry>; shadows?: boolean; low?: boolean; house?: boolean }) {
+function Merged({ parts, shadows = true, low = false }: { parts: Map<Mat, THREE.BufferGeometry>; shadows?: boolean; low?: boolean }) {
   const m = useMadinahPbr()
   return (
     <group>
       {[...parts].map(([mat, g]) => (
-        <mesh key={mat} name={mat} geometry={g} material={m[mat === 'mud' && low ? 'mudLow' : mat]} castShadow={shadows && !NO_SHADOW.has(mat) && !(house && INDOORS.has(mat))} receiveShadow />
+        <mesh key={mat} name={mat} geometry={g} material={m[mat === 'mud' && low ? 'mudLow' : mat]} castShadow={shadows && !NO_SHADOW.has(mat)} receiveShadow />
       ))}
     </group>
   )
@@ -172,17 +179,63 @@ function Rooms({ chunks }: { chunks: RoomChunk[] }) {
   )
 }
 
+/** From this far (metres, to the block's nearest side) a block of houses is drawn in the mean colours of its materials. */
+const BLOCK_FAR = { low: 36, high: 75 }
+
 function Houses() {
   const { chunks, rooms } = useMemo(() => buildHouses(), [])
   const low = useLowQuality()
+  const m = useMadinahPbr()
   useLayoutEffect(() => void (HOUSE_PROPS.shown = !low), [low])
+  const blocks = useMemo(
+    () =>
+      chunks.map((c) => {
+        const parts = [...c.houses].filter(([mat]) => mat !== 'mud')
+        const casts = (mat: Mat) => !NO_SHADOW.has(mat) && !INDOORS.has(mat)
+        // Without shadows one piece will do; with them, what throws one is kept apart from what does not.
+        const sets = low
+          ? [{ cast: false, blok: blok(parts, m) }]
+          : [
+              { cast: true, blok: blok(parts.filter(([mat]) => casts(mat)), m) },
+              { cast: false, blok: blok(parts.filter(([mat]) => !casts(mat)), m) },
+              // Pots, sacks, mats and benches by the doors: left out on the low setting.
+              { cast: false, blok: blok([...c.props], m) },
+            ]
+        const box = new THREE.Box3()
+        for (const g of c.houses.values()) box.expandByObject(new THREE.Mesh(g))
+        return { mud: c.houses.get('mud'), sets: sets.flatMap((s) => (s.blok ? [{ cast: s.cast, ...s.blok }] : [])), box }
+      }),
+    [chunks, low, m],
+  )
+  useEffect(() => () => blocks.forEach((b) => b.sets.forEach((s) => s.geometry.dispose())), [blocks])
+  const groups = useRef<(THREE.Group | null)[]>([])
+  const away = useRef<boolean[]>([])
+  useFrame(({ camera }) => {
+    const { x, z } = camera.position
+    blocks.forEach(({ box, sets }, i) => {
+      const dx = Math.max(box.min.x - x, 0, x - box.max.x)
+      const dz = Math.max(box.min.z - z, 0, z - box.max.z)
+      const off = jauhkah(Math.hypot(dx, dz), BLOCK_FAR[low ? 'low' : 'high'], away.current[i])
+      if (off === away.current[i]) return
+      away.current[i] = off
+      groups.current[i]?.children.forEach((o, k) => {
+        if (!sets[k]) return
+        const mesh = o as THREE.Mesh
+        mesh.material = off ? sets[k].far : sets[k].near
+        // (From afar it may be wearing a lighter version, jauh.tsx.)
+        mesh.geometry = sets[k].geometry
+      })
+    })
+  })
+  useLayoutEffect(() => void (away.current = []), [blocks])
   return (
-    <group>
-      {chunks.map((c, i) => (
-        <group key={i}>
-          <Merged parts={c.houses} low={low} house />
-          {/* Pots, sacks, mats and benches by the doors: left out on the low setting. */}
-          {!low && <Merged parts={c.props} shadows={false} />}
+    <group ref={stillRef}>
+      {blocks.map((b, i) => (
+        <group key={i} ref={(g) => void (groups.current[i] = g)}>
+          {b.sets.map((s, k) => (
+            <mesh key={k} name="blok" geometry={s.geometry} material={s.near} castShadow={s.cast} receiveShadow />
+          ))}
+          {b.mud && <mesh name="mud" geometry={b.mud} material={m[low ? 'mudLow' : 'mud']} castShadow receiveShadow />}
         </group>
       ))}
       <Rooms chunks={rooms} />
@@ -228,7 +281,7 @@ function HouseOfLearning() {
 
 /* ---------- pasar, karavan, kebun ---------- */
 
-useTexture.preload(Object.values(SAND_TEX))
+useGambar.preload(Object.values(SAND_TEX))
 
 /** The locked portal at the north end: a stone arch holding a dim golden veil. */
 function Portal() {

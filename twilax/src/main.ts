@@ -4,7 +4,10 @@ import { dijeda } from './jeda'
 import { nota } from './nota'
 import { bacaSimpanan, rosak } from './simpanan'
 import { bacaTetapan } from './tetapan'
-import './jari'
+import { actOnTouch } from '../../src/app/jari'
+
+// While one plays, a button acts as the finger lands. In a panel and in the menus one may still slide off it, or scroll.
+actOnTouch('.world button:not([role="dialog"] *, [role="alertdialog"] *, dialog *)')
 
 /** `packs` in twilax.json: files that only a later place asks for. */
 const PACKS = ['madinah', 'misi', 'kufah', 'makkah', 'basrah', 'damsyik', 'fustat', 'baghdad']

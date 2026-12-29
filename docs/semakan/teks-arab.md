@@ -496,7 +496,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.item.time.dusk` | Senja | <span dir="rtl">غروب</span> | menunggu semakan |  |
 | `settings.item.time.night` | Malam | <span dir="rtl">ليل</span> | menunggu semakan |  |
 | `settings.item.look.label` | Kelajuan Kamera | <span dir="rtl">سرعة الكاميرا</span> | menunggu semakan |  |
-| `settings.item.look.info` | Berapa laju pandangan berpusing apabila anda menyeret. | <span dir="rtl">سرعة دوران المشهد عند السحب.</span> | menunggu semakan |  |
+| `settings.item.look.info` | Berapa laju pandangan berpusing apabila anda menggerakkan tetikus atau menyeret jari. | <span dir="rtl">سرعة دوران المشهد عند تحريك الفأرة أو السحب بالإصبع.</span> | menunggu semakan |  |
 | `settings.item.invertY.label` | Songsangkan Atas dan Bawah | <span dir="rtl">عكس الأعلى والأسفل</span> | menunggu semakan |  |
 | `settings.item.invertY.info` | Seret ke atas untuk memandang ke bawah, dan sebaliknya. | <span dir="rtl">اسحب إلى الأعلى لتنظر إلى الأسفل، والعكس.</span> | menunggu semakan |  |
 | `settings.item.compass.label` | Kompas | <span dir="rtl">البوصلة</span> | menunggu semakan |  |
@@ -548,7 +548,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.key.tasks` | Tugasan | <span dir="rtl">المهام</span> | menunggu semakan |  |
 | `settings.key.hint` | Petunjuk | <span dir="rtl">تلميح</span> | menunggu semakan |  |
 | `settings.key.settings` | Tetapan | <span dir="rtl">الإعدادات</span> | menunggu semakan |  |
-| `settings.key.dragMouse` | Seret tetikus | <span dir="rtl">السحب بالفأرة</span> | menunggu semakan |  |
+| `settings.key.dragMouse` | Gerakkan tetikus | <span dir="rtl">تحريك الفأرة</span> | menunggu semakan |  |
 | `settings.key.wheel` | Roda, + dan − | <span dir="rtl">العجلة و + و −</span> | menunggu semakan |  |
 | `settings.key.arrows` | W A S D atau anak panah | <span dir="rtl">W A S D أو الأسهم</span> | menunggu semakan |  |
 | `settings.key.stick` | Kayu bedik | <span dir="rtl">عصا التحكم</span> | menunggu semakan |  |
@@ -643,7 +643,7 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `menu.comingSoon` | Pengembaraan ke Madinah sedang dibina. Nantikan peringkat seterusnya. | <span dir="rtl">رحلة المدينة المنورة قيد البناء. المرحلة التالية قادمة قريبًا.</span> | menunggu semakan |  |
 | `howTo.title` | Cara bermain | <span dir="rtl">طريقة اللعب</span> | menunggu semakan |  |
 | `howTo.move` | Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin. | <span dir="rtl">الحركة: مفاتيح WASD أو الأسهم، أو عصا التحكم على الشاشة.</span> | menunggu semakan |  |
-| `howTo.look` | Lihat sekeliling: seret dengan tetikus atau jari. | <span dir="rtl">النظر حولك: اسحب بالفأرة أو بإصبعك.</span> | menunggu semakan |  |
+| `howTo.look` | Lihat sekeliling: gerakkan tetikus, atau seret dengan jari. | <span dir="rtl">النظر حولك: حرّك الفأرة أو اسحب بإصبعك.</span> | menunggu semakan |  |
 | `howTo.interact` | Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya. | <span dir="rtl">التفاعل: اضغط E بالقرب من شخص أو شيء متوهّج.</span> | menunggu semakan |  |
 | `howTo.journal` | Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul. | <span dir="rtl">الدفتر: اضغط J لإعادة قراءة السجلات التي جمعتها.</span> | menunggu semakan |  |
 | `menu2.heroes` | Pilih watak | <span dir="rtl">اختر الشخصية</span> | menunggu semakan |  |
@@ -656,7 +656,7 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 | `world.areas.portal` | Portal ke Kota Seterusnya | <span dir="rtl">البوابة إلى المدينة التالية</span> | menunggu semakan |  |
 | `world.areaNote.masjid` | Berjalan dengan tenang di dalam masjid. | <span dir="rtl">امشِ بسكينة داخل المسجد.</span> | menunggu semakan |  |
 | `world.portalLocked` | Portal berkunci. Kota seterusnya akan dibuka selepas Madinah. | <span dir="rtl">البوابة مغلقة. تُفتح المدينة التالية بعد المدينة المنورة.</span> | menunggu semakan |  |
-| `world.hintKeys` | W A S D atau anak panah untuk berjalan · Shift untuk berlari · seret untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda | <span dir="rtl">W A S D أو الأسهم للمشي · Shift للجري · اسحب للنظر حولك · عجلة الفأرة أو + / − للتقريب والتبعيد · M للخريطة · E لفتح الباب أو لركوب الجمل أو الحصان والنزول عنه</span> | menunggu semakan |  |
+| `world.hintKeys` | W A S D atau anak panah untuk berjalan · Shift untuk berlari · gerakkan tetikus untuk melihat sekeliling · roda tetikus atau + / − untuk zum · M untuk peta · E untuk buka pintu atau naik/turun unta dan kuda | <span dir="rtl">W A S D أو الأسهم للمشي · Shift للجري · حرّك الفأرة للنظر حولك · عجلة الفأرة أو + / − للتقريب والتبعيد · M للخريطة · E لفتح الباب أو لركوب الجمل أو الحصان والنزول عنه</span> | menunggu semakan |  |
 | `world.hintTouch` | Joystick untuk berjalan · butang lari · seret skrin untuk melihat sekeliling · cubit dua jari untuk zum · ketik peta untuk buka · butang Buka di pintu · butang Naik/Turun dekat unta atau kuda | <span dir="rtl">عصا التحكم للمشي · زر الجري · اسحب الشاشة للنظر حولك · قرّب أو باعد بإصبعين للتكبير والتصغير · المس الخريطة لفتحها · زر افتح عند الباب · زر اركب/انزل قرب الجمل أو الحصان</span> | menunggu semakan |  |
 | `world.time.auto` | Ikut jam peranti | <span dir="rtl">ساعة الجهاز</span> | menunggu semakan |  |
 | `world.assetError` | Model watak tidak dapat dimuatkan. Semak sambungan internet, kemudian cuba lagi. | <span dir="rtl">تعذّر تحميل نموذج الشخصية. تحقّق من الاتصال بالإنترنت ثم حاول مجددًا.</span> | menunggu semakan |  |
@@ -794,3 +794,57 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 ## Tulisan pada Kaabah (26 Dis 2026)
 
 Senarai penuh ayat pada kiswah, sitarah dan pintu, dengan sumber ukuran: [kaabah.md](kaabah.md). Status: menunggu semakan.
+
+## Peta tujuh kota (28 Dis 2026, draf Claude)
+
+Nama masjid, nama imam dan nama tempat datang daripada peta rujukan pemilik; terjemahan Arab dan Inggeris ialah draf Claude. `semakan: belum`.
+
+| Kunci | BM | Arab semasa | Status | Catatan |
+|---|---|---|---|---|
+| `peta.tajuk` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
+| `peta.jejak` | JEJAK PARA IMAM | <span dir="rtl">على خُطى الأئمّة</span> | menunggu semakan |  |
+| `peta.utara` | U | <span dir="rtl">ش</span> | menunggu semakan |  |
+| `peta.masuk` | Masuk kota | <span dir="rtl">ادخل المدينة</span> | menunggu semakan |  |
+| `peta.masukKe` | Masuk {{city}} | <span dir="rtl">ادخل {{city}}</span> | menunggu semakan |  |
+| `peta.menuju` | Menuju ke | <span dir="rtl">في الطريق إلى</span> | menunggu semakan |  |
+| `peta.sebelum` | Kota sebelumnya | <span dir="rtl">المدينة السابقة</span> | menunggu semakan |  |
+| `peta.seterus` | Kota seterusnya | <span dir="rtl">المدينة التالية</span> | menunggu semakan |  |
+| `peta.panduan` | Panduan | <span dir="rtl">الدليل</span> | menunggu semakan |  |
+| `peta.penuh` | Skrin penuh | <span dir="rtl">ملء الشاشة</span> | menunggu semakan |  |
+| `peta.kecilkan` | Keluar skrin penuh | <span dir="rtl">الخروج من ملء الشاشة</span> | menunggu semakan |  |
+| `peta.tutup` | Kembali ke peta | <span dir="rtl">العودة إلى الخريطة</span> | menunggu semakan |  |
+| `peta.koordinat` | {{lat}}° U · {{lon}}° T | <span dir="rtl">⁦{{lat}}°⁩ شمالًا · ⁦{{lon}}°⁩ شرقًا</span> | menunggu semakan |  |
+| `peta.cara` | Tekan masjid, nama kota atau tanda berlian untuk terus masuk. Anak panah membolehkan anda melihat setiap kota dahulu. | <span dir="rtl">اضغط على المسجد أو اسم المدينة أو علامة المعيّن لتدخلها مباشرة. والسهمان يتيحان لك النظر إلى كل مدينة أولًا.</span> | menunggu semakan |  |
+| `peta.syarat` | Kota bermangga terbuka selepas tiga misi di kota sebelumnya selesai. | <span dir="rtl">تُفتح المدينة المقفلة بعد إكمال المهامّ الثلاث في المدينة التي قبلها.</span> | menunggu semakan |  |
+| `peta.nota` | Tanda berlian menunjukkan letak kota. Masjid dibesarkan supaya mudah dilihat, dan laluan putus-putus hanya hiasan. Garis pantai dan sungai mengikut data moden Natural Earth; letak kota mengikut GeoNames dan tapak Fustat di Kaherah Lama. Miniatur ialah lukisan mercu tanda daripada pelbagai zaman, bukan replika zaman para imam. | <span dir="rtl">علامة المعيّن تبيّن موقع المدينة. كُبّرت المساجد ليسهل رؤيتها، والطرق المتقطّعة للزينة فقط. السواحل والأنهار وفق بيانات Natural Earth الحديثة، ومواقع المدن وفق GeoNames وموقع الفسطاط في مصر القديمة. والمجسّمات رسوم لمعالم من عصور مختلفة، وليست نماذج مطابقة لعصر الأئمّة.</span> | menunggu semakan |  |
+| `peta.wilayah.hijaz` | Hijaz | <span dir="rtl">الحجاز</span> | menunggu semakan |  |
+| `peta.wilayah.iraq` | Iraq | <span dir="rtl">العراق</span> | menunggu semakan |  |
+| `peta.wilayah.syam` | Syam | <span dir="rtl">الشام</span> | menunggu semakan |  |
+| `peta.wilayah.mesir` | Mesir | <span dir="rtl">مصر</span> | menunggu semakan |  |
+| `peta.alam.mediterranean` | LAUT MEDITERRANEAN | <span dir="rtl">البحر المتوسّط</span> | menunggu semakan |  |
+| `peta.alam.merah` | LAUT MERAH | <span dir="rtl">البحر الأحمر</span> | menunggu semakan |  |
+| `peta.alam.teluk` | TELUK PARSI | <span dir="rtl">الخليج</span> | menunggu semakan |  |
+| `peta.alam.nil` | Sungai Nil | <span dir="rtl">نهر النيل</span> | menunggu semakan |  |
+| `peta.alam.syam` | SYAM | <span dir="rtl">الشام</span> | menunggu semakan |  |
+| `peta.alam.iraq` | IRAQ | <span dir="rtl">العراق</span> | menunggu semakan |  |
+| `peta.alam.sinai` | SINAI | <span dir="rtl">سيناء</span> | menunggu semakan |  |
+| `peta.alam.mesir` | MESIR | <span dir="rtl">مصر</span> | menunggu semakan |  |
+| `peta.alam.najd` | NAJD | <span dir="rtl">نجد</span> | menunggu semakan |  |
+| `peta.alam.hijaz` | HIJAZ | <span dir="rtl">الحجاز</span> | menunggu semakan |  |
+| `peta.masjid.madinah` | Masjid Nabawi | <span dir="rtl">المسجد النبوي</span> | menunggu semakan |  |
+| `peta.masjid.kufah` | Masjid Agung Kufah | <span dir="rtl">مسجد الكوفة الكبير</span> | menunggu semakan |  |
+| `peta.masjid.makkah` | Masjidil Haram | <span dir="rtl">المسجد الحرام</span> | menunggu semakan |  |
+| `peta.masjid.basrah` | Masjid Jamek Basrah | <span dir="rtl">جامع البصرة</span> | menunggu semakan |  |
+| `peta.masjid.damsyik` | Masjid Umawi | <span dir="rtl">الجامع الأموي</span> | menunggu semakan |  |
+| `peta.masjid.fustat` | Masjid ‘Amr ibn al-‘As | <span dir="rtl">جامع عمرو بن العاص</span> | menunggu semakan |  |
+| `peta.masjid.baghdad` | Masjid al-Mansur | <span dir="rtl">جامع المنصور</span> | menunggu semakan |  |
+| `peta.imam.madinah` | Nafi‘ dan Abu Ja‘far | <span dir="rtl">نافع وأبو جعفر</span> | menunggu semakan |  |
+| `peta.imam.kufah` | ‘Asim, Hamzah dan al-Kisa’i | <span dir="rtl">عاصم وحمزة والكسائي</span> | menunggu semakan |  |
+| `peta.imam.makkah` | Ibn Kathir al-Makki | <span dir="rtl">ابن كثير المكي</span> | menunggu semakan |  |
+| `peta.imam.basrah` | Abu ‘Amr dan Ya‘qub | <span dir="rtl">أبو عمرو ويعقوب</span> | menunggu semakan |  |
+| `peta.imam.damsyik` | Ibn ‘Amir al-Syami | <span dir="rtl">ابن عامر الشامي</span> | menunggu semakan |  |
+| `peta.imam.fustat` | Warsy · Riwayat Nafi‘ | <span dir="rtl">ورش · الراوي عن نافع</span> | menunggu semakan |  |
+| `peta.imam.baghdad` | Khalaf al-‘Asyir | <span dir="rtl">خلف العاشر</span> | menunggu semakan |  |
+| `settings.leave.peta` | Peta tujuh kota | <span dir="rtl">خريطة المدن السبع</span> | menunggu semakan |  |
+| `settings.leave.petaInfo` | Tinggalkan kota ini dan pilih kota lain pada peta besar. | <span dir="rtl">غادر هذه المدينة واختر غيرها من الخريطة الكبرى.</span> | menunggu semakan |  |
+| `world.next` | Seterusnya | <span dir="rtl">التالي</span> | menunggu semakan |  |

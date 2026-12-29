@@ -10,7 +10,7 @@ import { useKandungan } from '../../world/misi/muat'
 import { useMisi } from '../../world/misi/store'
 import { bab1Belum, type Kad } from '../../world/misi/tanda'
 import { Piece } from '../kit/Piece'
-import { Rantau } from './Rantau'
+import { PetaKota } from '../peta/PetaKota'
 import { Jaring } from './misi/Jaring'
 import { arahOf, useM } from './misi/bahasa'
 
@@ -134,7 +134,7 @@ function PanelGagal() {
 export function MisiPanels() {
   const panel = useMisi((s) => s.panel)
   if (!panel) return null
-  if (panel.kind === 'rantau') return <Rantau />
+  if (panel.kind === 'rantau') return <PetaKota papan />
   return (
     <Jaring key={panel.kind} ganti={<PanelGagal />}>
       <Suspense fallback={null}>

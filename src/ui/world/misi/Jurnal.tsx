@@ -5,8 +5,8 @@ import type { Language } from '../../../i18n'
 import { usePlace } from '../../../app/place'
 import { CLUES, NOTES } from '../../../world/madinah/bab1/content'
 import { useBab1 } from '../../../world/madinah/bab1/store'
-import { buktiAda, hala } from '../../../world/misi/alir'
-import { IMAM } from '../../../world/misi/bukti'
+import { buktiAda, hala, lanjutTerbuka } from '../../../world/misi/alir'
+import { IMAM, kodOf, type Profil } from '../../../world/misi/bukti'
 import { JOURNEY, cityOf, has, missionsOf, read, tierOf } from '../../../world/misi/keadaan'
 import { muatLagi, muatStruktur, useKandungan } from '../../../world/misi/muat'
 import { SEJARAH, rujukanSejarah, type Sejarah } from '../../../world/misi/sejarah'
@@ -101,8 +101,10 @@ function GuruMurid() {
   const state = useMisi((s) => s.state)
   const kandungan = useKandungan((s) => s.misi)
   const ada = buktiAda(state, kandungan)
-  const baris = (id: string, bukti: string[], bawah = false) => {
+  const terbuka = lanjutTerbuka(state, kandungan)
+  const baris = ({ id, bukti, lanjut }: Profil, bawah = false) => {
     const kena = bukti.filter((b) => ada.has(b))
+    const lagi = kena.length ? (lanjut ?? []).filter((b) => terbuka.has(kodOf(b))) : []
     return (
       <article key={id} className="mimam" data-ada={kena.length > 0} data-bawah={bawah}>
         <h4>{kena.length ? nama(id) : '؟'}</h4>
@@ -115,6 +117,14 @@ function GuruMurid() {
         ) : (
           <p>{m('ui.belumKenal')}</p>
         )}
+        {lagi.length > 0 && (
+          <details className="mimam__lanjut">
+            <summary>{m('ui.bacaanLanjut')}</summary>
+            {lagi.map((b) => (
+              <BuktiKad key={b} id={b} />
+            ))}
+          </details>
+        )}
       </article>
     )
   }
@@ -122,8 +132,8 @@ function GuruMurid() {
     <div className="mimam__semua">
       {IMAM.map((q) => (
         <div key={q.id}>
-          {baris(q.id, q.bukti)}
-          {q.bawah?.map((r) => baris(r.id, r.bukti, true))}
+          {baris(q)}
+          {q.bawah?.map((r) => baris(r, true))}
         </div>
       ))}
     </div>

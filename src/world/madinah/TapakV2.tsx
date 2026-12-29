@@ -1,14 +1,19 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useGrain } from './plaster'
 import { playerPosition } from './playerState'
 import { useWorldReady } from './ready'
 import { V2_SITES, type V2Site } from './tapakV2'
+import { beku, stillRef } from '../ringan'
+import { siapkan } from '../siap'
+import { useLowQuality } from './worldStore'
+import { Diam } from '../jaga'
 
 /*
- * The V2 places (tapakV2.ts), drawn: the pack's light silhouette from afar, the full model near
+ * The V2 places (tapakV2.ts), drawn: from afar a light shape made from the full model itself
+ * (tools/madinah/jauh.mjs: outside only, one coloured mesh), near by the full model
  * (fetched only once the world has opened and the traveller comes within reach), and the doors
  * swinging in the model's own clips, driven by the game's door state (Doors.tsx).
  *
@@ -109,9 +114,10 @@ function dispose(root: THREE.Object3D) {
   })
 }
 
-function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) {
+function Near({ site, visible, loaded }: { site: V2Site; visible: RefObject<boolean>; loaded: RefObject<boolean> }) {
   const gltf = useGLTF(site.model)
   useGrain(gltf.scene)
+  const quality = useLowQuality()
   const group = useRef<THREE.Group>(null)
   // The model is changed in place (hidden parts, instancing); it is dropped from the loader's
   // cache when let go, so a later fetch starts from the file again.
@@ -154,6 +160,7 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
     return { scene, mixer, actions }
   }, [gltf, site])
   const shown = useRef<number[]>(site.doors.map(() => -1))
+  const still = useRef<ReturnType<typeof beku>>(undefined)
 
   useEffect(
     () => () => {
@@ -166,9 +173,25 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
     [mixer, scene, site.model, site.shared],
   )
 
+  // Hidden (its silhouette stands in) until the graphics card has all of it.
+  const get = useThree((s) => s.get)
+  const [low] = useState(quality)
+  useEffect(() => {
+    let live = true
+    const { gl, camera, scene: world } = get()
+    siapkan(gl, scene, camera, world, low, () => live).then(() => {
+      if (live) loaded.current = true
+    })
+    return () => {
+      live = false
+      loaded.current = false
+    }
+  }, [get, scene, loaded, low])
+
   useFrame(() => {
-    if (group.current) group.current.visible = visible.current
-    if (!visible.current) return
+    if (!group.current) return
+    group.current.visible = visible.current && loaded.current
+    if (!group.current.visible) return
     // Each door's leaves follow its progress through the clip (linear time, as the pack says).
     let changed = false
     site.doors.forEach((d, i) => {
@@ -180,36 +203,41 @@ function Near({ site, visible }: { site: V2Site; visible: RefObject<boolean> }) 
       a.time = t * a.getClip().duration
       changed = true
     })
-    if (changed) mixer.update(0)
+    if (!changed) return
+    mixer.update(0)
+    still.current?.cair()
   })
 
   return (
-    <group ref={group}>
-      <primitive object={scene} />
+    <group ref={group} visible={false}>
+      <group
+        ref={(g) => {
+          still.current = beku(g)
+        }}
+      >
+        <primitive object={scene} />
+      </group>
     </group>
   )
 }
 
-function Far({ url, show }: { url: string; show: RefObject<THREE.Group | null> }) {
-  const { scene } = useGLTF(url)
+function Far({ url, show, shared }: { url: string; show: RefObject<THREE.Group | null>; shared: boolean }) {
+  const gltf = useGLTF(url)
+  // The washrooms stand at four places: each needs its own.
+  const scene = useMemo(() => (shared ? gltf.scene.clone(true) : gltf.scene), [gltf, shared])
   useGrain(scene)
   useLayoutEffect(() => {
     scene.traverse((o) => {
       o.matrixAutoUpdate = false
       o.updateMatrix()
-      // The silhouette's dark stone has a picture but no place in it, and came out pitch black.
-      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
-      if (m?.name === 'slate') {
-        m.map = null
-        m.color.set('#75695f')
-        m.needsUpdate = true
-      }
     })
     scene.updateMatrixWorld(true)
   }, [scene])
   return (
     <group ref={show} matrixAutoUpdate={false}>
-      <primitive object={scene} />
+      <group ref={stillRef}>
+        <primitive object={scene} />
+      </group>
     </group>
   )
 }
@@ -240,7 +268,7 @@ function Site({ site }: { site: V2Site }) {
         setFetchNear(false)
       }
     }
-    // Without a silhouette (context buildings, hill, washrooms) the model shows as soon as it is there.
+    // Without a far shape the model shows as soon as it is there.
     nearShown.current = fetchNear && (!site.farModel || (nearShown.current ? d < NEAR_BACK : d < NEAR))
   })
   // The silhouette stands in until the full model is there and near.
@@ -252,26 +280,20 @@ function Site({ site }: { site: V2Site }) {
 
   return (
     <group position={[site.x, site.y, site.z]} rotation={[0, site.yaw, 0]}>
-      {site.farModel && <Far url={site.farModel} show={far} />}
+      {site.farModel && (
+        <Diam url={site.farModel}>
+          <Far url={site.farModel} show={far} shared={site.shared} />
+        </Diam>
+      )}
       {fetchNear && (
-        <Suspense fallback={null}>
-          <Loaded loadedRef={loaded} />
-          <Near site={site} visible={nearShown} />
-        </Suspense>
+        <Diam url={site.model}>
+          <Suspense fallback={null}>
+            <Near site={site} visible={nearShown} loaded={loaded} />
+          </Suspense>
+        </Diam>
       )}
     </group>
   )
-}
-
-/** Marks the full model as there (it renders only once everything in its Suspense has loaded). */
-function Loaded({ loadedRef }: { loadedRef: RefObject<boolean> }) {
-  useEffect(() => {
-    loadedRef.current = true
-    return () => {
-      loadedRef.current = false
-    }
-  }, [loadedRef])
-  return null
 }
 
 export function TapakV2() {

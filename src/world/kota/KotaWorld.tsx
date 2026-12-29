@@ -2,24 +2,28 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
-import { AssetBoundary, Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from '../madinah/Suasana'
+import { AssetBoundary, Diam } from '../jaga'
+import { Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from '../madinah/Suasana'
 import { dustColor, LANTERN_POWER, LIGHTS, OLD_POWER, type Light, usePhase, useSharpness } from '../madinah/cahaya'
 import { Dust } from '../madinah/Dust'
 import { LightPool, type Lamp } from '../madinah/LampPool'
-import { Mounts } from '../madinah/Mounts'
+import { Mounts } from '../madinah/Mounts.tsx'
 import { Palms, type PalmAt } from '../madinah/Kurma'
 import { Player } from '../madinah/Player'
-import { Ramai } from '../madinah/Ramai'
+import { Ramai } from '../madinah/Ramai.tsx'
 import { Serak } from '../madinah/Serak'
 import { WorldSound } from '../madinah/WorldSound'
 import { attachKeyboard, attachLook } from '../madinah/input'
+import { attachTetikus } from '../madinah/tetikus'
 import { useUndrawn } from '../madinah/still'
 import { MisiWorld } from '../misi/MisiWorld'
 import { boardOf } from '../misi/tempat'
+import { Jauh } from '../jauh'
 import { useWorldReady } from '../madinah/ready'
 import { useLowQuality, type Phase } from '../madinah/worldStore'
 import { Bangunan } from './Bangunan'
 import { Tanah } from './Tanah'
+import { Tawaf } from './GarisTawaf'
 import { Zaitun } from './Zaitun'
 import type { City } from './masuk'
 import { cityCrowd } from './warga'
@@ -56,6 +60,7 @@ export default function KotaWorld({ city }: { city: City }) {
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+  useEffect(() => (wrap.current ? attachTetikus(wrap.current) : undefined), [])
   useEffect(() => () => useWorldReady.getState().reset(), [])
 
   const { spawn } = city.here
@@ -73,7 +78,8 @@ export default function KotaWorld({ city }: { city: City }) {
         gl={{ antialias: !low, alpha: false, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [spawn.x, 4, spawn.z + 6] }}
       >
-        <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
+        {/* Not before the world has opened: loading is slow on every machine. */}
+        {opened && <PerformanceMonitor {...sharp.watch} />}
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <Sky light={light} phase={phase} />
@@ -86,6 +92,7 @@ export default function KotaWorld({ city }: { city: City }) {
             <Tanah city={city} low={low} light={light} />
             <Bangunan city={city} low={low} phase={phase} />
             {city.id === 'makkah' && <Kaabah low={low} />}
+            {city.id === 'makkah' && <Tawaf city={city} />}
             {palms.length > 0 && <Palms list={palms} />}
             {olives.length > 0 && <Zaitun list={olives} />}
             <Serak />
@@ -106,10 +113,13 @@ export default function KotaWorld({ city }: { city: City }) {
         <WorldSound phase={phase} />
         <Ramai fill={light.fill} plan={people} />
         {!low && (
-          <Suspense fallback={null}>
-            <Effects full={sharp.effects} shade={1.2} />
-          </Suspense>
+          <Diam>
+            <Suspense fallback={null}>
+              <Effects full={sharp.effects} shade={1.2} />
+            </Suspense>
+          </Diam>
         )}
+        <Jauh />
         <Warmup low={low} />
       </Canvas>
     </div>

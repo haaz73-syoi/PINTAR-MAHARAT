@@ -128,6 +128,9 @@ const KOTA: Record<KotaId, DiKota[]> = {
   ],
 }
 
+/** Everyone who speaks in the missions, in their colours (tools/pentas/potret-orang.ts). */
+export const SEMUA: Letakan[] = [...MADINAH, ...Object.values(KOTA).flat()]
+
 /** A point beside somebody: metres to their right and ahead of them. */
 const sebelah = (p: { x: number; z: number; face: number }, kanan: number, depan: number) => ({
   x: p.x - Math.cos(p.face) * kanan + Math.sin(p.face) * depan,

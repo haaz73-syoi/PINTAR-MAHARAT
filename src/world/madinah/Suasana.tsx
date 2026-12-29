@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 import * as THREE from 'three'
@@ -8,7 +8,8 @@ import type { Light } from './cahaya'
 import { inCountry } from './medan'
 import { cameraOverride, playerPosition } from './playerState'
 import { WORLD_PARTS, useWorldReady, type WorldPart } from './ready'
-import { useWorld, type Phase } from './worldStore'
+import { type Phase } from './worldStore'
+import { hantarGambar, mintaShader } from '../siap'
 
 /*
  * What every place of the game has: sun and shadows, sky, exposure, and the signs that a part of the
@@ -50,20 +51,6 @@ export function Exposure({ value }: { value: number }) {
     gl.toneMappingExposure = value
   })
   return null
-}
-
-/** If the character model cannot load, say so plainly instead of a blank world. */
-export class AssetBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch(error: unknown) {
-    useWorld.getState().setAssetError(String((error as Error)?.message ?? error))
-  }
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
 }
 
 /** One frame is several drawings (shadows, the world, the effects): count them together. */
@@ -137,10 +124,10 @@ export function Warmup({ low }: { low: boolean }) {
     }
     // A slow or missing parallel compile must not keep the player waiting for ever.
     const guard = window.setTimeout(finish, 8000)
-    // With effects the world is drawn into a picture first, with shaders of its own that cannot be
-    // asked for ahead: the frames drawn behind the loading screen build them instead.
-    if (low) gl.compileAsync(scene, camera).then(finish, finish)
-    else raf = requestAnimationFrame(() => (raf = requestAnimationFrame(finish)))
+    // Shaders and pictures of everything, also of what is not in view yet: turning round must not stop the walk.
+    mintaShader(gl, scene, camera, scene, low)
+      .then(() => hantarGambar(gl, scene, () => live, 100))
+      .then(finish, finish)
     return () => {
       live = false
       window.clearTimeout(guard)

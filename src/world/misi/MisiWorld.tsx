@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { usePlace } from '../../app/place'
 import type { City } from '../kota/masuk'
+import { bual } from '../madinah/bual'
 import { EXTRA_SOLIDS } from '../madinah/collide'
 import { input } from '../madinah/input'
 import { groundHeight, PORTAL, type Box } from '../madinah/layout'
@@ -16,6 +17,7 @@ import { Penanda } from './Penanda'
 import { Perabot, type Sudut } from './Perabot'
 import { misiDahulu, nampak, siapaDepan, tanda } from './tanda'
 import { boardOf, rehal } from './tempat'
+import { useKandungan } from './muat'
 import { useMisi } from './store'
 
 /*
@@ -65,6 +67,7 @@ function pejal(city: City | null): Pejal[] {
 }
 
 function Reach({ targets }: { targets: Target[] }) {
+  useEffect(() => () => void (bual.misi = null), [])
   useFrame((_, dt) => {
     gerakIring(Math.min(dt, 0.1))
     const st = useMisi.getState()
@@ -87,7 +90,10 @@ function Reach({ targets }: { targets: Target[] }) {
       }
     }
     // People look up at whoever comes near.
-    for (const { orang } of targets) if (orang && ORANG.get(orang.id)?.laju === undefined && Math.hypot(x - orang.x, z - orang.z) < 14) layan(orang, Math.min(dt, 0.1), playerPosition, panel ? 'siapa' in panel ? panel.siapa === orang.id : orang.guru && panel.kind !== 'rantau' : false)
+    const baru = panel?.kind === 'nota' && panel.baru ? useKandungan.getState().misi[panel.misi]?.[panel.langkah].siapa : undefined
+    const dengan = (o: Penduduk) => (panel ? ('siapa' in panel ? panel.siapa === o.id : baru ? baru === o.id : o.guru && panel.kind !== 'rantau') : false)
+    for (const { orang } of targets) if (orang && ORANG.get(orang.id)?.laju === undefined && Math.hypot(x - orang.x, z - orang.z) < 14) layan(orang, Math.min(dt, 0.1), playerPosition, dengan(orang))
+    bual.misi = baru || panel?.kind === 'bual' || panel?.kind === 'guru' ? (targets.find((t) => t.orang && dengan(t.orang))?.orang ?? null) : null
     questNear.misi = dist * 0.7
     const wins = best !== null && questWins('misi')
     st.setPrompt(wins ? best!.id : null)

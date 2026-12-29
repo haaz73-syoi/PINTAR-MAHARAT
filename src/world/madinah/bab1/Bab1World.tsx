@@ -9,10 +9,13 @@ import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { litByLamps } from '../bahanPasar'
+import { bual } from '../bual'
 import { EXTRA_SOLIDS } from '../collide'
 import { input } from '../input'
 import { HOUSE_OF_LEARNING, houseAt, insideHouse, type Box } from '../layout'
 import { questNear, questWins, ride } from '../mounts'
+import { lampsAt } from '../pasar'
 import { playerHand, playerLevel, playerPosition } from '../playerState'
 import { BAB1_SOLIDS, BENCH, GUESTHOUSE, PLACES, PORCH, SACKS, TROUGH, placeOf, porchPosts, type Place } from './places'
 import { pool, sheet, waterMaterial, waterTime } from '../air'
@@ -148,14 +151,19 @@ function Salim({ place }: { place: Place }) {
   const ref = useRef<THREE.Group>(null)
   const model = useMemo(() => {
     const m = gltf.scene.clone(true)
+    const at = [0, 0, 0]
+    lampsAt(place.x, 1.35, place.z, at)
+    const lamps = new THREE.Vector3().fromArray(at)
     m.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true
-        o.receiveShadow = true
-      }
+      const mesh = o as THREE.Mesh
+      if (!mesh.isMesh) return
+      mesh.castShadow = true
+      mesh.receiveShadow = true
+      mesh.material = (mesh.material as THREE.Material).clone()
+      litByLamps(mesh.material, lamps)
     })
     return m
-  }, [gltf.scene])
+  }, [gltf.scene, place.x, place.z])
   useFrame(({ clock }) => {
     if (ref.current) ref.current.scale.y = 1 + Math.sin(clock.elapsedTime * 1.4 + place.x * 0.37) * 0.006
   })
@@ -570,6 +578,7 @@ function Reach() {
     const st = useBab1.getState()
     const on = (st.status === 'ready' || st.status === 'local') && st.panel === null && !input.paused
     const hit = on ? nearest() : null
+    bual.bab1 = st.panel === 'talk' ? (PLACES.find((p) => p.person && p.id === st.target) ?? null) : null
     // A little ahead of an animal at the same distance: the caravan's people and the trough
     // stand among the camels and the horse, and should not be hard to reach.
     questNear.bab1 = hit ? hit.dist * QUEST_BIAS : Infinity
@@ -596,6 +605,7 @@ export function Bab1World() {
         if (i >= 0) EXTRA_SOLIDS.splice(i, 1)
       }
       questNear.bab1 = Infinity
+      bual.bab1 = null
     }
   }, [])
 

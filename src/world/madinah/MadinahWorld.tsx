@@ -1,36 +1,39 @@
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { AssetBoundary, Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from './Suasana'
+import { AssetBoundary, Diam } from '../jaga'
+import { Exposure, GlInfo, Ready, Sky, SunLight, Warmup } from './Suasana'
 import { LIGHTS, dustColor, usePhase, useSharpness } from './cahaya'
 import { Bab1World } from './bab1/Bab1World'
 import { MisiWorld } from '../misi/MisiWorld'
 import { orangMisi } from '../misi/orang'
 import { Buildings } from './Buildings'
-import { Doors } from './Doors'
+import { Doors } from './Doors.tsx'
 import { Dust } from './Dust'
 import { HouseLight } from './HouseLight'
-import { Mounts } from './Mounts'
+import { Mounts } from './Mounts.tsx'
 import { Player } from './Player'
 import { attachKeyboard, attachLook } from './input'
+import { attachTetikus } from './tetikus'
 import { Gunung } from './Gunung'
 import { Khemah } from './KhemahBadwi'
 import { LampPool } from './LampPool'
 import { AsetMadinah } from './AsetMadinah'
-import { TapakV2 } from './TapakV2'
-import { Pelita } from './Pelita'
-import { MasjidLamps } from './MasjidLamps'
-import { Gates, MasjidModel } from './Masjid'
+import { TapakV2 } from './TapakV2.tsx'
+import { Pelita } from './Pelita.tsx'
+import { MasjidLamps } from './MasjidLamps.tsx'
+import { Gates, MasjidModel } from './Masjid.tsx'
 import { ShoeRacks } from './ShoeRacks'
-import { Ramai } from './Ramai'
+import { Ramai } from './Ramai.tsx'
 import { madinahCrowd } from './ramai'
-import { Pasar } from './Pasar'
+import { Pasar } from './Pasar.tsx'
 import { Serak } from './Serak'
-import { Teduh } from './Teduh'
+import { Teduh } from './Teduh.tsx'
 import { WorldSound } from './WorldSound'
 import { useLowQuality } from './worldStore'
 import { useUndrawn } from './still'
 import { useWorldReady } from './ready'
+import { Jauh } from '../jauh'
 
 // High quality only, so its code is not part of the menu's or the light version's download.
 const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
@@ -56,6 +59,7 @@ export default function MadinahWorld() {
 
   useEffect(() => attachKeyboard(), [])
   useEffect(() => (wrap.current ? attachLook(wrap.current) : undefined), [])
+  useEffect(() => (wrap.current ? attachTetikus(wrap.current) : undefined), [])
   // A fresh visit loads (and lifts its loading screen) afresh.
   useEffect(() => () => useWorldReady.getState().reset(), [])
 
@@ -69,7 +73,8 @@ export default function MadinahWorld() {
         gl={{ antialias: !low, alpha: false, powerPreference: 'high-performance' }}
         camera={{ fov: 50, near: 0.2, far: 4000, position: [0, 4, 186] }}
       >
-        <PerformanceMonitor flipflops={4} onDecline={sharp.decline} onIncline={sharp.incline} onFallback={sharp.decline} />
+        {/* Not before the world has opened: loading is slow on every machine. */}
+        {opened && <PerformanceMonitor {...sharp.watch} />}
         <Exposure value={light.exposure} />
         <fog attach="fog" args={[light.fog, 220, 3200]} />
         <Sky light={light} phase={phase} />
@@ -79,27 +84,27 @@ export default function MadinahWorld() {
         {/* The masjid's lanterns and gate lamps: a few lights, hung at the lamps nearest the player. */}
         <LampPool phase={phase} low={low} />
         <HouseLight phase={phase} />
-        <Suspense fallback={null}>
-          <Buildings />
-          <Gunung />
-          <MasjidModel />
-          <Gates phase={phase} />
-          <MasjidLamps phase={phase} />
-          <ShoeRacks />
-          <Pasar />
-          <Teduh />
-          <Serak />
-          <Doors />
-          <Khemah phase={phase} />
-          <Pelita phase={phase} />
-          <Ready part="city" />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AsetMadinah />
-          <TapakV2 />
-          <Ready part="places" />
-        </Suspense>
         <AssetBoundary>
+          <Suspense fallback={null}>
+            <Buildings />
+            <Gunung />
+            <MasjidModel />
+            <Gates phase={phase} />
+            <MasjidLamps phase={phase} />
+            <ShoeRacks />
+            <Pasar />
+            <Teduh />
+            <Serak />
+            <Doors />
+            <Khemah phase={phase} />
+            <Pelita phase={phase} />
+            <Ready part="city" />
+          </Suspense>
+          <Suspense fallback={null}>
+            <AsetMadinah />
+            <TapakV2 />
+            <Ready part="places" />
+          </Suspense>
           <Suspense fallback={null}>
             <Player fill={light.fill} />
             {/* After the player, so what it carries follows the hand in the same frame. */}
@@ -118,10 +123,13 @@ export default function MadinahWorld() {
         <WorldSound phase={phase} />
         <Ramai fill={light.fill} plan={people} />
         {!low && (
-          <Suspense fallback={null}>
-            <Effects full={sharp.effects} />
-          </Suspense>
+          <Diam>
+            <Suspense fallback={null}>
+              <Effects full={sharp.effects} />
+            </Suspense>
+          </Diam>
         )}
+        <Jauh />
         <Warmup low={low} />
       </Canvas>
     </div>

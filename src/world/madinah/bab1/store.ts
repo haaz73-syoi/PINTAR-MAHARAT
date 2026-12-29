@@ -210,6 +210,7 @@ export const useBab1 = create<Bab1Store>((set, get) => {
       set({ state: res.state })
       syncLive(res.state, true)
       if (done) get().say(`done.${done}`, 'good', params)
+      if (done === 'bought') live.soldBy = get().target
       void flush()
       return true
     },

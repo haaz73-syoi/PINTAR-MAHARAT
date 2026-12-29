@@ -4,14 +4,16 @@ import type { Language } from '../../i18n'
 import { covered, useSettings } from '../../app/settings'
 import { useSession } from '../../app/session'
 import { usePlace } from '../../app/place'
+import { useAppStore } from '../../app/store'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { muatKota } from '../../world/misi/muat'
 import { mayGo, useMisi, type Panel } from '../../world/misi/store'
 import { misiDahulu } from '../../world/misi/tanda'
 
 /**
- * Loads the journey of the character being played, and takes them to the city they were in.
- * Until that is known no world is opened, so nobody waits for Madinah on the way to Kufah.
+ * Loads the journey of the character being played, for the map of the cities and the world alike. On the
+ * map the player chooses where to; a world opened without it takes them to the city they were in, and
+ * until that is known none is opened, so nobody waits for Madinah on the way to Kufah.
  */
 export function useMisiSession() {
   const uid = useSession((s) => s.account?.uid ?? null)
@@ -26,7 +28,7 @@ export function useMisiSession() {
       .getState()
       .start(hero ? uid : null, who)
       .then(() => {
-        if (!here || !hero) return
+        if (!here || !hero || useAppStore.getState().screen !== 'world') return
         const { state } = useMisi.getState()
         const to = mayGo(state, state.city, useSession.getState().status !== 'ready') ? state.city : 'madinah'
         if (usePlace.getState().place !== to) void usePlace.getState().travel(to)
@@ -37,7 +39,8 @@ export function useMisiSession() {
     }
   }, [uid, hero])
   // The missions of the city one is in, in the language chosen.
-  useEffect(() => void muatKota(place, bahasa), [place, bahasa])
+  const inWorld = useAppStore((s) => s.screen === 'world')
+  useEffect(() => void (inWorld && muatKota(place, bahasa)), [inWorld, place, bahasa])
 }
 
 /** Keys that open something else in the world: they rest while a panel of the journey is read. */

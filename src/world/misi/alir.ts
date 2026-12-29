@@ -1,4 +1,5 @@
 import type { PlaceId } from '../kota/kota'
+import { kodOf } from './bukti'
 import type { Misi } from './jenis'
 import { active, has, missionIn, missionsOf, type MisiState, type Step } from './keadaan'
 
@@ -78,4 +79,9 @@ export function buktiAda(s: MisiState, kandungan: Record<string, Misi>): Set<str
     if (has(s, id, 'ajar')) m.ajar.forEach((b) => out.add(b))
   }
   return out
+}
+
+/** Whose further reading is open: those a teacher has taught about in a mission since accepted (codes as in the register). */
+export function lanjutTerbuka(s: MisiState, kandungan: Record<string, Misi>): Set<string> {
+  return new Set(s.done.flatMap((id) => (kandungan[id]?.ajar ?? []).map(kodOf)))
 }

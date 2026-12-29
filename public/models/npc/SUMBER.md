@@ -6,6 +6,7 @@
 | `hitam.glb`, `purdah.glb`, `gading.glb` | Tiga wanita, dibina oleh Claude di atas badan, tangan dan kasut `RAWI-Maryam.blend` pemilik (24 Dis 2026). Semua pakaian dijahit dan disimulasi sendiri, corak kaftan dilukis sendiri, muka diubah bentuk. Tiga model Fab yang diberi pemilik dilihat sebagai rujukan gaya sahaja: tiada jaring, tekstur, corak atau wajah yang disalin. |
 | `imran.glb`, `nabil.glb`, `sulaiman.glb` | Dibina oleh pemilik dalam Blender (pek `RAWI-NPC`: `RAWI-Imran.blend`, `RAWI-Nabil.blend`, `RAWI-Sulaiman.blend`, 23 Dis 2026); diringankan, diberi rangka dan gerak oleh Claude. Badan asas MakeHuman (CC0). |
 | `imran-duduk.glb`, `nabil-duduk.glb`, `sulaiman-duduk.glb`, `gading-duduk.glb`, `purdah-duduk.glb` | Orang yang sama ketika duduk di khemah (25 Dis 2026), dibuat oleh Claude daripada fail watak di atas: bentuk duduk dengan jubah yang dijatuhkan oleh simulasi kain, dan empat gerak (mendengar, berbual, minum kopi, menjaga api). Tiada warna di dalamnya; warnanya dipinjam daripada fail yang berdiri. |
+| `ihram-imran.glb`, `ihram-nabil.glb`, `ihram-sulaiman.glb`, `solat-imran.glb`, `solat-sulaiman.glb` | Lelaki berihram di Makkah (26 Dis 2026), dibuat oleh Claude: kepala dan muka daripada fail watak pemilik di atas, badan MakeHuman (CC0, data `mpfb`), rambut dan janggut dibuat dengan kod, dua helai kain ihram dijatuhkan pada badan dengan simulasi sendiri. `ihram-*` bahu kanan terbuka (tawaf); `solat-*` kedua-dua bahu tertutup. |
 | `*-topeng.webp` | Kawasan kain dan kulit setiap watak (dibakar daripada fail yang sama), untuk menukar warna pakaian orang ramai. |
 
 Salim ialah penjual kurma di gerai "Kurma & Buah" di pasar (Bab 1). Model statik (tiada rangka); permainan memberi gerak nafas yang halus.
@@ -50,3 +51,22 @@ sh tools/blender/npc/kemas.sh keluar imran public/models/npc gltf-transform pyth
 python -I tools/blender/npc/duduk.py keluar/imran-rangka.glb keluar/imran keluar/imran.json tools/blender/watak/animate_v2.py tools/blender/npc/warga_gerak.py
 sh tools/blender/npc/duduk_kemas.sh keluar/imran-duduk.glb public/models/npc/imran-duduk.glb gltf-transform
 ```
+
+## Lelaki berihram (Makkah)
+
+Dimuat turun hanya apabila kota Makkah dibuka (lima fail, 4.2 MB).
+
+```bash
+sh tools/blender/npc/ihram/buat.sh imran RAWI-Imran.blend <mpfb>/data kerja young averageweight gltf-transform python
+sh tools/blender/npc/ihram/buat.sh nabil RAWI-Nabil.blend <mpfb>/data kerja young averageweight gltf-transform python
+sh tools/blender/npc/ihram/buat.sh sulaiman RAWI-Sulaiman.blend <mpfb>/data kerja old averageweight gltf-transform python
+```
+
+- `badan.py`: mencantumkan kepala pemilik pada badan MakeHuman yang sama leher dan warnanya;
+- `kain.py`: menjahit izar dan rida' sebagai kain rata, kemudian menjatuhkannya pada badan; `tutup` ialah rida' yang menutup kedua-dua bahu. Izar bermula di atas pusat dan turun hingga buku lali;
+- `model.py`: bahan, tekstur, rangka dan tiga tahap butiran. Kulit di bawah kain dibuang, jadi tiada apa-apa antara pusat dan lutut yang boleh kelihatan;
+- `gerak.py`: berdiri, berjalan (cara jalan Hamzah), berdoa, duduk berdoa, dan dua rakaat solat.
+
+## Gerakan baharu (27 Dis 2026)
+- Idle dan Walk (tiga wanita: Run juga) bagi `imran`, `nabil`, `sulaiman`, `hitam`, `purdah`, `gading`, `ihram-*` dan Idle bagi `solat-*` dibina semula oleh `tools/blender/gerak/orang.py`, cara yang sama seperti empat watak pemain. Klip lain (berbual, melipat, mencangkul, solat dan lain-lain) tidak disentuh; bentuk dan tekstur disahkan sama. Postur ditegakkan dan pergelangan tangan diluruskan pada hari yang sama (pemilik: "jangan pelik dan membongkok, tangan macam pelik dan patah, baiki semua karakter"), dan lengan dibuka sedikit supaya tangan di luar pakaian (`tools/gerak/tembus.py`).
+- Bilangan bingkai (Idle 270, Walk 32) mesti sama dengan `FRAMES` dalam `src/world/madinah/ramai.ts`. Kalau `warga_gerak.py` atau `ihram/gerak.py` dijalankan semula, jalankan alat ini selepasnya.

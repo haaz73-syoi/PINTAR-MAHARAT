@@ -11,12 +11,15 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-rawi \"vitest run tests/firestore.rules.test.ts\"",
     "test:bab1": "vitest run tests/bab1.state.test.ts",
     "test:solat": "vitest run tests/solat.test.ts",
-    "test:misi": "vitest run tests/misi.test.ts tests/misi.perjalanan.test.ts tests/misi.simpanan.test.ts",
-    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts tests/tambat.test.ts tests/pepejal.test.ts tests/laluan.test.ts tests/ramai.test.ts"
+    "test:misi": "vitest run tests/misi.test.ts tests/misi.perjalanan.test.ts tests/misi.simpanan.test.ts tests/peta.test.ts",
+    "test:tapak": "vitest run tests/tapakV2.test.ts tests/khemah.test.ts tests/gunung.test.ts tests/kebun.test.ts tests/tambat.test.ts tests/pepejal.test.ts tests/laluan.test.ts tests/ramai.test.ts tests/langkah.test.ts tests/pijak.test.ts tests/layan.test.ts tests/pasar.test.ts tests/jauh.test.ts tests/cubaLagi.test.ts tests/tawaf.test.ts tests/jari.test.ts tests/ringan.test.ts tests/luwes.test.ts tests/klip.test.ts tests/bual.test.ts tests/tetikus.test.ts"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",
     "@fontsource/amiri": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/jost": "^6.0.0",
+    "@fontsource/lora": "^6.0.1",
     "@fontsource/reem-kufi": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
@@ -25,6 +28,7 @@
     "adhan": "^4.4.6",
     "firebase": "^13.4.0",
     "i18next": "^27.2.11",
+    "meshoptimizer": "^1.3.0",
     "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

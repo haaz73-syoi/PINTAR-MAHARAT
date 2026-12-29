@@ -71,3 +71,5 @@ Dari [Poly Haven](https://polyhaven.com), lesen **CC0** (domain awam). Dimuat tu
 | `dinding_bata_nrm` | clay_block_wall | Amal Kumar | bata lumpur di tempat plaster gugur |
 
 Fail `_nrm`: R, G = arah permukaan (OpenGL), B = tinggi, oklusi dan terang warna.
+
+`bahan_pasar_nrm` (512 × 2048, empat lapisan: kayu, tenunan, anyaman bakul, tanah liat) dibuat oleh `tools/pasar/tekstur.py`. Lapisan kayu daripada `rough_wood` (Poly Haven, CC0, di atas); tiga yang lain dilukis oleh kod. R, G = arah permukaan (OpenGL), B = terang warna. Dipakai dalam `src/world/madinah/bahanPasar.ts`.

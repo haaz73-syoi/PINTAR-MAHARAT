@@ -8,13 +8,15 @@ import { input, setPaused, setStick, setStickRun } from '../../world/madinah/inp
 import { useWorld } from '../../world/madinah/worldStore'
 import { useWorldReady } from '../../world/madinah/ready'
 import { isMosque } from '../../world/kota/kota'
+import { AssetBoundary } from '../../world/jaga'
 import { useMisi } from '../../world/misi/store'
 import { BackIcon, CamelIcon, HorseIcon, DoorIcon, RunIcon } from '../icons'
+import { TawafHud } from './TawafHud'
 import { ShoeChip, ShoeNotice, ShoePrompt } from './ShoesHud'
 import { Bab1Panels, Bab1Prompt, Bab1Toast, SleepFade } from './Bab1Hud'
 import { useBab1Keys, useBab1Session } from './bab1Hooks'
 import { MisiPanels, MisiPrompt } from './MisiHud'
-import { useMisiKeys, useMisiSession } from './misiHooks'
+import { useMisiKeys } from './misiHooks'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { useSolat } from '../../solat/solat'
 import { AskPlace } from '../solat/AskPlace'
@@ -81,6 +83,8 @@ function Joystick() {
     setKnob({ x: 0, y: 0 })
     setStick(0, 0)
   }
+  // Taken off the screen under the thumb (a panel opened with the other hand): the walk ends with it.
+  useEffect(() => () => setStick(0, 0), [])
   return (
     <div
       ref={ring}
@@ -197,7 +201,8 @@ function MountNotice() {
 
 function RunButton() {
   const { t } = useTranslation()
-  const [on, setOn] = useState(false)
+  // It leaves the screen while a panel is open, and comes back as it was.
+  const [on, setOn] = useState(() => input.stickRun)
   return (
     <button
       className="world__run"
@@ -252,19 +257,20 @@ function Loading() {
   )
 }
 
-function Problem({ message }: { message: string }) {
+/** What went wrong, trying it again, and the way back: to the map, where another city can be chosen, or to the menu. */
+function Problem({ message, retry = () => window.location.reload(), toMap = true }: { message: string; retry?: () => void; toMap?: boolean }) {
   const { t } = useTranslation()
-  const showMenu = useAppStore((s) => s.showMenu)
+  const { showMenu, showPeta } = useAppStore()
   return (
     <div className="world__problem" role="alert">
       <p>{message}</p>
       <div>
-        <button className="world__chip" onClick={() => window.location.reload()}>
+        <button className="world__chip" onClick={retry}>
           {t('world.retry')}
         </button>
-        <button className="world__chip" onClick={showMenu}>
+        <button className="world__chip" onClick={toMap ? showPeta : showMenu}>
           <BackIcon />
-          {t('world.back')}
+          {t(toMap ? 'world.travel.touch' : 'world.back')}
         </button>
       </div>
     </div>
@@ -273,14 +279,13 @@ function Problem({ message }: { message: string }) {
 
 export function WorldScreen() {
   const { t } = useTranslation()
-  const showMenu = useAppStore((s) => s.showMenu)
+  const showPeta = useAppStore((s) => s.showPeta)
   const assetError = useWorld((s) => s.assetError)
   const [webgl] = useState(hasWebGL)
   const [touch] = useState(isTouch)
   const [hint, setHint] = useState(true)
   const opened = useWorldReady((s) => s.opened)
   const panel = useBab1((s) => s.panel)
-  useMisiSession()
   useBab1Session()
   useMisiKeys()
   useBab1Keys()
@@ -294,18 +299,21 @@ export function WorldScreen() {
   const settings = useSettings((s) => s.page !== null)
   const prayer = useSolat((s) => s.call !== null)
   const { compass, quest, controlHint, hudSize, hudAlpha } = useSettings((s) => s.now)
-  const { open, city, visit, failed } = usePlace()
+  const { place, open, city, visit, failed, travel } = usePlace()
 
-  // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it leaves.
+  // Esc opens Tetapan (the way back to the menu is in there); while the city is still loading it goes back to the map.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || covered()) return
+      // Held down, the key would open Tetapan and close it again and again.
+      if (e.key !== 'Escape' || e.repeat || covered()) return
       if (useWorldReady.getState().opened) useSettings.getState().open()
-      else showMenu()
+      else showPeta()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [showMenu])
+  }, [showPeta])
+  // Leaving for the map or the menu closes what was being read; the journey itself stays with the map.
+  useEffect(() => () => void (useMisi.getState().panel && useMisi.getState().close()), [])
   // The traveller waits while the settings are read, and while a prayer that has come in is spoken of.
   useEffect(() => {
     setPaused(settings, 'settings')
@@ -325,16 +333,17 @@ export function WorldScreen() {
   if (!webgl) {
     return (
       <div className="world">
-        <Problem message={t('world.webglError')} />
+        <Problem message={t('world.webglError')} toMap={false} />
       </div>
     )
   }
 
   return (
     <div className="world">
-      <Suspense fallback={null}>
-        {open && known && (city ? <KotaWorld key={visit} city={city} /> : <MadinahWorld key={visit} />)}
-      </Suspense>
+      {/* Whatever goes wrong in the 3D world, the page stays and says so. */}
+      <AssetBoundary key={visit}>
+        <Suspense fallback={null}>{open && known && (city ? <KotaWorld city={city} /> : <MadinahWorld />)}</Suspense>
+      </AssetBoundary>
       <div className="world__hud kit" style={{ '--hud-size': hudSize / 100, '--hud-alpha': hudAlpha / 100 } as CSSProperties}>
         <HeroPlate />
         <ShoeChip />
@@ -352,6 +361,7 @@ export function WorldScreen() {
         <Bab1Prompt touch={touch} />
         <MisiPrompt touch={touch} />
         <Bab1Toast />
+        {!reading && panel === null && <TawafHud />}
         <p className="world__hint" data-show={hint && controlHint}>
           {touch ? t('world.hintTouch') : t('world.hintKeys')}
         </p>
@@ -368,7 +378,7 @@ export function WorldScreen() {
       </div>
       <Loading key={visit} />
       <AskPlace />
-      {(assetError || failed) && <Problem message={t(failed ? 'world.cityError' : 'world.assetError')} />}
+      {(assetError || failed) && (failed ? <Problem message={t('world.cityError')} retry={() => void travel(place)} /> : <Problem message={t(assetError?.includes('/watak/') ? 'world.assetError' : 'world.cityError')} />)}
     </div>
   )
 }

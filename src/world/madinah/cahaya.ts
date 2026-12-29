@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { SkyPalette } from '../DuskSky'
 import { useSetting } from '../../app/settings'
@@ -96,10 +96,15 @@ export function dustColor(l: Light) {
 const HOLD_QUALITY = import.meta.env.VITE_USE_EMULATORS === '1' && /fx=(full|lite)/.test(window.location.search)
 const LITE = HOLD_QUALITY && window.location.search.includes('fx=lite')
 
+/** Frames a second below which the world is drawn more lightly, and from which there is room again. */
+const SMOOTH = (screen: number): [number, number] => (screen > 100 ? [55, 90] : [48, 58])
+
 /**
  * Sharpness: the pixel density the world is drawn at. A retina screen at its full density costs four
  * times the pixels of a plain one, so the world starts a little below it and drops to plain pixels
  * whenever the frame rate sinks (and climbs back when there is room again). Tetapan can fix it instead.
+ * Every change makes the whole picture afresh, which is felt as a hitch: so it climbs back once only, and
+ * what it dropped a second time stays dropped.
  */
 export function useSharpness(low: boolean) {
   const want = useSetting('sharp')
@@ -109,19 +114,31 @@ export function useSharpness(low: boolean) {
   const [reduced, setReduced] = useState(false)
   // The costly effects go first and stay off (switching them back and forth would itself stutter).
   const [effects, setEffects] = useState(!LITE)
-  const decline = () => {
-    if (HOLD_QUALITY) return
-    if (effects && !low) setEffects(false)
-    else setReduced(true)
+  const drops = useRef(0)
+  const watch = {
+    bounds: SMOOTH,
+    onDecline: () => {
+      if (HOLD_QUALITY) return
+      if (effects && glow && !low) setEffects(false)
+      else if (!reduced) {
+        drops.current++
+        setReduced(true)
+      }
+    },
+    onIncline: () => {
+      if (reduced && drops.current < 2) setReduced(false)
+    },
   }
   const dpr = want === 'plain' ? 1 : want === 'fine' ? Math.min(screen, 2) : reduced ? 1 : top
-  return { dpr, effects: effects && glow, decline, incline: () => setReduced(false) }
+  return { dpr, effects: effects && glow, watch }
 }
 
 /* ------------------------------------------------------------------ lamps (LampPool.tsx) */
 
 /** Lanterns inside the masjid: a soft fill by day, the main light after sunset. */
 export const LANTERN_POWER: Record<Phase, number> = { day: 16, dusk: 28, night: 42 }
+/** The lamps of the market's shops: how much of their baked light is seen (bahanPasar.ts). */
+export const SHOP_LAMPS: Record<Phase, number> = { day: 0, dusk: 0.7, night: 1.25 }
 /** Old-style lamps (pelita.ts): torches, hanging lamps, braziers; dark by day. */
 export const OLD_POWER: Record<LampKind, Record<Phase, number>> = {
   obor: { day: 0, dusk: 9, night: 16 },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { useLessMotion } from '../../app/settings'
 import { playerPosition } from '../madinah/playerState'
@@ -8,6 +8,7 @@ import type { Phase } from '../madinah/worldStore'
 import { KOTA_TEX, cityMaterials, cityUniforms, type Family, type KotaTex } from './bahan'
 import { kotaModel } from './kota'
 import type { City } from './masuk'
+import { useGambar } from '../gambar'
 
 /*
  * The town itself: the pack's own buildings (tools/kota/bina.py), a mesh for each quarter and each kind
@@ -37,7 +38,7 @@ interface Float {
 export function Bangunan({ city, low, phase }: { city: City; low: boolean; phase: Phase }) {
   const url = kotaModel(city.id)
   const { scene } = useGLTF(url)
-  const tex = useTexture(KOTA_TEX) as KotaTex
+  const tex = useGambar(KOTA_TEX) as KotaTex
   const mats = useMemo(() => cityMaterials(tex, low), [tex, low])
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats])
 

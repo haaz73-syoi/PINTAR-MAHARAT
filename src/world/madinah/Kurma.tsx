@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { playerPosition } from './playerState'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * Date palms: one model built in Blender from the owner's sketch (tools/blender/kurma/kurma.py),
@@ -37,12 +38,12 @@ const PALM_TEX = {
 }
 // Fetched with everything else when the world opens, not after the palms' turn comes.
 useGLTF.preload([PALM_MODEL, PALM_FAR])
-useTexture.preload(Object.values(PALM_TEX))
+useGambar.preload(Object.values(PALM_TEX))
 
 export function Palms({ list }: { list: PalmAt[] }) {
   const low = useLowQuality()
   const [gltf, distant] = useGLTF([PALM_MODEL, PALM_FAR])
-  const tex = useTexture(PALM_TEX)
+  const tex = useGambar(PALM_TEX)
   const parts = useMemo(() => {
     const geo = (name: string) => (gltf.scene.getObjectByName(name) as THREE.Mesh).geometry
     // Own copies of the loaded textures (sharing their images), set up for this model.
@@ -118,33 +119,49 @@ export function Palms({ list }: { list: PalmAt[] }) {
       if (keep(i)) mesh.setMatrixAt(n++, m)
     })
     mesh.count = n
+    mesh.visible = n > 0
     mesh.instanceMatrix.needsUpdate = true
     mesh.computeBoundingSphere()
   }
   const cellRefs = useRef<(THREE.InstancedMesh | null)[]>([])
   const nextCheck = useRef(0)
+  const shown = useRef<number[]>([])
   useFrame(({ clock }) => {
     // The clock starts from nothing again when the world has waited behind the settings.
     const wait = nextCheck.current - clock.elapsedTime
     if (wait > 0 && wait <= 0.5) return
     nextCheck.current = clock.elapsedTime + 0.5
     const level = low ? 'low' : 'high'
-    const away = list.map(([x, z]) => Math.hypot(x - playerPosition.x, z - playerPosition.z))
+    // Near ones in full, with their dates; the rest, cell by cell, as the lighter model. Only what has
+    // changed since the last look is filled again.
+    const at = list.map(([x, z]) => {
+      const away = Math.hypot(x - playerPosition.x, z - playerPosition.z)
+      return (away < PALM_NEAR[level] ? 1 : 0) + (away < FRUIT_SHOWN[level] ? 2 : 0)
+    })
+    const was = shown.current
+    const changed = (i: number) => was[i] !== at[i]
+    if (!at.some((_, i) => changed(i))) return
+    shown.current = at
     parts.forEach((part, k) => {
-      if (part.fruit) return fill(k, (i) => bearsFruit(i) && away[i] < FRUIT_SHOWN[level])
-      // Near palms in full; the rest, cell by cell, as the lighter model.
-      fill(k, (i) => away[i] < PALM_NEAR[level])
+      if (part.fruit) return fill(k, (i) => bearsFruit(i) && at[i] > 1)
+      fill(k, (i) => at[i] % 2 === 1)
       cells.forEach((cell, c) => {
         const mesh = cellRefs.current[c * parts.length + k]
-        if (!mesh) return
+        if (!mesh || !cell.some(changed)) return
         let n = 0
-        for (const i of cell) if (away[i] >= PALM_NEAR[level]) mesh.setMatrixAt(n++, (k ? matrices : trunks)[i])
+        for (const i of cell) if (at[i] % 2 === 0) mesh.setMatrixAt(n++, (k ? matrices : trunks)[i])
         mesh.count = n
+        mesh.visible = n > 0
         mesh.instanceMatrix.needsUpdate = true
         mesh.computeBoundingSphere()
       })
     })
   })
+  // New palms, or a new set of instances: all of them are filled afresh.
+  useLayoutEffect(() => {
+    shown.current = []
+    nextCheck.current = 0
+  }, [cells, parts, matrices])
   return (
     <group>
       {cells.map((cell, c) =>

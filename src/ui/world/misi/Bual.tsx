@@ -1,5 +1,8 @@
-/* Talking with residents and the teacher: what they are asked, what they hand over, and what can be done next. */
-import { useState } from 'react'
+/*
+ * Talking with residents and the teacher: what they are asked, what they hand over, and what can be done
+ * next. Whatever is said aloud is in the dialogue box (kit/Dialog.tsx); what is read is on a sheet.
+ */
+import { useState, type ReactNode } from 'react'
 import { useSession } from '../../../app/session'
 import { usePlace } from '../../../app/place'
 import { GURU, belum, hala, pesanan, topik, type Topik } from '../../../world/misi/alir'
@@ -8,31 +11,47 @@ import { laluan, mulaIring, sampai } from '../../../world/misi/iring'
 import { useKandungan } from '../../../world/misi/muat'
 import { sejarahOrang } from '../../../world/misi/sejarah'
 import { useMisi, type Panel } from '../../../world/misi/store'
+import { Dialog, Pilih, Soalan, type Ucapan } from '../../kit/Dialog'
 import { BuktiKad } from './Bukti'
 import { Butang, Helaian, Kata } from './Helaian'
 import { arahOf, useM, useTeksSejarah } from './bahasa'
 
-/** The traveller, by the name of the character played. */
-function useSaya() {
-  const hero = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
-  const { m } = useM()
-  return m(`watak.${hero}`)
-}
 const buka = (p: Panel) => useMisi.getState().open(p)
 const tutup = () => useMisi.getState().close()
+
+/** The box with the person spoken to, the traveller by the name of the character played, and the lead now followed. */
+function Bual({ siapa, ucapan, aksi, children }: { siapa: string; ucapan: Ucapan[]; aksi?: ReactNode; children?: ReactNode }) {
+  const M = useM()
+  const { m, ada } = M
+  const hero = useSession((s) => s.heroes?.[0]?.id ?? 'hamzah')
+  const state = useMisi((s) => s.state)
+  const kandungan = useKandungan((s) => s.misi)
+  const depan = hala(state, kandungan, usePlace((s) => s.place))
+  return (
+    <Dialog
+      nama={m(`orang.${siapa}`)}
+      potret={siapa}
+      saya={{ nama: m(`watak.${hero}`), potret: hero }}
+      ucapan={ucapan}
+      tugas={depan && ada(`${depan.misi}.tajuk`) ? { tajuk: m(`${depan.misi}.tajuk`), arah: arahOf(M, depan.misi, depan.langkah, depan.pesan) } : null}
+      tutup={tutup}
+      aksi={aksi}
+    >
+      {children}
+    </Dialog>
+  )
+}
+const semuaKata = (q: string[]): Ucapan[] => q.map((kata) => ({ kata }))
 
 /* ------------------------------------------------------------------ a resident */
 
 export function BualPanel({ siapa }: { siapa: string }) {
-  const M = useM()
-  const { m, senarai, ada } = M
-  const saya = useSaya()
+  const { m, senarai, ada } = useM()
   const state = useMisi((s) => s.state)
   const kandungan = useKandungan((s) => s.misi)
   const kota = usePlace((s) => s.place)
   const semua = topik(state, kandungan, kota, siapa)
   const [pilih, setPilih] = useState<Topik | null>(null)
-  const nama = m(`orang.${siapa}`)
   const cerita = sejarahOrang(siapa)
   useTeksSejarah(cerita.length > 0)
 
@@ -45,56 +64,51 @@ export function BualPanel({ siapa }: { siapa: string }) {
     const temani = jalan?.misi === pilih.misi && !tiba
     const awal = !tiba && pilih.langkah === 'b' && !has(state, pilih.misi, 'a') && ada(`${k}.awal`)
     return (
-      <Helaian
-        tajuk={nama}
-        kecil={m(`${pilih.misi}.tajuk`)}
-        lambang="gulungan"
-        kaki={
+      <Bual
+        siapa={siapa}
+        ucapan={[
+          ...(tiba ? [] : [{ kata: pesan ? m('ui.iniSenarai') : m(`${k}.soal`), saya: true }]),
+          ...semuaKata(pesan ? [m(`${k}.kedai`)] : senarai(tiba ? `${k}.tiba` : `${k}.kata`)),
+          ...semuaKata(awal ? [m(`${k}.awal`)] : []),
+        ]}
+        aksi={
           <>
+            <Pilih onClick={tutup}>{m('ui.nanti')}</Pilih>
             {temani ? (
-              <Butang utama onClick={() => (mulaIring(pilih.misi), tutup())}>
+              <Pilih utama onClick={() => (mulaIring(pilih.misi), tutup())}>
                 {m('ui.temani')}
-              </Butang>
+              </Pilih>
             ) : (
-              <Butang utama onClick={() => buka({ kind: 'meja', misi: pilih.misi, langkah: pilih.langkah, siapa })}>
+              <Pilih utama onClick={() => buka({ kind: 'meja', misi: pilih.misi, langkah: pilih.langkah, siapa })}>
                 {m(pesan ? 'ui.bukaBakul' : 'ui.sayaBantu')}
-              </Butang>
+              </Pilih>
             )}
-            <Butang onClick={tutup}>{m('ui.nanti')}</Butang>
           </>
         }
-      >
-        {!tiba && (
-          <Kata siapa={saya} saya>
-            {pesan ? m('ui.iniSenarai') : m(`${k}.soal`)}
-          </Kata>
-        )}
-        {(pesan ? [m(`${k}.kedai`)] : senarai(tiba ? `${k}.tiba` : `${k}.kata`)).map((q, i) => (
-          <Kata key={i} siapa={nama}>
-            {q}
-          </Kata>
-        ))}
-        {awal && <Kata siapa={nama}>{m(`${k}.awal`)}</Kata>}
-      </Helaian>
+      />
     )
   }
   return (
-    <Helaian tajuk={nama} lambang="gulungan" kaki={<Butang onClick={tutup}>{m('ui.keluar')}</Butang>}>
-      <Kata siapa={nama}>{ada(`salam.${siapa}`) ? m(`salam.${siapa}`) : m('salam.am')}</Kata>
-      <div className="mtanya">
-        {semua.map((q) => (
-          <button key={`${q.misi}.${q.langkah}`} data-siap={q.siap} onClick={() => (q.siap ? buka({ kind: 'nota', misi: q.misi, langkah: q.langkah as 'a' | 'b', baru: false }) : setPilih(q))}>
-            {q.siap ? m('ui.bacaSemula', { tajuk: m(`${q.misi}.${q.langkah}.nota.tajuk`) }) : q.langkah === 'bantu' ? m('ui.iniSenarai') : m(`${q.misi}.${q.langkah}.soal`)}
-          </button>
-        ))}
-        {cerita.map((id) => (
-          <button key={id} className="mtanya__tempat" onClick={() => buka({ kind: 'sejarah', id })}>
-            {m('ui.tanyaTempat')}
-            {ada(`sejarah.${id}.tajuk`) && `: ${m(`sejarah.${id}.tajuk`)}`}
-          </button>
-        ))}
-      </div>
-    </Helaian>
+    <Bual siapa={siapa} ucapan={semuaKata([ada(`salam.${siapa}`) ? m(`salam.${siapa}`) : m('salam.am')])} aksi={<Pilih onClick={tutup}>{m('ui.keluar')}</Pilih>}>
+      {semua.length + cerita.length > 0 && (
+        <Soalan
+          senarai={[
+            ...semua.map((q) => ({
+              id: `${q.misi}.${q.langkah}`,
+              label: q.siap ? m('ui.bacaSemula', { tajuk: m(`${q.misi}.${q.langkah}.nota.tajuk`) }) : q.langkah === 'bantu' ? m('ui.iniSenarai') : m(`${q.misi}.${q.langkah}.soal`),
+              sudah: q.siap,
+              onClick: () => (q.siap ? buka({ kind: 'nota', misi: q.misi, langkah: q.langkah as 'a' | 'b', baru: false }) : setPilih(q)),
+            })),
+            ...cerita.map((id) => ({
+              id,
+              label: `${m('ui.tanyaTempat')}${ada(`sejarah.${id}.tajuk`) ? `: ${m(`sejarah.${id}.tajuk`)}` : ''}`,
+              sudah: true,
+              onClick: () => buka({ kind: 'sejarah', id }),
+            })),
+          ]}
+        />
+      )}
+    </Bual>
   )
 }
 
@@ -116,43 +130,48 @@ export function NotaPanel({ panel }: { panel: Extract<Panel, { kind: 'nota' }> }
     useMisi.getState().setJejak(true)
     tutup()
   }
+  // First what they say as it is handed over; the note itself is read on a page of its own.
+  if (!baca)
+    return (
+      <Bual
+        siapa={d.siapa}
+        ucapan={semuaKata([...senarai(`${k}.siap`), ...(has(state, misi, langkah === 'a' ? 'b' : 'a') ? [] : senarai(`${k}.lepas`))])}
+        aksi={
+          <>
+            <Pilih onClick={tutup}>{m('ui.simpanDahulu')}</Pilih>
+            {depan && <Pilih onClick={jejak}>{m('ui.jejakSeterusnya')}</Pilih>}
+            <Pilih utama onClick={() => setBaca(true)}>
+              {m('ui.bacaSekarang')}
+            </Pilih>
+          </>
+        }
+      >
+        <p className="dlg__catatan">
+          <small>{m('ui.catatanBaru')}</small>
+          <b>{m(`${k}.nota.tajuk`)}</b>
+        </p>
+      </Bual>
+    )
   return (
     <Helaian
-      tajuk={baca ? m(`${k}.nota.tajuk`) : m('ui.catatanBaru')}
+      tajuk={m(`${k}.nota.tajuk`)}
       kecil={m(`${misi}.tajuk`)}
       lambang="kitab"
       kaki={
         <>
-          {!baca && (
-            <Butang utama onClick={() => setBaca(true)}>
-              {m('ui.bacaSekarang')}
-            </Butang>
-          )}
           {baru && depan && (
-            <Butang utama={baca} onClick={jejak}>
+            <Butang utama onClick={jejak}>
               {m('ui.jejakSeterusnya')}
             </Butang>
           )}
-          <Butang onClick={tutup}>{m(baru && !baca ? 'ui.simpanDahulu' : 'ui.tutup')}</Butang>
+          <Butang onClick={tutup}>{m('ui.tutup')}</Butang>
         </>
       }
     >
-      {baru &&
-        [...senarai(`${k}.siap`), ...(has(state, misi, langkah === 'a' ? 'b' : 'a') ? [] : senarai(`${k}.lepas`))].map((q, i) => (
-          <Kata key={i} siapa={m(`orang.${d.siapa}`)}>
-            {q}
-          </Kata>
-        ))}
-      {baca ? (
-        <>
-          <p className="mnota">{m(`${k}.nota.isi`)}</p>
-          {d.bukti.map((b) => (
-            <BuktiKad key={b} id={b} />
-          ))}
-        </>
-      ) : (
-        <p className="mnota mnota--tutup">{m(`${k}.nota.tajuk`)}</p>
-      )}
+      <p className="mnota">{m(`${k}.nota.isi`)}</p>
+      {d.bukti.map((b) => (
+        <BuktiKad key={b} id={b} />
+      ))}
       {baru && depan && <p className="mdepan">{arahOf(M, depan.misi, depan.langkah, depan.pesan)}</p>}
     </Helaian>
   )
@@ -169,54 +188,45 @@ const LANGKAH_GURU: { langkah: Step; label: string }[] = [
 export function GuruPanel({ kata }: { kata?: string }) {
   const M = useM()
   const { m, ada } = M
-  const saya = useSaya()
   const kota = usePlace((s) => s.place)
   const state = useMisi((s) => s.state)
   const act = useMisi((s) => s.act)
   const kandungan = useKandungan((s) => s.misi)
   const [muka, setMuka] = useState<'menu' | 'arah' | 'catatan' | 'pesan'>('menu')
   const guru = GURU[kota]
-  const nama = m(`orang.${guru}`)
   const id = missionIn(state, kota)
   const misi = id ? kandungan[id] : null
 
   if (!id || !misi)
     // Everything here is done: go over any of the three again, for its own sake.
     return (
-      <Helaian tajuk={nama} lambang="kitab-emas" kaki={<Butang onClick={tutup}>{m('ui.keluar')}</Butang>}>
-        <Kata siapa={nama}>{m('ui.kotaSiapGuru')}</Kata>
-        <div className="mtanya">
-          {missionsOf(kota).map((q) => (
-            <button key={q} onClick={() => buka({ kind: 'tasmi', misi: q, latih: true })}>
-              {m('ui.latihan', { tajuk: m(`${q}.tajuk`) })}
-            </button>
-          ))}
-          {missionsOf(kota).map((q) => (
-            <button key={`${q}-ajar`} onClick={() => buka({ kind: 'ajar', misi: q })}>
-              {m('ui.ulangKaji', { tajuk: m(`${q}.tajuk`) })}
-            </button>
-          ))}
-        </div>
-      </Helaian>
+      <Bual siapa={guru} ucapan={semuaKata([m('ui.kotaSiapGuru')])} aksi={<Pilih onClick={tutup}>{m('ui.keluar')}</Pilih>}>
+        <Soalan
+          senarai={[
+            ...missionsOf(kota).map((q) => ({ id: q, label: m('ui.latihan', { tajuk: m(`${q}.tajuk`) }), onClick: () => buka({ kind: 'tasmi', misi: q, latih: true }) })),
+            ...missionsOf(kota).map((q) => ({ id: `${q}-ajar`, label: m('ui.ulangKaji', { tajuk: m(`${q}.tajuk`) }), sudah: true, onClick: () => buka({ kind: 'ajar', misi: q }) })),
+          ]}
+        />
+      </Bual>
     )
 
   const depan = hala(state, kandungan, kota)!
   const p = pesanan(state, id)
-  const kembali = <Butang onClick={() => setMuka('menu')}>{m('ui.kembali')}</Butang>
   const alasan = (mahu: Step) => {
     const b = belum(state, id, mahu)
     return b === null ? null : m(`ui.belum.${b === '1' || b === '2' ? 'ajar' : b}`, { siapa: M.siapa(b === 'a' || b === 'b' ? misi[b].siapa : guru) })
   }
 
+  const kembali = <Pilih onClick={() => setMuka('menu')}>{m('ui.kembali')}</Pilih>
   if (muka === 'arah')
     return (
-      <Helaian
-        tajuk={m('ui.tanyaArah')}
-        kecil={nama}
-        lambang="cakera"
-        kaki={
+      <Bual
+        siapa={guru}
+        ucapan={semuaKata([arahOf(M, depan.misi, depan.langkah, depan.pesan)])}
+        aksi={
           <>
-            <Butang
+            {kembali}
+            <Pilih
               utama
               onClick={() => {
                 useMisi.getState().setJejak(true)
@@ -224,19 +234,17 @@ export function GuruPanel({ kata }: { kata?: string }) {
               }}
             >
               {m('ui.jejakPeta')}
-            </Butang>
-            {kembali}
+            </Pilih>
           </>
         }
       >
-        <Kata siapa={nama}>{arahOf(M, depan.misi, depan.langkah, depan.pesan)}</Kata>
-        {depan.siapa !== guru && <p className="mdepan">{m('ui.jumpa', { siapa: m(`orang.${depan.siapa}`), tempat: m(`tempat.${depan.siapa}`) })}</p>}
-      </Helaian>
+        {depan.siapa !== guru && <p className="dlg__sebab">{m('ui.jumpa', { siapa: m(`orang.${depan.siapa}`), tempat: m(`tempat.${depan.siapa}`) })}</p>}
+      </Bual>
     )
   if (muka === 'catatan') {
     const nota = (['a', 'b'] as const).filter((l) => has(state, id, l))
     return (
-      <Helaian tajuk={m('ui.catatan')} kecil={m(`${id}.tajuk`)} lambang="kitab" kaki={kembali}>
+      <Helaian tajuk={m('ui.catatan')} kecil={m(`${id}.tajuk`)} lambang="kitab" kaki={<Butang onClick={() => setMuka('menu')}>{m('ui.kembali')}</Butang>}>
         {!nota.length && <p className="mnota mnota--tutup">{m('ui.tiadaCatatan')}</p>}
         {nota.map((l) => (
           <section key={l} className="mcatatan">
@@ -252,14 +260,14 @@ export function GuruPanel({ kata }: { kata?: string }) {
   }
   if (muka === 'pesan')
     return (
-      <Helaian
-        tajuk={m('ui.bantuGuru')}
-        kecil={nama}
-        lambang="beg"
-        kaki={
+      <Bual
+        siapa={guru}
+        ucapan={semuaKata(M.senarai(`${id}.bantu.kata`))}
+        aksi={
           <>
+            {kembali}
             {misi.bantu.di ? (
-              <Butang
+              <Pilih
                 utama
                 onClick={() => {
                   act((s) => keep(s, `${id}.pesan`, { terima: true }))
@@ -268,22 +276,15 @@ export function GuruPanel({ kata }: { kata?: string }) {
                 }}
               >
                 {m('ui.ambilPesanan')}
-              </Butang>
+              </Pilih>
             ) : (
-              <Butang utama onClick={() => buka({ kind: 'meja', misi: id, langkah: 'bantu', siapa: guru })}>
+              <Pilih utama onClick={() => buka({ kind: 'meja', misi: id, langkah: 'bantu', siapa: guru })}>
                 {m('ui.sayaBantu')}
-              </Butang>
+              </Pilih>
             )}
-            {kembali}
           </>
         }
-      >
-        {M.senarai(`${id}.bantu.kata`).map((q, i) => (
-          <Kata key={i} siapa={nama}>
-            {q}
-          </Kata>
-        ))}
-      </Helaian>
+      />
     )
 
   // The order has been fetched: handing it over is the first thing to do here.
@@ -300,42 +301,33 @@ export function GuruPanel({ kata }: { kata?: string }) {
   }
   const draf = !!state.draft[`${id}.1`] || !!state.draft[`${id}.2`] || has(state, id, '1')
   return (
-    <Helaian tajuk={nama} kecil={`${m(`${id}.tajuk`)} · ${m(`ui.aras.${tierOf(id)}`)}`} lambang="kitab-emas">
-      {kata ? (
-        <Kata siapa={nama}>{m(kata)}</Kata>
-      ) : serah ? (
-        <Kata siapa={saya} saya>
-          {m('ui.iniBarang')}
-        </Kata>
-      ) : (
-        <Kata siapa={nama}>{ada(`salam.${guru}`) ? m(`salam.${guru}`) : m('salam.guru')}</Kata>
-      )}
-      <div className="mguru">
-        {LANGKAH_GURU.map(({ langkah, label }) => {
-          const sudah = langkah === '1' ? has(state, id, '2') : has(state, id, langkah)
-          const sebab = sudah ? null : alasan(langkah)
-          const kini = depan.langkah === langkah || (langkah === '1' && depan.langkah === '2')
-          const menunggu = langkah === 'bantu' && kini && p.terima && !p.beli
-          return (
-            <button key={langkah} disabled={sudah ? langkah !== 'ajar' : sebab !== null || menunggu} data-utama={(kini && !menunggu) || undefined} data-kini={kini && !menunggu} onClick={() => jalan(langkah)}>
-              <b>{m(langkah === '1' && draf ? 'ui.sambungTasmi' : langkah === 'bantu' && serah ? 'ui.serahBarang' : label)}</b>
-              <small>{sudah ? m('ui.sudah') : menunggu ? m('ui.belumBeli', { siapa: M.siapa(misi.bantu.di!) }) : (sebab ?? m(`ui.boleh.${langkah === '1' ? 'tasmi' : langkah}`))}</small>
-            </button>
-          )
-        })}
-        <button onClick={() => setMuka('arah')}>
-          <b>{m('ui.tanyaArah')}</b>
-          <small>{m('ui.boleh.arah')}</small>
-        </button>
-        <button onClick={() => setMuka('catatan')}>
-          <b>{m('ui.catatan')}</b>
-          <small>{m('ui.boleh.catatan', { n: (['a', 'b'] as const).filter((l) => has(state, id, l)).length })}</small>
-        </button>
-        <button onClick={tutup}>
-          <b>{m('ui.keluar')}</b>
-        </button>
-      </div>
-    </Helaian>
+    <Bual
+      siapa={guru}
+      ucapan={kata ? [{ kata: m(kata) }] : serah ? [{ kata: m('ui.iniBarang'), saya: true }] : [{ kata: ada(`salam.${guru}`) ? m(`salam.${guru}`) : m('salam.guru') }]}
+      aksi={<Pilih onClick={tutup}>{m('ui.keluar')}</Pilih>}
+    >
+      <Soalan
+        senarai={[
+          ...LANGKAH_GURU.map(({ langkah, label }) => {
+            const sudah = langkah === '1' ? has(state, id, '2') : has(state, id, langkah)
+            const sebab = sudah ? null : alasan(langkah)
+            const kini = depan.langkah === langkah || (langkah === '1' && depan.langkah === '2')
+            const menunggu = langkah === 'bantu' && kini && p.terima && !p.beli
+            return {
+              id: langkah,
+              label: m(langkah === '1' && draf ? 'ui.sambungTasmi' : langkah === 'bantu' && serah ? 'ui.serahBarang' : label),
+              kecil: sudah ? m('ui.sudah') : menunggu ? m('ui.belumBeli', { siapa: M.siapa(misi.bantu.di!) }) : (sebab ?? m(`ui.boleh.${langkah === '1' ? 'tasmi' : langkah}`)),
+              kini: kini && !menunggu,
+              sudah,
+              disabled: sudah ? langkah !== 'ajar' : sebab !== null || menunggu,
+              onClick: () => jalan(langkah),
+            }
+          }),
+          { id: 'arah', label: m('ui.tanyaArah'), kecil: m('ui.boleh.arah'), onClick: () => setMuka('arah') },
+          { id: 'catatan', label: m('ui.catatan'), kecil: m('ui.boleh.catatan', { n: (['a', 'b'] as const).filter((l) => has(state, id, l)).length }), onClick: () => setMuka('catatan') },
+        ]}
+      />
+    </Bual>
   )
 }
 

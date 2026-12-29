@@ -1,0 +1,26 @@
+// Cubit, dua jari, leret, kawasan tekan, gambar gagal (sentuh); papan perjalanan dalam dunia (papan): node tools/uji/peta-sentuh.cjs <port> sentuh|papan
+// Binaan: VITE_USE_EMULATORS=1 npx vite build --outDir <folder>, hidang folder itu pada <port>, NODE_PATH=$(npm root -g).
+const {chromium}=require('playwright');const [,,port,apa]=process.argv;const U=`http://localhost:${port}/`
+const ok=(n,v,x='')=>console.log(v?'LULUS':'GAGAL',n,x)
+const st=p=>p.evaluate(()=>({peta:!!document.querySelector('.peta'),dunia:!!document.querySelector('.world'),place:__rawiPlace.getState().place,visit:__rawiPlace.getState().visit,aktif:document.querySelector('.peta__bandar[data-aktif="true"]')?.dataset.bandar,pergi:document.querySelector('.peta')?.dataset.pergi}))
+;(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
+if(apa==='sentuh'){
+ const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await c.newPage();await p.goto(U+'?buka=semua#peta');await p.waitForSelector('.peta__bandar[data-aktif="true"]');await p.waitForTimeout(600)
+ const cdp=await c.newCDPSession(p);const t=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:i}))})
+ const m=await p.locator('[data-bandar="madinah"]').boundingBox(),k=await p.locator('[data-bandar="makkah"]').boundingBox();const A=[m.x+m.width/2,m.y+m.height/2],B=[k.x+k.width/2,k.y+k.height/2]
+ await t('touchStart',[A,B]);for(let i=1;i<6;i++)await t('touchMove',[[A[0],A[1]-i*5],[B[0],B[1]+i*5]]);await t('touchEnd',[]);await p.waitForTimeout(900);let s=await st(p);ok('cubit dua jari bukan tap',s.peta&&s.pergi==='false',JSON.stringify(s))
+ await t('touchStart',[A,B]);await t('touchEnd',[]);await p.waitForTimeout(900);s=await st(p);ok('dua jari diam bukan tap',s.peta&&s.pergi==='false',JSON.stringify(s))
+ await t('touchStart',[A]);for(let i=1;i<6;i++)await t('touchMove',[[A[0]+i*8,A[1]]]);await t('touchEnd',[]);await p.waitForTimeout(900);s=await st(p);ok('leret satu jari bukan tap',s.peta&&s.pergi==='false')
+ const kecil=await p.evaluate(()=>[...document.querySelectorAll('.peta__alat button,.peta__anak-panah button,.peta__plat .peta__masuk,.peta__bandar')].map(e=>{const r=e.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2;const kena=(dx,dy)=>{const q=document.elementFromPoint(x+dx,y+dy);return q&&(q===e||e.contains(q)||(e.dataset.bandar&&q.closest('[data-titik]')?.dataset.titik===e.dataset.bandar))};let w=0,h=0;for(let d=0;d<40&&kena(d,0);d++)w++;for(let d=1;d<40&&kena(-d,0);d++)w++;for(let d=0;d<40&&kena(0,d);d++)h++;for(let d=1;d<40&&kena(0,-d);d++)h++;return [e.dataset.bandar||e.ariaLabel||e.className,w,h]}));console.log('kawasan tekan',JSON.stringify(kecil));ok('kawasan tekan sekurang-kurangnya 38 px',kecil.every(r=>r[1]>=38&&r[2]>=38));await p.screenshot({path:'telefon.png'})
+ await c.close()
+ // Tanpa gambar: nama dan berlian masih boleh dipakai; gerakan dikurangkan
+ const d=await b.newContext({viewport:{width:932,height:430},hasTouch:true,isMobile:true,reducedMotion:'reduce'});const q=await d.newPage();await q.route('**/peta-kota/**',r=>r.abort());await q.goto(U+'?buka=semua#peta');await q.waitForSelector('.peta__bandar[data-aktif="true"]');await q.waitForTimeout(800);await q.screenshot({path:'tanpa-gambar.png'})
+ const mula=Date.now();await q.tap('[data-titik="damsyik"]');await q.waitForSelector('.world',{timeout:20000});s=await st(q);ok('gambar gagal + gerakan dikurangkan: berlian masih membawa ke Damsyik',s.place==='damsyik',(Date.now()-mula)+' ms');await d.close()
+}else{
+ const c=await b.newContext({viewport:{width:1280,height:720}});const p=await c.newPage();p.on('pageerror',e=>console.log('PAGE',e.message.slice(0,200)));await p.goto(U+'?fx=lite&buka=semua#kota=kufah')
+ await p.waitForSelector('.world');await p.waitForFunction(()=>!document.querySelector('.world__loading'),null,{timeout:60000,polling:300});await p.waitForTimeout(800);const n=p.locator('button',{hasText:'Tidak perlu'});if(await n.count())await n.first().click();await p.waitForTimeout(500)
+ await p.evaluate(()=>__rawiMisi.setState({panel:{kind:'rantau'}}));await p.waitForTimeout(1500);let s=await st(p);ok('papan terbuka di atas dunia',s.peta&&s.dunia,JSON.stringify(s));await p.screenshot({path:'papan.png'})
+ await p.keyboard.press('Escape');await p.waitForTimeout(500);s=await st(p);ok('papan: Esc tutup, dunia kekal',!s.peta&&s.dunia&&s.place==='kufah')
+ await p.evaluate(()=>__rawiMisi.setState({panel:{kind:'rantau'}}));await p.waitForTimeout(900);await p.click('[data-bandar="basrah"] .peta__label',{force:true});await p.waitForTimeout(1800);s=await st(p);ok('papan: satu tekan ke Basrah',!s.peta&&s.dunia&&s.place==='basrah',JSON.stringify(s));await p.waitForFunction(()=>!document.querySelector('.world__loading'),null,{timeout:60000,polling:300});const a=await p.evaluate(()=>__rawiPos());await p.keyboard.down('w');await p.waitForTimeout(5000);await p.keyboard.up('w');const z=await p.evaluate(()=>__rawiPos());ok('papan: berjalan di Basrah',Math.hypot(a[0]-z[0],a[1]-z[1])>.5,Math.hypot(a[0]-z[0],a[1]-z[1]).toFixed(2)+' m')
+}
+await b.close()})().catch(e=>{console.log('GAGAL',e.message.slice(0,400));process.exit(1)})

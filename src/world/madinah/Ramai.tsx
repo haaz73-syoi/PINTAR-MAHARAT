@@ -1,16 +1,25 @@
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, useCallback, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useGLTF, useTexture } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import NPC from './npc.json'
 import { Builder, Frame, type Mat } from './kit'
 import { basket } from './bakul'
 import { useMadinahPbr } from './pbr'
 import { playerPosition } from './playerState'
+import { input } from './input'
+import { LAMP_TINT, shopLamps } from './bahanPasar'
+import { openShops, serve } from './layan'
+import { lampsAt } from './pasar'
 import { ride } from './mounts'
 import { useWorldReady } from './ready'
-import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type Traveller } from './ramai'
+import { live } from './bab1/live'
+import { useBab1 } from './bab1/store'
+import { calling } from '../../audio/azan'
+import { buildCrowd, CAMP, CROWD, FRAMES, madinahCrowd, moveCrowd, PRAYING, ROUND, SCALE, SEATED, STANDING, standInTheWay, type Clip, type CrowdPlan, type ModelId, type Person, type PilgrimModel, type TownModel, type Traveller } from './ramai'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
+import { Sedia } from '../Sedia'
 
 /*
  * Draws the townspeople (ramai.ts): the owner's three men and three women made to the owner's
@@ -19,14 +28,40 @@ import { useLowQuality } from './worldStore'
  * from it. So a crowd costs a few draws and next to nothing on the processor.
  */
 
-const MODELS = Object.keys(SCALE) as ModelId[]
+const pilgrim = (m: string): m is PilgrimModel => /^(ihram|solat)-/.test(m)
+const MODELS = Object.keys(SCALE).filter((m): m is TownModel => !pilgrim(m))
 /** Those who also sit, in the tents. */
 const SITTERS = [...new Set(CAMP.flatMap((c) => c.who.filter((q) => q.seat !== 'none').map((q) => q.model)))]
 /** Slow movements keep every second frame; the shader glides between them. */
-const EVERY: Record<Clip, number> = { Idle: 2, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2 }
+const EVERY: Record<Clip, number> = { Idle: 5, Walk: 1, Talk: 2, Fold: 2, Hoe: 1, Sort: 2, Carry: 2, Rest: 2, Chat: 2, Sip: 2, Tend: 2, Doa: 2, Duduk: 2, Solat: 5 }
 
 /** Metres from the camera: finest shape up to, middle shape up to, not drawn beyond. */
 const REACH = { high: [8, 26, 130], low: [0, 13, 80] }
+/**
+ * A phone draws nobody in the finest shape but the one nearest the camera: without it a face close by has
+ * no eyebrows and poor eyes. Chosen within NEAR metres, let go beyond NEAR + 1, and changed only for somebody
+ * clearly nearer, so the shape does not flicker between two people.
+ */
+const NEAR = 6.5
+let nearest: Person | null = null
+const facing = new THREE.Vector3()
+const toward = new THREE.Vector3()
+function chooseNearest(camera: THREE.Camera) {
+  let best: Person | null = null
+  let least = NEAR
+  camera.getWorldDirection(facing)
+  for (const p of CROWD.people) {
+    // Behind the camera (or beside it) nobody sees a face.
+    if (toward.subVectors(p.pos, camera.position).dot(facing) < 0) continue
+    let d = toward.length()
+    if (p === nearest) d -= 1
+    if (d < least) {
+      least = d
+      best = p
+    }
+  }
+  nearest = best
+}
 /** People out of view this near still throw a shadow into it. */
 const SHADOW_NEAR = 14
 
@@ -173,12 +208,13 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
     s.uniforms.mask = { value: mask }
     s.uniforms.light = { value: new THREE.Vector3(...light) }
     s.uniforms.fill = fill
+    s.uniforms.uPelita = shopLamps
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\n${BEND}attribute vec4 toneRobe;\nattribute vec4 toneCloth;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;`)
-      .replace('#include <beginnormal_vertex>', 'bendBody();\nvec3 objectNormal = mat3(bend) * normal;\nvRobe = toneRobe;\nvCloth = toneCloth;\nvSkin = toneSkin.x;')
+      .replace('#include <common>', `#include <common>\n${BEND}attribute vec4 toneRobe;\nattribute vec4 toneCloth;\nattribute vec3 lamps;\nvarying float vLamps;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;`)
+      .replace('#include <beginnormal_vertex>', 'bendBody();\nvec3 objectNormal = mat3(bend) * normal;\nvRobe = toneRobe;\nvCloth = toneCloth;\nvSkin = toneSkin.x;\nvLamps = max(0., 0.3 * length(lamps) + 0.7 * dot(normalize(mat3(instanceMatrix) * objectNormal), lamps));')
       .replace('#include <begin_vertex>', 'vec3 transformed = (bend * vec4(position, 1.)).xyz * step(_barang * toneSkin.y, 0.5);')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D mask;\nuniform vec3 light;\nuniform float fill;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D mask;\nuniform vec3 light;\nuniform float fill;\nuniform float uPelita;\nvarying float vLamps;\nvarying vec4 vRobe;\nvarying vec4 vCloth;\nvarying float vSkin;')
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -188,7 +224,7 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
         diffuseColor.rgb = mix(diffuseColor.rgb, vCloth.rgb * min(lit / light.y, 1.6), part.g * vCloth.a);
         diffuseColor.rgb *= mix(1., vSkin, part.b);`,
       )
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * fill;')
+      .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += diffuseColor.rgb * (fill + ${LAMP_TINT} * (vLamps * uPelita));`)
   }
   body.customProgramCacheKey = () => 'warga'
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
@@ -204,7 +240,7 @@ function materials(source: THREE.MeshStandardMaterial, mask: THREE.Texture, move
 
 /* ------------------------------------------------------------------ one character, many people */
 
-const INSTANCED: [string, number][] = [['pose', 3], ['toneRobe', 4], ['toneCloth', 4], ['toneSkin', 2]]
+const INSTANCED: [string, number][] = [['pose', 3], ['toneRobe', 4], ['toneCloth', 4], ['toneSkin', 2], ['lamps', 3]]
 const colour = new THREE.Color()
 
 interface Shape {
@@ -228,7 +264,7 @@ class Cast {
   constructor(model: ModelId, gltf: Shape, mask: THREE.Texture, small: boolean, standing?: Cast) {
     this.mask = mask
     this.people = CROWD.people.filter((p) => p.model === model && !p.seat === !standing)
-    this.moves = record(gltf.scene, gltf.animations, standing ? SEATED : STANDING)
+    this.moves = record(gltf.scene, gltf.animations, standing ? SEATED : pilgrim(model) ? (model.startsWith('solat') ? PRAYING : ROUND) : STANDING)
     const n = this.people.length
     const shapes = ['L0', 'L1', 'L2'].map((l) => gltf.scene.getObjectByName(l) as THREE.SkinnedMesh)
     const source = (standing ? standing.meshes[0] : shapes[0]).material as THREE.MeshStandardMaterial
@@ -311,6 +347,7 @@ class Cast {
     }
     a.toneSkin.array[k * 2] = t[8]
     a.toneSkin.array[k * 2 + 1] = p.bare ? 1 : 0
+    if (shopLamps.value) lampsAt(p.pos.x, p.pos.y + 1.35, p.pos.z, a.lamps.array as Float32Array, k * 3)
   }
 
   update(camera: THREE.Camera, view: THREE.Frustum, reach: number[], shadows: boolean) {
@@ -324,7 +361,7 @@ class Cast {
         if (shadows && d < SHADOW_NEAR) extra.push(i)
         return
       }
-      const l = d < reach[0] ? 0 : d < reach[1] ? 1 : 2
+      const l = d < reach[0] || p === nearest ? 0 : d < reach[1] ? 1 : 2
       this.put(l, i)
       if (shadows && l !== 1 && d < 45) extra.push(i)
     })
@@ -516,7 +553,7 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
   const casts = useMemo(
     () =>
       SITTERS.map((m, i) => {
-        const on = standing[MODELS.indexOf(m)]
+        const on = standing[MODELS.indexOf(m as TownModel)]
         return new Cast(m, gltfs[i], on.mask, false, on)
       }),
     [gltfs, standing],
@@ -527,24 +564,61 @@ function Seated({ standing, low }: { standing: Cast[]; low: boolean }) {
   }, [casts])
   useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
   return (
-    <>
+    <Sedia>
       {casts.map((c) => (
         <primitive key={c.meshes[0].name} object={c.group} />
       ))}
       <Held casts={casts} />
       <Logs casts={casts} />
-    </>
+    </Sedia>
+  )
+}
+
+/** Those about the Kaabah: fetched in Makkah only, after the townspeople, and let go on leaving. */
+function Pilgrims({ low }: { low: boolean }) {
+  const [models] = useState(() => (Object.keys(SCALE) as ModelId[]).filter((m): m is PilgrimModel => pilgrim(m) && CROWD.people.some((p) => p.model === m)))
+  const gltfs = useGLTF(models.map(url))
+  const masks = useGambar(models.map(maskUrl))
+  const [small] = useState(low)
+  const casts = useMemo(
+    () =>
+      models.map((m, i) => {
+        const mask = masks[i].clone()
+        mask.flipY = false
+        mask.needsUpdate = true
+        return new Cast(m, gltfs[i], mask, small)
+      }),
+    [models, gltfs, masks, small],
+  )
+  useEffect(() => {
+    if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiJemaah?: object }).__rawiJemaah = casts
+    return () => {
+      casts.forEach((c) => c.dispose())
+      models.forEach((m) => {
+        useGLTF.clear(url(m))
+        useGambar.clear(maskUrl(m))
+      })
+    }
+  }, [casts, models])
+  useFrame(({ camera }) => casts.forEach((c) => c.update(camera, frustum, low ? REACH.low : REACH.high, !low)))
+  return (
+    <Sedia>
+      {casts.map((c) => (
+        <primitive key={c.meshes[0].name} object={c.group} />
+      ))}
+    </Sedia>
   )
 }
 
 function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number; plan: () => CrowdPlan }) {
   const low = useLowQuality()
   const gltfs = useGLTF(MODELS.map(url))
-  const masks = useTexture(MODELS.map(maskUrl))
+  const masks = useGambar(MODELS.map(maskUrl))
   const get = useThree((s) => s.get)
   const [small] = useState(low)
   const casts = useMemo(() => {
     buildCrowd(plan())
+    openShops(CROWD.people)
     return MODELS.map((m, i) => {
       const mask = masks[i].clone()
       mask.flipY = false
@@ -552,34 +626,53 @@ function Crowd({ onShown, fill: lit, plan }: { onShown: () => void; fill: number
       return new Cast(m, gltfs[i], mask, small)
     })
   }, [gltfs, masks, small, plan])
-  useEffect(() => {
+  const arrive = useCallback(() => {
     standInTheWay(true)
     onShown()
+  }, [onShown])
+  useEffect(() => {
     if (import.meta.env.VITE_USE_EMULATORS === '1') (window as unknown as { __rawiRamai?: object }).__rawiRamai = { CROWD, casts, get }
     return () => {
       standInTheWay(false)
       casts.forEach((c) => c.dispose())
     }
-  }, [casts, get, onShown])
+  }, [casts, get])
   useFrame(({ camera }, raw) => {
     const dt = Math.min(raw, 0.1)
     fill.value = lit
-    moveCrowd(dt, follow(raw))
+    const t = follow(raw)
+    // Bab 1: whom one speaks with, and who has just made a sale.
+    const { panel, target } = useBab1.getState()
+    const speaking = panel === 'talk' ? target : null
+    serve(dt, t, { hush: calling() || (input.paused && !speaking), with: speaking, sold: live.soldBy })
+    live.soldBy = null
+    moveCrowd(dt, t)
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    if (low) chooseNearest(camera)
+    else nearest = null
     for (const c of casts) c.update(camera, frustum, low ? REACH.low : REACH.high, !low)
   })
   return (
     <group name="orang-ramai">
-      {casts.map((c) => (
-        <primitive key={c.meshes[0].name} object={c.group} />
-      ))}
-      <Held casts={casts} />
+      <Sedia onReady={arrive}>
+        {casts.map((c) => (
+          <primitive key={c.meshes[0].name} object={c.group} />
+        ))}
+        <Held casts={casts} />
+      </Sedia>
       <Quiet onFail={() => undefined}>
         <Suspense fallback={null}>
           <Seated standing={casts} low={low} />
         </Suspense>
       </Quiet>
+      {CROWD.lead && (
+        <Quiet onFail={() => undefined}>
+          <Suspense fallback={null}>
+            <Pilgrims low={low} />
+          </Suspense>
+        </Quiet>
+      )}
     </group>
   )
 }

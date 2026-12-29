@@ -1,7 +1,8 @@
-import { useTexture } from '@react-three/drei'
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import * as PASAR from './bahanPasar'
 import { useLowQuality } from './worldStore'
+import { useGambar } from '../gambar'
 
 /*
  * A real surface for the owner's models that are painted in flat colours (Masjid Nabawi, its gates,
@@ -11,7 +12,10 @@ import { useLowQuality } from './worldStore'
  * market and the masjids, so every look at the picture is dear: two on High, one on Low, no more.
  */
 const GRAIN = '/textures/madinah/plaster_halus_nrm.webp'
-useTexture.preload(GRAIN)
+const PLAIN = [GRAIN]
+const MARKET = [GRAIN, PASAR.BAHAN]
+useGambar.preload(PLAIN)
+useGambar.preload(MARKET)
 
 /** masjid: clean and cared for. pasar: a working street, worn and dusty. */
 type Wear = 'masjid' | 'pasar'
@@ -30,15 +34,19 @@ function setLow(m: THREE.MeshStandardMaterial, low: boolean) {
   m.needsUpdate = true
 }
 
-function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, low: boolean) {
+function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, low: boolean, own: THREE.Texture | null) {
   setLow(m, low)
   if (done.has(m)) return
   done.add(m)
   const w = WEAR[wear]
+  // The market knows of every piece what it is made of (bahanPasar.ts).
+  const known = wear === 'pasar' && own !== null
+  const things = known && m.userData.barang === true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.tGrain = { value: tex }
+    if (known) Object.assign(sh.uniforms, { tBahan: { value: own }, uPelita: PASAR.shopLamps })
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vGrainAt;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vGrainAt;${known ? PASAR.VERTEX_HEAD : ''}`)
       .replace(
         '#include <project_vertex>',
         `#include <project_vertex>
@@ -46,13 +54,15 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, lo
         #ifdef USE_INSTANCING
           grainAt = instanceMatrix * grainAt;
         #endif
-        vGrainAt = (modelMatrix * grainAt).xyz;`,
+        vGrainAt = (modelMatrix * grainAt).xyz;${known ? PASAR.VERTEX : ''}`,
       )
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tGrain;\nvarying vec3 vGrainAt;')
+      .replace('#include <common>', `#include <common>\nuniform sampler2D tGrain;\nvarying vec3 vGrainAt;${known ? PASAR.HEAD : ''}`)
       .replace(
         '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>
+        things
+          ? PASAR.THINGS
+          : `#include <normal_fragment_maps>
         {
           float rough = smoothstep(0.45, 0.75, roughnessFactor) * (1.0 - smoothstep(0.1, 0.4, metalnessFactor));
           // The face's own direction (north, east or up) picks the plane the picture lies on.
@@ -91,8 +101,9 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, lo
           normal = normalize((viewMatrix * vec4(normalize(wn + push), 0.0)).xyz);
         }`,
       )
+    if (known) sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', PASAR.SHADE).replace('#include <emissivemap_fragment>', PASAR.LAMPS)
   }
-  m.customProgramCacheKey = () => `plaster-grain-${wear}`
+  m.customProgramCacheKey = () => `plaster-grain-${wear}${things ? '-barang' : ''}`
   m.needsUpdate = true
 }
 
@@ -100,7 +111,7 @@ function grain(m: THREE.MeshStandardMaterial, tex: THREE.Texture, wear: Wear, lo
 const V2_PLAIN = new Set(['chalk', 'white', 'lime', 'rock', 'slate', 'sand', 'path', 'earth', 'ridge', 'shade', 'ash'])
 
 /** Exported for the picture of the masjid (tools/pentas). */
-export function lay(tex: THREE.Texture, roots: THREE.Object3D[], wear: Wear = 'masjid', low = false) {
+export function lay(tex: THREE.Texture, roots: THREE.Object3D[], wear: Wear = 'masjid', low = false, own: THREE.Texture | null = null) {
   const sharp = low ? 2 : 8
   // Only when it changes: sending the picture to the graphics card again would make the walk stutter.
   if (tex.anisotropy !== sharp || tex.wrapS !== THREE.RepeatWrapping) {
@@ -113,14 +124,16 @@ export function lay(tex: THREE.Texture, roots: THREE.Object3D[], wear: Wear = 'm
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[])
-        if ((m.name.startsWith('Palette') || V2_PLAIN.has(m.name)) && !m.transparent) grain(m, tex, wear, low)
+        if ((m.name.startsWith('Palette') || V2_PLAIN.has(m.name)) && !m.transparent) grain(m, tex, wear, low, own)
     })
 }
 
 /** Lays the surface on every plain-coloured material of one or two models. */
 export function useGrain(model: THREE.Object3D, other?: THREE.Object3D, wear: Wear = 'masjid') {
-  const tex = useTexture(GRAIN)
+  const [tex, kinds] = useGambar(wear === 'pasar' ? MARKET : PLAIN)
+  const own = useMemo(() => (kinds ? PASAR.layersOf(kinds) : null), [kinds])
+  useLayoutEffect(() => () => own?.dispose(), [own])
   const low = useLowQuality()
   // Before the first drawing, so the shaders are built once.
-  useLayoutEffect(() => lay(tex, other ? [model, other] : [model], wear, low), [tex, model, other, wear, low])
+  useLayoutEffect(() => lay(tex, other ? [model, other] : [model], wear, low, own), [tex, model, other, wear, low, own])
 }

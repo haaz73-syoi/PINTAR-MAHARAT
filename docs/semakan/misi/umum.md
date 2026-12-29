@@ -204,6 +204,7 @@ Setiap kenyataan yang diajar atau ditanya dalam misi. **Semak dengan halaman imb
 | `ui.tab.hasil` | Hasil Saya | <span dir="rtl">أعمالي</span> | menunggu semakan |  |
 | `ui.tab.sejarah` | Sejarah Tempat | <span dir="rtl">تاريخ الأماكن</span> | menunggu semakan |  |
 | `ui.belumKenal` | Belum dikenali. | <span dir="rtl">لم تتعرّف إليه بعد.</span> | menunggu semakan |  |
+| `ui.bacaanLanjut` | Bacaan tambahan, tidak dinilai | <span dir="rtl">قراءة إضافية لا تُقيَّم</span> | menunggu semakan |  |
 | `ui.tiadaHasil` | Belum ada hasil yang diterima oleh guru. | <span dir="rtl">لم يُقبل عمل بعد.</span> | menunggu semakan |  |
 | `ui.tiadaSejarah` | Belum ada sejarah yang disimpan. Cari rehal bacaan di tempat-tempat bersejarah. | <span dir="rtl">لم تحفظ تاريخ مكان بعد. ابحث عن رحل القراءة عند الأماكن التاريخية.</span> | menunggu semakan |  |
 | `ui.sejarahTempat` | Sejarah Tempat | <span dir="rtl">تاريخ المكان</span> | menunggu semakan |  |

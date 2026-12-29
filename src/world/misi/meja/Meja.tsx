@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, useGLTF, useTexture } from '@react-three/drei'
+import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import type { Benda, Peringkat, V3 } from '../jenis'
 import type { Kerja, Tindakan } from '../langkah'
@@ -9,6 +9,7 @@ import { MEJA_TEX, bahanMeja } from './bahan'
 import { KedaiMeja, bukaKedai, useKedai, type Kedai } from './kedai'
 import { khatam, tulisanSedia } from './lukis'
 import { Main } from './Main'
+import { useGambar } from '../../gambar'
 
 /*
  * The table where a mission is done by hand: its own small picture over the world, which rests
@@ -322,7 +323,7 @@ function Cahaya({ bilik }: { bilik: boolean }) {
 /** Fetches the things, sets up their store, and says when all is there. */
 function Isi({ tenang, onSedia, children }: { tenang: boolean; onSedia: () => void; children: ReactNode }) {
   const [barang, perabot] = useGLTF([BARANG, PERABOT])
-  const tex = useTexture(MEJA_TEX)
+  const tex = useGambar(MEJA_TEX)
   const [huruf, setHuruf] = useState(false)
   const kedai = useMemo(() => bukaKedai([barang.scene, perabot.scene], bahanMeja(tex), tenang), [barang, perabot, tex, tenang])
   useEffect(() => () => kedai.buang(), [kedai])

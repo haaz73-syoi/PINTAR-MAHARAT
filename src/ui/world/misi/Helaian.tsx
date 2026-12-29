@@ -35,9 +35,9 @@ export function Helaian({ tajuk, kecil, lambang = 'gulungan', luas, kaki, keluar
 }
 
 /** Words somebody says: who, and what. */
-export function Kata({ siapa, saya, children }: { siapa: string; saya?: boolean; children: ReactNode }) {
+export function Kata({ siapa, children }: { siapa: string; children: ReactNode }) {
   return (
-    <p className="mkata" data-saya={saya}>
+    <p className="mkata">
       <b>{siapa}</b>
       <span>{children}</span>
     </p>

@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { DOORS, ease } from './doors'
 import { GATES, GATE_FAR_MODEL, GATE_MODEL, MASJID, MASJID_MODEL, insideMasjid, type GateId } from './masjid'
+import { gabung } from '../ringan'
 import { useGrain } from './plaster'
 import { playerPosition } from './playerState'
 import type { Phase } from './worldStore'
@@ -38,6 +39,7 @@ export function MasjidModel() {
       // Inside, the hall roof already shades everything: only the outside casts shadows.
       shadows(o, !dalam)
       o.userData.inside = dalam
+      gabung(o)
     }
     return scene
   }, [gltf])
@@ -186,15 +188,20 @@ export function Gates({ phase }: { phase: Phase }) {
   useGrain(near.scene, far.scene)
 
   const gates = useMemo<GateParts[]>(() => {
+    // Only the stone body throws a shadow (the passage, lattice and lamp are in its shade).
+    const oneNear = near.scene.clone(true)
+    shadows(oneNear, false)
+    oneNear.traverse((o) => {
+      if (/^(Batu_luar|Struktur_melintang|Gerbang_luar|Daun_pintu)/.test(o.name)) o.castShadow = true
+    })
+    const oneFar = far.scene.clone(true)
+    shadows(oneFar, true)
+    // The stones are joined, except the leaves that swing and the plate that each gate has of its own.
+    gabung(oneNear, (o) => /^(Engsel|Papan_tanda)/.test(o.name))
+    gabung(oneFar)
     return GATES.map((g) => {
-      const n = near.scene.clone(true)
-      const f = far.scene.clone(true)
-      // Only the stone body throws a shadow (the passage, lattice and lamp are in its shade).
-      shadows(n, false)
-      n.traverse((o) => {
-        if (/^(Batu_luar|Struktur_melintang|Gerbang_luar|Daun_pintu)/.test(o.name)) o.castShadow = true
-      })
-      shadows(f, true)
+      const n = oneNear.clone(true)
+      const f = oneFar.clone(true)
       n.traverse((o) => {
         if (!o.name.startsWith('Engsel')) return
         // The model stands open: that turn (about the vertical) is "fully open".

@@ -32,3 +32,8 @@ alat-luar/
 
 # cache Python (alat Blender)
 __pycache__/
+
+# Motion Lab: model dan data contohnya tertakluk pada syarat lain, jangan masukkan ke repo awam (lihat .claude/skills/SUMBER.md)
+.claude/skills/motion-lab/fit/rig/*/
+.claude/skills/motion-lab/fit/pose/
+.claude/skills/motion-lab/fit/models/

@@ -14,7 +14,7 @@ export function Prologue({ hero }: { hero: HeroId }) {
   const [n, setN] = useState(0)
   const last = n >= scenes.length - 1
 
-  const begin = () => useAppStore.getState().showWorld()
+  const begin = () => useAppStore.getState().showPeta()
   const next = () => (last ? begin() : setN(n + 1))
 
   useEffect(() => {

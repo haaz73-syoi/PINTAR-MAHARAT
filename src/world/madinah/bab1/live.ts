@@ -10,6 +10,8 @@ export const live = {
   heavy: false,
   /** When (performance.now) the traveller last tried to run with no energy left: the HUD says why. */
   tiredAt: 0,
+  /** The seller who has just sold something: thanks the customer (layan.ts), which clears it. */
+  soldBy: null as string | null,
 }
 
 /** Running speed with a heavy load, as a share of the normal run. */

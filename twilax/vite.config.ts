@@ -6,7 +6,7 @@
  *   - src/main.ts starts it: reads the save, minds the pause, then opens the game.
  * The site on Firebase is built by ../vite.config.ts and knows nothing of this folder.
  */
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { cp, readdir } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
@@ -29,7 +29,10 @@ const INSTEAD: Record<string, string> = {
 }
 
 /** Never in this edition: a recording that is not ours to give away, notes, and models no code asks for. */
-const LEFT_OUT = [/^audio\/azan\.mp3$/, /\.md$/, /^models\/watak\/(hamzah|idris|umar|asiah)-v1\.glb$/, /^models\/watak\/asiah-v2\.glb$/, /^models\/haiwan\/kuda\.glb$/]
+const LEFT_OUT = [/^audio\/azan\.mp3$/, /\.md$/, /^models\/haiwan\/kuda\.glb$/, /^models\/madinah-v2\/.+-jauh\.glb$/]
+/** Of the heroes only the files the game plays with: an older model may have a licence of its own. */
+const PLAYED = readFileSync(join(GAME, 'src/world/madinah/characters.ts'), 'utf8')
+const leftOut = (f: string) => LEFT_OUT.some((no) => no.test(f)) || (/^models\/watak\/.+\.glb$/.test(f) && !PLAYED.includes(`/${f}`))
 
 /** The game has mounts.ts and Mounts.tsx side by side, which a Mac takes for one name. Here a name is spelled as the file is. */
 function spelled(): Plugin {
@@ -71,7 +74,7 @@ function publicFiles(): Plugin {
     configResolved: (c) => void (out = resolve(c.root, c.build.outDir)),
     async closeBundle() {
       const all = (await readdir(PUBLIC, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => relative(PUBLIC, join(f.parentPath, f.name)))
-      for (const f of all) if (!LEFT_OUT.some((no) => no.test(f))) await cp(join(PUBLIC, f), join(out, f))
+      for (const f of all) if (!leftOut(f)) await cp(join(PUBLIC, f), join(out, f))
       await cp(join(HERE, 'halaman'), out, { recursive: true })
     },
   }
