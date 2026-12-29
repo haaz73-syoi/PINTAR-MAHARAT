@@ -18,6 +18,7 @@ interface Tap {
   done: boolean
 }
 const taps = new Map<number, Tap>()
+/** The press made here, whose click by the browser must not count. `at`: when its finger left; Infinity until then. */
 let made: { x: number; y: number; at: number } | null = null
 let atOnce = ''
 /** From now on these buttons act the moment a finger lands on them, not when it leaves. Only the Twilax edition asks for it. */
@@ -28,6 +29,8 @@ const near = (e: MouseEvent, p: { x: number; y: number }) => Math.hypot(e.client
 window.addEventListener(
   'pointerdown',
   (e) => {
+    // A finger that pressed at once and was never told to have left: this is another one.
+    if (e.isPrimary && made?.at === Infinity) made = null
     if (e.pointerType !== 'touch') return
     // The primary finger is by definition the first one down: whatever is still written here was lost.
     if (e.isPrimary) taps.clear()
@@ -35,7 +38,11 @@ window.addEventListener(
     const button = e.target instanceof Element ? e.target.closest<HTMLElement>(BUTTON) : null
     const done = !!button && atOnce !== '' && button.matches(atOnce)
     taps.set(e.pointerId, { button, x: e.clientX, y: e.clientY, alone: taps.size === 0, done })
-    if (done) button.click()
+    if (!done) return
+    // Written down at once: should the press take its own button away (the card of the task does), the
+    // browser may skip `pointerup` and still click whatever stands there now.
+    made = { x: e.clientX, y: e.clientY, at: Infinity }
+    button.click()
   },
   true,
 )

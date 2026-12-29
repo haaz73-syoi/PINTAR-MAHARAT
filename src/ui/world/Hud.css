@@ -427,10 +427,11 @@
   cursor: pointer;
 }
 
+/* Small to the eye, but 3 rem (48 px) for a finger. */
 .quest__swap::after {
   content: '';
   position: absolute;
-  inset: calc(-7 * var(--u));
+  inset: min(-7 * var(--u), (34 * var(--u) - 3rem) / 2);
 }
 
 .quest__swap svg {
@@ -471,7 +472,7 @@
 .quest__hint::after {
   content: '';
   position: absolute;
-  inset: calc(-6 * var(--u)) calc(-6 * var(--u)) calc(-12 * var(--u));
+  inset: calc(-6 * var(--u)) calc(-6 * var(--u)) min(-12 * var(--u), 1.6em - 3rem);
 }
 
 .quest__hint[aria-pressed='true'] {

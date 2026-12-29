@@ -256,6 +256,8 @@ Skill dipasang dalam repo `.claude/skills/` supaya kekal untuk setiap sesi. Fail
   - Berbeza daripada laman sendiri: tiada log masuk, nama atau kelas (Twilax menyimpan kemajuan dan tetapan, satu simpanan setiap watak); tiada butang lokasi dan tiada pautan keluar; kompas dan panel diturunkan sedikit untuk butang jeda Twilax; jari kedua boleh menekan butang semasa berjalan; rakaman azan tidak disertakan
   - `id` = `rawi` (kekal selamanya), umur 12+. `version` dalam `twilax/twilax.json` mesti naik setiap kali terbit. Tanya pemilik sebelum setiap terbitan; pemilik sendiri yang log masuk dan menghantar semakan pertama
   - Main setempat: `npm run dev` dalam `twilax/`. Teks khas edisi ini: `twilax/src/teks.ts` (semakan: belum)
+  - 29 Dis: digabung dengan permainan terkini (dialog, tetikus, Idris v4) dan diuji di simulator Twilax: misi pertama Madinah habis dimainkan dengan sentuhan (jawapan salah ditolak, cuba lagi, selesai), jeda, app ditutup, simpanan rosak, telefon penuh. Belum diuji pada telefon atau laptop sebenar
+  - Keputusan pemilik, 29 Dis: **jangan terbit sebelum Hamzah, Umar dan Asiah baharu masuk**. Tiga model sekarang dibentuk dengan Hunyuan3D 2.0, yang lesennya tidak meliputi EU, UK dan Korea Selatan. Idris v4 dibuat dengan Tripo pelan berbayar pemilik. Selepas watak baharu: ambil semula semua potret dan `twilax/halaman/kulit.jpg`
   - **Keputusan pemilik diperlukan sebelum dibuka kepada umum:** lesen Hunyuan3D bagi bentuk watak tidak meliputi EU, UK dan Korea Selatan (`public/models/watak/SUMBER.md`)
 - ⏳ Watak 5D disambung bila kuota Hugging Face pulih.
 - 📌 Selepas Langkah 9 (teras Madinah): sistem pekerjaan (mengajar kelas mengaji, berniaga), dirham, tahap dan kedai pakaian. Grill dahulu

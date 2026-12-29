@@ -94,3 +94,25 @@ test('asked for (the Twilax edition), a button of play acts as the finger lands,
   expect([lari.klik, peta.klik]).toEqual([2, 1])
   actOnTouch('')
 })
+
+test('a press that takes its own button away counts once, even when the browser never says the finger left', async () => {
+  const { actOnTouch } = await import('../src/app/jari')
+  actOnTouch('.main')
+  const klik = (x: number) => {
+    const e = new Event('click', { cancelable: true })
+    for (const [k, v] of Object.entries({ isTrusted: true, clientX: x, clientY: 300 })) Object.defineProperty(e, k, { value: v })
+    skrin.dispatchEvent(e)
+    return e.defaultPrevented
+  }
+  // (Whatever the test before this one left behind.)
+  klik(700)
+  jari('pointerup', { id: 1, x: 80, pada: null })
+  jari('pointerdown', { id: 11, utama: true })
+  expect([lari.klik, klik(700)]).toEqual([1, true])
+  // That one is dealt with: the next click is a click, also when the browser kept the last one to itself.
+  expect(klik(700)).toBe(false)
+  jari('pointerdown', { id: 12, utama: true })
+  jari('pointerdown', { id: 13, utama: true, jenis: 'mouse' })
+  expect(klik(700)).toBe(false)
+  actOnTouch('')
+})
