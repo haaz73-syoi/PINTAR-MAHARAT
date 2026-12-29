@@ -294,6 +294,17 @@ export function afterResting(energy: number, dt: number) {
   return Math.min(BENCH_ENERGY, energy + REST_GAIN * dt)
 }
 
+/** Out of breath at zero, the traveller walks until this much has come back (ten seconds). */
+export const BREATH = 5
+
+/**
+ * Too tired to run? Yes at zero, and then until there is breath again: one step of walking already
+ * wins a crumb of energy back, and that crumb must not start the running anew.
+ */
+export function outOfBreath(tired: boolean, energy: number) {
+  return energy <= 0 || (tired && energy < BREATH)
+}
+
 /* ---------------------------------------------------------------- reading saved data */
 
 const int = (v: unknown, lo: number, hi: number, d: number) =>

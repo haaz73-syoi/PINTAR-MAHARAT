@@ -33,7 +33,7 @@ import { inHand } from './bab1/plan'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
 import { useWorld } from './worldStore'
 import { HEAVY_RUN, live } from './bab1/live'
-import { afterResting, afterRunning } from './bab1/state'
+import { afterResting, afterRunning, outOfBreath } from './bab1/state'
 import { v2Ledge, v2Mosque, v2RayHit } from './tapakV2'
 import { useSession } from '../../app/session'
 import { lessMotion } from '../../app/settings'
@@ -715,6 +715,7 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
       const dirZ = fz * input.moveY + fx * input.moveX
       // Standing still while the shoes come off or go on.
       const amount = change.rack ? 0 : Math.min(1, Math.hypot(dirX, dirZ))
+      live.tired = outOfBreath(live.tired, live.energy)
       const top = inHouse
         ? HOUSE_WALK
         : inMosque
@@ -725,11 +726,11 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
             : input.run
               ? MOSQUE_WALK
               : WALK
-          : input.run && (!live.active || live.energy > 0)
+          : input.run && !(live.active && live.tired)
             ? RUN * (live.heavy ? HEAVY_RUN : 1)
             : WALK
       // Trying to run with no energy left: Bab 1 explains why (see watchEnergy).
-      if (live.active && input.run && amount > 0.05 && !inHouse && !inMosque && live.energy <= 0) live.tiredAt = performance.now()
+      if (live.active && input.run && amount > 0.05 && !inHouse && !inMosque && live.tired) live.tiredAt = performance.now()
       s.gait += ((inMosque || inHouse ? 0 : 1) - s.gait) * (1 - Math.exp(-dt * 6))
       const goal = Math.atan2(dirX, dirZ)
       let diff = amount > 0.05 ? goal - s.heading : 0
