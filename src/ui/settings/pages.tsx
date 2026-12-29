@@ -181,9 +181,13 @@ function Game({ leave }: { leave: (then: () => void) => void }) {
       <Section title={t('settings.section.sources')} plain>
         <p className="settings__note">
           {t('settings.tanzil')}{' '}
-          <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer" dir="ltr">
-            tanzil.net
-          </a>
+          {__TWILAX__ ? (
+            <bdi>tanzil.net</bdi>
+          ) : (
+            <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer" dir="ltr">
+              tanzil.net
+            </a>
+          )}
         </p>
       </Section>
     </>
