@@ -1,88 +1,56 @@
-/* Sign-in, verification and profile: forms written on the same vellum as the other dialogs. */
-.dialog:is(.dialog--auth, .dialog--verify, .dialog--profile) {
-  width: min(28rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-}
-
+/* Sign-in, verification and profile: parchment to write on, in the leather of the other dialogs. */
 .account {
   display: grid;
-  gap: var(--space-2);
-}
-
-.account .dialog__title {
-  margin-block-end: 0;
+  gap: 0.85rem;
 }
 
 .account__lead {
-  color: rgb(22 33 61 / 0.85);
+  color: #e6d6b4;
 }
 
 .account__hint {
-  font-size: var(--step--1);
-  color: rgb(22 33 61 / 0.7);
+  font-size: 0.93rem;
+  color: var(--hud-dim);
 }
 
-.account__badge {
-  font-size: 2.2rem;
-  color: var(--dune);
+.account .foot-button,
+.account__google {
+  width: 100%;
+  height: auto;
+  min-height: 2.9rem;
+  padding: 0.45rem 1rem;
+  font: 700 1.0625rem / 1.2 var(--font-display);
+  white-space: normal;
 }
 
-.account__google,
-.account__primary,
-.account__secondary {
+.account .foot-button svg {
+  flex: none;
+  font-size: 1.15rem;
+  color: var(--hud-gold-lit);
+}
+
+/* Google's own button keeps Google's own colours. */
+.account__google {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  width: 100%;
-  min-height: 2.9rem;
-  padding: 0.6rem 1rem;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: var(--step-0);
-  transition: background 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
-}
-
-.account__google {
-  background: #fff;
   color: #1f1f1f;
-  box-shadow: 0 0 0 1px rgb(22 33 61 / 0.18), 0 2px 6px rgb(22 33 61 / 0.12);
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px rgb(198 161 91 / 0.7), 0 3px 8px rgb(12 5 1 / 0.45);
+  transition: filter 0.16s ease;
 }
 
 .account__google:hover:not(:disabled) {
-  box-shadow: 0 0 0 1px rgb(22 33 61 / 0.3), 0 4px 12px rgb(22 33 61 / 0.18);
-  translate: 0 -1px;
+  filter: brightness(0.94);
 }
 
 .account__google-icon {
   font-size: 1.25rem;
 }
 
-.account__primary {
-  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
-  color: var(--lazuardi-deep);
-  font-weight: 600;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 8px rgb(122 84 22 / 0.3);
-}
-
-.account__primary:hover:not(:disabled) {
-  translate: 0 -1px;
-}
-
-.account__secondary {
-  border: 1px solid rgb(22 33 61 / 0.35);
-  color: var(--lazuardi);
-}
-
-.account__secondary:hover:not(:disabled) {
-  background: rgb(22 33 61 / 0.07);
-}
-
-.account__secondary svg {
-  font-size: 1.15rem;
-}
-
-:is(.account__google, .account__primary, .account__secondary, .account__text):disabled {
+:is(.account__google, .account .foot-button, .account__text):disabled {
   opacity: 0.6;
   cursor: progress;
 }
@@ -90,9 +58,9 @@
 .account__or {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  font-size: var(--step--1);
-  color: rgb(22 33 61 / 0.65);
+  gap: 0.6rem;
+  font-size: 0.93rem;
+  color: var(--hud-dim);
 }
 
 .account__or::before,
@@ -100,38 +68,47 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: rgb(22 33 61 / 0.2);
+  background: rgb(198 161 91 / 0.35);
 }
 
+/* Two plates to choose from, as in Tetapan. */
 .account__tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 0.25rem;
-  border-radius: 999px;
-  background: rgb(22 33 61 / 0.08);
+  gap: 0.4rem;
 }
 
 .account__tab {
-  padding: 0.45rem;
-  border-radius: 999px;
-  color: rgb(22 33 61 / 0.75);
-  transition: background 0.2s ease, color 0.2s ease;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.6rem;
+  color: #dcc9a0;
+  border: 1.3px solid transparent;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgb(62 38 21 / 0.92), rgb(34 19 9 / 0.92)) padding-box, linear-gradient(180deg, #a8803f, #5f431d) border-box;
+  transition: filter 0.16s ease, color 0.16s ease;
+}
+
+.account__tab:hover {
+  filter: brightness(1.18);
 }
 
 .account__tab[aria-selected='true'] {
-  background: var(--lazuardi);
-  color: var(--vellum);
+  color: #fff3d3;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%) padding-box,
+    linear-gradient(180deg, #17684a, #0b3a2a) padding-box,
+    linear-gradient(180deg, #fbe3a4, #b78538 55%, #f0cf86) border-box;
 }
 
 .account__form {
   display: grid;
-  gap: var(--space-2);
+  gap: 0.85rem;
 }
 
 .account__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  gap: var(--space-2);
+  gap: 0.85rem;
 }
 
 .account__field {
@@ -140,35 +117,46 @@
 }
 
 .account__field > span {
-  font-weight: 600;
-  font-size: var(--step--1);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #f0d9a4;
 }
 
 .account__field small {
-  font-size: 0.8rem;
-  color: rgb(22 33 61 / 0.7);
+  font-size: 0.85rem;
+  color: var(--hud-dim);
 }
 
 .account__field :is(input, select) {
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid rgb(22 33 61 / 0.3);
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.65);
-  color: var(--lazuardi);
-  font: inherit;
+  padding: 0.45rem 0.8rem;
+  /* (Under 16 px a phone zooms the whole page in on the field.) */
+  font: 500 1.0625rem / 1.3 var(--font-body);
+  color: #2b1a0c;
+  background: linear-gradient(180deg, #f3e8cd, #e9dab6);
+  border: 1px solid #a8803f;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 4px rgb(84 52 20 / 0.28);
+}
+
+.account__field input::placeholder {
+  color: rgb(74 48 22 / 0.72);
 }
 
 .account__field :is(input, select):focus-visible {
-  outline: 2px solid var(--dune);
-  outline-offset: 1px;
-  border-color: transparent;
+  outline: 2px solid var(--hud-gold-lit);
+  outline-offset: 2px;
 }
 
 /* Email and password are always written left to right, even inside Arabic. */
 :root[dir='rtl'] .account__field input[dir='ltr'] {
   text-align: left;
+}
+
+/* (An empty field that takes its side from what is typed would else show its Arabic example from the left.) */
+:root[dir='rtl'] .account__field input[dir='auto']:placeholder-shown {
+  direction: rtl;
 }
 
 .account__certificate {
@@ -179,46 +167,50 @@
 
 .account__certificate::before {
   content: '✦';
-  color: var(--dune);
+  color: var(--hud-gold);
 }
 
 .account__error,
 .account__notice {
   padding: 0.55rem 0.8rem;
-  border-radius: 8px;
-  font-size: var(--step--1);
+  border-radius: 5px;
+  font-size: 0.95rem;
 }
 
 .account__error {
-  background: rgb(170 50 40 / 0.12);
-  color: #8a2a20;
+  color: #ffd9c8;
+  background: rgb(120 38 24 / 0.55);
+  border: 1px solid #c9785b;
 }
 
 .account__notice {
-  background: rgb(44 122 108 / 0.14);
-  color: #1d5a4f;
+  color: #dff3e4;
+  background: rgb(18 63 53 / 0.85);
+  border: 1px solid rgb(198 161 91 / 0.6);
 }
 
 .account__text {
   justify-self: center;
-  color: var(--lazuardi);
+  min-height: 2.75rem;
+  padding-inline: 0.8rem;
+  color: var(--hud-gold-lit);
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  font-size: var(--step--1);
+  font-size: 0.95rem;
 }
 
 .account__guest {
   display: grid;
   gap: 0.35rem;
   justify-items: center;
-  padding-block-start: var(--space-2);
-  border-block-start: 1px dashed rgb(22 33 61 / 0.25);
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid rgb(198 161 91 / 0.3);
   text-align: center;
 }
 
 .account__guest small {
-  font-size: 0.8rem;
-  color: rgb(22 33 61 / 0.7);
+  font-size: 0.85rem;
+  color: var(--hud-dim);
 }
 
 @media (max-width: 420px) {
@@ -228,39 +220,41 @@
 }
 
 /*
- * A phone on its side: the sign-in leaf opens like a book, ways in on one page and
- * the email form on the other, so nothing hides below the fold.
+ * A phone on its side: the sign-in opens like a book, ways in on one page and the email form on the
+ * other, so nothing hides below the fold.
  */
 @media (max-height: 520px) and (orientation: landscape) {
   .dialog:is(.dialog--auth, .dialog--verify, .dialog--profile) {
-    width: min(46rem, calc(100% - 2rem));
-    max-height: calc(100dvh - 1rem);
+    width: min(48rem, calc(100% - 1.5rem));
   }
 
-  .account {
-    gap: var(--space-1);
+  .account,
+  .account__form {
+    gap: 0.5rem;
+  }
+
+  .account .foot-button,
+  .account__google {
+    min-height: 2.75rem;
+    padding-block: 0.3rem;
   }
 
   .dialog--auth .account {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      'title tabs'
-      'lead form'
-      'google form'
-      'or form'
-      'guest form';
-    grid-template-rows: auto auto auto auto 1fr;
-    column-gap: var(--space-3);
+    grid-template:
+      'lead tabs' auto
+      'google form' auto
+      'or form' auto
+      'guest form' 1fr
+      / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.6rem;
     align-items: start;
-  }
-
-  .dialog--auth .account > .dialog__title {
-    grid-area: title;
   }
 
   .dialog--auth .account__lead {
     grid-area: lead;
-    font-size: var(--step--1);
+    align-self: center;
+    font-size: 0.95rem;
+    line-height: 1.35;
   }
 
   .dialog--auth .account__google {
@@ -281,12 +275,7 @@
 
   .dialog--auth .account__guest {
     grid-area: guest;
-  }
-
-  .account__google,
-  .account__primary,
-  .account__secondary {
-    min-height: 2.5rem;
-    padding-block: 0.4rem;
+    padding-block-start: 0;
+    border: 0;
   }
 }

@@ -1032,16 +1032,13 @@
   letter-spacing: 0.04em;
 }
 
-/* ---------------------------------------------------------------- lists of keys and facts */
-.keys,
+/* ---------------------------------------------------------------- lists of facts (of keys: ../kit/Kekunci.css) */
 .facts {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: calc(30 * var(--u));
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.keys > div,
 .facts > div {
   display: flex;
   align-items: center;
@@ -1050,22 +1047,6 @@
   min-height: calc(48 * var(--u));
   padding: calc(4 * var(--u)) calc(8 * var(--u));
   border-bottom: 1px solid rgb(198 161 91 / 0.26);
-}
-
-.keys dd {
-  display: flex;
-  flex: none;
-  gap: calc(4 * var(--u));
-  color: #f0d28a;
-  font-size: 0.93em;
-}
-
-.keys .badge {
-  --b: 0.86;
-}
-
-.facts {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .facts dt {
@@ -1449,6 +1430,24 @@
 
   .settings__said:not(:empty) {
     flex: 1;
+  }
+}
+
+/* A fingertip's worth round the small keys, without making them look larger. */
+@media (pointer: coarse) {
+  :is(.mute, .key) {
+    position: relative;
+  }
+
+  :is(.mute, .key)::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+
+  .settings .row .plate-button,
+  .settings .facts ~ .plate-button {
+    min-height: 2.6rem;
   }
 }
 

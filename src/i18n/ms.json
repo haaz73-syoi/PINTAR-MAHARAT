@@ -8,15 +8,10 @@
     "howToPlay": "Cara bermain",
     "settings": "Tetapan",
     "language": "Bahasa",
-    "comingSoon": "Pengembaraan ke Madinah sedang dibina. Nantikan peringkat seterusnya.",
     "close": "Tutup"
   },
   "howTo": {
-    "title": "Cara bermain",
-    "move": "Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin.",
-    "look": "Lihat sekeliling: gerakkan tetikus, atau seret dengan jari.",
-    "interact": "Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya.",
-    "journal": "Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul."
+    "title": "Cara bermain"
   },
   "auth": {
     "title": "Masuk ke RAWI",
@@ -164,8 +159,7 @@
     }
   },
   "menu2": {
-    "heroes": "Pilih watak",
-    "comingSoonHero": "Pengembaraan {{name}} ke Madinah sedang dibina. Nantikan peringkat seterusnya."
+    "heroes": "Pilih watak"
   },
   "hero": {
     "hamzah": {
@@ -929,7 +923,7 @@
       "run": "Berlari",
       "look": "Lihat sekeliling",
       "zoom": "Zum",
-      "act": "Buka pintu, naik dan turun tunggangan",
+      "act": "Bercakap, buka pintu, naik dan turun tunggangan",
       "map": "Peta besar",
       "quick": "Akses pantas",
       "bag": "Barang",
@@ -944,7 +938,7 @@
       "runButton": "Butang Lari",
       "dragFinger": "Seret skrin",
       "pinch": "Cubit dua jari",
-      "actButton": "Butang Buka, Naik, Turun",
+      "actButton": "Butang Cakap, Buka, Naik, Turun",
       "tapMap": "Ketik peta kecil",
       "tapSlot": "Ketik petak"
     },

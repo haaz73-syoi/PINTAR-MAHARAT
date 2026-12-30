@@ -466,7 +466,7 @@ function Full({ map, sheet, onClose }: { map: Picture; sheet: MapSheet; onClose:
           {sheet.labels.map(([id, x, z, align], i) => (
             <span key={id} className="bigmap__label" data-align={align} style={{ left: `${pct(x, z)[0]}%`, top: `${pct(x, z)[1]}%` }}>
               <b>{i + 1}</b>
-              {t(`world.areas.${id}`)}
+              <span>{t(`world.areas.${id}`)}</span>
             </span>
           ))}
           <HintOnMap />
@@ -484,6 +484,15 @@ function Full({ map, sheet, onClose }: { map: Picture; sheet: MapSheet; onClose:
             <Piece name="bintang-utara" />
           </span>
         </div>
+        {/* On a phone the names would lie on top of each other: the map keeps the numbers, and the names stand here. */}
+        <ol className="bigmap__names">
+          {sheet.labels.map(([id], i) => (
+            <li key={id}>
+              <b>{i + 1}</b>
+              {t(`world.areas.${id}`)}
+            </li>
+          ))}
+        </ol>
         <p className="bigmap__note">{t('world.map.note', { city })} {t(touch ? 'world.map.shutTouch' : 'world.map.shut')}</p>
       </div>
     </div>

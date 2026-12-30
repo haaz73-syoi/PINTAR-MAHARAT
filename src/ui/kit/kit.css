@@ -8,6 +8,8 @@
   --u: calc(max(0.62px, min(100vw / 1672, 100vh / 941)) * var(--hud-size, 1));
   /* Words alone: larger with "Teks Besar". */
   --t: 1;
+  /* No word on a panel is smaller than this, however small the unit. */
+  --kecil: 11.5px;
 
   --hud-gold: #c6a15b;
   --hud-gold-lit: #f0d28a;
@@ -129,6 +131,30 @@
 
 :root[data-contrast='high'] .sheet {
   background: linear-gradient(rgb(14 7 3 / 0.78), rgb(14 7 3 / 0.78)) border-box, url('/hud/kulit.webp') center / cover border-box;
+}
+
+/* ---------------------------------------------------------------- a face in a ring of gold (Muka.tsx) */
+.muka {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 5px rgb(20 10 4 / 0.55));
+}
+
+.muka img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.muka img:first-child {
+  inset: 14.5%;
+  width: 71%;
+  height: 71%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: radial-gradient(circle at 40% 30%, #a9b2ae, #6d7876 60%, #4b5554);
 }
 
 /* ---------------------------------------------------------------- a small number plate */
@@ -256,6 +282,15 @@
   right: calc(22 * var(--u));
   bottom: calc(22 * var(--u));
   transform: scale(-1);
+}
+
+/* The same deep leather for a sheet that is itself the frame (.ticket, .sheet): calmer than the small
+   plates' own, so that words read easily on it. */
+.kit {
+  --kulit-helai:
+    url('/hud/corak.svg') center / calc(74 * var(--u)),
+    linear-gradient(180deg, rgb(30 15 7 / 0.42), rgb(26 13 6 / 0.68)),
+    url('/hud/kulit.webp') center / cover;
 }
 
 :root[data-contrast='high'] .leather::before {

@@ -4,7 +4,7 @@
  * shows while walking is in Hud.tsx. Every panel works with the keyboard (Tab, Enter, Esc) and by
  * touch, and gives movement back on closing.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { CLUES, FIRST_NOTE, FIRST_QUESTION, NOTES } from '../../world/madinah/bab1/content'
@@ -12,9 +12,10 @@ import { inHand, objective, timeline, type TargetId } from '../../world/madinah/
 import * as R from '../../world/madinah/bab1/state'
 import { useBab1 } from '../../world/madinah/bab1/store'
 import { useWorldReady } from '../../world/madinah/ready'
-import { CloseIcon, DoorIcon, UserIcon } from '../icons'
+import { DoorIcon, UserIcon } from '../icons'
 import { Dialog, Pilih, Soalan } from '../kit/Dialog'
 import { Piece } from '../kit/Piece'
+import { Helaian } from './misi/Helaian'
 import './Bab1Hud.css'
 
 const PEOPLE: TargetId[] = ['penjaga', 'tuan', 'kain', 'manuskrip', 'kurma', 'guru']
@@ -115,31 +116,12 @@ export function SleepFade() {
 
 /* ---------------------------------------------------------------- panels */
 
-function Sheet({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  const { t } = useTranslation()
-  const ref = useRef<HTMLDivElement>(null)
-  const close = useBab1((s) => s.close)
-  useEffect(() => {
-    // The first button (or the panel) takes the focus, so Tab and Enter work at once.
-    const first = ref.current?.querySelector<HTMLElement>('.b1panel__body button:not([disabled])')
-    ;(first ?? ref.current)?.focus()
-  }, [title])
+/** The same sheet as the journey's own panels, closed by Bab 1's hand. */
+function Sheet({ title, subtitle, icon, children }: { title: string; subtitle?: string; icon: string; children: ReactNode }) {
   return (
-    <div className="b1panel" role="dialog" aria-modal="true" aria-label={title} onPointerDown={(e) => e.stopPropagation()}>
-      <div className="b1panel__sheet sheet" ref={ref} tabIndex={-1}>
-        <header className="b1panel__head">
-          <div>
-            <h2>{title}</h2>
-            {subtitle && <p>{subtitle}</p>}
-          </div>
-          <button className="world__chip" onClick={close} aria-label={t('bab1.close')}>
-            <CloseIcon />
-            <span>{t('bab1.close')}</span>
-          </button>
-        </header>
-        <div className="b1panel__body">{children}</div>
-      </div>
-    </div>
+    <Helaian tajuk={title} kecil={subtitle} lambang={icon} keluar={useBab1((s) => s.close)}>
+      {children}
+    </Helaian>
   )
 }
 
@@ -544,7 +526,7 @@ function TimelinePanel() {
   const steps = timeline(state)
   const sideState = state.sack ? 'carrying' : state.sackDay === state.day ? 'doneToday' : 'ready'
   return (
-    <Sheet title={t('bab1.timeline')} subtitle={`${t('bab1.day', { n: state.day })} · ${R.rented(state) ? t('bab1.room.rented') : t('bab1.room.none')}`}>
+    <Sheet icon="gulungan" title={t('bab1.timeline')} subtitle={`${t('bab1.day', { n: state.day })} · ${R.rented(state) ? t('bab1.room.rented') : t('bab1.room.none')}`}>
       <ol className="b1steps">
         {steps.map((s, i) => (
           <li key={s.id} data-state={s.state}>
@@ -576,7 +558,7 @@ function BookPanel() {
   const heard = CLUES.filter((c) => state.heard.includes(c.id))
   const notes = NOTES.filter((n) => state.notes.includes(n.id))
   return (
-    <Sheet title={t('bab1.kitab')} subtitle={R.has(state, 'pena') ? t('bab1.book.ink', { n: state.ink, max: R.INK_MAX }) : undefined}>
+    <Sheet icon="kitab" title={t('bab1.kitab')} subtitle={R.has(state, 'pena') ? t('bab1.book.ink', { n: state.ink, max: R.INK_MAX }) : undefined}>
       {!R.has(state, 'kitab') ? (
         <Line>{t('bab1.book.none', { n: R.PRICE.kitab })}</Line>
       ) : (
@@ -614,7 +596,7 @@ function BagPanel() {
   const state = useBab1((s) => s.state)
   const held = inHand(state)
   return (
-    <Sheet title={t('bab1.bag.title')}>
+    <Sheet icon="beg" title={t('bab1.bag.title')}>
       {state.items.length === 0 && !held && <Line>{t('bab1.bag.empty')}</Line>}
       <ul className="b1goods">
         {state.items.map((id) => (

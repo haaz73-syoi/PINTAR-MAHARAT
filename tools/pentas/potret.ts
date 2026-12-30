@@ -12,6 +12,8 @@ const SIZE = 640
 /** Degrees round to the side; how high the middle of the picture sits on the head. */
 const TURN = Number(new URLSearchParams(window.location.search).get('pusing') ?? -8)
 const AIM = { hamzah: 0.47, idris: 0.47, umar: 0.47, asiah: 0.45 } as const
+/** How much of the picture's height the head takes: the smaller, the farther away. */
+const ROOM = { hamzah: 1.36, idris: 1.46, umar: 1.36, asiah: 1.3 } as const
 
 /** A painter's grey, lighter behind the lit side of the face. */
 function backdrop() {
@@ -57,7 +59,7 @@ async function portrait(id: keyof typeof CHARACTERS) {
   const tall = box.max.y - at.y
   const eye = new THREE.Vector3(at.x, at.y + tall * AIM[id], at.z)
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 20)
-  const far = (tall * 1.3) / (2 * Math.tan((10 * Math.PI) / 180))
+  const far = (tall * ROOM[id]) / (2 * Math.tan((10 * Math.PI) / 180))
   const turn = (TURN * Math.PI) / 180
   camera.position.set(eye.x + far * Math.sin(turn), eye.y - far * 0.05, eye.z + far * Math.cos(turn))
   camera.lookAt(eye)

@@ -136,14 +136,14 @@
   transform: translate(-50%, 0);
 }
 
+/* In the middle of what the map and the quick things leave free, so it covers neither. */
 .world__hint {
   position: absolute;
-  left: 50%;
+  inset-inline: calc(345 * var(--u) + var(--safe-x)) calc(660 * var(--u) + var(--safe-x));
   bottom: max(0.9rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: max-content;
-  /* between the map (left) and the quick things (right) */
-  max-width: calc(100vw - 2 * 25rem);
+  width: fit-content;
+  max-width: 34rem;
+  margin-inline: auto;
   text-align: center;
   padding: 0.4rem 0.9rem;
   font-size: var(--step--1);
@@ -160,8 +160,9 @@
 /* On touch screens it stands above the thumbs' controls. */
 @media (pointer: coarse) {
   .world__hint {
+    inset-inline: 22vw;
     bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 5.4rem);
-    max-width: 56vw;
+    max-width: none;
   }
 }
 
@@ -170,9 +171,24 @@
   .world__hint {
     bottom: auto;
     top: calc(max(0.8rem, env(safe-area-inset-top)) + 4.8rem);
-    max-width: 44vw;
+    inset-inline: 28vw;
+    max-width: none;
     font-size: 0.8rem;
     line-height: 1.35;
+  }
+}
+
+/* The smallest phones: between the task and the little map, over neither (the task is at the reading side's start). */
+@media (max-height: 500px) and (max-width: 800px) {
+  .world__hint {
+    inset-inline: calc(400 * var(--u) + 1.6rem + var(--safe-x)) calc(240 * var(--u) + 1.6rem + var(--safe-x));
+  }
+}
+
+/* With a mouse the task is at the other side, and the little map at the foot. */
+@media (max-height: 500px) and (max-width: 800px) and (pointer: fine) {
+  .world__hint {
+    inset-inline: 1rem calc(400 * var(--u) + 1.6rem);
   }
 }
 

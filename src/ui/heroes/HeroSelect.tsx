@@ -6,6 +6,9 @@ import { HERO_IDS, MADINAH_RECORDS, type HeroId } from '../../firebase/heroes'
 import { LanguageSwitcher } from '../LanguageSwitcher'
 import { GATE_FAR_MODEL, MASJID_MODEL } from '../../world/madinah/masjid'
 import { ArrowIcon, PlayIcon, TurnIcon } from '../icons'
+import { Muka } from '../kit/Muka'
+import '../kit/kit.css'
+import '../MainMenu.css'
 import './HeroSelect.css'
 
 const HeroStage = lazy(() => import('../../world/HeroStage'))
@@ -87,7 +90,7 @@ export function HeroSelect() {
   }, [move, rtl, showMenu])
 
   return (
-    <div className="heroes">
+    <div className="heroes kit">
       <div className={'heroes__stage' + (ready ? ' heroes__stage--ready' : '')} aria-hidden="true">
         <Suspense fallback={null}>
           <HeroStage heroes={HERO_IDS} selected={selected} rtl={rtl} spin={spin} onTurn={turnBy} onReady={onReady} onPick={(id) => { setSelected(id); setState('idle') }} />
@@ -113,7 +116,7 @@ export function HeroSelect() {
       </div>
 
       <section className="heroes__panel" aria-labelledby="heroes-title">
-        <h1 id="heroes-title" className="heroes__title">{t('heroSelect.title')}</h1>
+        <h1 id="heroes-title" className="heroes__title gilt">{t('heroSelect.title')}</h1>
         <p className="heroes__subtitle">{t('heroSelect.subtitle')}</p>
 
         <div className="heroes__tabs" role="radiogroup" aria-label={t('heroSelect.title')}>
@@ -125,13 +128,14 @@ export function HeroSelect() {
               className="heroes__tab"
               onClick={() => { setSelected(id); setState('idle') }}
             >
-              {t(`hero.${id}.name`)}
+              <Muka hero={id} />
+              <span>{t(`hero.${id}.name`)}</span>
               {heroes?.some((h) => h.id === id) && <span className="heroes__dot" aria-hidden="true" />}
             </button>
           ))}
         </div>
 
-        <article className="heroes__card" aria-live="polite">
+        <article className="heroes__card ticket" aria-live="polite">
           <h2 className="heroes__name">{name}</h2>
           <p className="heroes__facts">
             {t('heroSelect.age', { age: t(`hero.${selected}.age`) })} · {t('heroSelect.from', { place: t(`hero.${selected}.place`) })}
@@ -143,9 +147,10 @@ export function HeroSelect() {
           </p>
         </article>
 
-        <button className="heroes__cta" onClick={choose} disabled={state === 'working' || !uid}>
-          <span className="heroes__cta-icon"><PlayIcon /></span>
-          {state === 'working' ? t('heroSelect.working') : t(save ? 'heroSelect.continue' : 'heroSelect.start', { name })}
+        <button className="menu__cta heroes__cta" onClick={choose} disabled={state === 'working' || !uid}>
+          <span className="menu__cta-icon"><PlayIcon /></span>
+          <span className="menu__cta-label">{state === 'working' ? t('heroSelect.working') : t(save ? 'heroSelect.continue' : 'heroSelect.start', { name })}</span>
+          <ArrowIcon className="menu__cta-arrow" />
         </button>
         {state === 'error' && <p className="heroes__error" role="alert">{t('heroSelect.error')}</p>}
       </section>

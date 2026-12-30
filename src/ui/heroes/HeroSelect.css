@@ -1,4 +1,6 @@
+/* The court of the travellers, with the kit's leather and gold laid over it (kit/kit.css). */
 .heroes {
+  --u: 0.88px;
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -37,7 +39,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(to var(--toward, right), rgb(16 34 66 / 0.72) 0%, rgb(16 34 66 / 0.52) 27%, transparent 44%);
+  background: linear-gradient(to var(--toward, right), rgb(30 16 7 / 0.7) 0%, rgb(30 16 7 / 0.48) 27%, transparent 44%);
 }
 
 :root[dir='rtl'] .heroes::before {
@@ -52,21 +54,16 @@
   gap: var(--space-1);
 }
 
-/* No blurred glass over the 3D court: the browser would blur the moving picture again every frame. */
-.heroes .lang {
-  background: rgb(13 20 40 / 0.72);
-  backdrop-filter: none;
-}
-
 .heroes__back {
   display: inline-flex;
   white-space: nowrap;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem 1rem;
-  border: 1px solid rgb(240 212 140 / 0.35);
-  border-radius: 999px;
-  background: rgb(13 20 40 / 0.72);
+  min-height: 2.6rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgb(198 161 91 / 0.6);
+  border-radius: 8px;
+  background: rgb(36 20 10 / 0.8);
   color: var(--vellum);
 }
 
@@ -96,59 +93,77 @@
 .heroes__title {
   font-family: var(--font-display);
   font-size: var(--step-3);
-  font-weight: 500;
-  line-height: 1.1;
-  color: var(--mihrab-bright);
+  font-weight: 700;
+  line-height: 1.15;
+  justify-self: start;
 }
 
 .heroes__subtitle {
   color: var(--vellum);
-  text-shadow: 0 1px 6px rgb(13 20 40 / 0.7);
+  text-shadow: 0 1px 6px rgb(20 10 4 / 0.8);
   margin-block-start: -0.5rem;
 }
 
+/* Four faces to choose from; the chosen one shines, the others wait. */
 .heroes__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
 }
 
 .heroes__tab {
   position: relative;
-  padding: 0.4rem 0.95rem;
-  border: 1px solid rgb(240 212 140 / 0.3);
-  border-radius: 999px;
-  background: rgb(13 20 40 / 0.72);
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0;
+  font: 700 1.0625rem / 1.25 var(--font-display);
   color: var(--vellum);
-  font-family: var(--font-display);
+  text-shadow: 0 1px 3px rgb(20 10 4 / 0.95), 0 0 8px rgb(20 10 4 / 0.7);
 }
 
-.heroes__tab:hover {
-  border-color: var(--mihrab);
+.heroes__tab .muka {
+  width: min(5.4rem, 100%);
+  transition: filter 0.2s ease, scale 0.25s var(--ease-out);
 }
 
-.heroes__tab[aria-checked='true'] {
-  background: var(--mihrab);
-  border-color: var(--mihrab-bright);
-  color: var(--lazuardi-deep);
+.heroes__tab[aria-checked='false'] .muka {
+  scale: 0.9;
+  filter: drop-shadow(0 3px 5px rgb(20 10 4 / 0.55)) brightness(0.72) saturate(0.8);
 }
 
+.heroes__tab:hover .muka {
+  filter: drop-shadow(0 3px 5px rgb(20 10 4 / 0.55)) brightness(1.06);
+}
+
+.heroes__tab[aria-checked='true'] .muka {
+  filter: drop-shadow(0 0 7px rgb(240 210 138 / 0.75));
+}
+
+.heroes__tab[aria-checked='true'] > span:nth-child(2) {
+  color: var(--hud-gold-lit);
+}
+
+.heroes__tab:focus-visible {
+  border-radius: 8px;
+}
+
+/* A journey already begun. */
 .heroes__dot {
   position: absolute;
-  inset-block-start: -2px;
-  inset-inline-end: -2px;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--oasis);
-  box-shadow: 0 0 0 2px var(--lazuardi-deep);
+  inset-block-start: 6%;
+  inset-inline-end: 12%;
+  width: 0.8rem;
+  height: 0.8rem;
+  rotate: 45deg;
+  background: #23986a;
+  border: 1.5px solid #f0cf86;
+  box-shadow: 0 0 0 1.5px rgb(30 16 6 / 0.8);
 }
 
 .heroes__card {
-  padding: var(--space-3);
-  border-radius: 6px;
-  background: rgb(13 20 40 / 0.8);
-  border: 1px solid rgb(240 212 140 / 0.3);
+  --ticket-fill: var(--kulit-helai);
+  padding: 1.1rem 1.3rem 1.2rem;
   display: grid;
   gap: 0.35rem;
 }
@@ -156,7 +171,7 @@
 .heroes__name {
   font-family: var(--font-display);
   font-size: var(--step-2);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.15;
 }
 
@@ -190,52 +205,15 @@
   color: #7fd0bf;
 }
 
+/* (The bar of beaten gold is the menu's own: MainMenu.css.) */
 .heroes__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
   justify-self: start;
-  padding: 0.7rem 1.6rem 0.7rem 0.8rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
-  color: var(--lazuardi-deep);
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  box-shadow: 0 10px 30px rgb(212 173 85 / 0.3);
-  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
-}
-
-:root[dir='rtl'] .heroes__cta {
-  padding: 0.7rem 0.8rem 0.7rem 1.6rem;
-}
-
-.heroes__cta:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgb(212 173 85 / 0.45);
 }
 
 .heroes__cta:disabled {
-  opacity: 0.7;
+  /* (Never see-through: on a phone the card scrolls under it.) */
+  filter: saturate(0.55) brightness(0.88);
   cursor: progress;
-}
-
-.heroes__cta-icon {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  background: var(--lazuardi-deep);
-  color: var(--mihrab-bright);
-}
-
-.heroes__cta-icon svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-:root[dir='rtl'] .heroes__cta-icon svg {
-  transform: scaleX(-1);
 }
 
 .heroes__error {
@@ -253,9 +231,9 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.3rem;
-  border: 1px solid rgb(240 212 140 / 0.35);
+  border: 1px solid rgb(198 161 91 / 0.6);
   border-radius: 999px;
-  background: rgb(13 20 40 / 0.74);
+  background: rgb(36 20 10 / 0.8);
   color: var(--vellum);
   white-space: nowrap;
 }
@@ -311,7 +289,7 @@
   }
 
   .heroes::before {
-    background: linear-gradient(to top, rgb(13 20 40 / 0.92) 0%, rgb(13 20 40 / 0.75) 48%, transparent 62%);
+    background: linear-gradient(to top, rgb(26 14 6 / 0.92) 0%, rgb(26 14 6 / 0.72) 48%, transparent 62%);
   }
 
   .heroes__panel {
@@ -360,7 +338,6 @@
 
   .heroes__cta {
     justify-self: stretch;
-    justify-content: center;
   }
 }
 
@@ -371,12 +348,12 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .heroes__turn {
     inset-block: auto 0.4rem;
-    inset-inline-end: 33%;
+    inset-inline-end: 29%;
     padding: 0.15rem;
   }
 
   .heroes::before {
-    background: linear-gradient(to var(--toward, right), rgb(16 34 66 / 0.78) 0%, rgb(16 34 66 / 0.5) 24%, transparent 42%);
+    background: linear-gradient(to var(--toward, right), rgb(30 16 7 / 0.78) 0%, rgb(30 16 7 / 0.5) 24%, transparent 42%);
   }
 
   .heroes {
@@ -388,6 +365,8 @@
   .heroes__panel {
     align-self: stretch;
     align-content: start;
+    /* (A row of its own height: the gold bar clips its shine, and would else be squeezed flat.) */
+    grid-auto-rows: max-content;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -398,14 +377,13 @@
     width: min(26rem, 56%);
   }
 
-  .heroes__panel > .heroes__tabs {
-    flex-wrap: nowrap;
-    gap: 0.3rem;
+  .heroes__tab {
+    font-size: var(--step--1);
+    line-height: 1.15;
   }
 
-  .heroes__tab {
-    padding: 0.3rem 0.7rem;
-    font-size: var(--step--1);
+  .heroes__tab .muka {
+    width: 3.6rem;
   }
 
   .heroes__title {
@@ -417,8 +395,15 @@
   }
 
   .heroes__card {
-    padding: 0.4rem var(--space-2);
-    gap: 0.1rem;
+    /* Two short things share a line, so that the whole card stands above the gold bar. */
+    grid-template:
+      'name facts' auto
+      'role status' auto
+      'tagline tagline' auto
+      / auto minmax(0, 1fr);
+    align-items: baseline;
+    padding: 0.5rem var(--space-2) 0.55rem;
+    gap: 0.1rem 0.9rem;
     font-size: var(--step--1);
     line-height: 1.35;
   }
@@ -427,7 +412,16 @@
     font-size: var(--step-1);
   }
 
+  :is(.heroes__facts, .heroes__status) {
+    text-align: end;
+  }
+
+  .heroes__status {
+    grid-area: status;
+  }
+
   .heroes__tagline {
+    grid-area: tagline;
     margin-block: 0.15rem;
   }
 
@@ -436,13 +430,6 @@
     position: sticky;
     inset-block-end: 0;
     z-index: 1;
-    padding-block: 0.45rem;
-    font-size: var(--step-0);
-    box-shadow: 0 -6px 18px rgb(13 20 40 / 0.55), 0 10px 30px rgb(212 173 85 / 0.3);
-  }
-
-  .heroes__cta-icon {
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 100%;
   }
 }

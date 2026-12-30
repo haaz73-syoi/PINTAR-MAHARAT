@@ -31,6 +31,7 @@ import { Serak } from './Serak'
 import { Teduh } from './Teduh.tsx'
 import { WorldSound } from './WorldSound'
 import { useLowQuality } from './worldStore'
+import { Semula } from './Semula'
 import { useUndrawn } from './still'
 import { useWorldReady } from './ready'
 import { Jauh } from '../jauh'
@@ -131,6 +132,7 @@ export default function MadinahWorld() {
         )}
         <Jauh />
         <Warmup low={low} />
+        <Semula />
       </Canvas>
     </div>
   )

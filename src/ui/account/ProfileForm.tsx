@@ -35,7 +35,6 @@ export function ProfileForm() {
 
   return (
     <div className="account">
-      <h2 id="dialog-title" className="dialog__title">{t('profile.title')}</h2>
       <p className="account__lead">{t('profile.body')}</p>
 
       <form className="account__form" onSubmit={submit} noValidate>
@@ -88,7 +87,7 @@ export function ProfileForm() {
 
         {error && <p className="account__error" role="alert">{error}</p>}
 
-        <button type="submit" className="account__primary" disabled={busy}>
+        <button type="submit" className="foot-button foot-button--main" disabled={busy}>
           {busy ? t('auth.working') : t('profile.save')}
         </button>
       </form>

@@ -2,7 +2,7 @@
  * The nine pages of Tetapan. A page shows only what truly changes something in the game; what is
  * still to be built is named as such (docs/TETAPAN-spesifikasi.md).
  */
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { setUpAccount } from '../../app/journey'
 import { useSession } from '../../app/session'
@@ -10,6 +10,8 @@ import { RANGE, VOLUMES, useSettings, type Category } from '../../app/settings'
 import { useAppStore } from '../../app/store'
 import i18n, { LANGUAGES, directionOf } from '../../i18n'
 import { useBab1 } from '../../world/madinah/bab1/store'
+import { Kekunci } from '../kit/Kekunci'
+import { useTouch } from '../kit/sentuh'
 import { Piece } from '../kit/Piece'
 import { useAbout } from './about'
 import { Choice, Measure, Section, Toggle, Volume } from './controls'
@@ -53,34 +55,9 @@ function Graphics() {
   )
 }
 
-/** What is done, and how: [the keys, or the words for a movement of the hand, what it does]. */
-const KEYS: [string[] | string, string][] = [
-  ['arrows', 'walk'],
-  [['Shift'], 'run'],
-  ['dragMouse', 'look'],
-  ['wheel', 'zoom'],
-  [['E'], 'act'],
-  [['M'], 'map'],
-  [['1', '2', '3', '4', '5'], 'quick'],
-  [['B'], 'bag'],
-  [['K'], 'book'],
-  [['T'], 'tasks'],
-  [['H'], 'hint'],
-  [['Esc'], 'settings'],
-]
-const TOUCHES: [string, string][] = [
-  ['stick', 'walk'],
-  ['runButton', 'run'],
-  ['dragFinger', 'look'],
-  ['pinch', 'zoom'],
-  ['actButton', 'act'],
-  ['tapMap', 'map'],
-  ['tapSlot', 'quick'],
-]
-
 function Controls() {
   const { t } = useTranslation()
-  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  const touch = useTouch()
   return (
     <>
       <Section title={t('settings.section.camera')}>
@@ -88,14 +65,7 @@ function Controls() {
         <Toggle of="invertY" />
       </Section>
       <Section title={t(touch ? 'settings.section.touch' : 'settings.section.keys')} plain>
-        <dl className="keys">
-          {(touch ? TOUCHES : KEYS).map(([how, what]) => (
-            <div key={what}>
-              <dt>{t(`settings.key.${what}`)}</dt>
-              <dd>{typeof how === 'string' ? t(`settings.key.${how}`) : how.map((k) => <kbd key={k} className="badge">{k}</kbd>)}</dd>
-            </div>
-          ))}
-        </dl>
+        <Kekunci />
       </Section>
     </>
   )
@@ -150,7 +120,7 @@ function Game({ leave }: { leave: (then: () => void) => void }) {
         <Section title={t('settings.section.leave')} plain>
           <div className="ways">
             {inWorld && (
-              <Way name="leave.peta" about="petaInfo" icon={<Piece name="ikon-peta" />} onClick={() => leave(useAppStore.getState().showPeta)}>
+              <Way name="leave.peta" about="petaInfo" icon={<Piece name="bintang-utara" />} onClick={() => leave(useAppStore.getState().showPeta)}>
                 {t('settings.leave.peta')}
               </Way>
             )}

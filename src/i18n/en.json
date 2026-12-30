@@ -8,15 +8,10 @@
     "howToPlay": "How to play",
     "settings": "Settings",
     "language": "Language",
-    "comingSoon": "The journey to Madinah is being built. The next stage is on its way.",
     "close": "Close"
   },
   "howTo": {
-    "title": "How to play",
-    "move": "Move: WASD or arrow keys, or the on-screen stick.",
-    "look": "Look around: move the mouse, or drag with your finger.",
-    "interact": "Interact: press E near a glowing person or object.",
-    "journal": "Journal: press J to reread the records you have collected."
+    "title": "How to play"
   },
   "auth": {
     "title": "Enter RAWI",
@@ -164,8 +159,7 @@
     }
   },
   "menu2": {
-    "heroes": "Choose character",
-    "comingSoonHero": "{{name}}'s journey to Madinah is being built. Look out for the next stage."
+    "heroes": "Choose character"
   },
   "hero": {
     "hamzah": {
@@ -929,7 +923,7 @@
       "run": "Run",
       "look": "Look around",
       "zoom": "Zoom",
-      "act": "Open doors, get on and off a mount",
+      "act": "Talk, open doors, get on and off a mount",
       "map": "Whole map",
       "quick": "Quick slots",
       "bag": "Items",
@@ -944,7 +938,7 @@
       "runButton": "Run button",
       "dragFinger": "Drag the screen",
       "pinch": "Pinch with two fingers",
-      "actButton": "Open, Get on, Get off buttons",
+      "actButton": "Talk, Open, Get on, Get off buttons",
       "tapMap": "Tap the small map",
       "tapSlot": "Tap a slot"
     },

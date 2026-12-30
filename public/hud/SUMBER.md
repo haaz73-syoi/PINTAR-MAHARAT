@@ -4,7 +4,7 @@ Semuanya dibuat oleh Claude untuk RAWI dengan Blender, three.js dan kod. Tiada g
 
 | Fail | Apa | Cara buat semula |
 |---|---|---|
-| `potret-*.webp` | Potret empat watak, daripada model watak dalam game sendiri (`public/models/watak/*-v3.glb`) | `tools/pentas/potret.ts`, `potret.cjs` |
+| `potret-*.webp` | Potret empat watak, daripada model watak dalam game sendiri (`public/models/watak/*-v4.glb`, diambil semula 30 Dis 2026) | `tools/pentas/potret.ts`, `potret.cjs` |
 | `cincin-potret`, `cincin-peta`, `bingkai`, `slot`, `nombor`, `cakera`, `suria`, `bulan`, `syiling`, `hujung`, `khatam`, `permata`, `intan`, `bintang-utara`, `kilat`, `tetapan`, `kulit`, `zamrud` | Bingkai emas antik, enamel zamrud, kulit, hiasan kompas, syiling dinar, gear | `tools/blender/hud/bahagian.py`, `dasar.py` |
 | `beg`, `kitab`, `kitab-emas`, `gulungan`, `kendi`, `kuda` | Ikon akses pantas (kepala kuda daripada model kuda dalam game) | `tools/blender/hud/ikon.py`, `tools/haiwan/kepala.cjs` |
 | `ikon-peta.webp` | Lukisan kecil pada peta | `tools/peta/ikon_peta.py` |

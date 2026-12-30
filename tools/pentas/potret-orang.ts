@@ -23,9 +23,10 @@ interface Bidik {
 const BIDIK: Record<string, Bidik> = {
   orang: { tinggi: 0.5, atas: 0.035, pusing: -22 },
   salim: { tinggi: 0.7, atas: -0.07, pusing: -22 },
-  watak: { tinggi: 0.47, atas: 0.045, pusing: -20 },
-  // His eyes are painted looking down: only from nearly the front are they open.
-  idris: { tinggi: 0.5, atas: 0.045, pusing: -5 },
+  watak: { tinggi: 0.52, atas: 0.055, pusing: -20 },
+  // The big head and the turban need more room over them.
+  hamzah: { tinggi: 0.58, atas: 0.065, pusing: -20 },
+  idris: { tinggi: 0.6, atas: 0.075, pusing: -18 },
 }
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
