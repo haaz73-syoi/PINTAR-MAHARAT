@@ -540,7 +540,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.key.run` | Berlari | <span dir="rtl">الجري</span> | menunggu semakan |  |
 | `settings.key.look` | Lihat sekeliling | <span dir="rtl">النظر حولك</span> | menunggu semakan |  |
 | `settings.key.zoom` | Zum | <span dir="rtl">التقريب والتبعيد</span> | menunggu semakan |  |
-| `settings.key.act` | Buka pintu, naik dan turun tunggangan | <span dir="rtl">فتح الأبواب، والركوب والنزول</span> | menunggu semakan |  |
+| `settings.key.act` | Bercakap, buka pintu, naik dan turun tunggangan | <span dir="rtl">التحدّث، وفتح الأبواب، والركوب والنزول</span> | menunggu semakan |  |
 | `settings.key.map` | Peta besar | <span dir="rtl">الخريطة الكبيرة</span> | menunggu semakan |  |
 | `settings.key.quick` | Akses pantas | <span dir="rtl">الوصول السريع</span> | menunggu semakan |  |
 | `settings.key.bag` | Barang | <span dir="rtl">الأغراض</span> | menunggu semakan |  |
@@ -555,7 +555,7 @@ Semua baris di bawah ialah draf Claude untuk Bab 1 fasa A. Mata wang «دينا�
 | `settings.key.runButton` | Butang Lari | <span dir="rtl">زر الجري</span> | menunggu semakan |  |
 | `settings.key.dragFinger` | Seret skrin | <span dir="rtl">سحب الشاشة</span> | menunggu semakan |  |
 | `settings.key.pinch` | Cubit dua jari | <span dir="rtl">القرص بإصبعين</span> | menunggu semakan |  |
-| `settings.key.actButton` | Butang Buka, Naik, Turun | <span dir="rtl">أزرار الفتح والركوب والنزول</span> | menunggu semakan |  |
+| `settings.key.actButton` | Butang Cakap, Buka, Naik, Turun | <span dir="rtl">أزرار التحدّث والفتح والركوب والنزول</span> | menunggu semakan |  |
 | `settings.key.tapMap` | Ketik peta kecil | <span dir="rtl">لمس الخريطة الصغيرة</span> | menunggu semakan |  |
 | `settings.key.tapSlot` | Ketik petak | <span dir="rtl">لمس الخانة</span> | menunggu semakan |  |
 | `settings.leave.menu` | Kembali ke menu utama | <span dir="rtl">العودة إلى القائمة الرئيسية</span> | menunggu semakan |  |
@@ -640,14 +640,8 @@ Pop-up waktu solat, kad lokasi, bahagian "Waktu Solat" dalam Tetapan, dan nama l
 |---|---|---|---|---|
 | `menu.tagline` | Jejaki rantaian ilmu qiraat dari kota ke kota. | <span dir="rtl">تتبَّع سلسلة علم القراءات من مدينة إلى مدينة.</span> | menunggu semakan |  |
 | `menu.howToPlay` | Cara bermain | <span dir="rtl">طريقة اللعب</span> | menunggu semakan |  |
-| `menu.comingSoon` | Pengembaraan ke Madinah sedang dibina. Nantikan peringkat seterusnya. | <span dir="rtl">رحلة المدينة المنورة قيد البناء. المرحلة التالية قادمة قريبًا.</span> | menunggu semakan |  |
 | `howTo.title` | Cara bermain | <span dir="rtl">طريقة اللعب</span> | menunggu semakan |  |
-| `howTo.move` | Bergerak: kekunci WASD atau anak panah, atau kayu bedik di skrin. | <span dir="rtl">الحركة: مفاتيح WASD أو الأسهم، أو عصا التحكم على الشاشة.</span> | menunggu semakan |  |
-| `howTo.look` | Lihat sekeliling: gerakkan tetikus, atau seret dengan jari. | <span dir="rtl">النظر حولك: حرّك الفأرة أو اسحب بإصبعك.</span> | menunggu semakan |  |
-| `howTo.interact` | Berinteraksi: tekan E apabila berdekatan dengan orang atau objek yang bercahaya. | <span dir="rtl">التفاعل: اضغط E بالقرب من شخص أو شيء متوهّج.</span> | menunggu semakan |  |
-| `howTo.journal` | Jurnal: tekan J untuk membaca semula rekod yang telah dikumpul. | <span dir="rtl">الدفتر: اضغط J لإعادة قراءة السجلات التي جمعتها.</span> | menunggu semakan |  |
 | `menu2.heroes` | Pilih watak | <span dir="rtl">اختر الشخصية</span> | menunggu semakan |  |
-| `menu2.comingSoonHero` | Pengembaraan {{name}} ke Madinah sedang dibina. Nantikan peringkat seterusnya. | <span dir="rtl">رحلة {{name}} إلى المدينة قيد الإعداد. ترقّب المرحلة القادمة.</span> | menunggu semakan |  |
 | `world.loading` | Memuatkan {{city}}… | <span dir="rtl">جارٍ تحميل {{city}}…</span> | menunggu semakan |  |
 | `world.loadingHint` | Gambaran rekaan {{city}} untuk belajar, bukan replika tepat zamannya. | <span dir="rtl">{{city}} هنا تصوّرٌ للتعلّم، وليست محاكاة دقيقة لزمانها.</span> | menunggu semakan |  |
 | `world.areas.pasar` | Pasar Madinah | <span dir="rtl">سوق المدينة</span> | menunggu semakan |  |

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountModule, useSession } from '../../app/session'
-import { MailIcon } from '../icons'
 import { useAction } from './useAction'
 import './Account.css'
 
@@ -30,8 +29,6 @@ export function VerifyEmail() {
 
   return (
     <div className="account">
-      <MailIcon className="account__badge" />
-      <h2 id="dialog-title" className="dialog__title">{t('verify.title')}</h2>
       <p className="account__lead">
         {t('verify.body', { email: '⁨' + email + '⁩' })}
       </p>
@@ -41,7 +38,7 @@ export function VerifyEmail() {
       {notice && <p className="account__notice" role="status">{notice}</p>}
 
       <div className="account__form">
-        <button type="button" className="account__primary" onClick={done} disabled={busy}>
+        <button type="button" className="foot-button foot-button--main" onClick={done} disabled={busy}>
           {busy ? t('auth.working') : t('verify.done')}
         </button>
         <button type="button" className="account__text" onClick={resend} disabled={busy}>

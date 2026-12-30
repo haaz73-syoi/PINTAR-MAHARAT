@@ -1,73 +1,148 @@
-/* A dialog is a leaf of vellum laid over the world. */
+/*
+ * A dialog is a sheet of leather laid over the world, in the gold and enamel of kit/kit.css. It stands
+ * on screens of every size before the game, so its unit is fixed: one --u is a little under a pixel.
+ */
 .dialog {
-  width: min(32rem, calc(100% - 2rem));
+  --u: 0.88px;
+  width: min(35rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: none;
   margin: auto;
-  padding: var(--space-4) var(--space-4) var(--space-3);
+  padding: 0;
   border: 0;
-  border-radius: 4px;
-  background: var(--vellum);
-  color: var(--lazuardi);
-  box-shadow: 0 0 0 6px rgb(241 230 200 / 0.18), 0 30px 80px rgb(13 20 40 / 0.6);
+  overflow: visible;
+  color: var(--hud-ivory);
+  background: none;
+}
+
+.dialog--howTo {
+  width: min(48rem, calc(100% - 2rem));
 }
 
 .dialog[open] {
-  animation: dialog-in 0.45s var(--ease-out);
+  animation: dialog-in 0.36s var(--ease-out);
 }
 
 .dialog::backdrop {
-  background: rgb(13 20 40 / 0.55);
-  backdrop-filter: blur(3px);
+  background: radial-gradient(circle at 50% 45%, rgb(24 13 6 / 0.5), rgb(10 5 2 / 0.78));
 }
 
-.dialog__title {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 500;
-  margin-block-end: var(--space-2);
+.dialog__sheet {
+  --ticket-fill: var(--kulit-helai);
+  --ticket-alpha: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 1.6rem);
+  padding: 1.1rem 1.4rem 1.3rem;
+  font: 500 1.0625rem / 1.5 var(--font-body);
 }
 
-.dialog__list {
-  padding-inline-start: 1.2em;
+/* The name and the way out stay in sight; only what is under them scrolls. */
+.dialog__head {
+  flex: none;
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid rgb(198 161 91 / 0.35);
 }
 
-.dialog__list li::marker {
-  color: var(--dune);
+.dialog__head img {
+  width: 2.6rem;
+  height: 2.6rem;
+  object-fit: contain;
+}
+
+.dialog__head h2 {
+  font: 700 1.7rem / 1.2 var(--font-display);
+}
+
+:root[lang='ar'] .dialog__head h2 {
+  line-height: 1.5;
 }
 
 .dialog__close {
-  display: block;
-  margin-block-start: var(--space-3);
-  margin-inline-start: auto;
-  padding: 0.5rem 1.4rem;
-  border-radius: 999px;
-  background: var(--lazuardi);
-  color: var(--vellum);
-  font-family: var(--font-display);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.15rem;
+  color: var(--hud-gold-lit);
+  background: linear-gradient(180deg, rgb(84 56 38 / 0.9), rgb(42 26 16 / 0.9));
+  border: 1px solid rgb(198 161 91 / 0.6);
+  border-radius: 50%;
+  transition: border-color 0.2s ease, filter 0.2s ease;
 }
 
 .dialog__close:hover {
-  background: var(--oasis);
+  border-color: var(--hud-gold-lit);
+  filter: brightness(1.2);
+}
+
+.dialog__body {
+  min-height: 0;
+  padding-top: 1rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(198 161 91 / 0.6) transparent;
+}
+
+.dialog :focus-visible {
+  outline: 2px solid var(--hud-gold-lit);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.dialog__close:focus-visible {
+  border-radius: 50%;
+}
+
+.dialog .keys .badge {
+  --b: 0.8;
 }
 
 @keyframes dialog-in {
   from {
     opacity: 0;
-    scale: 0.96;
+    scale: 0.97;
   }
 }
 
-/* A phone on its side: less padding, and the leaf scrolls inside itself. */
+@media (max-width: 36rem) {
+  .dialog .keys {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A phone on its side: less padding, and the sheet takes the height there is. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .dialog {
-    max-height: calc(100dvh - 1rem);
-    padding: var(--space-3) var(--space-3) var(--space-2);
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .dialog__sheet {
+    max-height: calc(100dvh - 0.8rem);
+    padding: 0.5rem 1.1rem 0.8rem;
   }
 
-  .dialog__title {
-    font-size: var(--step-1);
+  .dialog__head {
+    padding-bottom: 0.35rem;
+  }
+
+  .dialog__head img {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .dialog__head h2 {
+    font-size: 1.4rem;
+  }
+
+  .dialog__body {
+    padding-top: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
   }
 }

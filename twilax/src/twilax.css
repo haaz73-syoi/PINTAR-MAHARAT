@@ -68,3 +68,16 @@
     margin-inline-start: 68px;
   }
 }
+
+/* On a small phone the three languages of the menu stop short of the pause button. */
+@media (max-width: 700px) {
+  .menu .lang__option {
+    padding-inline: 0.7rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .menu .lang__option {
+    padding-inline: 0.25rem;
+  }
+}

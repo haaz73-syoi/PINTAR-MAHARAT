@@ -1,12 +1,15 @@
-/* A prologue is told like a story at night: one line at a time, in the lamplight. */
+/* A prologue is told like a story at dusk in the market: one line at a time, in the lamplight. */
 .prologue {
+  --u: 0.88px;
   position: fixed;
   inset: 0;
   z-index: 2;
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: var(--space-3) clamp(var(--space-3), 6vw, var(--space-5));
-  background: radial-gradient(ellipse at 50% 70%, #3a2a2a 0%, var(--lazuardi-deep) 65%);
+  background:
+    radial-gradient(ellipse at 50% 48%, rgb(28 14 6 / 0.86), rgb(22 11 5 / 0.74) 46%, rgb(16 8 3 / 0.86)),
+    url('/hud/latar-tetapan.webp') center / cover #1d0f07;
   animation: prologue-in 0.9s var(--ease-out);
 }
 
@@ -36,17 +39,16 @@
   letter-spacing: 0;
 }
 
-.prologue__skip {
-  padding: 0.4rem 1rem;
-  border: 1px solid rgb(240 212 140 / 0.35);
-  border-radius: 999px;
-  color: var(--vellum-dim);
+:is(.prologue__skip, .prologue__next) {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.4rem;
+  font-size: 1.0625rem;
 }
 
-.prologue__skip:hover,
-.prologue__skip:focus-visible {
-  color: var(--vellum);
-  border-color: var(--mihrab-bright);
+.prologue__next {
+  min-width: 10rem;
+  font-size: 1.2rem;
 }
 
 .prologue__body {
@@ -55,13 +57,22 @@
   max-width: 40rem;
   text-align: center;
   display: grid;
-  gap: var(--space-2);
+  justify-items: center;
+  gap: 0.7rem;
+}
+
+.prologue__face {
+  width: clamp(6rem, 22vh, 10rem);
+}
+
+.prologue__rule {
+  width: min(22rem, 60vw);
+  height: auto;
 }
 
 .prologue__who {
-  font-family: var(--font-display);
+  font: 700 var(--step-1) / 1.3 var(--font-display);
   color: var(--mihrab-bright);
-  font-size: var(--step-1);
 }
 
 .prologue__text {
@@ -104,15 +115,6 @@
 .prologue__dots .is-on {
   background: var(--mihrab-bright);
   transform: scale(1.35);
-}
-
-.prologue__next {
-  padding: 0.7rem 1.8rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--mihrab-bright), var(--mihrab));
-  color: var(--lazuardi-deep);
-  font-family: var(--font-display);
-  font-size: var(--step-1);
 }
 
 @keyframes prologue-in {
@@ -161,8 +163,15 @@
     font-size: var(--step-1);
   }
 
+  .prologue__face {
+    width: 4.8rem;
+  }
+
+  .prologue__rule {
+    display: none;
+  }
+
   .prologue__next {
-    padding: 0.5rem 1.5rem;
-    font-size: var(--step-0);
+    font-size: 1.0625rem;
   }
 }

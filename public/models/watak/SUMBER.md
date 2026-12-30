@@ -65,3 +65,10 @@
 - Lima klip pada 30 fps mengikut langkah RAWI. Idle menggunakan 270 sela bingkai, Walk 34, Brisk 28, Jog dan Run 24 setiap satu. Setiap klip bermula pada saat sifar. Untuk gerakan asas gunakan pengadun Player dengan jarak gelung dalam luwes.ts.
 - Jubah menggunakan dua set pemberat. Set kedua melalui _SENDI_B dan _BERAT_B dalam robe.ts untuk larian dan tunggangan. riderPose.ts mengawal pelana dan aksi membongkok. Kaki tanpa kasut dipasang pada potongan 0.192 m sebelum skala 0.69.
 - idrisCarry.ts menggunakan pose lengan kanan dan genggaman sedia ada untuk bekas air serta guni Bab 1. Pose ini dilepaskan ketika menukar kasut atau menunggang. Fail permainan tidak memuatkan salinan animasi pelana atau objek yang dipegang.
+
+## Hamzah, Asiah dan Umar V4 (29 Dis 2026)
+
+- Rujukan setiap watak ialah satu imej pose T berasaskan reka bentuk RAWI. Asiah memakai khimar dan abaya labuh.
+- Model asal daripada Tripo Studio. Hamzah dan Asiah menggunakan P2.0, Umar menggunakan H3.0. Tekstur permainan menggunakan WebP sehingga 2048 piksel dan geometri dimampatkan dengan Meshopt.
+- Rangka 39 tulang disediakan secara tempatan mengikut Idris V4. Setiap fail menyertakan Idle, Walk, Brisk, Jog dan Run pada 30 fps, dua set pemberat jubah serta tulang jari. Pose menunggang dan membawa barang dikawal oleh permainan.
+- Fail utama ialah `hamzah-v4.glb`, `asiah-v4.glb` dan `umar-v4.glb`. Padanan tanpa kasut ialah `hamzah-kaki-v2.glb`, `asiah-stokin-v1.glb` dan `umar-kaki-v2.glb`. Penukaran kasut mengekalkan kelim abaya Asiah.

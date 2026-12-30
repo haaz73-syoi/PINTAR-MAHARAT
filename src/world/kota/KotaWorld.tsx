@@ -15,6 +15,7 @@ import { Serak } from '../madinah/Serak'
 import { WorldSound } from '../madinah/WorldSound'
 import { attachKeyboard, attachLook } from '../madinah/input'
 import { attachTetikus } from '../madinah/tetikus'
+import { Semula } from '../madinah/Semula'
 import { useUndrawn } from '../madinah/still'
 import { MisiWorld } from '../misi/MisiWorld'
 import { boardOf } from '../misi/tempat'
@@ -121,6 +122,7 @@ export default function KotaWorld({ city }: { city: City }) {
         )}
         <Jauh />
         <Warmup low={low} />
+        <Semula />
       </Canvas>
     </div>
   )

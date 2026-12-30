@@ -1,8 +1,8 @@
 import { Object3D, Quaternion, Vector3 } from 'three'
 
 /** Hold the weight away from the satchel and hem. The upper body still turns with each step.
- * Capture the targets in parent space once, while the new Idris is in his T pose. */
-export function makeIdrisCarry(model: Object3D) {
+ * Capture the targets in parent space once, while the character is in the T pose. */
+export function makeHeroCarry(model: Object3D) {
   const targets: { bone: Object3D; start: Quaternion; goal: Quaternion }[] = []
   const arm = model.getObjectByName('upperarmR')
   if (!arm?.parent) return null

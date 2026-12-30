@@ -4,7 +4,7 @@ import type { HeroId } from '../firebase/heroes'
 /** menu: the main menu; heroes: choosing a character; prologue: a character's opening story;
  *  peta: the map of the seven cities; world: the city chosen on it. */
 export type Screen = 'menu' | 'heroes' | 'prologue' | 'peta' | 'world'
-export type Dialog = 'none' | 'howTo' | 'comingSoon' | 'auth' | 'verify' | 'profile'
+export type Dialog = 'none' | 'howTo' | 'auth' | 'verify' | 'profile'
 
 interface AppState {
   screen: Screen

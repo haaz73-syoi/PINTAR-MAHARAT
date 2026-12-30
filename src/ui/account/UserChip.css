@@ -7,10 +7,9 @@
   min-height: 2.6rem;
   padding: 0.3rem 0.35rem;
   padding-inline-start: 0.75rem;
-  border: 1px solid rgb(212 173 85 / 0.45);
-  border-radius: 999px;
-  background: rgb(13 20 40 / 0.55);
-  backdrop-filter: blur(6px);
+  border: 1px solid rgb(198 161 91 / 0.6);
+  border-radius: 8px;
+  background: rgb(36 20 10 / 0.8);
   color: var(--vellum);
   font-size: var(--step--1);
   line-height: 1.2;
@@ -29,8 +28,8 @@
 }
 
 .chip--button:hover {
-  border-color: var(--mihrab);
-  background: rgb(13 20 40 / 0.75);
+  border-color: var(--mihrab-bright);
+  background: rgb(58 34 18 / 0.88);
 }
 
 .chip__icon {
@@ -62,20 +61,22 @@
 .chip__action,
 .chip__signout {
   flex: none;
+  min-height: 2.1rem;
   padding: 0.35rem 0.85rem;
-  border-radius: 999px;
+  border-radius: 5px;
   font-size: 0.8rem;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .chip__action {
-  background: var(--mihrab);
-  color: var(--lazuardi-deep);
+  color: #fff3d3;
+  background: linear-gradient(180deg, #17684a, #0b3a2a) padding-box, linear-gradient(180deg, #fbe3a4, #b78538 55%, #f0cf86) border-box;
+  border: 1px solid transparent;
   font-weight: 600;
 }
 
 .chip__action:hover {
-  background: var(--mihrab-bright);
+  filter: brightness(1.2);
 }
 
 .chip__signout {
@@ -98,6 +99,12 @@
   from {
     opacity: 0;
     translate: 0 -0.4rem;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.chip__action, .chip__signout) {
+    min-height: 2.6rem;
   }
 }
 

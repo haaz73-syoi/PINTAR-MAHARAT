@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '../../app/store'
 import type { HeroId } from '../../firebase/heroes'
+import { Muka } from '../kit/Muka'
+import { Piece } from '../kit/Piece'
+import '../kit/kit.css'
 import './Prologue.css'
 
 /**
@@ -26,15 +29,17 @@ export function Prologue({ hero }: { hero: HeroId }) {
   })
 
   return (
-    <div className={'prologue prologue--' + hero}>
+    <div className={'prologue kit prologue--' + hero}>
       <div className="prologue__glow" aria-hidden="true" />
       <header className="prologue__top">
         <span className="prologue__label">{t('prologue.fiction')}</span>
-        <button className="prologue__skip" onClick={begin}>{t('prologue.skip')}</button>
+        <button className="foot-button prologue__skip" onClick={begin}>{t('prologue.skip')}</button>
       </header>
 
       <section className="prologue__body" aria-live="polite">
+        <Muka hero={hero} className="prologue__face" />
         <p className="prologue__who">{t(`hero.${hero}.name`)} · {t(`hero.${hero}.place`)}</p>
+        <Piece name="pembahagi" className="prologue__rule" />
         <p key={n} className="prologue__text">{scenes[n]}</p>
       </section>
 
@@ -44,7 +49,7 @@ export function Prologue({ hero }: { hero: HeroId }) {
             <li key={i} className={i === n ? 'is-on' : i < n ? 'is-past' : ''} />
           ))}
         </ol>
-        <button className="prologue__next" onClick={next} autoFocus>
+        <button className="foot-button foot-button--main prologue__next" onClick={next} autoFocus>
           {t(last ? 'prologue.begin' : 'prologue.next')}
         </button>
       </footer>

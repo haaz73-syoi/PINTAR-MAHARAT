@@ -391,19 +391,19 @@
 
 .quest__small {
   margin-top: calc(9 * var(--u));
-  font: 600 calc(17.5 * var(--t) * var(--u)) / 1.25 var(--font-body);
+  font: 600 max(11px, calc(17.5 * var(--t) * var(--u))) / 1.25 var(--font-body);
   color: var(--hud-gold-lit);
   text-shadow: var(--text-shade);
 }
 
 .quest--misi .quest__goal {
   padding-top: calc(3 * var(--u));
-  font-size: calc(21.5 * var(--t) * var(--u));
+  font-size: max(12px, calc(21.5 * var(--t) * var(--u)));
 }
 
 .quest__count {
   margin-top: calc(5 * var(--u));
-  font: 600 calc(16.5 * var(--t) * var(--u)) / 1.2 var(--font-body);
+  font: 600 max(11px, calc(16.5 * var(--t) * var(--u))) / 1.2 var(--font-body);
   font-variant-numeric: lining-nums;
   color: var(--hud-dim);
   text-shadow: var(--text-shade);

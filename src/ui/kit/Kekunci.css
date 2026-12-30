@@ -1,0 +1,32 @@
+/* What is done on one side, the key or the movement on the other (sizes: kit.css). */
+.keys {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: calc(30 * var(--u));
+}
+
+.keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  min-height: calc(48 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border-bottom: 1px solid rgb(198 161 91 / 0.26);
+}
+
+.keys dd {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  gap: calc(4 * var(--u));
+  margin: 0;
+  text-align: end;
+  color: #f0d28a;
+  font-size: 0.93em;
+}
+
+.keys .badge {
+  --b: 0.86;
+}

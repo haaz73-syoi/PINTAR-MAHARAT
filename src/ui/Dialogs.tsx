@@ -1,19 +1,31 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAppStore } from '../app/store'
+import { useAppStore, type Dialog } from '../app/store'
 import { useSession } from '../app/session'
 import { useJourney } from '../app/journey'
 import { AuthPanel } from './account/AuthPanel'
 import { VerifyEmail } from './account/VerifyEmail'
 import { ProfileForm } from './account/ProfileForm'
+import { CloseIcon } from './icons'
+import { Kekunci } from './kit/Kekunci'
+import { Piece } from './kit/Piece'
+import './kit/kit.css'
 import './Dialogs.css'
 
+/** What each dialog is called, and the drawn piece beside its name. */
+const HEAD: Record<Exclude<Dialog, 'none'>, [title: string, piece: string]> = {
+  howTo: ['howTo.title', 'i-kawalan'],
+  auth: ['auth.title', 'gulungan'],
+  verify: ['verify.title', 'gulungan'],
+  profile: ['profile.title', 'kitab-emas'],
+}
+
+/** The dialogs before and around the game: a sheet of leather, as in Tetapan and on the journey. */
 export function Dialogs() {
   const { t } = useTranslation()
   const dialog = useAppStore((s) => s.dialog)
   const closeDialog = useAppStore((s) => s.closeDialog)
   const ref = useRef<HTMLDialogElement>(null)
-  const activeHero = useSession((s) => s.heroes?.[0]?.id)
   useJourney()
 
   // Closing a dialog (Esc, the button, a click outside) also ends any journey under way.
@@ -32,34 +44,30 @@ export function Dialogs() {
   return (
     <dialog
       ref={ref}
-      className={'dialog dialog--' + dialog}
+      className={'dialog kit dialog--' + dialog}
       onClose={close}
       onClick={(e) => e.target === ref.current && close()}
       aria-labelledby="dialog-title"
     >
-      {dialog === 'howTo' && (
-        <>
-          <h2 id="dialog-title" className="dialog__title">{t('howTo.title')}</h2>
-          <ul className="dialog__list">
-            <li>{t('howTo.move')}</li>
-            <li>{t('howTo.look')}</li>
-            <li>{t('howTo.interact')}</li>
-            <li>{t('howTo.journal')}</li>
-          </ul>
-        </>
+      {dialog !== 'none' && (
+        <div className="dialog__sheet ticket">
+          <header className="dialog__head">
+            <Piece name={HEAD[dialog][1]} />
+            <h2 id="dialog-title" className="gilt">
+              {t(HEAD[dialog][0])}
+            </h2>
+            <button type="button" className="dialog__close" onClick={close} aria-label={t('menu.close')}>
+              <CloseIcon />
+            </button>
+          </header>
+          <div className="dialog__body">
+            {dialog === 'howTo' && <Kekunci />}
+            {dialog === 'auth' && <AuthPanel />}
+            {dialog === 'verify' && <VerifyEmail />}
+            {dialog === 'profile' && <ProfileForm />}
+          </div>
+        </div>
       )}
-      {dialog === 'comingSoon' && (
-        <>
-          <h2 id="dialog-title" className="dialog__title">{t('menu.start')}</h2>
-          <p>{activeHero ? t('menu2.comingSoonHero', { name: t(`hero.${activeHero}.name`) }) : t('menu.comingSoon')}</p>
-        </>
-      )}
-      {dialog === 'auth' && <AuthPanel />}
-      {dialog === 'verify' && <VerifyEmail />}
-      {dialog === 'profile' && <ProfileForm />}
-      <button className="dialog__close" onClick={close}>
-        {t('menu.close')}
-      </button>
     </dialog>
   )
 }

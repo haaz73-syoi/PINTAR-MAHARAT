@@ -65,6 +65,8 @@ function cincin({ at: [x, y, z], s = 1 }: Benda, gerak: Gerak): { at: V3; tegak?
 function CariMain({ p, s, act, kilau }: MainProps<Cari>) {
   const ada = p.tempat.filter((t) => t.isi)
   const bilik = p.latar === 'bilik'
+  // A room is seen from further off than a table: on a phone a fingertip covers more of it.
+  const telefon = useThree((q) => q.size.height < 480)
   // The tray for what is found: outlines first, then the things themselves.
   const jarak = bilik ? 0.24 : 0.17
   const dulang: V3 = bilik ? [0, 0.012, 0.62] : [0, 0.002, 0.27]
@@ -90,7 +92,7 @@ function CariMain({ p, s, act, kilau }: MainProps<Cari>) {
             {buka && !jumpa && (
               <>
                 <Kilau at={ke.at} r={0.055 * (bilik ? 1.4 : 1)} kuat={0.8} />
-                <Sentuh at={ke.at} r={0.06 * (bilik ? 1.4 : 1)} onTap={() => act({ buat: 'tekan', id: isi.id })} />
+                <Sentuh at={ke.at} r={0.06 * (bilik ? (telefon ? 1.85 : 1.4) : 1)} onTap={() => act({ buat: 'tekan', id: isi.id })} />
               </>
             )}
           </group>

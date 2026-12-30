@@ -97,6 +97,7 @@ function Catatan({ kota }: { kota: (typeof JOURNEY)[number][] }) {
 
 /** The ten imams, one profile each, filled only with what has been met; under Nafi' his two readers. */
 function GuruMurid() {
+  const { i18n } = useTranslation()
   const { m, nama } = useM()
   const state = useMisi((s) => s.state)
   const kandungan = useKandungan((s) => s.misi)
@@ -107,7 +108,7 @@ function GuruMurid() {
     const lagi = kena.length ? (lanjut ?? []).filter((b) => terbuka.has(kodOf(b))) : []
     return (
       <article key={id} className="mimam" data-ada={kena.length > 0} data-bawah={bawah}>
-        <h4>{kena.length ? nama(id) : '؟'}</h4>
+        <h4>{kena.length ? nama(id) : i18n.language === 'ar' ? '؟' : '?'}</h4>
         {kena.length ? (
           <ul>
             {kena.map((b) => (
@@ -299,7 +300,20 @@ export function BayyinahPanel() {
   const aras = Math.max(1, useMisi((s) => s.bantuan))
   const depan = hala(state, kandungan, kota)
   const tutup = useMisi.getState().close
-  if (!depan) return null
+  const { t } = useTranslation()
+  const tamat = missionsOf(kota).every((id) => state.done.includes(id))
+  // Its words are still on their way: a panel with nothing on it would hold the traveller still, with no way out.
+  const kosong = !depan && !tamat
+  useEffect(() => {
+    if (kosong) tutup()
+  }, [kosong, tutup])
+  if (kosong) return null
+  if (!depan)
+    return (
+      <Helaian tajuk={t(`world.cities.${kota}`)} kecil={m('ui.kotaTamat')} kaki={<Butang utama onClick={tutup}>{m('ui.tutup')}</Butang>}>
+        <Kata siapa={m('ui.petunjukSekarang')}>{m('ui.mulaJalan')}</Kata>
+      </Helaian>
+    )
   return (
     <Helaian
       tajuk={m('ui.bayyinah')}

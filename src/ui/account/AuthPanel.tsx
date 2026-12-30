@@ -38,7 +38,6 @@ export function AuthPanel() {
 
   return (
     <div className="account">
-      <h2 id="dialog-title" className="dialog__title">{t('auth.title')}</h2>
       <p className="account__lead">{t('auth.subtitle')}</p>
 
       <button
@@ -106,7 +105,7 @@ export function AuthPanel() {
         {error && <p className="account__error" role="alert">{error}</p>}
         {notice && <p className="account__notice" role="status">{notice}</p>}
 
-        <button type="submit" className="account__primary" disabled={busy}>
+        <button type="submit" className="foot-button foot-button--main" disabled={busy}>
           {busy ? t('auth.working') : t(mode === 'register' ? 'auth.register' : 'auth.signIn')}
         </button>
         {mode === 'signIn' && (
@@ -120,7 +119,7 @@ export function AuthPanel() {
         <div className="account__guest">
           <button
             type="button"
-            className="account__secondary"
+            className="foot-button"
             disabled={busy}
             onClick={() => void run(async () => (await accountModule()).playAsGuest())}
           >
