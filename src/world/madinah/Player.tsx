@@ -27,7 +27,7 @@ import { insideMasjid, masjidRoofed } from './masjid'
 import { lawanBual, rayBox, sudutBual, type Lawan, type Sudut } from './bual'
 import { input } from './input'
 import { HERD, SPECS, bodyForbidden, kneels, mountWins, moveAnimal, nearestPost, poseAnimal, rackNear, rackWins, ride, type Animal } from './mounts'
-import { makeIdrisCarry } from './idrisCarry'
+import { makeHeroCarry } from './heroCarry'
 import { useBab1 } from './bab1/store'
 import { inHand } from './bab1/plan'
 import { makeRiderPose, type PoseName, type RiderPose } from './riderPose'
@@ -524,7 +524,6 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
   const hero = TRY_HERO && TRY_HERO in CHARACTERS ? TRY_HERO : mine
   const { url, scale, feet } = CHARACTERS[hero]
   const gltf = useGLTF(url)
-  // Without bare feet of its own (Asiah), the body's file stands in and nothing is swapped.
   const feetGltf = useGLTF(feet?.url ?? url)
   useLayoutEffect(() => {
     playerScale.value = scale
@@ -561,8 +560,8 @@ export function Player({ fill = 0.3 }: { fill?: number }) {
     phase: number
     moving: number
   } | null>(null)
-  const carry = useMemo(() => hero === 'idris' ? makeIdrisCarry(model) : null, [model, hero])
-  const held = useBab1((s) => hero === 'idris' && inHand(s.state) !== null)
+  const carry = useMemo(() => makeHeroCarry(model), [model])
+  const held = useBab1((s) => inHand(s.state) !== null)
   const rider = useMemo(() => makeRiderPose(model), [model])
   const luwes = useMemo(() => makeLuwes(model), [model])
   const pijak = useMemo(() => makePijak(model), [model])

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 
 /**
- * Bare feet for a character whose model wears its sandals (tools/blender/watak/kaki_ayam.py).
- * The body file is left as it is: while the shoes are off, the triangles below `cut` are left out
+ * Bare feet or socks for a character whose model wears its sandals (tools/blender/watak/kaki_ayam.py).
+ * The body file is left as it is: while the shoes are off, the shoe triangles below `cut` are left out
  * and the separate feet, moved by the same bones, are shown instead.
  */
 export function addBareFeet(model: THREE.Object3D, feet: THREE.Object3D, cut: number) {
@@ -14,12 +14,24 @@ export function addBareFeet(model: THREE.Object3D, feet: THREE.Object3D, cut: nu
     if ((o as THREE.Bone).isBone) bones.set(o.name, o as THREE.Bone)
     const mesh = o as THREE.SkinnedMesh
     if (!mesh.isSkinnedMesh || !mesh.geometry.index) return
+    if (!Array.isArray(mesh.material) && mesh.material.name === 'Seluar') return
     body ??= mesh
     const worn = mesh.geometry
     const count = worn.getAttribute('position').count
     const low = new Uint8Array(count)
     const v = new THREE.Vector3()
-    for (let i = 0; i < count; i++) if (mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).y < cut) low[i] = 1
+    // Asiah's hem hangs below the ankle. Only remove vertices driven mainly by the lower leg.
+    const leg = mesh.skeleton.bones.map((b) => /^(foot|shin)\.?[LR]$/.test(b.name))
+    const joints = worn.getAttribute('skinIndex')
+    const weights = worn.getAttribute('skinWeight')
+    for (let i = 0; i < count; i++) {
+      if (mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).y >= cut) continue
+      let influence = 0
+      for (let j = 0; j < 4; j++) {
+        if (leg[joints.getComponent(i, j)]) influence += weights.getComponent(i, j)
+      }
+      if (influence > 0.5) low[i] = 1
+    }
     const index = worn.index!
     const keep: number[] = []
     for (let i = 0; i < index.count; i += 3) {

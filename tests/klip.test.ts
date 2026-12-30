@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { MeshoptDecoder } from 'meshoptimizer'
-import { Object3D, Vector3 } from 'three'
+import { AnimationMixer, Object3D, type SkinnedMesh, Vector3 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { addBareFeet } from '../src/world/madinah/bareFeet'
 import { CHARACTERS } from '../src/world/madinah/characters'
-import { makeIdrisCarry } from '../src/world/madinah/idrisCarry'
+import { makeHeroCarry } from '../src/world/madinah/heroCarry'
 import { FRAMES } from '../src/world/madinah/ramai'
 
 /*
@@ -134,21 +136,20 @@ describe('nothing ends inside an empty robe', () => {
   })
 })
 
-describe('Idris in Madinah', () => {
+describe.each(Object.entries(CHARACTERS))('%s in Madinah', (_id, hero) => {
   function modelAt(url: string) {
     const b = readFileSync('public' + url)
     return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString())
   }
 
   it('keeps the same phase lengths at 30 fps, with no extra frame at the start', () => {
-    const data = clips(CHARACTERS.idris.url.replace('/models/', ''))
+    const data = clips(hero.url.replace('/models/', ''))
     for (const [name, frames] of Object.entries({ Idle: 270, Walk: 34, Brisk: 28, Jog: 24, Run: 24 })) {
       expect(data[name].seconds, name).toBeCloseTo(frames / 30, 4)
     }
   })
 
   it('binds the second set of robe weights and every bare-foot joint to the player', () => {
-    const hero = CHARACTERS.idris
     const g = modelAt(hero.url)
     const feet = modelAt(hero.feet!.url)
     const names = g.skins[0].joints.map((i: number) => g.nodes[i].name)
@@ -160,8 +161,57 @@ describe('Idris in Madinah', () => {
     }
   })
 
+  it('keeps the low hem intact when switching shoes and playing the clips', async () => {
+    // Decode the shipped Meshopt geometry. Node has no bitmap decoder.
+    vi.stubGlobal('self', globalThis)
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1 }))
+    try {
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      const load = (url: string) => loader.parseAsync(Uint8Array.from(readFileSync('public' + url)).buffer, '')
+      const [{ scene, animations }, feet] = await Promise.all([load(hero.url), load(hero.feet!.url)])
+      const setBare = addBareFeet(scene, feet.scene, hero.feet!.cut)
+      const body = scene.getObjectByProperty('isSkinnedMesh', true) as SkinnedMesh
+      const foot = scene.getObjectByName('kaki') as SkinnedMesh
+      const worn = body.geometry
+      expect(foot.visible).toBe(false)
+      setBare(true)
+      expect(foot.visible).toBe(true)
+      expect(body.geometry.index!.count).toBeLessThan(worn.index!.count)
+      if (_id === 'asiah') {
+        const hem = new Set<number>()
+        const joints = worn.getAttribute('skinIndex')
+        const v = new Vector3()
+        for (const i of worn.index!.array) {
+          if (!body.skeleton.bones[joints.getX(i)].name.startsWith('skirt')) continue
+          if (body.getVertexPosition(i, v).applyMatrix4(body.matrixWorld).y < hero.feet!.cut) hem.add(i)
+        }
+        expect(hem.size).toBeGreaterThan(0)
+        for (const i of body.geometry.index!.array) hem.delete(i)
+        expect(hem.size).toBe(0)
+      }
+      const mixer = new AnimationMixer(scene)
+      for (const clip of animations) {
+        const action = mixer.clipAction(clip).play()
+        mixer.update(clip.duration * 0.3)
+        scene.updateMatrixWorld(true)
+        for (const mesh of [body, foot]) {
+          mesh.computeBoundingBox()
+          const bounds = mesh.boundingBox!.clone().applyMatrix4(mesh.matrixWorld)
+          expect(bounds.min.y, clip.name).toBeGreaterThan(-0.2)
+          expect(bounds.max.y, clip.name).toBeLessThan(mesh === foot ? 1.2 : 2.3)
+        }
+        action.stop()
+      }
+      setBare(false)
+      expect(foot.visible).toBe(false)
+      expect(body.geometry).toBe(worn)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('releases the carried load without leaving a stuck arm or curled fingers', () => {
-    const g = modelAt(CHARACTERS.idris.url)
+    const g = modelAt(hero.url)
     const all = g.nodes.map((n: { name?: string; translation?: number[]; rotation?: number[]; extras?: object }) => {
       const node = new Object3D()
       node.name = (n.name ?? '').replaceAll('.', '')
@@ -174,9 +224,9 @@ describe('Idris in Madinah', () => {
     for (const [i, node] of all.entries()) for (const c of g.nodes[i].children ?? []) node.add(all[c])
     for (const node of all) if (!node.parent) model.add(node)
     model.rotation.y = 1.2
-    model.scale.setScalar(CHARACTERS.idris.scale)
+    model.scale.setScalar(hero.scale)
     const before = all.map((b) => b.quaternion.clone())
-    const carry = makeIdrisCarry(model)!
+    const carry = makeHeroCarry(model)!
     for (let i = 0; i < 45; i++) {
       carry.undo()
       carry.apply(true, 1 / 30)
@@ -184,7 +234,7 @@ describe('Idris in Madinah', () => {
     const hand = model.worldToLocal(model.getObjectByName('handR')!.getWorldPosition(new Vector3()))
     expect(hand.x).toBeLessThan(-0.42)
     expect(hand.z).toBeGreaterThan(0.16)
-    expect(hand.y * CHARACTERS.idris.scale).toBeGreaterThan(0.56)
+    expect(hand.y * hero.scale).toBeGreaterThan(0.56)
     expect(model.getObjectByName('jari1R')!.quaternion.w).toBeLessThan(0.95)
     for (let i = 0; i < 45; i++) {
       carry.undo()
