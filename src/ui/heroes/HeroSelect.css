@@ -433,3 +433,39 @@
     width: 100%;
   }
 }
+
+/* A smaller phone: the turning buttons keep to the open side, clear of the gold bar. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 800px) {
+  .heroes__turn,
+  :root[dir='rtl'] .heroes__turn {
+    inset-inline-end: clamp(var(--space-2), 4vw, var(--space-4));
+    transform: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 640px) {
+  .heroes__turn-hint {
+    display: none;
+  }
+}
+
+/* A low one, or a browser with its bars on show: the four faces say what this screen is, so the card gets the title's room. */
+@media (max-height: 382px) and (orientation: landscape) {
+  .heroes__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .heroes__tab .muka {
+    width: 3.2rem;
+  }
+}
+
+@media (max-height: 340px) and (orientation: landscape) {
+  .heroes__tagline {
+    display: none;
+  }
+}
